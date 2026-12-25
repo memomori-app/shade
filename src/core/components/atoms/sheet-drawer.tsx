@@ -1,0 +1,58 @@
+import { clsx } from 'clsx'
+import { Drawer } from 'vaul'
+import type { SheetProps } from '@memomori-app/shade/core/components/atoms/sheet'
+import { SCRIM_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
+
+const contentClass = {
+  bottom: 'inset-x-0 bottom-0 rounded-t-2xl border-t',
+  left: 'inset-y-0 left-0 w-72 max-w-[85vw] border-r pt-[env(safe-area-inset-top)] pb-[max(env(safe-area-inset-bottom),0.5rem)]',
+}
+
+const bodyClass = {
+  bottom: 'pb-[max(env(safe-area-inset-bottom),0.5rem)]',
+  left: 'overflow-y-auto',
+}
+
+export function SheetDrawer({
+  side,
+  open,
+  onOpenChange,
+  title,
+  children,
+}: SheetProps) {
+  const showsTitle = side === 'bottom' && title
+
+  return (
+    <Drawer.Root direction={side} open={open} onOpenChange={onOpenChange}>
+      <Drawer.Portal>
+        <Drawer.Overlay className={`fixed inset-0 z-overlay ${SCRIM_CLASS}`} />
+        <Drawer.Content
+          aria-describedby={undefined}
+          className={clsx(
+            'fixed z-overlay flex flex-col border-line bg-surface outline-none',
+            contentClass[side],
+          )}
+        >
+          {side === 'bottom' && (
+            <div
+              aria-hidden
+              className="mx-auto mt-2 mb-1 h-1 w-10 shrink-0 rounded-full bg-surface-strong"
+            />
+          )}
+          <Drawer.Title
+            className={
+              showsTitle
+                ? 'px-4 pt-2 pb-1 text-sm font-semibold text-muted'
+                : 'sr-only'
+            }
+          >
+            {title ?? 'Actions'}
+          </Drawer.Title>
+          <div className={clsx('flex flex-col p-2', bodyClass[side])}>
+            {children}
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}

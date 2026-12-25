@@ -1,0 +1,146 @@
+@source '.';
+@import 'tw-animate-css';
+@import './lib/theme/styles.css';
+
+/* Thin scrollbars that show on hover. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :hover {
+    scrollbar-color: color-mix(in srgb, currentColor 40%, transparent)
+      transparent;
+  }
+}
+
+:root {
+  --font-ui: 'JetBrains Mono Variable', monospace;
+}
+
+:root[data-ui-font='geist-mono'] {
+  --font-ui: 'Geist Mono Variable', monospace;
+}
+
+:root[data-ui-font='fira-code'] {
+  --font-ui: 'Fira Code Variable', monospace;
+}
+
+:root[data-ui-font='space-mono'] {
+  --font-ui: 'Space Mono', monospace;
+}
+
+:root[data-ui-font='ibm-plex-mono'] {
+  --font-ui: 'IBM Plex Mono', monospace;
+}
+
+:root[data-ui-font='source-code-pro'] {
+  --font-ui: 'Source Code Pro Variable', monospace;
+}
+
+:root[data-ui-font='noto-sans-mono'] {
+  --font-ui: 'Noto Sans Mono Variable', 'Noto Sans Mono', monospace;
+}
+
+:root[data-ui-font='cascadia-code'] {
+  --font-ui: 'Cascadia Code Variable', monospace;
+}
+
+:root[data-ui-font='roboto-mono'] {
+  --font-ui: 'Roboto Mono Variable', monospace;
+}
+
+:root[data-ui-font='atkinson-hyperlegible-mono'] {
+  --font-ui: 'Atkinson Hyperlegible Mono Variable', monospace;
+}
+
+:root[data-ui-font='openmono'] {
+  --font-ui: 'OpenMono', monospace;
+}
+
+@theme {
+  --font-mono: var(--font-ui);
+  --z-index-floating: 40;
+  --z-index-overlay: 50;
+  --z-index-toast: 60;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--theme-focus);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 2px;
+}
+
+html {
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+}
+
+body {
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  accent-color: var(--theme-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.emoji-picker [frimousse-search] {
+  width: 100%;
+  padding: 0.5rem;
+  border: none;
+  border-bottom: 1px solid var(--theme-line);
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+.emoji-picker [frimousse-root] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.emoji-picker [frimousse-viewport] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.emoji-picker [frimousse-category-header] {
+  padding: 0.375rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--theme-muted);
+  position: sticky;
+  top: 0;
+  background-color: var(--theme-surface);
+}
+.emoji-picker [frimousse-emoji] {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  font-size: 1.25rem;
+}
+.emoji-picker [frimousse-emoji]:hover {
+  background-color: color-mix(in oklch, var(--theme-shade) 8%, transparent);
+}
+.emoji-picker [frimousse-empty],
+.emoji-picker [frimousse-loading] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 1rem;
+  color: var(--theme-muted);
+}

@@ -1,0 +1,171 @@
+# Shade
+
+React components styled with Tailwind, in light and dark.
+[MemoMori](https://memomori.app) and
+[Stele](https://github.com/memomori-app/stele) share them.
+
+[![npm](https://img.shields.io/npm/v/@memomori-app/shade)](https://www.npmjs.com/package/@memomori-app/shade)
+[![license](https://img.shields.io/npm/l/@memomori-app/shade)](LICENSE)
+
+```sh
+npm install @memomori-app/shade tailwindcss
+```
+
+Shade needs React 19, Tailwind 4 and Vite. Add its styles after Tailwind's:
+
+```css
+@import 'tailwindcss';
+@import '@memomori-app/shade/core/styles.css';
+```
+
+Then import a component by its path under [`src`](src):
+
+```tsx
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { ConfirmDialog } from '@memomori-app/shade/core/components/molecules/confirm-dialog'
+```
+
+Shade has one folder per domain:
+
+- `core`: the building blocks any app can use, such as `button`, `dialog` and
+  `table`. It never imports another domain.
+- `markdown`: the parts of a Markdown editor and reader, such as `code-editor` and
+  `toc-section`. It builds on `core`.
+
+Each sorts its components by size:
+
+- `components/atoms`: one job each, such as `button`, `dialog` and `select`.
+- `components/molecules`: a few atoms as one unit, such as `action-menu`.
+- `components/organisms`: whole sections, such as `shortcuts-dialog`.
+
+## Markdown
+
+An app that uses `markdown` also needs its styles:
+
+```css
+@import '@memomori-app/shade/markdown/styles.css';
+```
+
+And its plugin in `vite.config.ts`:
+
+```ts
+import tailwindcss from '@tailwindcss/vite'
+import { shade } from '@memomori-app/shade/markdown/vite'
+
+export default defineConfig({ plugins: [tailwindcss(), shade()] })
+```
+
+`EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
+the `emojiAssets` plugin from `core/vite`.
+
+## Layout
+
+Lay out with `Flex`, `Stack`, `Center`, `Grid` and `ScrollRegion`, and set type
+with `Text`. Components take props, not a `className`:
+
+```tsx
+<Stack gap={4}>
+  <Flex align="center" justify="between" gap={2}>
+    <Text variant="overline">Sessions</Text>
+    <Button size="sm">Sign out all</Button>
+  </Flex>
+  <Text>You are signed in on two devices.</Text>
+</Stack>
+```
+
+`Grid` takes its `columns` as a number of equal ones, a minimum width to fit as
+many as there is room for, or a list. Widths count in quarter rems, as
+Tailwind's do. `columns`, `gap` and `rowGap` can change at `sm` and `lg`:
+
+```tsx
+<Grid columns={3} gap={4} />
+<Grid columns={{ min: 48 }} gap={4} />
+<Grid columns={['auto', 'fill']} gap={3} rowGap={1} />
+<Grid columns={{ base: 1, lg: [56, 'fill'] }} />
+```
+
+`Table` takes its columns as data, so a header and its cells share one width:
+
+```tsx
+<Table
+  label="Plants"
+  rows={plants}
+  rowKey={(plant) => plant.id}
+  columns={[
+    { header: 'Name', cell: (plant) => plant.name },
+    { header: 'Pots', width: 20, align: 'end', cell: (plant) => plant.pots },
+  ]}
+/>
+```
+
+Put `ToastProvider` from `core/state/contexts/toast-context` around the app to show
+messages with `notifyToast`. F6 moves the focus into them.
+
+## Shortcuts
+
+`createShortcuts` from `core/lib/shortcuts` takes your actions and their keys. It
+returns a registry that `ShortcutsDialog` and `ShortcutsPreferencesPanel` read.
+
+## Font
+
+Shade ships JetBrains Mono and uses it by default. Set `--font-ui` on the root
+element to use another, and import `core/base.css` instead of `core/styles.css` to leave
+JetBrains Mono out.
+
+## Theme
+
+Colors are `--theme-*` variables, in
+[`src/core/lib/theme/styles.css`](src/core/lib/theme/styles.css). They follow the system's
+light or dark mode.
+
+To let people pick, pass themes to `createThemes` from `core/lib/theme`: the
+`lightTheme` and `darkTheme` it exports, or your own. Call the `startTheme` it
+returns before the first render. `AppearancePanel` shows the choice.
+
+A theme of your own has an `id`. Set its colors under that id; any you leave out
+keep the light or dark value of its `colorScheme`:
+
+```css
+:root[data-theme='sepia'] {
+  --theme-background: #f6efe0;
+  --theme-surface: #f6efe0;
+  --theme-foreground: #3b2f20;
+}
+```
+
+## Lint
+
+An Oxlint rule reports classes that `Flex`, `Stack`, `Center` or `Text` can
+replace. Turn it on in `.oxlintrc.json`:
+
+```json
+{
+  "jsPlugins": ["@memomori-app/shade/oxlint-plugin"],
+  "rules": { "shade/use-shade": "error" }
+}
+```
+
+## Layers
+
+`z-floating` is for buttons over the page, `z-overlay` for dialogs, menus and
+tooltips, and `z-toast` for messages. Overlays share one layer, so the last one
+opened is on top.
+
+## Develop
+
+```sh
+pnpm sb     # Storybook on port 6007
+pnpm test
+pnpm build
+pnpm check:package  # build an app from the package
+pnpm verify         # all of the above, with types, lint and format
+```
+
+The tests run in Chromium: `pnpm exec playwright install chromium`.
+
+Source files import each other as `@memomori-app/shade/…`, the same path an app
+uses. `scripts/build.js` turns those into relative paths.
+
+## License
+
+[MIT](LICENSE)

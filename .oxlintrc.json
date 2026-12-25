@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["dist"],
+  "jsPlugins": ["./oxlint-plugin.js"],
+  "rules": {
+    "shade/use-shade": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@memomori-app/shade/**",
+                  "!@memomori-app/shade/core/**",
+                  "**/markdown/**",
+                  "@memomori-app/charon/**",
+                  "@codemirror/**",
+                  "@iizukak/codemirror-*",
+                  "@replit/codemirror-*",
+                  "@uiw/codemirror-*",
+                  "codemirror-*",
+                  "prettier",
+                  "prettier/**"
+                ],
+                "message": "Shade's core knows nothing about other domains, Markdown or its editor."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
