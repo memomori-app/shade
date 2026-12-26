@@ -1,6 +1,6 @@
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import type {
   UploadEntry,
@@ -192,7 +192,7 @@ function UploadRows({
   } = useVirtualRows({
     count: entries.length,
     estimateSize: ESTIMATED_ROW_HEIGHT,
-    getItemKey: (index) => entries[index].id,
+    getItemKey: useCallback((index: number) => entries[index].id, [entries]),
   })
 
   if (items === null) {

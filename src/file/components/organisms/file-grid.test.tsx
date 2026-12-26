@@ -294,6 +294,55 @@ describe('FileGrid windowing', () => {
   })
 })
 
+describe('FileGrid resizing', () => {
+  test('rows out of sight take the new card size when only the width changes', async () => {
+    const style = document.createElement('style')
+    style.textContent =
+      'body>div{overflow-y:auto;height:300px;width:300px}[data-file-grid]{display:grid;grid-template-columns:repeat(3,1fr)!important}'
+    document.head.append(style)
+    onTestFinished(() => style.remove())
+    const { container } = renderGrid(
+      Array.from({ length: 600 }, (_, i) => fileEntry(`note-${i}.md`)),
+    )
+    const height = () =>
+      Number.parseFloat(
+        container.querySelector<HTMLElement>('[data-file-grid]')?.parentElement
+          ?.style.height || '0',
+      )
+    await vi.waitFor(() => expect(height()).toBeGreaterThan(0), { interval: 1 })
+    const before = height()
+
+    container.style.width = '900px'
+
+    await vi.waitFor(() => expect(height()).toBeGreaterThan(before * 1.5), {
+      interval: 1,
+    })
+  })
+
+  test('keeps the same row keys until its entries or columns change', () => {
+    const entries = [fileEntry('a.md'), fileEntry('b.md')]
+    const grid = () => (
+      <FileListProvider
+        value={{
+          selected: new Set(),
+          selecting: false,
+          onOpen: () => {},
+          getActions: () => [],
+        }}
+      >
+        <FileGrid entries={entries} />
+      </FileListProvider>
+    )
+    const { rerender } = render(grid(), {
+      wrapper: TestRowSheetProvider,
+    })
+    const before = virtualRowsOptions.current?.getItemKey
+
+    rerender(grid())
+    expect(virtualRowsOptions.current?.getItemKey).toBe(before)
+  })
+})
+
 describe('FileGrid column reporting', () => {
   test('a windowed grid still follows a resize', async () => {
     const style = document.createElement('style')

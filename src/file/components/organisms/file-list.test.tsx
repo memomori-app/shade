@@ -424,6 +424,34 @@ describe('FileList windowing', () => {
       entryKey(entries[1]),
     )
   })
+
+  test('keeps the same row keys until its entries change, so a render does not lay out every row again', () => {
+    const entries = [fileEntry('a.md'), fileEntry('b.md')]
+    const list = (entries: ListEntry[]) => (
+      <FileListProvider
+        value={{
+          selected: new Set(),
+          selecting: false,
+          onOpen: () => {},
+          getActions: () => [],
+        }}
+      >
+        <FileList entries={entries} />
+      </FileListProvider>
+    )
+    const { rerender } = render(list(entries), {
+      wrapper: TestRowSheetProvider,
+    })
+    const before = virtualRowsOptions.current?.getItemKey
+
+    rerender(list(entries))
+    expect(virtualRowsOptions.current?.getItemKey).toBe(before)
+
+    rerender(list([...entries].reverse()))
+    expect(virtualRowsOptions.current?.getItemKey?.(0)).toBe(
+      entryKey(entries[1]),
+    )
+  })
 })
 
 describe('FileList renaming', () => {

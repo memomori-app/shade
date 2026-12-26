@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { clsx } from 'clsx'
 import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { FileCard } from '@memomori-app/shade/file/components/molecules/file-card'
@@ -45,7 +45,10 @@ export function FileGrid({
   } = useVirtualRows({
     count: rowCount,
     estimateSize: (track?.width ?? 0) + CARD_LABEL_HEIGHT + ROW_GAP,
-    getItemKey: (index) => entryKey(entries[index * (columns ?? 1)]),
+    getItemKey: useCallback(
+      (index: number) => entryKey(entries[index * (columns ?? 1)]),
+      [entries, columns],
+    ),
   })
 
   useEffect(() => {

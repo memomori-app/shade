@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { FileRow } from '@memomori-app/shade/file/components/molecules/file-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
 import {
@@ -25,7 +25,10 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
   } = useVirtualRows({
     count: entries.length,
     estimateSize: ESTIMATED_ROW_HEIGHT,
-    getItemKey: (index) => entryKey(entries[index]),
+    getItemKey: useCallback(
+      (index: number) => entryKey(entries[index]),
+      [entries],
+    ),
   })
 
   const { onOpen } = useFileList()

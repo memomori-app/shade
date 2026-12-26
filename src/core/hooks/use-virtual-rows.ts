@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { nearestScroller } from '@memomori-app/shade/core/utils/nearest-scroller'
 
@@ -66,6 +66,10 @@ export function useVirtualRows({
     overscan,
     getItemKey,
   })
+
+  useLayoutEffect(() => {
+    virtualizer.measure({ keepMeasured: true })
+  }, [virtualizer, estimateSize])
 
   if (!anchor) {
     return {
