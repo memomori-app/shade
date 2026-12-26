@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FileRow } from '@memomori-app/shade/file/components/molecules/file-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
 import {
@@ -12,6 +12,8 @@ import {
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
 
 export const ESTIMATED_ROW_HEIGHT = 44
+
+type ActiveRow = { key: string | null; index: number }
 
 export function FileList({ entries }: { entries: ListEntry[] }) {
   const {
@@ -33,20 +35,13 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
 
   const { onOpen } = useFileList()
   const previewOpen = usePreviewOpen()
-  const [activeRow, setActiveRow] = useState<{
-    key: string | null
-    index: number
-  }>({ key: null, index: 0 })
+  const [activeRow, setActiveRow] = useState<ActiveRow>({ key: null, index: 0 })
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
   const [focusedRow, setFocusedRow] = useState<HTMLElement | null>(null)
-  const keyedIndex =
-    activeRow.key === null
-      ? -1
-      : entries.findIndex((entry) => entryKey(entry) === activeRow.key)
-  const active =
-    keyedIndex >= 0
-      ? keyedIndex
-      : Math.min(activeRow.index, Math.max(entries.length - 1, 0))
+  const active = useMemo(
+    () => locateRow(entries, activeRow),
+    [entries, activeRow],
+  )
 
   function activate(index: number) {
     const entry = entries[index]
@@ -159,4 +154,14 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
       ))}
     </div>
   )
+}
+
+function locateRow(entries: ListEntry[], { key, index }: ActiveRow): number {
+  const isActive = (entry: ListEntry) => entryKey(entry) === key
+  if (key !== null) {
+    if (index < entries.length && isActive(entries[index])) return index
+    const moved = entries.findIndex(isActive)
+    if (moved >= 0) return moved
+  }
+  return Math.min(index, Math.max(entries.length - 1, 0))
 }

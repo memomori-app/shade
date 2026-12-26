@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { FileList } from '@memomori-app/shade/file/components/organisms/file-list'
 import {
@@ -451,6 +451,45 @@ describe('FileList windowing', () => {
     expect(virtualRowsOptions.current?.getItemKey?.(0)).toBe(
       entryKey(entries[1]),
     )
+  })
+})
+
+describe('FileList with many rows', () => {
+  test('moving through the rows does not search all of them', async () => {
+    const style = document.createElement('style')
+    style.textContent = 'body>div{overflow-y:auto;height:300px}'
+    document.head.append(style)
+    onTestFinished(() => style.remove())
+    let reads = 0
+    const entries = Array.from({ length: 5000 }, (_, i) => {
+      const entry = fileEntry(`note-${i}.md`)
+      const { id } = entry
+      return Object.defineProperty(entry, 'id', {
+        get: () => {
+          reads++
+          return id
+        },
+      })
+    })
+    const { container } = renderList(entries)
+    const focused = () =>
+      document.activeElement?.closest<HTMLElement>('[data-row-index]')?.dataset
+        .rowIndex
+    const press = (key: string) =>
+      fireEvent.keyDown(document.activeElement ?? document.body, { key })
+    await vi.waitFor(
+      () => expect(container.querySelector('[data-index]')).not.toBeNull(),
+      { interval: 1 },
+    )
+    act(() => container.querySelector<HTMLElement>('[data-row-body]')?.focus())
+    press('End')
+    await vi.waitFor(() => expect(focused()).toBe('4999'), { interval: 1 })
+
+    reads = 0
+    press('ArrowUp')
+    await vi.waitFor(() => expect(focused()).toBe('4998'), { interval: 1 })
+
+    expect(reads).toBeLessThan(entries.length)
   })
 })
 
