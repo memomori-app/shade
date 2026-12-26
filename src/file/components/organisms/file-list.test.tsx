@@ -454,6 +454,52 @@ describe('FileList windowing', () => {
   })
 })
 
+describe('FileList preview', () => {
+  test('scrolls to the previewed row when another file is previewed, with no row focused', async () => {
+    const style = document.createElement('style')
+    style.textContent =
+      'body>div{position:relative;overflow-y:auto;height:300px}[data-index]{position:absolute;top:0}'
+    document.head.append(style)
+    onTestFinished(() => style.remove())
+    const entries = Array.from({ length: 600 }, (_, i) =>
+      fileEntry(`note-${i}.md`),
+    )
+    const list = (previewId: string) => (
+      <FileListProvider
+        value={{
+          selected: new Set(),
+          selecting: false,
+          previewId,
+          onOpen: () => {},
+          getActions: () => [],
+        }}
+      >
+        <FileList entries={entries} />
+      </FileListProvider>
+    )
+    const { container, rerender } = render(list(entries[0].id), {
+      wrapper: TestRowSheetProvider,
+    })
+    await vi.waitFor(
+      () => expect(container.querySelector('[data-index]')).not.toBeNull(),
+      { interval: 1 },
+    )
+    const inView = (index: number) => {
+      const row = container.querySelector(`[data-index="${index}"]`)
+      if (!row) return false
+      const pane = container.getBoundingClientRect()
+      const { top, bottom } = row.getBoundingClientRect()
+      return top >= pane.top - 1 && bottom <= pane.bottom + 1
+    }
+
+    for (const index of [20, 300, 280, 0]) {
+      rerender(list(entries[index].id))
+      await vi.waitFor(() => expect(inView(index)).toBe(true), { interval: 1 })
+    }
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
 describe('FileList with many rows', () => {
   test('moving through the rows does not search all of them', async () => {
     const style = document.createElement('style')

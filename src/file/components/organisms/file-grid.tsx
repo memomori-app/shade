@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { FileCard } from '@memomori-app/shade/file/components/molecules/file-card'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
+import { useRevealPreview } from '@memomori-app/shade/file/hooks/use-reveal-preview'
 import {
   entryKey,
   type ListEntry,
@@ -41,6 +42,7 @@ export function FileGrid({
     totalSize,
     scrollMargin,
     measureElement,
+    scrollToIndex,
     prefixCount,
   } = useVirtualRows({
     count: rowCount,
@@ -49,6 +51,10 @@ export function FileGrid({
       (index: number) => entryKey(entries[index * (columns ?? 1)]),
       [entries, columns],
     ),
+  })
+
+  useRevealPreview(entries, (index) => {
+    if (columns !== null) scrollToIndex(Math.floor(index / columns))
   })
 
   useEffect(() => {

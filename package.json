@@ -35,6 +35,7 @@
     "./file/components/molecules/upload-progress-fab": null,
     "./file/components/molecules/upload-progress-row": null,
     "./file/components/atoms/select-checkbox-overlay": null,
+    "./file/hooks/use-reveal-preview": null,
     "./oxlint-plugin": "./oxlint-plugin.js",
     "./*.css": "./dist/*.css",
     "./*": {

@@ -343,6 +343,53 @@ describe('FileGrid resizing', () => {
   })
 })
 
+describe('FileGrid preview', () => {
+  test('scrolls to the previewed card when another file is previewed', async () => {
+    const style = document.createElement('style')
+    style.textContent =
+      'body>div{position:relative;overflow-y:auto;height:500px;width:300px}[data-file-grid]{display:grid;grid-template-columns:repeat(3,1fr)!important}[data-index]{position:absolute;top:0}'
+    document.head.append(style)
+    onTestFinished(() => style.remove())
+    const entries = Array.from({ length: 600 }, (_, i) =>
+      fileEntry(`note-${i}.md`),
+    )
+    const grid = (previewId: string) => (
+      <FileListProvider
+        value={{
+          selected: new Set(),
+          selecting: false,
+          previewId,
+          onOpen: () => {},
+          getActions: () => [],
+        }}
+      >
+        <FileGrid entries={entries} />
+      </FileListProvider>
+    )
+    const { container, rerender } = render(grid(entries[0].id), {
+      wrapper: TestRowSheetProvider,
+    })
+    await vi.waitFor(
+      () => expect(container.querySelector('[data-index]')).not.toBeNull(),
+      { interval: 1 },
+    )
+    const inView = (index: number) => {
+      const row = container.querySelector(
+        `[data-index="${Math.floor(index / 3)}"]`,
+      )
+      if (!row) return false
+      const pane = container.getBoundingClientRect()
+      const { top, bottom } = row.getBoundingClientRect()
+      return top >= pane.top - 1 && bottom <= pane.bottom + 1
+    }
+
+    for (const index of [6, 300, 297, 0]) {
+      rerender(grid(entries[index].id))
+      await vi.waitFor(() => expect(inView(index)).toBe(true), { interval: 1 })
+    }
+  })
+})
+
 describe('FileGrid column reporting', () => {
   test('a windowed grid still follows a resize', async () => {
     const style = document.createElement('style')

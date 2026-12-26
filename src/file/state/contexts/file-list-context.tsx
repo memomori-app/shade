@@ -228,6 +228,10 @@ function useFileListRowState<T>(selector: (state: FileListRowState) => T): T {
   return useSelector(store, selector, { compare: shallow })
 }
 
+export function usePreviewId(): string | undefined {
+  return useFileListRowState((row) => row.previewId)
+}
+
 export function usePreviewOpen(): boolean {
   return useFileListRowState((row) => row.previewId != null)
 }
