@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { clsx } from 'clsx'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useArgs } from 'storybook/preview-api'
 import { fn } from 'storybook/test'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
-import { FileMatchRow } from '@memomori-app/shade/core/components/molecules/file-match-row'
+import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highlight-match'
 import { SearchInput } from '@memomori-app/shade/core/components/molecules/search-input'
 import {
   SearchPalette,
@@ -76,16 +78,26 @@ function Results({
           className="flex min-h-0 flex-col overflow-y-auto border-t border-line p-2"
         >
           {results.map(({ path, matches }, index) => (
-            <FileMatchRow
+            <button
               key={path}
-              path={path}
-              query={query.trim()}
-              matches={matches}
-              active={index === active}
-              onActivate={() => setActive(index)}
-              onOpen={() => onOpen(path)}
-              option={optionProps(index)}
-            />
+              type="button"
+              {...optionProps(index)}
+              onMouseMove={() => setActive(index)}
+              onClick={() => onOpen(path)}
+              className={clsx(
+                'flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-left',
+                index === active && 'bg-surface-hover',
+              )}
+            >
+              <Text as="span" truncate>
+                {highlightMatch(path, query.trim())}
+              </Text>
+              {matches.map(({ lineNumber, line }) => (
+                <Text key={lineNumber} as="span" variant="caption" truncate>
+                  {highlightMatch(line, query.trim())}
+                </Text>
+              ))}
+            </button>
           ))}
         </div>
       )}

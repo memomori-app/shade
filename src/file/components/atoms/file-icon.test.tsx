@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { render } from '@testing-library/react'
-import { FileIcon } from '@memomori-app/shade/core/components/atoms/file-icon'
+import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
 
 function iconClass(extension: string) {
   const { container } = render(<FileIcon extension={extension} size={16} />)

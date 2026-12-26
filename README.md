@@ -31,6 +31,8 @@ Shade has one folder per domain:
   `table`. It never imports another domain.
 - `markdown`: the parts of a Markdown editor and reader, such as `code-editor` and
   `toc-section`. It builds on `core`.
+- `file`: the parts of a file browser, such as `file-listing` and
+  `upload-progress`. It builds on `core`.
 
 Each sorts its components by size:
 
@@ -57,6 +59,44 @@ export default defineConfig({ plugins: [tailwindcss(), shade()] })
 
 `EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
+
+## Files
+
+An app that uses `file` also needs its styles:
+
+```css
+@import '@memomori-app/shade/file/styles.css';
+```
+
+`FileListing` from `file/components/organisms/file-listing` shows entries as a
+list or a grid, with selection, renaming, drag and drop, menus and keys. An entry
+is any object that has the fields of `ListEntry`, and one whose `kind` is
+`directory` is a directory. Your app fetches the entries and carries out the
+actions:
+
+```tsx
+const { ready, selection } = useLiveSelection(selected, { pending, listing })
+
+<FileListing
+  listing={listing}
+  ready={ready}
+  list={{ selected: keys, selecting, onOpen, getActions, renderThumbnail }}
+  entries={entries}
+  selection={selection}
+  columns={[UPDATED_COLUMN, SORTED_SIZE_COLUMN]}
+  emptyState={<Message title="This directory is empty." />}
+/>
+```
+
+`renderThumbnail`, `renderIcon` and `renderMark` draw what only your app knows.
+Declare them outside your component, since a new function redraws every row.
+Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
+and it closes when `scope` changes, so pass the current path.
+
+The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`.
+Spread them into your own `createShortcuts` to list them and let people change
+them. For keys of your own, `createPageShortcut` from
+`core/hooks/use-page-shortcut` makes a hook from your registry.
 
 ## Layout
 

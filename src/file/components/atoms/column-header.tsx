@@ -1,0 +1,56 @@
+import { clsx } from 'clsx'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+
+import type { SortDirection } from '@memomori-app/shade/file/state/domain/columns'
+
+export const COLUMN_LABEL =
+  'flex items-center gap-1 text-xs font-semibold text-muted uppercase tracking-widest select-none'
+
+function SortIndicator<Field extends string>({
+  field,
+  sortBy,
+  sortDir,
+}: {
+  field: Field
+  sortBy?: Field
+  sortDir?: SortDirection
+}) {
+  if (sortBy !== field) return null
+  return sortDir === 'asc' ? (
+    <ArrowUp size={12} className="shrink-0" />
+  ) : (
+    <ArrowDown size={12} className="shrink-0" />
+  )
+}
+
+export function ColumnHeader<Field extends string>({
+  label,
+  field,
+  sortBy,
+  sortDir,
+  onSort,
+  className,
+}: {
+  label: string
+  field: Field
+  sortBy?: Field
+  sortDir?: SortDirection
+  onSort?: (field: Field) => void
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      className={clsx(
+        COLUMN_LABEL,
+        'cursor-pointer hover:text-secondary',
+        sortBy === field && 'text-secondary',
+        className,
+      )}
+      onClick={() => onSort?.(field)}
+    >
+      {label}
+      <SortIndicator field={field} sortBy={sortBy} sortDir={sortDir} />
+    </button>
+  )
+}

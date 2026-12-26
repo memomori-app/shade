@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useArgs } from 'storybook/preview-api'
 import { fn } from 'storybook/test'
 import { StatusTag } from '@memomori-app/shade/core/components/atoms/status-tag'
-import { FileMatchRow } from '@memomori-app/shade/core/components/molecules/file-match-row'
+import { FileMatchRow } from '@memomori-app/shade/file/components/molecules/file-match-row'
 
 const meta = {
   title: 'Molecules/FileMatchRow',

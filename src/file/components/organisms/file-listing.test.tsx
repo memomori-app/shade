@@ -1,0 +1,123 @@
+import type { ComponentProps } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
+import { FileListing } from '@memomori-app/shade/file/components/organisms/file-listing'
+import {
+  CREATED_COLUMN,
+  SIZE_COLUMN,
+  SORTED_SIZE_COLUMN,
+  UPDATED_COLUMN,
+} from '@memomori-app/shade/file/state/domain/columns'
+import type { ListEntry } from '@memomori-app/shade/file/state/domain/list-entry'
+import { fileEntry } from '@memomori-app/shade/file/test-fixtures/list-entry'
+import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
+
+const entry = fileEntry('photos/beach.jpg')
+
+function renderListing({
+  list,
+  ...overrides
+}: Partial<
+  Omit<ComponentProps<typeof FileListing<ListEntry, string>>, 'list'>
+> & {
+  list?: Partial<ComponentProps<typeof FileListing>['list']>
+} = {}) {
+  render(
+    <FileListing
+      listing="photos"
+      ready
+      list={{
+        selected: new Set(),
+        selecting: false,
+        onOpen: () => {},
+        getActions: () => [],
+        ...list,
+      }}
+      entries={[entry]}
+      selection={{ count: 0, onClear: () => {}, actions: [] }}
+      emptyState="Nothing here"
+      {...overrides}
+    />,
+    { wrapper: TestRowSheetProvider },
+  )
+}
+
+describe('FileListing states', () => {
+  test('an empty listing shows the empty state, but not while it loads', () => {
+    renderListing({ entries: [] })
+    expect(screen.getByText('Nothing here')).toBeDefined()
+  })
+
+  test('a loading listing announces itself instead of claiming to be empty', () => {
+    renderListing({ entries: [], isLoading: true, ready: false })
+    expect(screen.getByRole('status').textContent).toBe('Loading directory')
+    expect(screen.queryByText('Nothing here')).toBeNull()
+  })
+
+  test('a failed listing offers a retry', () => {
+    const onRetry = vi.fn()
+    renderListing({ entries: [], isError: true, onRetry })
+
+    fireEvent.click(screen.getByRole('button', { name: /again|retry/i }))
+
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  test('a click meant for the last listing does not open a row of this one', () => {
+    const onOpen = vi.fn()
+    renderListing({ ready: false, list: { onOpen } })
+
+    fireEvent.click(screen.getByText('beach.jpg'))
+
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+})
+
+describe('FileListing columns', () => {
+  test('sorts by the columns that have a field, and labels the others', () => {
+    const onSort = vi.fn()
+    renderListing({
+      columns: [CREATED_COLUMN, UPDATED_COLUMN, SIZE_COLUMN],
+      sort: { field: 'updated_at', direction: 'desc', onSort },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Created' }))
+    expect(onSort).toHaveBeenCalledWith('created_at')
+    expect(screen.getByText('Size')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Size' })).toBeNull()
+  })
+
+  test('sorts by size when the app can', () => {
+    const onSort = vi.fn()
+    renderListing({
+      columns: [SORTED_SIZE_COLUMN],
+      sort: { field: 'file_name', direction: 'asc', onSort },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Size' }))
+    expect(onSort).toHaveBeenCalledWith('size')
+  })
+})
+
+describe('FileListing renderers', () => {
+  test('an app draws its own icon and mark beside the name', () => {
+    renderListing({
+      list: {
+        renderIcon: () => <i data-testid="icon" />,
+        renderMark: () => <b>Shared</b>,
+      },
+    })
+
+    expect(screen.getAllByTestId('icon').length).toBeGreaterThan(0)
+    expect(screen.getByText('Shared')).toBeDefined()
+  })
+
+  test('a grid draws the thumbnail the app gives it', () => {
+    renderListing({
+      viewMode: 'grid',
+      list: { renderThumbnail: ({ path }) => <img alt={path} /> },
+    })
+
+    expect(screen.getByAltText('photos/beach.jpg')).toBeDefined()
+  })
+})

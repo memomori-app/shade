@@ -33,6 +33,51 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/file/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@memomori-app/shade/**",
+                  "!@memomori-app/shade/core/**",
+                  "!@memomori-app/shade/file/**",
+                  "**/markdown/**",
+                  "@memomori-app/charon/**",
+                  "@codemirror/**",
+                  "@iizukak/codemirror-*",
+                  "@replit/codemirror-*",
+                  "@uiw/codemirror-*",
+                  "codemirror-*",
+                  "prettier",
+                  "prettier/**"
+                ],
+                "message": "Shade's file domain builds on core alone."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/markdown/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@memomori-app/shade/file/**"],
+                "message": "Shade's Markdown domain builds on core alone."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

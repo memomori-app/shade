@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { PreviewCardHeader } from '@memomori-app/shade/core/components/molecules/preview-card-header'
+import { PreviewCardHeader } from '@memomori-app/shade/file/components/molecules/preview-card-header'
 
 const meta = {
   title: 'Molecules/PreviewCardHeader',

@@ -1,0 +1,171 @@
+import type { ReactNode } from 'react'
+import { clsx } from 'clsx'
+import { TriangleAlert } from 'lucide-react'
+import { Message } from '@memomori-app/shade/core/components/atoms/message'
+import { SkeletonRows } from '@memomori-app/shade/core/components/atoms/skeleton'
+import { LoadMoreSentinel } from '@memomori-app/shade/core/components/molecules/load-more-sentinel'
+import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
+import { FileGrid } from '@memomori-app/shade/file/components/organisms/file-grid'
+import {
+  ESTIMATED_ROW_HEIGHT,
+  FileList,
+} from '@memomori-app/shade/file/components/organisms/file-list'
+import {
+  FileListProvider,
+  staleFileList,
+  type FileListContextValue,
+} from '@memomori-app/shade/file/state/contexts/file-list-context'
+import type {
+  FileColumn,
+  SortDirection,
+} from '@memomori-app/shade/file/state/domain/columns'
+import type { FileViewMode } from '@memomori-app/shade/file/state/domain/file-view-mode'
+import type { ListEntry } from '@memomori-app/shade/file/state/domain/list-entry'
+import type {
+  ListingPagination,
+  ListingSelection,
+} from '@memomori-app/shade/file/state/domain/listing'
+
+function listingStatus({
+  pending,
+  isError,
+  count,
+}: {
+  pending: boolean
+  isError: boolean
+  count: number
+}): string {
+  if (isError) return "Couldn't load this directory."
+  if (pending && count === 0) return 'Loading directory'
+  return count === 1 ? '1 item' : `${count} items`
+}
+
+function swallow(e: React.SyntheticEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+function stop(e: React.SyntheticEvent) {
+  e.stopPropagation()
+}
+
+export function FileListing<Entry extends ListEntry, Field extends string>({
+  listing,
+  ready,
+  list,
+  entries,
+  selection,
+  sort,
+  nameField,
+  columns,
+  pagination,
+  emptyState,
+  viewMode = 'list',
+  onGridColumns,
+  isLoading = false,
+  isPlaceholder = false,
+  isError = false,
+  onRetry,
+}: {
+  listing: string
+  ready: boolean
+  list: FileListContextValue<Entry>
+  entries: Entry[]
+  selection: ListingSelection
+  sort?: {
+    field: Field
+    direction: SortDirection
+    onSort: (field: Field) => void
+  }
+  nameField?: Field
+  columns?: readonly FileColumn<Field>[]
+  pagination?: ListingPagination
+  emptyState: ReactNode
+  viewMode?: FileViewMode
+  onGridColumns?: (columns: number) => void
+  isLoading?: boolean
+  isPlaceholder?: boolean
+  isError?: boolean
+  onRetry?: () => void
+}) {
+  const pending = isLoading || isPlaceholder
+  const settled: FileListContextValue<Entry> = {
+    ...list,
+    selectionActions: selection.actions,
+    columns,
+  }
+  const header = (
+    <FileListHeader
+      sortBy={sort?.field}
+      sortDir={sort?.direction}
+      onSort={sort?.onSort}
+      nameField={nameField}
+      columns={columns}
+      selecting={selection.count > 0}
+      allSelected={selection.allSelected}
+      onToggleSelectAll={selection.onToggleSelectAll}
+    />
+  )
+
+  return (
+    <>
+      <div role="status" aria-live="polite" className="sr-only">
+        {listingStatus({ pending, isError, count: entries.length })}
+      </div>
+
+      {pending && entries.length === 0 && !isError && (
+        <div aria-busy className="mt-2">
+          {viewMode === 'list' && header}
+          <SkeletonRows rowHeight={ESTIMATED_ROW_HEIGHT} />
+        </div>
+      )}
+
+      {!pending &&
+        entries.length === 0 &&
+        (isError ? (
+          <Message
+            role="alert"
+            icon={<TriangleAlert size={48} />}
+            title="Couldn't load this directory."
+            description="Check your connection and try again."
+            onRetry={onRetry}
+          />
+        ) : (
+          emptyState
+        ))}
+
+      {entries.length > 0 && (
+        <FileListProvider value={ready ? settled : staleFileList(settled)}>
+          <div
+            aria-busy={isPlaceholder}
+            inert={isPlaceholder}
+            onClickCapture={ready ? undefined : swallow}
+            onContextMenuCapture={ready ? undefined : swallow}
+            onTouchStartCapture={ready ? undefined : stop}
+            className={clsx(
+              'flex flex-col relative mt-2',
+              isPlaceholder && 'opacity-50',
+            )}
+          >
+            {viewMode === 'grid' ? (
+              <FileGrid entries={entries} onColumnsChange={onGridColumns} />
+            ) : (
+              <>
+                {header}
+                <FileList key={listing} entries={entries} />
+              </>
+            )}
+            {pagination && (
+              <LoadMoreSentinel
+                key={entries.length}
+                hasNextPage={pagination.hasNextPage}
+                isFetchingNextPage={pagination.isFetchingNextPage}
+                onLoadMore={pagination.onLoadMore}
+              />
+            )}
+          </div>
+        </FileListProvider>
+      )}
+    </>
+  )
+}

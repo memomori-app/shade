@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { FileIcon } from '@memomori-app/shade/core/components/atoms/file-icon'
+import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
 import {
   getBaseName,
   getExtension,

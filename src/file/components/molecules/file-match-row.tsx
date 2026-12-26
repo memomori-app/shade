@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import type { ListOptionProps } from '@memomori-app/shade/core/hooks/use-list-navigation'
-import { FileIcon } from '@memomori-app/shade/core/components/atoms/file-icon'
+import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
 import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highlight-match'
 import {
   getBaseName,

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FileIcon } from '@memomori-app/shade/core/components/atoms/file-icon'
+import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 

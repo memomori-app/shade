@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { FileMatchRow } from '@memomori-app/shade/core/components/molecules/file-match-row'
+import { FileMatchRow } from '@memomori-app/shade/file/components/molecules/file-match-row'
 
 function renderRow(lines: number[], onActivate = () => {}) {
   render(

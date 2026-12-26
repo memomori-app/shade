@@ -4,6 +4,7 @@ import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { ConfirmDialog } from '@memomori-app/shade/core/components/molecules/confirm-dialog'
 import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
+import { FileListing } from '@memomori-app/shade/file/components/organisms/file-listing'
 import {
   createThemes,
   darkTheme,
@@ -12,7 +13,7 @@ import {
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import './style.css'
 
-export const parts = [CodeEditor, EditorContextMenu]
+export const parts = [CodeEditor, EditorContextMenu, FileListing]
 
 createThemes({
   themes: [lightTheme, darkTheme],
