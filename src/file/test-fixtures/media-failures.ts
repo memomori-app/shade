@@ -7,5 +7,6 @@ export const mediaFailures = {
   'no-picture': {
     title: 'This browser can’t show this video’s picture.',
     description: 'Another player may show it.',
+    playSoundOnly: 'Play sound only',
   },
 }

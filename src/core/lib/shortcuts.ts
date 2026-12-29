@@ -353,28 +353,27 @@ export type ShortcutRegistry<
   Group extends string = string,
 > = ReturnType<typeof createShortcuts<Id, Group>>
 
-let provided: ShortcutRegistry | null = null
+type DefaultKeys = Readonly<Partial<Record<string, Pick<Shortcut, 'keys'>>>>
 
-export function provideShortcuts<Id extends string, Group extends string>(
-  registry: ShortcutRegistry<Id, Group> | null,
-) {
-  provided = registry as unknown as ShortcutRegistry | null
+let provided: DefaultKeys = {}
+
+export function provideShortcuts(shortcuts: DefaultKeys) {
+  provided = shortcuts
 }
 
-export function createComponentShortcuts<
-  Id extends string,
-  Group extends string,
->(
-  options: Parameters<typeof createShortcuts<Id, Group>>[0],
-): Pick<ShortcutRegistry<Id, Group>, 'matchesShortcut' | 'shortcutBinding'> {
-  const own = createShortcuts(options)
-  const registryOf = (id: Id) =>
-    provided && Object.hasOwn(provided.shortcuts, id)
-      ? (provided as unknown as typeof own)
-      : own
+export function createComponentShortcuts<Id extends string>(
+  own: Readonly<Record<Id, Pick<Shortcut, 'keys'>>>,
+) {
+  function shortcutBinding(
+    id: Id,
+    bindings: Keybindings = keybindings(),
+  ): readonly string[] {
+    return bindings[id] ?? provided[id]?.keys ?? own[id].keys
+  }
+
   return {
-    matchesShortcut: (event, id) => registryOf(id).matchesShortcut(event, id),
-    shortcutBinding: (id, bindings) =>
-      registryOf(id).shortcutBinding(id, bindings),
+    shortcutBinding,
+    matchesShortcut: (event: KeyEventLike, id: Id) =>
+      shortcutBinding(id).some((keys) => matchesKeys(event, keys)),
   }
 }

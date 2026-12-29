@@ -32,7 +32,7 @@ function setup(
             view = viewRef.current
           }}
         />
-        <EditorToolbar viewRef={viewRef} groups={groups} />
+        <EditorToolbar label="Formatting" viewRef={viewRef} groups={groups} />
       </div>
     )
   }

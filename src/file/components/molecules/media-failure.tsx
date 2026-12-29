@@ -7,10 +7,10 @@ export function MediaFailure({
   title,
   description,
   onRetry,
-  onPlaySoundOnly,
+  action,
 }: MediaFailureText & {
   onRetry?: () => void
-  onPlaySoundOnly?: () => void
+  action?: { label: string; onClick: () => void }
 }) {
   return (
     <Message
@@ -19,9 +19,9 @@ export function MediaFailure({
       description={description}
       onRetry={onRetry}
       action={
-        onPlaySoundOnly && (
-          <Button variant="outline" size="sm" onClick={onPlaySoundOnly}>
-            Play sound only
+        action && (
+          <Button variant="outline" size="sm" onClick={action.onClick}>
+            {action.label}
           </Button>
         )
       }

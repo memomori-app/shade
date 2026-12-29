@@ -6,7 +6,6 @@ import {
   insertBlock,
   insertInline,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
-
 import type { PickerTool } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 export type OpenPicker = { kind: PickerTool['picker']; x: number; y: number }

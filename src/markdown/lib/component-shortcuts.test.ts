@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from 'vitest'
 import type { EditorView } from '@codemirror/view'
 import {
-  createShortcuts,
   provideShortcuts,
   setKeybindings,
 } from '@memomori-app/shade/core/lib/shortcuts'
@@ -12,7 +11,7 @@ import {
 
 afterEach(() => {
   setKeybindings({})
-  provideShortcuts(null)
+  provideShortcuts({})
 })
 
 test('the components follow a binding set by an app with a registry of its own', () => {
@@ -23,15 +22,8 @@ test('the components follow a binding set by an app with a registry of its own',
   expect(format.any?.({} as EditorView, chosen)).toBe(true)
 })
 
-test('the components take their default keys from the registry an app provides', () => {
-  provideShortcuts(
-    createShortcuts({
-      groups: ['Writing'],
-      shortcuts: {
-        format: { keys: ['Mod-g'], label: 'Tidy up', group: 'Writing' },
-      },
-    }),
-  )
+test('the components take their default keys from the shortcuts an app provides', () => {
+  provideShortcuts({ format: { keys: ['Mod-g'] } })
   const format = cmBinding('format', () => true)
   const press = (init: KeyboardEventInit) =>
     format.any?.({} as EditorView, new KeyboardEvent('keydown', init))

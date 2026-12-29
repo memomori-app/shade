@@ -36,9 +36,6 @@ export const fileShortcuts = {
   },
 } as const satisfies Record<string, Shortcut<'Files'>>
 
-export const { matchesShortcut } = createComponentShortcuts({
-  groups: ['Files'],
-  shortcuts: fileShortcuts,
-})
+export const { matchesShortcut } = createComponentShortcuts(fileShortcuts)
 
 export const usePageShortcut = createPageShortcut(matchesShortcut)

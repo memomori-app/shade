@@ -52,5 +52,11 @@ export function useResigningSource(
     setFailure(null)
   }
 
-  return { src, failure, loaded, failed, retry }
+  return {
+    src,
+    failure,
+    loaded,
+    failed,
+    retry: failure === 'unavailable' ? retry : undefined,
+  }
 }

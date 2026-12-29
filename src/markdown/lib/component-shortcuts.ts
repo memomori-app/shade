@@ -94,10 +94,7 @@ export const componentShortcuts = {
 
 export type ComponentShortcutId = keyof typeof componentShortcuts
 
-const registry = createComponentShortcuts({
-  groups: ['Editor'],
-  shortcuts: componentShortcuts,
-})
+const registry = createComponentShortcuts(componentShortcuts)
 
 export const { shortcutBinding } = registry
 

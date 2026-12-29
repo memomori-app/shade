@@ -13,8 +13,11 @@ const meta = {
   args: {
     labels: {
       loading: 'Loading directory',
-      error: 'Couldn’t load this directory.',
-      errorHint: 'Check your connection and try again.',
+      error: {
+        title: 'Couldn’t load this directory.',
+        description: 'Check your connection and try again.',
+      },
+      count: (count: number) => (count === 1 ? '1 item' : `${count} items`),
     },
     listing: 'photos',
     ready: true,

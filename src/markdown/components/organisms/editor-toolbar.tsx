@@ -3,7 +3,6 @@ import type { EditorView } from '@codemirror/view'
 import { Menu } from '@base-ui/react/menu'
 import { Toolbar } from '@base-ui/react/toolbar'
 import { clsx } from 'clsx'
-import type { LucideIcon } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import {
   MenuItem,
@@ -102,12 +101,7 @@ function ToolMenuButton({
   Icon,
   items,
   viewRef,
-}: {
-  label: string
-  Icon: LucideIcon
-  items: readonly Tool[]
-  viewRef: RefObject<EditorView | null>
-}) {
+}: ToolMenu & { viewRef: RefObject<EditorView | null> }) {
   return (
     <Menu.Root modal={false}>
       <ToolButton label={label} Icon={Icon} opensMenu />
@@ -141,10 +135,12 @@ function Separator() {
 
 export function EditorToolbar({
   viewRef,
+  label,
   groups,
   besideButton = false,
 }: {
   viewRef: RefObject<EditorView | null>
+  label: string
   groups: readonly (readonly (Tool | PickerTool | ToolMenu)[])[]
   besideButton?: boolean
 }) {
@@ -164,17 +160,16 @@ export function EditorToolbar({
   function button(tool: Tool | PickerTool | ToolMenu) {
     if ('items' in tool)
       return <ToolMenuButton key={tool.label} {...tool} viewRef={viewRef} />
-    if ('picker' in tool) {
-      const { picker, ...props } = tool
-      return <ToolButton key={tool.label} {...props} onClick={open(picker)} />
-    }
-    const { run, ...props } = tool
+    if ('picker' in tool)
+      return (
+        <ToolButton key={tool.label} {...tool} onClick={open(tool.picker)} />
+      )
     return (
       <ToolButton
         key={tool.label}
-        {...props}
+        {...tool}
         onClick={() => {
-          if (viewRef.current) run(viewRef.current)
+          if (viewRef.current) tool.run(viewRef.current)
         }}
       />
     )
@@ -193,7 +188,7 @@ export function EditorToolbar({
           )}
         >
           <Toolbar.Root
-            aria-label="Formatting"
+            aria-label={label}
             onMouseDown={(event) => event.preventDefault()}
             className={clsx(
               surfaceClass(),

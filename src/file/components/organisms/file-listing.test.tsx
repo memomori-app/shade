@@ -26,7 +26,8 @@ function renderListing({
     <FileListing
       labels={{
         loading: 'Loading directory',
-        error: 'Couldn’t load this directory.',
+        error: { title: 'Couldn’t load this directory.' },
+        count: (count: number) => (count === 1 ? '1 item' : `${count} items`),
       }}
       listing="photos"
       ready

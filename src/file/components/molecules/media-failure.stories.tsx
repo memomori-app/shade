@@ -15,7 +15,11 @@ type Story = StoryObj<typeof meta>
 export const Unplayable: Story = {}
 
 export const NoPicture: Story = {
-  args: { ...mediaFailures['no-picture'], onPlaySoundOnly: fn() },
+  args: {
+    title: mediaFailures['no-picture'].title,
+    description: mediaFailures['no-picture'].description,
+    action: { label: 'Play sound only', onClick: fn() },
+  },
 }
 
 export const Unavailable: Story = {

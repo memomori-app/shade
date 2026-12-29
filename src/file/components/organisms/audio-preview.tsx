@@ -25,12 +25,7 @@ export default function AudioPreview({
   const source = useResigningSource(url, refreshUrl)
 
   if (source.failure) {
-    return (
-      <MediaFailure
-        {...failures[source.failure]}
-        onRetry={source.failure === 'unavailable' ? source.retry : undefined}
-      />
-    )
+    return <MediaFailure {...failures[source.failure]} onRetry={source.retry} />
   }
 
   return (

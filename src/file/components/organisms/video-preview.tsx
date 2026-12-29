@@ -12,7 +12,9 @@ import {
 
 export type VideoPreviewProps = {
   url: string
-  failures: Record<SourceFailure | 'no-picture', MediaFailureText>
+  failures: Record<SourceFailure, MediaFailureText> & {
+    'no-picture': MediaFailureText & { playSoundOnly: string }
+  }
   refreshUrl?: () => Promise<string | undefined>
 }
 
@@ -27,23 +29,22 @@ export default function VideoPreview({
   const [ratio, setRatio] = useState(16 / 9)
 
   if (noPicture) {
+    const { playSoundOnly, ...text } = failures['no-picture']
     return (
       <MediaFailure
-        {...failures['no-picture']}
-        onPlaySoundOnly={() => {
-          setSoundOnly(true)
-          setNoPicture(false)
+        {...text}
+        action={{
+          label: playSoundOnly,
+          onClick: () => {
+            setSoundOnly(true)
+            setNoPicture(false)
+          },
         }}
       />
     )
   }
   if (source.failure) {
-    return (
-      <MediaFailure
-        {...failures[source.failure]}
-        onRetry={source.failure === 'unavailable' ? source.retry : undefined}
-      />
-    )
+    return <MediaFailure {...failures[source.failure]} onRetry={source.retry} />
   }
 
   return (

@@ -52,6 +52,7 @@ function EditorWithToolbar({
         className="pt-4"
       />
       <EditorToolbar
+        label="Formatting"
         viewRef={view}
         groups={
           onFormat ? [...toolbarGroups, [formatTool(onFormat)]] : toolbarGroups

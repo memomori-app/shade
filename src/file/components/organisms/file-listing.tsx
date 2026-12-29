@@ -26,10 +26,10 @@ import type {
   ListingSelection,
 } from '@memomori-app/shade/file/state/domain/listing'
 
-export type ListingLabels = {
+type ListingLabels = {
   loading: string
-  error: string
-  errorHint?: string
+  error: { title: string; description?: string }
+  count: (count: number) => string
 }
 
 function listingStatus({
@@ -43,9 +43,9 @@ function listingStatus({
   isError: boolean
   count: number
 }): string {
-  if (isError) return labels.error
+  if (isError) return labels.error.title
   if (pending && count === 0) return labels.loading
-  return count === 1 ? '1 item' : `${count} items`
+  return labels.count(count)
 }
 
 function swallow(e: React.SyntheticEvent) {
@@ -136,8 +136,8 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
           <Message
             role="alert"
             icon={<TriangleAlert size={48} />}
-            title={labels.error}
-            description={labels.errorHint}
+            title={labels.error.title}
+            description={labels.error.description}
             onRetry={onRetry}
           />
         ) : (

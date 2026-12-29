@@ -105,7 +105,7 @@ const groups = [
 ]
 
 <CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />
-<EditorToolbar viewRef={viewRef} groups={groups} />
+<EditorToolbar viewRef={viewRef} label="Formatting" groups={groups} />
 ```
 
 A tool is a `label`, an `Icon` and a `run` that receives the editor. Spread one of
@@ -143,7 +143,11 @@ const { ready, selection } = useLiveSelection(selected, { pending, listing })
 
 <FileListing
   listing={listing}
-  labels={{ loading: 'Loading plants', error: 'Couldn’t load the plants.' }}
+  labels={{
+    loading: 'Loading plants',
+    error: { title: 'Couldn’t load the plants.' },
+    count: (count) => `${count} plants`,
+  }}
   ready={ready}
   list={{ selected: keys, selecting, onOpen, getActions, renderThumbnail }}
   entries={entries}
@@ -216,12 +220,12 @@ messages with `notifyToast`. F6 moves the focus into them.
 returns a registry that `ShortcutsDialog` and `ShortcutsPreferencesPanel` read.
 `createPageShortcut` from `core/hooks/use-page-shortcut` makes a hook from it.
 
-The editor and the file listing have keys of their own. Hand them your registry
+The editor and the file listing have keys of their own. Hand them your shortcuts
 before the first render, and they use your keys for every action you define under
 the same id, such as `bold` or `format`:
 
 ```ts
-provideShortcuts(registry)
+provideShortcuts(registry.shortcuts)
 ```
 
 `componentShortcuts` and `fileShortcuts` list those ids with the keys Shade uses
