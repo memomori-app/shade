@@ -38,6 +38,7 @@ type ToastListProps = {
   toasts: readonly {
     id: number
     message: string
+    description?: string
     duration?: number
     action?: ToastAction
   }[]
@@ -70,25 +71,37 @@ export function ToastList({
           onExpire={() => onDismiss(t.id)}
           className={card}
         >
-          <span className="min-w-0">{t.message}</span>
-          {t.action && (
-            <button
-              type="button"
-              onClick={t.action.onClick}
-              aria-disabled={t.action.pending}
-              aria-busy={t.action.pending}
-              className="shrink-0 -my-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-sm font-medium hover:bg-primary-hover cursor-pointer aria-disabled:cursor-default"
-            >
-              {t.action.pending && <Spinner size={14} />}
-              {t.action.label}
-            </button>
-          )}
-          {t.action && (
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="min-w-0 max-w-full grow text-pretty">
+              <p className={clsx('m-0', t.description && 'font-medium')}>
+                {t.message}
+              </p>
+              {t.description && (
+                <p className="m-0 mt-0.5 text-on-primary/75">{t.description}</p>
+              )}
+            </div>
+            {t.action && (
+              <button
+                type="button"
+                onClick={t.action.onClick}
+                aria-disabled={t.action.pending}
+                aria-busy={t.action.pending}
+                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-on-primary/25 font-medium hover:bg-primary-hover cursor-pointer aria-disabled:cursor-default"
+              >
+                {t.action.pending && <Spinner size={14} />}
+                {t.action.label}
+              </button>
+            )}
+          </div>
+          {(t.action || t.description) && (
             <button
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="Dismiss"
-              className="shrink-0 -my-1 -mr-2 p-1.5 rounded text-on-primary/60 hover:bg-primary-hover hover:text-on-primary cursor-pointer"
+              className={clsx(
+                'shrink-0 -mr-2 p-1.5 rounded text-on-primary/60 hover:bg-primary-hover hover:text-on-primary cursor-pointer',
+                t.description && '-mt-0.5',
+              )}
             >
               <X size={14} />
             </button>
@@ -146,7 +159,7 @@ function ToastCard({
       }}
       onBlur={() => setFocused(false)}
       className={clsx(
-        'flex items-center gap-3 max-w-full px-4 py-2.5 break-words rounded-lg border border-primary-hover bg-primary text-on-primary text-base shadow-sm pointer-events-auto',
+        'flex items-start gap-2 max-w-full px-4 py-3 wrap-anywhere rounded-lg border border-primary-hover bg-primary text-on-primary text-sm shadow-lg pointer-events-auto',
         className,
       )}
     >

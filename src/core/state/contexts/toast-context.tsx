@@ -12,18 +12,30 @@ import {
   type ToastAction,
 } from '@memomori-app/shade/core/components/molecules/toast-list'
 
+export type ToastMessage = string | { message: string; description?: string }
+
 type Toast = {
   id: number
   message: string
+  description?: string
   duration: number
   action?: ToastAction
 }
 
-const DEFAULT_TOAST_DURATION = 3000
+const MIN_TOAST_DURATION = 3000
+const MAX_TOAST_DURATION = 10_000
+const READING_MS_PER_CHARACTER = 70
+
+function readingTime(text: string) {
+  return Math.min(
+    MAX_TOAST_DURATION,
+    Math.max(MIN_TOAST_DURATION, text.length * READING_MS_PER_CHARACTER),
+  )
+}
 
 export type ToastContextValue = {
   toast: (
-    message: string,
+    content: ToastMessage,
     duration?: number,
     action?: ToastAction,
     onClose?: () => void,
@@ -42,12 +54,12 @@ export function useToast(): ToastContextValue {
 let currentToaster: ToastContextValue['toast'] | null = null
 
 export function notifyToast(
-  message: string,
+  content: ToastMessage,
   duration?: number,
   action?: ToastAction,
   onClose?: () => void,
 ) {
-  currentToaster?.(message, duration, action, onClose)
+  currentToaster?.(content, duration, action, onClose)
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -64,11 +76,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const toast = useCallback(
     (
-      message: string,
-      duration = DEFAULT_TOAST_DURATION,
+      content: ToastMessage,
+      duration?: number,
       action?: ToastAction,
       onClose?: () => void,
     ) => {
+      const { message, description } =
+        typeof content === 'string'
+          ? { message: content, description: undefined }
+          : content
       const id = nextIdRef.current++
       if (onClose) closersRef.current.set(id, onClose)
       const dismissingAction = action && {
@@ -80,9 +96,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       }
       setToasts((prev) => [
         ...prev.filter(
-          (shown) => action || shown.action || shown.message !== message,
+          (shown) =>
+            action ||
+            shown.action ||
+            shown.message !== message ||
+            shown.description !== description,
         ),
-        { id, message, duration, action: dismissingAction },
+        {
+          id,
+          message,
+          description,
+          duration: duration ?? readingTime(message + (description ?? '')),
+          action: dismissingAction,
+        },
       ])
       return id
     },

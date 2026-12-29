@@ -148,6 +148,35 @@ describe('ToastProvider', () => {
     expect(screen.getAllByText('Link copied')).toHaveLength(1)
   })
 
+  test('a long message stays long enough to read', () => {
+    vi.useFakeTimers()
+    const show = setup()
+    const long = 'Check your connection and try again. '.repeat(3).trim()
+    show(long)
+
+    act(() => void vi.advanceTimersByTime(7000))
+    expect(screen.queryByText(long)).not.toBeNull()
+    act(() => void vi.advanceTimersByTime(3000))
+    expect(screen.queryByText(long)).toBeNull()
+  })
+
+  test('a message with a description shows both and can be dismissed', () => {
+    const show = setup()
+    show({ message: 'Couldn’t move notes.md', description: 'You’re offline.' })
+    expect(screen.getByText('You’re offline.')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByText('Couldn’t move notes.md')).toBeNull()
+  })
+
+  test('the same message for a different reason is a new toast', () => {
+    const show = setup()
+    show({ message: 'Couldn’t move notes.md', description: 'You’re offline.' })
+    show({ message: 'Couldn’t move notes.md', description: 'It was deleted.' })
+
+    expect(screen.getAllByText('Couldn’t move notes.md')).toHaveLength(2)
+  })
+
   test('only the newest five toasts show', () => {
     const show = setup()
     for (let i = 1; i <= 6; i++) show(`Toast ${i}`)
