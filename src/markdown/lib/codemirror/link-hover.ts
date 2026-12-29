@@ -1,6 +1,7 @@
 import { syntaxTree } from '@codemirror/language'
 import type { Line } from '@codemirror/state'
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view'
+import { isInsideNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 
 export const LINK_HOVER_EVENTS = {
   enter: 'shade-link-hover-enter',
@@ -55,14 +56,6 @@ function charUnder(
   return null
 }
 
-function insideCode(view: EditorView, at: number): boolean {
-  const inner = syntaxTree(view.state).resolveInner(at, 1)
-  for (let node: typeof inner | null = inner; node; node = node.parent) {
-    if (CODE_NODES.has(node.name)) return true
-  }
-  return false
-}
-
 function linkAnchor(
   view: EditorView,
   from: number,
@@ -100,7 +93,8 @@ export function linkHover<Target extends object>(
     if (pos === null) return null
     const line = view.state.doc.lineAt(pos)
     const at = charUnder(view, line, pos, event.clientX, event.clientY)
-    if (at === null || insideCode(view, at)) return null
+    if (at === null || isInsideNodes(syntaxTree(view.state), at, CODE_NODES))
+      return null
     const hit = linkAt(line.text, at - line.from)
     if (!hit) return null
     const from = line.from + hit.from

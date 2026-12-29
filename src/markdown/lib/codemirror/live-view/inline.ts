@@ -11,6 +11,7 @@ import {
 import { isEscaped } from '@memomori-app/charon/source-scan'
 import { EMBED_INLINE_RE, WIKILINK_RE } from '@memomori-app/charon/syntax'
 import { refLabel } from '@memomori-app/charon/wiki-target'
+import { isInsideNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 import type {
   Block,
   BlockField,
@@ -58,8 +59,6 @@ const STYLED_NODES: Record<string, string> = {
 }
 
 const hidden = Decoration.replace({})
-
-const lineClass = (name: string) => Decoration.line({ class: name })
 
 class TextWidget extends WidgetType {
   constructor(
@@ -128,9 +127,7 @@ const counter = Decoration.mark({ class: 'cm-live-counter' })
 const rule = Decoration.replace({ widget: new TextWidget('', 'cm-live-rule') })
 
 export function isOpaque(tree: Tree, pos: number): boolean {
-  let node: SyntaxNode | null = tree.resolveInner(pos, 1)
-  for (; node; node = node.parent) if (OPAQUE_NODES.has(node.name)) return true
-  return false
+  return isInsideNodes(tree, pos, OPAQUE_NODES)
 }
 
 function linkMark(source: string | null, className = LINK_CLASS) {
@@ -166,12 +163,14 @@ function decorate(
   const mark = (decoration: Decoration, from: number, to: number) => {
     if (from < to) found.push(decoration.range(from, to))
   }
+  const replace = (widget: WidgetType, from: number, to: number) => {
+    found.push(Decoration.replace({ widget }).range(from, to))
+  }
   const round = state.field(drawingRound)
   const classOf = state.facet(wikilinkClass)
   const draw = (from: number, to: number) => {
     const source = state.sliceDoc(from, to)
-    const widget = new DrawnWidget(source, 'inline', round, drawSource)
-    found.push(Decoration.replace({ widget }).range(from, to))
+    replace(new DrawnWidget(source, 'inline', round, drawSource), from, to)
   }
   const linesOf = function* ({ from, to }: Span) {
     const last = Math.min(to, viewport.to)
@@ -180,6 +179,10 @@ function decorate(
       yield line
       pos = line.to + 1
     }
+  }
+  const styleLines = (span: Span, className: string) => {
+    const decoration = Decoration.line({ class: className })
+    for (const line of linesOf(span)) found.push(decoration.range(line.from))
   }
   const pastSpace = (pos: number) =>
     /[ \t]/.test(doc.sliceString(pos, pos + 1)) ? pos + 1 : pos
@@ -200,15 +203,19 @@ function decorate(
       if (token.kind === 'math') {
         draw(from, to)
       } else {
-        const widget = new TextWidget(token.text, 'cm-live-emoji')
-        found.push(Decoration.replace({ widget }).range(from, to))
+        replace(new TextWidget(token.text, 'cm-live-emoji'), from, to)
       }
     }
 
-    for (const match of line.text.matchAll(MARKED_RE)) {
-      const from = line.from + match.index
-      const to = from + match[0].length
-      if (inMath(from) || inCode(match.index)) continue
+    const matchesOf = function* (pattern: RegExp) {
+      for (const match of line.text.matchAll(pattern)) {
+        const from = line.from + match.index
+        const to = from + match[0].length
+        if (!inMath(from) && !inCode(match.index)) yield { match, from, to }
+      }
+    }
+
+    for (const { match, from, to } of matchesOf(MARKED_RE)) {
       const className = match[1] === '==' ? 'cm-live-mark' : 'cm-live-ins'
       mark(Decoration.mark({ class: className }), from, to)
       if (isRevealed(state, from, to)) continue
@@ -216,27 +223,12 @@ function decorate(
       hide(to - 2, to)
     }
 
-    for (const match of line.text.matchAll(EMBED_INLINE_RE)) {
-      const from = line.from + match.index
-      const to = from + match[0].length
-      if (
-        !isEscaped(line.text, match.index) &&
-        !inMath(from) &&
-        !isOpaque(tree, from) &&
-        !isRevealed(state, from, to)
-      )
+    for (const { match, from, to } of matchesOf(EMBED_INLINE_RE))
+      if (!isEscaped(line.text, match.index) && !isRevealed(state, from, to))
         draw(from, to)
-    }
 
-    for (const match of line.text.matchAll(WIKILINK_RE)) {
-      const from = line.from + match.index
-      const to = from + match[0].length
-      if (
-        isEscaped(line.text, match.index) ||
-        inMath(from) ||
-        isOpaque(tree, from)
-      )
-        continue
+    for (const { match, from, to } of matchesOf(WIKILINK_RE)) {
+      if (isEscaped(line.text, match.index)) continue
       const label = refLabel(match[1]!)
       const extra = classOf(match[1]!)
       const className = extra ? `${LINK_CLASS} ${extra}` : LINK_CLASS
@@ -248,16 +240,13 @@ function decorate(
         mark(linkMark(match[0], className), start, to - 2)
         hide(to - 2, to)
       } else {
-        const widget = new TextWidget(label, className, match[0])
-        found.push(Decoration.replace({ widget }).range(from, to))
+        replace(new TextWidget(label, className, match[0]), from, to)
       }
     }
   }
 
   function heading(node: SyntaxNode, level: string) {
-    const name = `cm-live-heading cm-live-h${level}`
-    for (const line of linesOf(node))
-      found.push(lineClass(name).range(line.from))
+    styleLines(node, `cm-live-heading cm-live-h${level}`)
     const last = doc.lineAt(node.to)
     if (isRevealed(state, doc.lineAt(node.from).from, last.to)) return
     for (const { from, to } of node.getChildren('HeaderMark')) {
@@ -303,8 +292,7 @@ function decorate(
       if (isRevealed(state, node.from, task.to)) return
       hide(node.from, task.from)
       const checked = /x/i.test(state.sliceDoc(task.from, task.to))
-      const widget = new CheckboxWidget(checked, state.readOnly)
-      found.push(Decoration.replace({ widget }).range(task.from, task.to))
+      replace(new CheckboxWidget(checked, state.readOnly), task.from, task.to)
       return
     }
     if (item?.parent?.name !== 'BulletList') {
@@ -351,8 +339,7 @@ function decorate(
           listMark(node)
           return false
         case 'Blockquote':
-          for (const line of linesOf(node))
-            found.push(lineClass('cm-live-quote').range(line.from))
+          styleLines(node, 'cm-live-quote')
           return true
         case 'QuoteMark': {
           const line = doc.lineAt(node.from)
@@ -361,8 +348,7 @@ function decorate(
           return false
         }
         case 'FencedCode':
-          for (const line of linesOf(node))
-            found.push(lineClass('cm-live-code').range(line.from))
+          styleLines(node, 'cm-live-code')
           if (!isRevealed(state, node.from, node.to))
             for (const { from, to } of node.getChildren('CodeMark'))
               hide(from, to)
@@ -370,10 +356,6 @@ function decorate(
         case 'HorizontalRule':
           if (!isRevealed(state, node.from, node.to))
             found.push(rule.range(node.from, node.to))
-          return false
-        case 'Table':
-          for (const line of linesOf(node))
-            found.push(lineClass('cm-live-source').range(line.from))
           return false
         case 'Image':
           if (
@@ -385,9 +367,9 @@ function decorate(
             draw(node.from, node.to)
           return false
         case 'Frontmatter':
-          for (const line of linesOf(node))
-            found.push(lineClass('cm-live-frontmatter').range(line.from))
+          styleLines(node, 'cm-live-frontmatter')
           return false
+        case 'Table':
         case 'HTMLBlock':
           return false
         default:

@@ -1,3 +1,4 @@
+import type { EditorView } from '@codemirror/view'
 import {
   ExternalLink,
   Image,
@@ -5,22 +6,20 @@ import {
   Link,
   type LucideIcon,
 } from 'lucide-react'
+import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 
-type Insertion = {
+export type Tool = {
   label: string
   Icon: LucideIcon
-  before: string
-  after: string
+  run: (view: EditorView) => void
 }
 
+const around = (before: string, after: string) => (view: EditorView) =>
+  insertInline(view, before, after)
+
 export const insertions = {
-  link: { label: 'Link', Icon: ExternalLink, before: '[', after: '](url)' },
-  image: {
-    label: 'Image / Video',
-    Icon: Image,
-    before: '![',
-    after: '](url)',
-  },
-  wikilink: { label: 'Wikilink', Icon: Link, before: '[[', after: ']]' },
-  embed: { label: 'Embed', Icon: Layers2, before: '![[', after: ']]' },
-} satisfies Record<string, Insertion>
+  link: { label: 'Link', Icon: ExternalLink, run: around('[', '](url)') },
+  image: { label: 'Image / Video', Icon: Image, run: around('![', '](url)') },
+  wikilink: { label: 'Wikilink', Icon: Link, run: around('[[', ']]') },
+  embed: { label: 'Embed', Icon: Layers2, run: around('![[', ']]') },
+} satisfies Record<string, Tool>

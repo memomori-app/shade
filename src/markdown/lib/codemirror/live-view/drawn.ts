@@ -1,11 +1,14 @@
 import { CONTENT_CLASS } from '@memomori-app/charon/syntax'
 import { StateEffect, StateField } from '@codemirror/state'
 import { WidgetType, type EditorView } from '@codemirror/view'
+import { boundedCache } from '@memomori-app/shade/core/utils/bounded-cache'
 
 export const BLOCK_CLASS = 'cm-live-block'
 
 const INTERACTIVE =
   'a, button, input, select, textarea, summary, video, audio, iframe, canvas, [role="button"], [role="slider"], .media-skin, [data-embedded-reader]'
+
+const MAX_DRAWN = 500
 
 export type DrawnKind =
   | 'inline'
@@ -33,7 +36,7 @@ export const drawingRound = StateField.define<number>({
 export function drawHtml(
   render: (source: string) => Promise<string>,
 ): DrawSource {
-  const drawn = new Map<string, string>()
+  const drawn = boundedCache<string>(MAX_DRAWN)
 
   function show(el: HTMLElement, html: string, kind: DrawnKind) {
     const template = document.createElement('template')

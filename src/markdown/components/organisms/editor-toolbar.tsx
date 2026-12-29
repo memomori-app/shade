@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useState, type MouseEvent, type RefObject } from 'react'
 import { redo, undo } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
 import { Toolbar } from '@base-ui/react/toolbar'
@@ -49,15 +43,13 @@ import {
   toggleBlock,
   toggleInline,
   toggleQuote,
+  type BlockStyle,
+  type InlineStyle,
 } from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
-import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
-import { insertions } from '@memomori-app/shade/markdown/lib/insertions'
-
-type Tool = {
-  label: string
-  Icon: LucideIcon
-  run: (view: EditorView) => void
-}
+import {
+  insertions,
+  type Tool,
+} from '@memomori-app/shade/markdown/lib/insertions'
 
 function runAndFocus(command: (view: EditorView) => boolean) {
   return (view: EditorView) => {
@@ -73,53 +65,33 @@ const HISTORY: Tool[] = [
   { label: 'Redo', Icon: Redo2, run: runAndFocus(redo) },
 ]
 
+const inline = (label: string, Icon: LucideIcon, style: InlineStyle): Tool => ({
+  label,
+  Icon,
+  run: (view) => toggleInline(view, style),
+})
+
+const block = (label: string, Icon: LucideIcon, style: BlockStyle): Tool => ({
+  label,
+  Icon,
+  run: (view) => toggleBlock(view, style),
+})
+
 const INLINE: Tool[] = [
-  { label: 'Bold', Icon: Bold, run: (v) => toggleInline(v, 'bold') },
-  { label: 'Italic', Icon: Italic, run: (v) => toggleInline(v, 'italic') },
-  {
-    label: 'Strikethrough',
-    Icon: Strikethrough,
-    run: (v) => toggleInline(v, 'strikethrough'),
-  },
-  {
-    label: 'Highlight',
-    Icon: Highlighter,
-    run: (v) => toggleInline(v, 'highlight'),
-  },
-  { label: 'Inline code', Icon: Code, run: (v) => toggleInline(v, 'code') },
+  inline('Bold', Bold, 'bold'),
+  inline('Italic', Italic, 'italic'),
+  inline('Strikethrough', Strikethrough, 'strikethrough'),
+  inline('Highlight', Highlighter, 'highlight'),
+  inline('Inline code', Code, 'code'),
 ]
 
 const BLOCKS: Tool[] = [
-  {
-    label: 'Heading 1',
-    Icon: Heading1,
-    run: (v) => toggleBlock(v, 'heading1'),
-  },
-  {
-    label: 'Heading 2',
-    Icon: Heading2,
-    run: (v) => toggleBlock(v, 'heading2'),
-  },
-  {
-    label: 'Heading 3',
-    Icon: Heading3,
-    run: (v) => toggleBlock(v, 'heading3'),
-  },
-  {
-    label: 'Bullet list',
-    Icon: List,
-    run: (v) => toggleBlock(v, 'bulletList'),
-  },
-  {
-    label: 'Numbered list',
-    Icon: ListOrdered,
-    run: (v) => toggleBlock(v, 'numberedList'),
-  },
-  {
-    label: 'Task list',
-    Icon: ListTodo,
-    run: (v) => toggleBlock(v, 'taskList'),
-  },
+  block('Heading 1', Heading1, 'heading1'),
+  block('Heading 2', Heading2, 'heading2'),
+  block('Heading 3', Heading3, 'heading3'),
+  block('Bullet list', List, 'bulletList'),
+  block('Numbered list', ListOrdered, 'numberedList'),
+  block('Task list', ListTodo, 'taskList'),
   { label: 'Quote', Icon: TextQuote, run: toggleQuote },
   { label: 'Code block', Icon: SquareCode, run: insertCodeBlock },
   { label: 'Divider', Icon: Minus, run: insertDivider },
@@ -168,28 +140,23 @@ export function EditorToolbar({
   besideButton?: boolean
 }) {
   const [picker, setPicker] = useState<OpenPicker | null>(null)
-  const closePicker = useCallback(() => setPicker(null), [])
   const visible = useScrollDirectionVisibility(picker !== null)
 
-  const tools = (items: Tool[]): ReactNode =>
-    items.map(({ label, Icon, run }) => (
+  function tool({ label, Icon, run }: Tool, onPress?: () => void) {
+    const runOnView = () => {
+      if (viewRef.current) run(viewRef.current)
+    }
+    return (
       <ToolButton
         key={label}
         label={label}
         Icon={Icon}
-        onClick={() => {
-          if (viewRef.current) run(viewRef.current)
-        }}
+        onClick={onPress ?? runOnView}
       />
-    ))
-
-  function insertion(kind: keyof typeof insertions, onInsert?: () => void) {
-    const { label, Icon, before, after } = insertions[kind]
-    const insert = () => {
-      if (viewRef.current) insertInline(viewRef.current, before, after)
-    }
-    return <ToolButton label={label} Icon={Icon} onClick={onInsert ?? insert} />
+    )
   }
+
+  const tools = (items: Tool[]) => items.map((item) => tool(item))
 
   const open =
     (kind: OpenPicker['kind']) => (event: MouseEvent<HTMLElement>) => {
@@ -226,12 +193,12 @@ export function EditorToolbar({
             <Separator />
             {tools(BLOCKS)}
             <Separator />
-            {insertion('link')}
-            {insertion('image')}
+            {tool(insertions.link)}
+            {tool(insertions.image)}
             <ToolButton label="Emoji" Icon={Smile} onClick={open('emoji')} />
             <ToolButton label="Table" Icon={Table} onClick={open('table')} />
-            {insertion('wikilink')}
-            {insertion('embed', onEmbed)}
+            {tool(insertions.wikilink)}
+            {tool(insertions.embed, onEmbed)}
             {onFormat && (
               <>
                 <Separator />
@@ -249,7 +216,7 @@ export function EditorToolbar({
         picker={picker}
         viewRef={viewRef}
         side="top"
-        onClose={closePicker}
+        onClose={() => setPicker(null)}
       />
     </>
   )

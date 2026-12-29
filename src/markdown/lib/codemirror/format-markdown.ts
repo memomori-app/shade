@@ -1,10 +1,5 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
-import {
-  EditorSelection,
-  type ChangeSpec,
-  type EditorState,
-  type Line,
-} from '@codemirror/state'
+import { type ChangeSpec, type EditorState, type Line } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 
 type Span = { from: number; to: number }
@@ -178,11 +173,7 @@ export function toggleInline(view: EditorView, style: InlineStyle) {
 function editLines(view: EditorView, changes: ChangeSpec) {
   const set = view.state.changes(changes)
   const { anchor, head } = view.state.selection.main
-  const { main } = EditorSelection.single(
-    set.mapPos(anchor, 1),
-    set.mapPos(head, 1),
-  )
-  edit(view, set, { anchor: main.anchor, head: main.head })
+  edit(view, set, { anchor: set.mapPos(anchor, 1), head: set.mapPos(head, 1) })
 }
 
 export function toggleBlock(view: EditorView, style: BlockStyle) {

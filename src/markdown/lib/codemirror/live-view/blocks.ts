@@ -1,4 +1,3 @@
-import { createSyntax } from '@memomori-app/charon/parser'
 import { stripFrontmatter } from '@memomori-app/charon/frontmatter'
 import {
   StateEffect,
@@ -27,11 +26,10 @@ import {
   revealChanged,
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import { sharedSyntax } from '@memomori-app/shade/markdown/lib/codemirror/live-view/syntax'
 
 type BlockKind = Exclude<DrawnKind, 'inline'>
 export type Block = Span & { kind: BlockKind }
-
-const syntax = createSyntax()
 
 const MAY_HOLD_BLOCK_RE =
   /\$\$|\\\[|```|~~~|!\[|\[!|\|\s*:?-|-:?\s*\||^ {0,3}<[a-z]/im
@@ -82,7 +80,7 @@ function blockKind(
 export function noteBlocks(doc: Text, fences: ReadonlySet<string>): Block[] {
   const text = doc.toString()
   if (!MAY_HOLD_BLOCK_RE.test(text)) return []
-  const tokens = syntax
+  const tokens = sharedSyntax()
     .parse(stripFrontmatter(text), { headingsOnly: true })
     .filter(({ level, map }) => level === 0 && map)
   const blocks: Block[] = []
@@ -189,12 +187,15 @@ export function drawnBlockField(
           moveBlocks(value.blocks, tr.changes, state.doc),
           true,
         )
-      if (
-        revealChanged(startState, state) ||
+      const redrawn =
         startState.field(drawingRound) !== state.field(drawingRound)
-      )
-        return show(state, value.blocks, value.stale)
-      return value
+      const toggled =
+        revealChanged(startState, state) &&
+        value.blocks.some(
+          ({ from, to }) =>
+            isRevealed(startState, from, to) !== isRevealed(state, from, to),
+        )
+      return redrawn || toggled ? show(state, value.blocks, value.stale) : value
     },
     provide: (field) =>
       EditorView.decorations.from(field, ({ decorations }) => decorations),

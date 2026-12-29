@@ -1,10 +1,4 @@
-import {
-  useRef,
-  useState,
-  useCallback,
-  type RefObject,
-  type ReactNode,
-} from 'react'
+import { useRef, useState, type RefObject, type ReactNode } from 'react'
 import { EditorView } from '@codemirror/view'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import {
@@ -24,8 +18,10 @@ import {
   InsertPicker,
   type OpenPicker,
 } from '@memomori-app/shade/markdown/components/molecules/insert-picker'
-import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
-import { insertions } from '@memomori-app/shade/markdown/lib/insertions'
+import {
+  insertions,
+  type Tool,
+} from '@memomori-app/shade/markdown/lib/insertions'
 
 export type ClipboardActions = {
   onCut: () => void
@@ -54,12 +50,10 @@ export function EditorContextMenu({
 }: EditorContextMenuProps) {
   const [overlay, setOverlay] = useState<OpenPicker | null>(null)
   const menuPopupRef = useRef<HTMLDivElement>(null)
-  const closeOverlay = useCallback(() => setOverlay(null), [])
 
-  function insertion(kind: keyof typeof insertions, onInsert?: () => void) {
-    const { label, Icon, before, after } = insertions[kind]
+  function insertion({ label, Icon, run }: Tool, onInsert?: () => void) {
     const insert = () => {
-      if (viewRef.current) insertInline(viewRef.current, before, after)
+      if (viewRef.current) run(viewRef.current)
     }
     return (
       <MenuItem onClick={onInsert ?? insert}>
@@ -99,8 +93,8 @@ export function EditorContextMenu({
                 <MenuSeparator />
               </>
             )}
-            {insertion('link')}
-            {insertion('image')}
+            {insertion(insertions.link)}
+            {insertion(insertions.image)}
             <MenuItem onClick={openOverlay('emoji')}>
               <Smile size={ICON_SIZE} />
               Emoji
@@ -109,8 +103,8 @@ export function EditorContextMenu({
               <Table size={ICON_SIZE} />
               Table
             </MenuItem>
-            {insertion('wikilink')}
-            {insertion('embed', onEmbed)}
+            {insertion(insertions.wikilink)}
+            {insertion(insertions.embed, onEmbed)}
             {onFormat && (
               <>
                 <MenuSeparator />
@@ -124,7 +118,11 @@ export function EditorContextMenu({
         )}
       </ContextMenu.Root>
 
-      <InsertPicker picker={overlay} viewRef={viewRef} onClose={closeOverlay} />
+      <InsertPicker
+        picker={overlay}
+        viewRef={viewRef}
+        onClose={() => setOverlay(null)}
+      />
     </>
   )
 }

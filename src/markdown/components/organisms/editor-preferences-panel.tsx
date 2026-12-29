@@ -19,6 +19,34 @@ type EditorPreferencesProps = {
   onSidePanelsChange: (sidePanels: SidePanels) => void
 }
 
+function SwitchRow({
+  label,
+  checked,
+  disabled = false,
+  indent = false,
+  onCheckedChange,
+}: {
+  label: string
+  checked: boolean
+  disabled?: boolean
+  indent?: boolean
+  onCheckedChange: (checked: boolean) => void
+}) {
+  return (
+    <SettingRow label={label} disabled={disabled} indent={indent}>
+      {({ id, labelId }) => (
+        <Switch
+          id={id}
+          aria-labelledby={labelId}
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={onCheckedChange}
+        />
+      )}
+    </SettingRow>
+  )
+}
+
 export function EditorPreferencesPanel({
   preferences,
   togglePreference,
@@ -27,23 +55,14 @@ export function EditorPreferencesPanel({
   const sidePanels = preferences.sidePanels
 
   function toggle(key: EditorToggle, label: string, parent?: EditorToggle) {
-    const disabled = parent !== undefined && !preferences[parent]
     return (
-      <SettingRow
+      <SwitchRow
         label={label}
-        disabled={disabled}
+        checked={preferences[key]}
+        disabled={parent !== undefined && !preferences[parent]}
         indent={parent !== undefined}
-      >
-        {({ id, labelId }) => (
-          <Switch
-            id={id}
-            aria-labelledby={labelId}
-            checked={preferences[key]}
-            disabled={disabled}
-            onCheckedChange={() => togglePreference(key)}
-          />
-        )}
-      </SettingRow>
+        onCheckedChange={() => togglePreference(key)}
+      />
     )
   }
 
@@ -71,18 +90,14 @@ export function EditorPreferencesPanel({
           Choose what shows beside a Markdown note on a wide screen.
         </Text>
         {sidePanelSections.map((id) => (
-          <SettingRow key={id} label={sidePanelSectionLabels[id]}>
-            {({ id: switchId, labelId }) => (
-              <Switch
-                id={switchId}
-                aria-labelledby={labelId}
-                checked={sidePanels[id]}
-                onCheckedChange={(shown) =>
-                  onSidePanelsChange({ ...sidePanels, [id]: shown })
-                }
-              />
-            )}
-          </SettingRow>
+          <SwitchRow
+            key={id}
+            label={sidePanelSectionLabels[id]}
+            checked={sidePanels[id]}
+            onCheckedChange={(shown) =>
+              onSidePanelsChange({ ...sidePanels, [id]: shown })
+            }
+          />
         ))}
       </SettingsGroup>
     </Stack>

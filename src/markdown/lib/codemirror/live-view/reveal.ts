@@ -25,7 +25,8 @@ const revealField = StateField.define<Reveal>({
       if (effect.is(setPressed)) pressed = effect.value
     }
     const changed = focused !== value.focused || pressed !== value.pressed
-    if (!changed && !tr.docChanged && !tr.selection) return value
+    const moved = tr.selection && focused && !pressed
+    if (!changed && !tr.docChanged && !moved) return value
     if (pressed)
       return {
         focused,
