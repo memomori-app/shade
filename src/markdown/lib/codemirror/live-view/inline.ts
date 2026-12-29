@@ -21,7 +21,9 @@ import {
   DrawnWidget,
   type DrawSource,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import type { MetadataValue } from '@memomori-app/shade/markdown/lib/metadata'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
+import { propertyParts } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
 import {
   definitionOf,
@@ -31,12 +33,17 @@ import {
 import {
   isRevealed,
   revealChanged,
+  revealedSpans,
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
 export const LINK_CLASS = 'cm-live-link'
 export const LINK_ATTR = 'data-live-link'
+export const PROPERTY_ATTR = 'data-live-property'
+export const PROPERTY_VALUE_ATTR = 'data-live-value'
 const TAG_CLASS = `${LINK_CLASS} cm-live-tag`
+
+export type FormatDate = (written: string) => string
 
 type Tree = ReturnType<typeof syntaxTree>
 type SyntaxNode = ReturnType<Tree['resolveInner']>
@@ -97,16 +104,28 @@ class TextWidget extends WidgetType {
   }
 }
 
+type CheckboxStates = readonly [off: string, on: string]
+
+const TASK_STATES: CheckboxStates = ['[ ]', '[x]']
+const FLAG_STATES: CheckboxStates = ['false', 'true']
+
 class CheckboxWidget extends WidgetType {
   constructor(
     readonly checked: boolean,
     readonly disabled: boolean,
+    readonly label: string,
+    readonly states: CheckboxStates,
   ) {
     super()
   }
 
   eq(other: CheckboxWidget) {
-    return other.checked === this.checked && other.disabled === this.disabled
+    return (
+      other.checked === this.checked &&
+      other.disabled === this.disabled &&
+      other.label === this.label &&
+      other.states === this.states
+    )
   }
 
   toDOM(view: EditorView) {
@@ -115,16 +134,21 @@ class CheckboxWidget extends WidgetType {
     el.className = 'cm-live-checkbox'
     el.checked = this.checked
     el.disabled = this.disabled
-    el.setAttribute('aria-label', 'Done')
+    el.setAttribute('aria-label', this.label)
     let touched = false
     el.addEventListener('mousedown', (event) => event.preventDefault())
     el.addEventListener('pointerdown', ({ pointerType }) => {
       touched = pointerType === 'touch'
     })
     el.addEventListener('change', () => {
-      const from = view.posAtDOM(el) + 1
+      const from = view.posAtDOM(el)
+      const [off, on] = this.states
       view.dispatch({
-        changes: { from, to: from + 1, insert: el.checked ? 'x' : ' ' },
+        changes: {
+          from,
+          to: from + (this.checked ? on : off).length,
+          insert: el.checked ? on : off,
+        },
         userEvent: 'input',
       })
       if (!touched) view.focus()
@@ -150,6 +174,16 @@ function linkMark(source: string | null, className = LINK_CLASS) {
   })
 }
 
+function propertyMark(className: string, path: string, value?: string) {
+  return Decoration.mark({
+    class: className,
+    attributes: {
+      [PROPERTY_ATTR]: path,
+      ...(value !== undefined && { [PROPERTY_VALUE_ATTR]: value }),
+    },
+  })
+}
+
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
 
 function decorate(
@@ -160,6 +194,7 @@ function decorate(
     references,
   }: { blocks: readonly Block[]; references: References },
   drawSource: DrawSource,
+  formatDate: FormatDate | undefined,
 ): DecorationSet {
   const { state } = view
   const { doc } = state
@@ -355,7 +390,11 @@ function decorate(
       if (isRevealed(state, node.from, task.to)) return
       hide(node.from, task.from)
       const checked = /x/i.test(state.sliceDoc(task.from, task.to))
-      replace(new CheckboxWidget(checked, state.readOnly), task.from, task.to)
+      replace(
+        new CheckboxWidget(checked, state.readOnly, 'Done', TASK_STATES),
+        task.from,
+        task.to,
+      )
       return
     }
     if (item?.parent?.name !== 'BulletList') {
@@ -364,6 +403,81 @@ function decorate(
     }
     if (isRevealed(state, node.from, node.to)) return
     found.push(bullet.range(node.from, node.to))
+  }
+
+  function frontmatter(node: SyntaxNode) {
+    styleLines(
+      { from: node.from, to: doc.lineAt(node.to - 1).to },
+      'cm-live-frontmatter',
+    )
+    if (node.from !== 0) return
+    for (const part of propertyParts(
+      state.sliceDoc(node.from, node.to),
+      revealedSpans(state),
+    )) {
+      const { from, to } = part
+      if (to < viewport.from || from > viewport.to) continue
+      const line = doc.lineAt(from)
+      if (part.kind === 'key' || part.kind === 'dash')
+        found.push(
+          Decoration.line({
+            class: `cm-live-property-${part.kind}-line`,
+          }).range(line.from),
+        )
+      if (isRevealed(state, line.from, line.to)) continue
+      switch (part.kind) {
+        case 'fence':
+          found.push(rule.range(from, to))
+          break
+        case 'key':
+          mark(propertyMark('cm-live-property-key', part.path), from, to)
+          hide(to, part.end)
+          break
+        case 'dash':
+        case 'mark':
+          hide(from, to)
+          break
+        case 'item':
+          mark(
+            propertyMark('cm-live-property-item', part.path, part.text),
+            from,
+            to,
+          )
+          break
+        case 'value':
+          propertyValue(part.path, part.value, from, to)
+      }
+    }
+  }
+
+  function propertyValue(
+    path: string,
+    value: MetadataValue,
+    from: number,
+    to: number,
+  ) {
+    const className = 'cm-live-property-value'
+    switch (value.kind) {
+      case 'flag':
+        replace(
+          new CheckboxWidget(value.value, state.readOnly, path, FLAG_STATES),
+          from,
+          to,
+        )
+        break
+      case 'date':
+        replace(
+          new TextWidget(formatDate?.(value.source) ?? value.text, className),
+          from,
+          to,
+        )
+        break
+      case 'link':
+        replace(new TextWidget(value.label, LINK_CLASS, value.href), from, to)
+        break
+      default:
+        mark(Decoration.mark({ class: className }), from, to)
+    }
   }
 
   tree.iterate({
@@ -435,7 +549,7 @@ function decorate(
           return false
         }
         case 'Frontmatter':
-          styleLines(node, 'cm-live-frontmatter')
+          frontmatter(node)
           return false
         case 'Table':
         case 'HTMLBlock':
@@ -449,9 +563,13 @@ function decorate(
   return Decoration.set(found, true)
 }
 
-export function inlineDecorations(blocksField: BlockField, draw: DrawSource) {
+export function inlineDecorations(
+  blocksField: BlockField,
+  draw: DrawSource,
+  formatDate?: FormatDate,
+) {
   const build = (view: EditorView, tree: Tree) =>
-    decorate(view, tree, view.state.field(blocksField), draw)
+    decorate(view, tree, view.state.field(blocksField), draw, formatDate)
 
   return ViewPlugin.fromClass(
     class {

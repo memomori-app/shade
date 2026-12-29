@@ -44,6 +44,7 @@ export function due(plants: Plant[], day: number) {
 const live = liveView({
   draw: drawHtml(renderToHtml),
   openLink: (source) => console.info('Open', source),
+  openProperty: (path, value) => console.info('Open', path, value),
 })
 
 function Editor({

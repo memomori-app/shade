@@ -1,4 +1,4 @@
-import { isAlias, isMap, isSeq, parseDocument } from 'yaml'
+import { isAlias, isMap, isSeq, parseDocument, type YAMLMap } from 'yaml'
 import {
   classifyProperty,
   isEmptyNode,
@@ -18,7 +18,7 @@ export type MetadataValue =
 
 export type MetadataField = { key: string; value: MetadataValue }
 
-const MAX_DEPTH = 3
+export const MAX_DEPTH = 3
 
 const MAX_TAG_LENGTH = 32
 
@@ -59,7 +59,10 @@ function formatUrl(href: string): string | null {
   return `${url.host.replace(/^www\./, '')}${path}${url.search}`
 }
 
-function classifyScalar(written: string, quoted: boolean): MetadataValue {
+export function classifyScalar(
+  written: string,
+  quoted: boolean,
+): MetadataValue {
   const row = classifyProperty(written, quoted)
   switch (row.kind) {
     case 'bool':
@@ -126,8 +129,12 @@ function toFields(
   return fields
 }
 
-export function parseMetadata(raw: string): MetadataField[] | null {
+export function parseMapping(raw: string): YAMLMap | null {
   const doc = parseDocument(raw)
-  if (doc.errors.length > 0 || !isMap(doc.contents)) return null
-  return toFields(doc.contents.items, 0)
+  return doc.errors.length === 0 && isMap(doc.contents) ? doc.contents : null
+}
+
+export function parseMetadata(raw: string): MetadataField[] | null {
+  const mapping = parseMapping(raw)
+  return mapping && toFields(mapping.items, 0)
 }

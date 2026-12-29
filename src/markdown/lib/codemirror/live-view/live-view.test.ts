@@ -19,12 +19,21 @@ afterEach(() => {
 
 function setup(
   doc: string,
-  { readOnly = false, preferences = defaultEditorPreferences } = {},
+  {
+    readOnly = false,
+    preferences = defaultEditorPreferences,
+    formatDate,
+  }: {
+    readOnly?: boolean
+    preferences?: typeof defaultEditorPreferences
+    formatDate?: (written: string) => string
+  } = {},
 ) {
   const parent = document.createElement('div')
   parent.style.width = '600px'
   document.body.appendChild(parent)
   const openLink = vi.fn()
+  const openProperty = vi.fn()
   const render = vi.fn(async (source: string) => `<p>drawn ${source}</p>`)
   const view = new EditorView({
     parent,
@@ -32,12 +41,19 @@ function setup(
       doc,
       extensions: createExtensions(preferences, {
         readOnly,
-        extensions: [liveView({ draw: drawHtml(render), openLink })],
+        extensions: [
+          liveView({
+            draw: drawHtml(render),
+            openLink,
+            openProperty,
+            formatDate,
+          }),
+        ],
       }),
     }),
   })
   views.push(view)
-  return { view, render, openLink }
+  return { view, render, openLink, openProperty }
 }
 
 const shown = (view: EditorView) => view.contentDOM.innerText.trim()
@@ -491,3 +507,151 @@ test.each(['lineNumber', 'gutter'] as const)(
     expect(cursor.left - scroller.left).toBe(16)
   },
 )
+
+const SHEET = `---
+title: "Trip plan"
+date: 2026-11-26
+done: false
+source: https://www.example.com/a
+tags: [travel, food]
+people:
+  - Ann
+  - Bo
+place:
+  city: Kyoto
+---
+
+Body`
+
+const lineOf = (view: EditorView, text: string) => {
+  const at = view.state.doc.toString().indexOf(text)
+  const { node } = view.domAtPos(at)
+  const el = node instanceof Element ? node : node.parentElement!
+  return el.closest<HTMLElement>('.cm-line')!
+}
+
+const rowText = (view: EditorView, text: string) =>
+  lineOf(view, text).textContent
+
+test('frontmatter reads as a sheet of keys and values', () => {
+  const { view } = setup(SHEET)
+
+  expect(rowText(view, 'title')).toBe('titleTrip plan')
+  expect(rowText(view, 'date')).toBe('dateNov 26, 2026')
+  expect(rowText(view, 'source')).toBe('sourceexample.com/a')
+  expect(rowText(view, 'tags')).toBe('tagstravelfood')
+  expect(rowText(view, '  - Ann')).toBe('Ann')
+  expect(rowText(view, 'city')).toContain('cityKyoto')
+  expect(shown(view)).not.toContain('---')
+})
+
+test('only the frontmatter line with the caret shows its YAML, and nothing below moves', async () => {
+  const { view } = setup(SHEET)
+  const top = () => lineOf(view, 'Body').getBoundingClientRect().top
+  const before = top()
+
+  for (const [at, yaml] of [
+    ['---', '---'],
+    ['title', 'title: "Trip plan"'],
+    ['tags', 'tags: [travel, food]'],
+    ['  - Ann', '  - Ann'],
+    ['done', 'done: false'],
+  ] as const) {
+    putCaret(view, at)
+    await vi.waitFor(() => expect(rowText(view, at)).toBe(yaml), {
+      interval: 1,
+    })
+    expect(rowText(view, 'date')).toBe('dateNov 26, 2026')
+    expect(top()).toBe(before)
+  }
+})
+
+test('a drawn frontmatter row is as tall as its plain YAML', () => {
+  const { view } = setup(SHEET)
+  const { view: broken } = setup(SHEET.replace('done: false', 'done: ]alse'))
+  const height = (of: EditorView) =>
+    lineOf(of, 'Body').getBoundingClientRect().top -
+    of.contentDOM.getBoundingClientRect().top
+
+  expect(rowText(broken, 'title')).toBe('title: "Trip plan"')
+  const heights = (of: EditorView) =>
+    [...of.contentDOM.querySelectorAll('.cm-live-frontmatter')].map(
+      (row) => row.getBoundingClientRect().height,
+    )
+  expect(heights(view)).toEqual(heights(broken))
+  expect(height(view)).toBe(height(broken))
+})
+
+test('YAML broken on the line being typed leaves the other rows drawn', async () => {
+  const { view } = setup(SHEET)
+  putCaret(view, 'done')
+  view.dispatch({
+    changes: {
+      from: SHEET.indexOf('done: false'),
+      to: SHEET.indexOf('done: false') + 'done: false'.length,
+      insert: 'done [',
+    },
+  })
+
+  await vi.waitFor(() => expect(rowText(view, 'done')).toBe('done ['), {
+    interval: 1,
+  })
+  expect(rowText(view, 'title')).toBe('titleTrip plan')
+})
+
+test('ticking a frontmatter flag rewrites its value, and a read-only note refuses', () => {
+  const { view } = setup(SHEET)
+  const box = view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!
+  expect(box.getAttribute('aria-label')).toBe('done')
+
+  box.click()
+  expect(view.state.doc.toString()).toBe(
+    SHEET.replace('done: false', 'done: true'),
+  )
+
+  const { view: locked } = setup(SHEET, { readOnly: true })
+  expect(
+    locked.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!.disabled,
+  ).toBe(true)
+})
+
+test('a click on a key or list item reports the property, and a link opens', () => {
+  const { view, openLink, openProperty } = setup(SHEET)
+  const find = (text: string) =>
+    [...view.dom.querySelectorAll('.cm-live-frontmatter span')].findLast(
+      (el) => el.textContent === text,
+    )!
+
+  click(find('city'))
+  expect(openProperty).toHaveBeenLastCalledWith('place.city', undefined)
+  click(find('travel'))
+  expect(openProperty).toHaveBeenLastCalledWith('tags', 'travel')
+  click(find('Ann'))
+  expect(openProperty).toHaveBeenLastCalledWith('people', 'Ann')
+  click(find('example.com/a'))
+  expect(openLink.mock.calls[0]![0]).toBe('https://www.example.com/a')
+})
+
+test('the app can word a frontmatter date', () => {
+  const { view } = setup(SHEET, { formatDate: (written) => `on ${written}` })
+
+  expect(rowText(view, 'date')).toBe('dateon 2026-11-26')
+})
+
+test('comments, block text and values over several lines stay as written', () => {
+  const { view } = setup(
+    '---\n# note\ntext: |\n  one\n  two\nlong: a\n  b\nkept: "a\\tb"\n---\n\nBody',
+  )
+
+  expect(rowText(view, '# note')).toBe('# note')
+  expect(rowText(view, '  one')).toBe('  one')
+  expect(rowText(view, 'long')).toBe('longa')
+  expect(rowText(view, 'kept')).toBe('kept"a\\tb"')
+})
+
+test('a heading right below the frontmatter is not drawn as frontmatter', () => {
+  const { view } = setup('---\na: 1\n---\n# Title')
+
+  expect(lineOf(view, '# Title').className).toContain('cm-live-h1')
+  expect(lineOf(view, '# Title').className).not.toContain('frontmatter')
+})

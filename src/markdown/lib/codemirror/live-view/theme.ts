@@ -105,8 +105,38 @@ export const liveTheme = EditorView.theme({
       marginBottom: '0',
     },
   '.cm-live-block a': { cursor: 'pointer' },
-  '.cm-line.cm-live-frontmatter': { fontSize: '0.875em' },
-  '.cm-line.cm-live-frontmatter, .cm-line.cm-live-frontmatter *': {
-    color: 'var(--charon-counters)',
+  '.cm-line.cm-live-frontmatter': {
+    '--live-ink': 'var(--charon-counters)',
+    fontSize: '0.875em',
   },
+  '.cm-line.cm-live-frontmatter, .cm-line.cm-live-frontmatter *': {
+    color: 'var(--live-ink)',
+  },
+  '.cm-live-property-value, .cm-live-property-item': {
+    '--live-ink': 'var(--charon-body)',
+  },
+  '.cm-live-frontmatter .cm-live-link': { '--live-ink': 'var(--charon-links)' },
+  '.cm-line.cm-live-property-key-line': {
+    paddingLeft: '10em',
+    textIndent: '-10em',
+  },
+  '.cm-line.cm-live-property-dash-line': { paddingLeft: '10em' },
+  '.cm-live-property-key': {
+    display: 'inline-block',
+    boxSizing: 'border-box',
+    minWidth: '10em',
+    paddingRight: '1em',
+    textIndent: '0',
+  },
+  '.cm-live-frontmatter .cm-live-checkbox': { marginBlock: '0' },
+  '.cm-live-property-item': {
+    marginRight: '0.4em',
+    padding: '0 0.4em',
+    borderRadius: '6px',
+    backgroundColor: 'var(--charon-code-inline-background)',
+  },
+  '&.cm-live-opens-properties .cm-live-property-key, &.cm-live-opens-properties .cm-live-property-item':
+    { cursor: 'pointer' },
+  '&.cm-live-opens-properties .cm-live-property-key:hover, &.cm-live-opens-properties .cm-live-property-item:hover':
+    { textDecoration: 'underline' },
 })
