@@ -109,6 +109,9 @@ export const liveTheme = EditorView.theme({
     '--live-ink': 'var(--charon-counters)',
     fontSize: '0.875em',
   },
+  '.cm-line.cm-live-frontmatter-broken': {
+    '--live-ink': 'var(--theme-danger)',
+  },
   '.cm-line.cm-live-frontmatter, .cm-line.cm-live-frontmatter *': {
     color: 'var(--live-ink)',
   },

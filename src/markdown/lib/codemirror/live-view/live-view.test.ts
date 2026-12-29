@@ -583,6 +583,40 @@ test('a drawn frontmatter row is as tall as its plain YAML', () => {
   expect(height(view)).toBe(height(broken))
 })
 
+const brokenRows = (view: EditorView) =>
+  [...view.dom.querySelectorAll('.cm-live-frontmatter-broken')].map(
+    (row) => row.textContent,
+  )
+
+test('a YAML error turns the whole frontmatter red, and fixing it clears that', async () => {
+  const wrong = SHEET.replace('done: false', 'done: ]alse')
+  const { view } = setup(wrong)
+  const yaml = wrong.split('\n').slice(0, -2)
+  expect(brokenRows(view)).toEqual(yaml)
+
+  putCaret(view, 'title')
+  expect(brokenRows(view)).toEqual(yaml)
+
+  const at = wrong.indexOf(']')
+  view.dispatch({ changes: { from: at, to: at + 1, insert: 'f' } })
+  await vi.waitFor(() => expect(brokenRows(view)).toEqual([]), { interval: 1 })
+})
+
+test('an unclosed frontmatter is red up to its first blank line', () => {
+  const { view } = setup('---\ntitle: Trip\ntags: [a]\n\nPack light.')
+  expect(brokenRows(view)).toEqual(['---', 'title: Trip', 'tags: [a]'])
+})
+
+test('a note that opens with a rule is not a broken frontmatter', () => {
+  for (const doc of [
+    '---\nPack light.',
+    '---\n\nPack: light',
+    '---',
+    '---\n---\n',
+  ])
+    expect(brokenRows(setup(doc).view)).toEqual([])
+})
+
 test('ticking a frontmatter flag rewrites its value, and a read-only note refuses', () => {
   const { view } = setup(SHEET)
   const box = view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!

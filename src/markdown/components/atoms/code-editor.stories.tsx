@@ -146,6 +146,15 @@ $$
 `
 
 export const Live: Story = { args: { doc: blocks, isLive: true } }
+export const LiveBrokenFrontmatter: Story = {
+  args: {
+    doc: note.replace('tags:', 'title: Fern: spring\ntags:'),
+    isLive: true,
+  },
+}
+export const LiveUnclosedFrontmatter: Story = {
+  args: { doc: note.replace(']\n---', ']'), isLive: true },
+}
 export const Code: Story = { args: { fileName: 'due.ts', doc: code } }
 export const LineNumbersAndFolding: Story = {
   args: { preferences: { lineNumber: true, gutter: true } },
