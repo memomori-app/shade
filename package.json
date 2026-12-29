@@ -76,7 +76,7 @@
     "check:package": "pnpm build && tsc -p scripts/consumer && vite build --config scripts/consumer/vite.config.ts",
     "sb": "storybook dev -p 6007",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.native.json",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -122,8 +122,12 @@
   },
   "peerDependencies": {
     "@videojs/react": "^10.6.0",
+    "lucide-react-native": "^1.77.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-native": ">=0.86",
+    "react-native-safe-area-context": "^5.0.0",
+    "react-native-svg": "^15.0.0",
     "tailwindcss": "^4.0.0",
     "vite": ">=7"
   },
@@ -138,11 +142,16 @@
     "@types/react-dom": "^19.2.7",
     "@videojs/react": "10.6.0",
     "@vitest/browser-playwright": "5.0.0",
+    "lucide-react-native": "1.77.0",
     "oxfmt": "^0.33.0",
     "oxlint": "^1.81.0",
     "playwright": "^1.63.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4",
     "storybook": "^10.6.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
@@ -151,6 +160,24 @@
   },
   "peerDependenciesMeta": {
     "@videojs/react": {
+      "optional": true
+    },
+    "lucide-react-native": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    },
+    "tailwindcss": {
       "optional": true
     },
     "vite": {

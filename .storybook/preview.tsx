@@ -8,6 +8,7 @@ import {
   darkTheme,
   lightTheme,
 } from '@memomori-app/shade/core/lib/theme'
+import { ThemeProvider } from '@memomori-app/shade/native/state/contexts/theme-context'
 import './styles.css'
 
 const themes = [lightTheme, darkTheme]
@@ -53,7 +54,9 @@ const preview: Preview = {
       return (
         <ToastProvider>
           <RowSheetProvider scope="story">
-            <Story />
+            <ThemeProvider colorScheme={theme}>
+              <Story />
+            </ThemeProvider>
           </RowSheetProvider>
         </ToastProvider>
       )

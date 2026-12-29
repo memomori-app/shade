@@ -10,6 +10,8 @@ export default defineConfig({
   optimizeDeps: { entries: ['src/**/*.{ts,tsx}', '.storybook/preview.tsx'] },
   resolve: {
     alias: {
+      'lucide-react-native': 'lucide-react',
+      'react-native': 'react-native-web',
       '@memomori-app/shade': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

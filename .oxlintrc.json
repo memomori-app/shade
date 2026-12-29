@@ -64,6 +64,33 @@
       }
     },
     {
+      "files": ["src/native/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@memomori-app/shade/file/**",
+                  "@memomori-app/shade/markdown/**",
+                  "@base-ui/**",
+                  "lucide-react",
+                  "react-dom",
+                  "vaul"
+                ],
+                "message": "Shade's native domain runs without a browser."
+              },
+              {
+                "group": ["lucide-react-native"],
+                "message": "Metro bundles every icon from the package root. Import from lucide-react-native/icons."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/markdown/**"],
       "rules": {
         "no-restricted-imports": [
