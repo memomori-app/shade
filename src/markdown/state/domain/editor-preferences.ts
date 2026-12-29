@@ -10,6 +10,7 @@ export type EditorPreferences = {
   autoCloseTag: boolean
   lineWrapping: boolean
   linkPreview: boolean
+  toolbar: boolean
   sidePanels: SidePanels
 }
 
@@ -28,5 +29,6 @@ export const defaultEditorPreferences: EditorPreferences = {
   autoCloseTag: true,
   lineWrapping: false,
   linkPreview: true,
+  toolbar: true,
   sidePanels: defaultSidePanels,
 }

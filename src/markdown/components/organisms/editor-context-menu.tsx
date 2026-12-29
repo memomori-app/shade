@@ -8,12 +8,8 @@ import {
 import { EditorView } from '@codemirror/view'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import {
-  Link,
-  ExternalLink,
-  Image,
   Table,
   Smile,
-  Layers2,
   Paintbrush,
   Scissors,
   Copy,
@@ -25,11 +21,11 @@ import {
   MenuSeparator,
 } from '@memomori-app/shade/core/components/atoms/menu'
 import {
-  insertBlock,
-  insertInline,
-} from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
-import { EmojiPickerPanel } from '@memomori-app/shade/core/components/molecules/emoji-picker-panel'
-import { TablePickerPanel } from '@memomori-app/shade/core/components/molecules/table-picker-panel'
+  InsertPicker,
+  type OpenPicker,
+} from '@memomori-app/shade/markdown/components/molecules/insert-picker'
+import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
+import { insertions } from '@memomori-app/shade/markdown/lib/insertions'
 
 export type ClipboardActions = {
   onCut: () => void
@@ -48,21 +44,6 @@ type EditorContextMenuProps = {
 
 const ICON_SIZE = 16
 
-function generateTable(rows: number, cols: number) {
-  const header =
-    '| ' +
-    Array.from({ length: cols }, (_, i) => `Column ${i + 1}`).join(' | ') +
-    ' |'
-  const separator =
-    '| ' + Array.from({ length: cols }, () => '--------').join(' | ') + ' |'
-  const dataRow =
-    '| ' + Array.from({ length: cols }, () => 'Cell').join('     | ') + '     |'
-  const dataRows = Array.from({ length: rows - 1 }, () => dataRow).join('\n')
-  return dataRows
-    ? `${header}\n${separator}\n${dataRows}`
-    : `${header}\n${separator}`
-}
-
 export function EditorContextMenu({
   viewRef,
   onFormat,
@@ -71,17 +52,21 @@ export function EditorContextMenu({
   disabled = false,
   children,
 }: EditorContextMenuProps) {
-  const [overlay, setOverlay] = useState<{
-    kind: 'emoji' | 'table'
-    x: number
-    y: number
-  } | null>(null)
+  const [overlay, setOverlay] = useState<OpenPicker | null>(null)
   const menuPopupRef = useRef<HTMLDivElement>(null)
   const closeOverlay = useCallback(() => setOverlay(null), [])
 
-  const act = (fn: (view: EditorView) => void) => {
-    const view = viewRef.current
-    if (view) fn(view)
+  function insertion(kind: keyof typeof insertions, onInsert?: () => void) {
+    const { label, Icon, before, after } = insertions[kind]
+    const insert = () => {
+      if (viewRef.current) insertInline(viewRef.current, before, after)
+    }
+    return (
+      <MenuItem onClick={onInsert ?? insert}>
+        <Icon size={ICON_SIZE} />
+        {label}
+      </MenuItem>
+    )
   }
 
   const openOverlay = (kind: 'emoji' | 'table') => () => {
@@ -114,18 +99,8 @@ export function EditorContextMenu({
                 <MenuSeparator />
               </>
             )}
-            <MenuItem
-              onClick={() => act((v) => insertInline(v, '[', '](url)'))}
-            >
-              <ExternalLink size={ICON_SIZE} />
-              Link
-            </MenuItem>
-            <MenuItem
-              onClick={() => act((v) => insertInline(v, '![', '](url)'))}
-            >
-              <Image size={ICON_SIZE} />
-              Image / Video
-            </MenuItem>
+            {insertion('link')}
+            {insertion('image')}
             <MenuItem onClick={openOverlay('emoji')}>
               <Smile size={ICON_SIZE} />
               Emoji
@@ -134,18 +109,8 @@ export function EditorContextMenu({
               <Table size={ICON_SIZE} />
               Table
             </MenuItem>
-            <MenuItem onClick={() => act((v) => insertInline(v, '[[', ']]'))}>
-              <Link size={ICON_SIZE} />
-              Wikilink
-            </MenuItem>
-            <MenuItem
-              onClick={
-                onEmbed ?? (() => act((v) => insertInline(v, '![[', ']]')))
-              }
-            >
-              <Layers2 size={ICON_SIZE} />
-              Embed
-            </MenuItem>
+            {insertion('wikilink')}
+            {insertion('embed', onEmbed)}
             {onFormat && (
               <>
                 <MenuSeparator />
@@ -159,22 +124,7 @@ export function EditorContextMenu({
         )}
       </ContextMenu.Root>
 
-      {overlay?.kind === 'emoji' && (
-        <EmojiPickerPanel
-          position={overlay}
-          onSelect={(emoji) => act((v) => insertInline(v, emoji, ''))}
-          onClose={closeOverlay}
-        />
-      )}
-      {overlay?.kind === 'table' && (
-        <TablePickerPanel
-          position={overlay}
-          onSelect={(rows, cols) =>
-            act((v) => insertBlock(v, generateTable(rows, cols)))
-          }
-          onClose={closeOverlay}
-        />
-      )}
+      <InsertPicker picker={overlay} viewRef={viewRef} onClose={closeOverlay} />
     </>
   )
 }

@@ -88,6 +88,19 @@ To color links to missing notes, add `wikilinkClass` from
 wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
 ```
 
+`EditorToolbar` from `markdown/components/organisms/editor-toolbar` floats at the
+bottom of a scrolling editor. Render it after the editor, inside the element that
+scrolls. It hides on the way down and returns on the way up:
+
+```tsx
+;<CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />
+{
+  preferences.toolbar && <EditorToolbar viewRef={viewRef} />
+}
+```
+
+`besideButton` leaves room at the right for a floating button.
+
 `EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
 

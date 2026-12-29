@@ -4,11 +4,13 @@ import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
 export function Popover({
   position,
+  side,
   label,
   onClose,
   children,
 }: {
   position: { x: number; y: number }
+  side?: 'top' | 'bottom'
   label: string
   onClose: () => void
   children: ReactNode
@@ -25,6 +27,7 @@ export function Popover({
           anchor={() => ({
             getBoundingClientRect: () => new DOMRect(position.x, position.y),
           })}
+          side={side}
           align="start"
           collisionPadding={8}
           collisionAvoidance={{ side: 'shift', align: 'shift' }}

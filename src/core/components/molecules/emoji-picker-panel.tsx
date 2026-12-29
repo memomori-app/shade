@@ -4,15 +4,17 @@ import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 
 export function EmojiPickerPanel({
   position,
+  side,
   onSelect,
   onClose,
 }: {
   position: { x: number; y: number }
+  side?: 'top' | 'bottom'
   onSelect: (emoji: string) => void
   onClose: () => void
 }) {
   return (
-    <Popover position={position} label="Emoji" onClose={onClose}>
+    <Popover position={position} side={side} label="Emoji" onClose={onClose}>
       <div className="emoji-picker w-72 h-88 flex flex-col overflow-hidden rounded-md">
         <EmojiPicker.Root
           emojibaseUrl={`${import.meta.env.BASE_URL}emojibase`}

@@ -10,10 +10,12 @@ const MAX_TABLE_COLS = 12
 
 export function TablePickerPanel({
   position,
+  side,
   onSelect,
   onClose,
 }: {
   position: { x: number; y: number }
+  side?: 'top' | 'bottom'
   onSelect: (rows: number, cols: number) => void
   onClose: () => void
 }) {
@@ -22,7 +24,12 @@ export function TablePickerPanel({
   const [gridCols, setGridCols] = useState(INITIAL_TABLE_GRID_SIZE)
 
   return (
-    <Popover position={position} label="Table size" onClose={onClose}>
+    <Popover
+      position={position}
+      side={side}
+      label="Table size"
+      onClose={onClose}
+    >
       <div className="flex flex-col items-center gap-1.5 p-2">
         <div
           className={clsx(

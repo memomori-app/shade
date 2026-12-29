@@ -42,6 +42,7 @@ describe('EditorPreferencesPanel', () => {
       ['Line wrapping', 'lineWrapping'],
       ['Vim', 'vimMode'],
       ['Preview links on hover', 'linkPreview'],
+      ['Toolbar in Live view', 'toolbar'],
     ]
 
     for (const [label, key] of rows) {
@@ -60,13 +61,14 @@ describe('EditorPreferencesPanel', () => {
     )
   })
 
-  test('link previews on hover start on', () => {
-    const { toggleFor } = setup()
+  test.each(['Preview links on hover', 'Toolbar in Live view'])(
+    '%s starts on',
+    (label) => {
+      const { toggleFor } = setup()
 
-    expect(
-      toggleFor('Preview links on hover').getAttribute('aria-checked'),
-    ).toBe('true')
-  })
+      expect(toggleFor(label).getAttribute('aria-checked')).toBe('true')
+    },
+  )
 
   test('relative number is only clickable while line numbers are on', () => {
     const off = setup({ lineNumber: false })

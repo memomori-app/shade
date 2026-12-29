@@ -50,6 +50,7 @@ export function EditorPreferencesPanel({
   return (
     <Stack gap={12}>
       <SettingsGroup title="Writing">
+        {toggle('toolbar', 'Toolbar in Live view')}
         {toggle('linkPreview', 'Preview links on hover')}
         {toggle('autoCloseTag', 'Auto close tag')}
         <Stack gap={3}>
