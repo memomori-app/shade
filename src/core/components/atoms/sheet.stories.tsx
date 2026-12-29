@@ -98,3 +98,4 @@ export const Left: Story = {
     ),
   },
 }
+export const Right: Story = { args: { ...Left.args, side: 'right' } }

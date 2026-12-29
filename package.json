@@ -115,6 +115,7 @@
     "yaml": "^2.9.0"
   },
   "peerDependencies": {
+    "@videojs/react": "^10.6.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
@@ -129,6 +130,7 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
+    "@videojs/react": "10.6.0",
     "@vitest/browser-playwright": "5.0.0",
     "oxfmt": "^0.33.0",
     "oxlint": "^1.81.0",
@@ -142,6 +144,9 @@
     "vitest": "5.0.0"
   },
   "peerDependenciesMeta": {
+    "@videojs/react": {
+      "optional": true
+    },
     "vite": {
       "optional": true
     }

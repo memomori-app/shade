@@ -1,0 +1,79 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import VideoPreview from '@memomori-app/shade/file/components/organisms/video-preview'
+import {
+  soundOnlyUrl,
+  videoClipUrl,
+} from '@memomori-app/shade/file/test-fixtures/video'
+
+async function loadedVideo(container: HTMLElement) {
+  const video = container.querySelector('video')
+  if (!video) throw new Error('no video element')
+  await waitFor(() => expect(video.readyState).toBeGreaterThan(0), {
+    interval: 1,
+  })
+  return video
+}
+
+describe('VideoPreview', () => {
+  it('re-signs a link that fails mid-playback and resumes at the same moment', async () => {
+    const first = videoClipUrl()
+    const fresh = videoClipUrl()
+    const refreshUrl = vi.fn(async () => fresh)
+    const { container } = render(
+      <VideoPreview url={first} refreshUrl={refreshUrl} />,
+    )
+    const video = await loadedVideo(container)
+
+    video.currentTime = 1.5
+    fireEvent.error(video)
+
+    await waitFor(() => expect(video.getAttribute('src')).toBe(fresh), {
+      interval: 1,
+    })
+    await waitFor(() => expect(video.currentTime).toBe(1.5), { interval: 1 })
+    expect(refreshUrl).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps playing its link when the query hands it a newer one', async () => {
+    const first = videoClipUrl()
+    const { container, rerender } = render(<VideoPreview url={first} />)
+    const video = await loadedVideo(container)
+
+    rerender(<VideoPreview url={videoClipUrl()} />)
+
+    expect(video.getAttribute('src')).toBe(first)
+  })
+
+  it('says the browser cannot play a video whose fresh link fails too', async () => {
+    const fresh = videoClipUrl()
+    const refreshUrl = vi.fn(async () => fresh)
+    const { container } = render(
+      <VideoPreview url={videoClipUrl()} refreshUrl={refreshUrl} />,
+    )
+    const video = container.querySelector('video')!
+
+    fireEvent.error(video)
+    await waitFor(() => expect(video.getAttribute('src')).toBe(fresh), {
+      interval: 1,
+    })
+    fireEvent.error(video)
+
+    expect(screen.getByText('This browser can’t play this video.')).toBeTruthy()
+    expect(refreshUrl).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers the sound of a video whose picture the browser cannot decode', async () => {
+    const { container } = render(<VideoPreview url={soundOnlyUrl()} />)
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Play sound only' }),
+    )
+
+    const video = await loadedVideo(container)
+    expect(video.paused).toBe(true)
+    expect(
+      screen.queryByText('This browser can’t show this video’s picture.'),
+    ).toBeNull()
+  })
+})

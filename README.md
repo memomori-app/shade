@@ -144,6 +144,13 @@ Declare them outside your component, since a new function redraws every row.
 Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
 and it closes when `scope` changes, so pass the current path.
 
+`PathBar` shows the path of the open directory or file with its menu, and turns
+into the toolbar of a selection. The last crumb of `trail.path` is the open
+directory. `DirectoryTree` and `MoveDialog` pick a directory: pass
+`useDirectories`, a hook that fetches the directories in one, and declare it
+outside your component. `VideoPreview` and `AudioPreview` play a file and need
+`@videojs/react`, which you install yourself.
+
 The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`.
 Spread them into your own `createShortcuts` to list them and let people change
 them. For keys of your own, `createPageShortcut` from
