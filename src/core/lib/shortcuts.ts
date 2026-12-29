@@ -72,11 +72,23 @@ function matchesKeys(event: KeyEventLike, keys: string): boolean {
   if ((event.ctrlKey || event.metaKey) !== modifiers.includes('Mod'))
     return false
   if (event.altKey !== modifiers.includes('Alt')) return false
-  if (isSymbol(key)) return event.key === key
+  const digit = shiftedDigit(event)
+  const isDigit = /^\d$/.test(key)
+  if (isSymbol(key) && !(isDigit && modifiers.includes('Shift'))) {
+    if (event.key === key) return true
+    if (!isDigit) return false
+  }
   return (
     event.shiftKey === modifiers.includes('Shift') &&
-    pressedKey(event) === key.toLowerCase()
+    (digit ?? pressedKey(event)) === key.toLowerCase()
   )
+}
+
+function shiftedDigit(event: KeyEventLike): string | null {
+  const typesSymbol = event.altKey
+    ? event.metaKey
+    : event.shiftKey && (event.ctrlKey || event.metaKey)
+  return (typesSymbol && /^Digit(\d)$/.exec(event.code)?.[1]) || null
 }
 
 function pressedKey(event: KeyEventLike): string {
@@ -115,12 +127,13 @@ const MODIFIER_KEYS = new Set([
 
 export function comboFromEvent(event: KeyEventLike): string | null {
   if (MODIFIER_KEYS.has(event.key)) return null
-  const key = isSymbol(event.key) ? event.key : pressedKey(event)
+  const digit = shiftedDigit(event)
+  const key = digit ?? (isSymbol(event.key) ? event.key : pressedKey(event))
   if (!key) return null
   const named = key.length > 1 ? event.key : key
   const modifiers = [
     event.ctrlKey || event.metaKey ? 'Mod' : null,
-    event.shiftKey && !isSymbol(event.key) ? 'Shift' : null,
+    event.shiftKey && (digit || !isSymbol(event.key)) ? 'Shift' : null,
     event.altKey ? 'Alt' : null,
   ].filter((part) => part !== null)
   return [...modifiers, named].join('-')
@@ -173,6 +186,15 @@ export function shortcutKeys(keys: string, apple = IS_APPLE): string[] {
   return [...combo.modifiers, combo.key].map(
     (part) => names[part] ?? (part.length === 1 ? part.toUpperCase() : part),
   )
+}
+
+export function withKeys(
+  label: string,
+  combo: string | undefined,
+  apple = IS_APPLE,
+): string {
+  if (!combo) return label
+  return `${label} (${shortcutKeys(combo, apple).join(apple ? '' : '+')})`
 }
 
 export function createShortcuts<Id extends string, Group extends string>({
@@ -292,9 +314,7 @@ export function createShortcuts<Id extends string, Group extends string>({
     bindings: Keybindings<Id> = keybindings() as Keybindings<Id>,
     apple = IS_APPLE,
   ): string {
-    const [first] = shortcutBinding(id, bindings)
-    if (!first) return label
-    return `${label} (${shortcutKeys(first, apple).join(apple ? '' : '+')})`
+    return withKeys(label, shortcutBinding(id, bindings)[0], apple)
   }
 
   return {

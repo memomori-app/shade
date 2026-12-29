@@ -38,21 +38,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@memomori-app/shade/core/components/atoms/tooltip'
+import { ShortcutKeys } from '@memomori-app/shade/core/components/molecules/shortcut-keys'
+import { useKeybindings } from '@memomori-app/shade/core/hooks/use-keybindings'
+import { withKeys } from '@memomori-app/shade/core/lib/shortcuts'
 import {
   InsertPicker,
   type OpenPicker,
 } from '@memomori-app/shade/markdown/components/molecules/insert-picker'
-import {
-  insertCodeBlock,
-  insertDivider,
-  toggleBlock,
-  toggleInline,
-  toggleQuote,
-  type BlockStyle,
-  type InlineStyle,
-} from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
 import { TOOLBAR_ATTR } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 import {
+  shortcutBinding,
+  type ComponentShortcutId,
+} from '@memomori-app/shade/markdown/lib/component-shortcuts'
+import {
+  editTool,
   insertions,
   type Tool,
 } from '@memomori-app/shade/markdown/lib/insertions'
@@ -68,59 +67,78 @@ const PICKER_GAP = 4
 const MENU_GAP = 8
 
 const HISTORY: Tool[] = [
-  { label: 'Undo', Icon: Undo2, run: runAndFocus(undo) },
-  { label: 'Redo', Icon: Redo2, run: runAndFocus(redo) },
+  { label: 'Undo', Icon: Undo2, run: runAndFocus(undo), keys: 'Mod-z' },
+  { label: 'Redo', Icon: Redo2, run: runAndFocus(redo), keys: 'Mod-Shift-z' },
 ]
 
-const inline = (label: string, Icon: LucideIcon, style: InlineStyle): Tool => ({
-  label,
-  Icon,
-  run: (view) => toggleInline(view, style),
-})
-
-const block = (label: string, Icon: LucideIcon, style: BlockStyle): Tool => ({
-  label,
-  Icon,
-  run: (view) => toggleBlock(view, style),
-})
-
 const INLINE: Tool[] = [
-  inline('Bold', Bold, 'bold'),
-  inline('Italic', Italic, 'italic'),
-  inline('Strikethrough', Strikethrough, 'strikethrough'),
-  inline('Highlight', Highlighter, 'highlight'),
-  inline('Inline code', Code, 'code'),
+  editTool('Bold', Bold, 'bold'),
+  editTool('Italic', Italic, 'italic'),
+  editTool('Strikethrough', Strikethrough, 'strikethrough'),
+  editTool('Highlight', Highlighter, 'highlight'),
+  editTool('Inline code', Code, 'inlineCode'),
 ]
 
 const HEADINGS: Tool[] = [
-  block('Heading 1', Heading1, 'heading1'),
-  block('Heading 2', Heading2, 'heading2'),
-  block('Heading 3', Heading3, 'heading3'),
+  editTool('Heading 1', Heading1, 'heading1'),
+  editTool('Heading 2', Heading2, 'heading2'),
+  editTool('Heading 3', Heading3, 'heading3'),
 ]
 
 const LISTS: Tool[] = [
-  block('Bullet list', List, 'bulletList'),
-  block('Numbered list', ListOrdered, 'numberedList'),
-  block('Task list', ListTodo, 'taskList'),
+  editTool('Bullet list', List, 'bulletList'),
+  editTool('Numbered list', ListOrdered, 'numberedList'),
+  editTool('Task list', ListTodo, 'taskList'),
 ]
 
 const BLOCKS: Tool[] = [
-  { label: 'Quote', Icon: TextQuote, run: toggleQuote },
-  { label: 'Code block', Icon: SquareCode, run: insertCodeBlock },
-  { label: 'Divider', Icon: Minus, run: insertDivider },
+  editTool('Quote', TextQuote, 'quote'),
+  editTool('Code block', SquareCode, 'codeBlock'),
+  editTool('Divider', Minus, 'divider'),
 ]
+
+function useToolKeys(shortcut?: ComponentShortcutId, keys?: string) {
+  const bindings = useKeybindings()
+  return shortcut ? shortcutBinding(shortcut, bindings)[0] : keys
+}
+
+function ToolItem({
+  tool: { label, Icon, run, shortcut, keys },
+  viewRef,
+}: {
+  tool: Tool
+  viewRef: RefObject<EditorView | null>
+}) {
+  const combo = useToolKeys(shortcut, keys)
+  return (
+    <MenuItem
+      onClick={() => {
+        if (viewRef.current) run(viewRef.current)
+      }}
+    >
+      <Icon size={16} />
+      {label}
+      {combo && (
+        <span className="ml-auto pl-4">
+          <ShortcutKeys keys={[combo]} />
+        </span>
+      )}
+    </MenuItem>
+  )
+}
 
 function ToolButton({
   label,
   Icon,
   onClick,
   opensMenu = false,
-}: {
-  label: string
-  Icon: LucideIcon
+  shortcut,
+  keys,
+}: Pick<Tool, 'label' | 'Icon' | 'shortcut' | 'keys'> & {
   onClick?: (event: MouseEvent<HTMLElement>) => void
   opensMenu?: boolean
 }) {
+  const combo = useToolKeys(shortcut, keys)
   const button = (
     <IconButton label={label} size="toolbar" onClick={onClick}>
       <Icon />
@@ -135,7 +153,7 @@ function ToolButton({
           />
         }
       />
-      <TooltipContent side="top">{label}</TooltipContent>
+      <TooltipContent side="top">{withKeys(label, combo)}</TooltipContent>
     </Tooltip>
   )
 }
@@ -169,15 +187,7 @@ function ToolMenu({
             }}
           >
             {items.map((item) => (
-              <MenuItem
-                key={item.label}
-                onClick={() => {
-                  if (viewRef.current) item.run(viewRef.current)
-                }}
-              >
-                <item.Icon size={16} />
-                {item.label}
-              </MenuItem>
+              <ToolItem key={item.label} tool={item} viewRef={viewRef} />
             ))}
           </MenuPopup>
         </Menu.Positioner>
@@ -203,17 +213,12 @@ export function EditorToolbar({
 }) {
   const [picker, setPicker] = useState<OpenPicker | null>(null)
 
-  function tool({ label, Icon, run }: Tool, onPress?: () => void) {
+  function tool({ run, ...props }: Tool, onPress?: () => void) {
     const runOnView = () => {
       if (viewRef.current) run(viewRef.current)
     }
     return (
-      <ToolButton
-        key={label}
-        label={label}
-        Icon={Icon}
-        onClick={onPress ?? runOnView}
-      />
+      <ToolButton key={props.label} {...props} onClick={onPress ?? runOnView} />
     )
   }
 
@@ -234,7 +239,7 @@ export function EditorToolbar({
     <>
       <div
         {...{ [TOOLBAR_ATTR]: '' }}
-        className="pointer-events-none sticky bottom-0 z-floating -mt-2 shrink-0 pb-[env(safe-area-inset-bottom)] lg:-mt-4 lg:pb-0"
+        className="pointer-events-none sticky bottom-0 z-floating -mt-1 shrink-0 pb-[env(safe-area-inset-bottom)] lg:pb-0"
       >
         <div
           className={clsx(
@@ -279,6 +284,7 @@ export function EditorToolbar({
                 <Separator />
                 <ToolButton
                   label="Format"
+                  shortcut="format"
                   Icon={Paintbrush}
                   onClick={onFormat}
                 />

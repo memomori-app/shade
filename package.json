@@ -21,6 +21,7 @@
     "./core/hooks/use-countdown": null,
     "./core/hooks/use-tree-navigation": null,
     "./markdown/lib/codemirror/code-theme": null,
+    "./markdown/lib/codemirror/edit-commands": null,
     "./markdown/lib/codemirror/format-markdown": null,
     "./markdown/lib/codemirror/insert-markdown": null,
     "./markdown/lib/codemirror/inside-nodes": null,

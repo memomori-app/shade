@@ -54,6 +54,7 @@ import {
   formatDocumentCommand,
 } from '@memomori-app/shade/markdown/lib/codemirror/format'
 import { matchCodeLanguage } from '@memomori-app/shade/markdown/lib/codemirror/languages'
+import { editKeys } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
 import { toolbarSpace } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 import { cmBinding } from '@memomori-app/shade/markdown/lib/component-shortcuts'
 
@@ -217,15 +218,21 @@ export function createBaseExtensions(
     readOnly = false,
     mobile = false,
     grow = false,
+    commandKeys = [],
   }: {
     contentPaddingBottom?: string
     readOnly?: boolean
     mobile?: boolean
     grow?: boolean
+    commandKeys?: readonly KeyBinding[]
   } = {},
 ): Extension[] {
   return [
     vimCompartment.of(preferences.vimMode ? vim() : []),
+    EditorView.domEventHandlers({
+      keydown: (event, view) =>
+        commandKeys.some(({ any }) => any?.(view, event)),
+    }),
     Prec.highest(
       EditorView.theme({
         '.cm-fat-cursor': {
@@ -296,6 +303,7 @@ export function createExtensions(
       readOnly,
       mobile,
       grow,
+      commandKeys: editKeys,
     }),
     EditorView.theme({
       '.cm-scroller': { lineHeight: '1.6' },

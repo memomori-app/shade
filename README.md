@@ -102,6 +102,12 @@ clear of it:
 
 `besideButton` leaves room at the right for a floating button.
 
+The formatting tools have keys of their own, such as Mod-B for bold and Mod-K for a
+link, and `createExtensions` turns them on. The toolbar shows them in its tooltips
+and menus. Spread `componentShortcuts` from `markdown/lib/component-shortcuts` into
+your own `createShortcuts` to list them and let people change them. `divider`,
+`image` and `wikilink` start without a key.
+
 `EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
 

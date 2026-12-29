@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import type { EditorView } from '@codemirror/view'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
+import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 import '../../../../.storybook/styles.css'
@@ -58,13 +59,24 @@ test.each([
   const { view } = setup()
   view.focus()
   await userEvent.click(tool(menu))
-  await userEvent.click(await screen.findByRole('menuitem', { name: item }))
+  await userEvent.click(
+    await screen.findByRole('menuitem', { name: new RegExp(item) }),
+  )
 
   expect(view.state.doc.toString()).toBe(text)
   await vi.waitFor(() => {
     expect(screen.queryByRole('menu')).toBeNull()
     expect(view.hasFocus).toBe(true)
   })
+})
+
+test('a menu shows the keys of its tools as the user set them', async () => {
+  setKeybindings({ heading1: ['Mod-Shift-q'] })
+  setup()
+  await userEvent.click(tool('Heading'))
+  const item = await screen.findByRole('menuitem', { name: /Heading 1/ })
+  expect([...item.querySelectorAll('kbd')].at(-1)?.textContent).toBe('Q')
+  setKeybindings({})
 })
 
 test('closing a menu with Escape returns to the note', async () => {
@@ -96,9 +108,10 @@ test('the end of the note scrolls clear of the toolbar', () => {
   const { view, port } = setup(LONG)
   port.scrollTop = port.scrollHeight
   const bar = screen.getByRole('toolbar').getBoundingClientRect()
-  const gap = bar.top - view.dom.getBoundingClientRect().bottom
-  expect(gap).toBeGreaterThanOrEqual(0)
-  expect(gap).toBeLessThanOrEqual(8)
+  const lastLine = view.contentDOM.lastElementChild!.getBoundingClientRect()
+  const above = bar.top - lastLine.bottom
+  const below = port.getBoundingClientRect().bottom - bar.bottom
+  expect(Math.abs(above - below)).toBeLessThan(1)
 })
 
 test('the caret scrolls clear of the toolbar', async () => {
