@@ -9,6 +9,13 @@ const meta = {
   title: 'Molecules/CardName',
   component: CardName,
   args: { entry: fileEntry('meeting-notes.md') },
+  decorators: [
+    (Story) => (
+      <div className="w-48">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof CardName>
 
 export default meta

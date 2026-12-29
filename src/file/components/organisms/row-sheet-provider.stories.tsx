@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { FolderInput, Trash2 } from 'lucide-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { useRowSheet } from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
@@ -10,13 +11,13 @@ const actions: MenuAction[] = [
     key: 'move',
     label: 'Move',
     icon: <FolderInput size={20} />,
-    onClick: () => {},
+    onClick: fn(),
   },
   {
     key: 'delete',
     label: 'Delete',
     icon: <Trash2 size={20} />,
-    onClick: () => {},
+    onClick: fn(),
     danger: true,
     separatorBefore: true,
   },

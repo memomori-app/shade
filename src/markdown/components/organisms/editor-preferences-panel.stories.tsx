@@ -59,6 +59,7 @@ export const NestedTogglesDisabled: Story = {
 }
 
 export const SidePanelsAll: Story = {
+  play: ({ canvas }) => canvas.getAllByRole('switch').at(-1)?.scrollIntoView(),
   args: {
     preferences: {
       ...defaultEditorPreferences,

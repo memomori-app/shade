@@ -27,7 +27,7 @@ export const Truncated: Story = {
   args: { fileName: 'a-very-long-file-name-that-does-not-fit-in-the-row.md' },
   decorators: [
     (Story) => (
-      <div className="w-40">
+      <div className="flex w-40">
         <Story />
       </div>
     ),

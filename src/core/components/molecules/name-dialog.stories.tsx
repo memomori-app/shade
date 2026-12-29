@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { NameDialog } from '@memomori-app/shade/core/components/molecules/name-dialog'
 
 const meta = {
@@ -10,8 +11,8 @@ const meta = {
     placeholder: 'Directory name',
     submitLabel: 'Create',
     pending: false,
-    onClose: () => {},
-    onSubmit: () => {},
+    onClose: fn(),
+    onSubmit: fn(),
   },
 } satisfies Meta<typeof NameDialog>
 

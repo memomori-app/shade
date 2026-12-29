@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { Preview } from '@storybook/react-vite'
+import { MINIMAL_VIEWPORTS } from 'storybook/viewport'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import {
@@ -32,6 +33,16 @@ const preview: Preview = {
   initialGlobals: { theme: 'system' },
   parameters: {
     layout: 'padded',
+    viewport: {
+      options: {
+        ...MINIMAL_VIEWPORTS,
+        laptop: {
+          name: 'Laptop',
+          styles: { width: '1024px', height: '720px' },
+          type: 'desktop',
+        },
+      },
+    },
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/ } },
   },
   decorators: [

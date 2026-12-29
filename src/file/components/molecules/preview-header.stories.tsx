@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { SquareArrowOutUpRight } from 'lucide-react'
 import { PreviewHeader } from '@memomori-app/shade/file/components/molecules/preview-header'
 
 const meta = {
   title: 'Molecules/PreviewHeader',
   component: PreviewHeader,
-  args: { fileName: 'notes.md', onClose: () => {} },
+  args: { fileName: 'notes.md', onClose: fn() },
 } satisfies Meta<typeof PreviewHeader>
 
 export default meta
@@ -14,12 +15,17 @@ type Story = StoryObj<typeof meta>
 const view = {
   label: 'View',
   icon: <SquareArrowOutUpRight size={14} />,
-  href: '/files/notes/plan.md',
+  href: '#plan',
+  onClick: fn(),
 }
 
 export const Default: Story = {}
 
 export const WithViewLink: Story = { args: { links: [view] } }
-export const WithTrashViewLink: Story = {
-  args: { links: [{ ...view, href: '/trash/notes/plan.md' }] },
+export const LongName: Story = {
+  args: {
+    fileName: 'quarterly-planning-and-reviews-final-revision-2026-07-25.md',
+    links: [view],
+  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 }

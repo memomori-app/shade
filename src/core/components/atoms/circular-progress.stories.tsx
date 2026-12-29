@@ -5,8 +5,8 @@ import {
 } from '@memomori-app/shade/core/components/atoms/circular-progress'
 
 const fabBgClass: Record<ProgressStatus, string> = {
-  'in-progress': 'bg-primary',
-  failure: 'bg-destructive',
+  'in-progress': 'bg-primary text-on-primary',
+  failure: 'bg-destructive text-white',
 }
 
 const meta = {
@@ -16,7 +16,7 @@ const meta = {
   decorators: [
     (Story, { args }) => (
       <div
-        className={`relative flex size-14 items-center justify-center rounded-full text-white ${fabBgClass[args.status]}`}
+        className={`relative flex size-14 items-center justify-center rounded-full ${fabBgClass[args.status]}`}
       >
         <Story />
         <span className="relative text-xs font-semibold tabular-nums">2/5</span>

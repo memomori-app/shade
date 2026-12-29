@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
 import {
   DELETED_COLUMN,
@@ -8,7 +9,15 @@ import {
 const meta = {
   title: 'Molecules/FileListHeader',
   component: FileListHeader,
-  args: { sortBy: 'updated_at', sortDir: 'desc', onSort: () => {} },
+  args: { sortBy: 'updated_at', sortDir: 'desc', onSort: fn() },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  decorators: [
+    (Story) => (
+      <div className="lg:px-4">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof FileListHeader>
 
 export default meta
@@ -24,9 +33,9 @@ export const Deleted: Story = {
 }
 
 export const Selecting: Story = {
-  args: { selecting: true, allSelected: false, onToggleSelectAll: () => {} },
+  args: { selecting: true, allSelected: false, onToggleSelectAll: fn() },
 }
 
 export const AllSelected: Story = {
-  args: { selecting: true, allSelected: true, onToggleSelectAll: () => {} },
+  args: { selecting: true, allSelected: true, onToggleSelectAll: fn() },
 }

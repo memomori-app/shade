@@ -1,4 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { Download, Pencil, Trash2 } from 'lucide-react'
 import { FileCard } from '@memomori-app/shade/file/components/molecules/file-card'
 import {
@@ -20,19 +21,19 @@ const actions = [
     key: 'edit',
     label: 'Rename',
     icon: <Pencil size={16} />,
-    onClick: () => {},
+    onClick: fn(),
   },
   {
     key: 'download',
     label: 'Download',
     icon: <Download size={16} />,
-    onClick: () => {},
+    onClick: fn(),
   },
   {
     key: 'delete',
     label: 'Delete',
     icon: <Trash2 size={16} />,
-    onClick: () => {},
+    onClick: fn(),
     danger: true,
   },
 ]
@@ -40,18 +41,18 @@ function withList(overrides: Partial<FileListContextValue> = {}): Decorator {
   const value: FileListContextValue = {
     selected: new Set(),
     selecting: false,
-    onOpen: () => {},
+    onOpen: fn(),
     getActions: () => actions,
-    onToggleSelect: () => {},
-    onStartRename: () => {},
-    onSubmitRename: () => {},
-    onCancelRename: () => {},
+    onToggleSelect: fn(),
+    onStartRename: fn(),
+    onSubmitRename: fn(),
+    onCancelRename: fn(),
     ...overrides,
   }
   return function ListDecorator(Story) {
     return (
       <FileListProvider value={value}>
-        <div className="w-48">
+        <div className="w-48 lg:ml-4">
           <Story />
         </div>
       </FileListProvider>
@@ -64,6 +65,7 @@ const meta = {
   component: FileCard,
   decorators: [withList()],
   args: { entry: noteEntry },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
 } satisfies Meta<typeof FileCard>
 
 export default meta

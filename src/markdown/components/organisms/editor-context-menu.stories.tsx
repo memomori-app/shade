@@ -35,6 +35,12 @@ function EditorWithMenu({
 const meta = {
   title: 'Organisms/EditorContextMenu',
   component: EditorWithMenu,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({
+      keys: '[MouseRight]',
+      target: canvas.getByRole('textbox'),
+    })
+  },
 } satisfies Meta<typeof EditorWithMenu>
 
 export default meta

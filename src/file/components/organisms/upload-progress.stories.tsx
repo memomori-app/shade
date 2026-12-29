@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { UploadProgress } from '@memomori-app/shade/file/components/organisms/upload-progress'
 import type { UploadSummary } from '@memomori-app/shade/file/state/domain/upload'
 import type { UploadEntry } from '@memomori-app/shade/file/state/domain/upload'
@@ -43,10 +44,10 @@ const meta = {
   args: {
     entries,
     summary: summarize(entries),
-    onClose: () => {},
-    onCancel: () => {},
-    onRemove: () => {},
-    onRetryFailed: () => {},
+    onClose: fn(),
+    onCancel: fn(),
+    onRemove: fn(),
+    onRetryFailed: fn(),
   },
 } satisfies Meta<typeof UploadProgress>
 

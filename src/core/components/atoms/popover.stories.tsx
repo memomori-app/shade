@@ -33,8 +33,11 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const PastTheCorner: Story = {
-  args: {
-    position: { x: 100_000, y: 100_000 },
-    children: <p className="p-4 text-sm">Kept inside the window.</p>,
-  },
+  args: { children: <p className="p-4 text-sm">Kept inside the window.</p> },
+  argTypes: { position: { control: false } },
+  render: (args) =>
+    meta.render({
+      ...args,
+      position: { x: window.innerWidth - 5, y: window.innerHeight - 5 },
+    }),
 }

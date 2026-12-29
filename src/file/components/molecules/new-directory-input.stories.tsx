@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { NewDirectoryInput } from '@memomori-app/shade/file/components/molecules/new-directory-input'
 
 const meta = {
   title: 'Molecules/NewDirectoryInput',
   component: NewDirectoryInput,
-  args: { depth: 0, pending: false, onSubmit: () => {}, onCancel: () => {} },
+  args: { depth: 0, pending: false, onSubmit: fn(), onCancel: fn() },
 } satisfies Meta<typeof NewDirectoryInput>
 
 export default meta

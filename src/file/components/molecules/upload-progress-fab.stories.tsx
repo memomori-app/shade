@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { UploadProgressFab } from '@memomori-app/shade/file/components/molecules/upload-progress-fab'
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
     total: 5,
     ratio: 0.4,
     status: 'in-progress',
-    onExpand: () => {},
+    onExpand: fn(),
   },
 } satisfies Meta<typeof UploadProgressFab>
 

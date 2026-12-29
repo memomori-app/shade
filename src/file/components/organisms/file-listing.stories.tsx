@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
 import { FileListing } from '@memomori-app/shade/file/components/organisms/file-listing'
 import {
@@ -15,32 +16,43 @@ const meta = {
     list: {
       selected: new Set<string>(),
       selecting: false,
-      onOpen: () => {},
+      onOpen: fn(),
       getActions: () => [],
-      onToggleSelect: () => {},
+      onToggleSelect: fn(),
     },
     entries: [
       directoryEntryFixture('photos/2024'),
       fileEntry('photos/beach.jpg'),
       fileEntry('photos/captions.txt'),
     ],
-    selection: { count: 0, onClear: () => {}, actions: [] },
-    sort: { field: 'updated_at', direction: 'desc', onSort: () => {} },
+    selection: { count: 0, onClear: fn(), actions: [] },
+    sort: { field: 'updated_at', direction: 'desc', onSort: fn() },
     emptyState: <Message title="This directory is empty." />,
   },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  decorators: [
+    (Story) => (
+      <div className="lg:px-4">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof FileListing>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+export const OnAPhone: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 export const Grid: Story = { args: { viewMode: 'grid' } }
 export const Loading: Story = {
   args: { entries: [], isLoading: true, ready: false },
 }
 export const Empty: Story = { args: { entries: [] } }
 export const Failed: Story = {
-  args: { entries: [], isError: true, onRetry: () => {} },
+  args: { entries: [], isError: true, onRetry: fn() },
 }
 export const LoadingAnother: Story = {
   args: { isPlaceholder: true, ready: false },

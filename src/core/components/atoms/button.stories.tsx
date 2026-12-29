@@ -98,6 +98,12 @@ export const LabelFromLarge: Story = {
     icon: <Trash2 />,
     children: 'Empty trash',
   },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+}
+
+export const IconBelowLarge: Story = {
+  args: LabelFromLarge.args,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 }
 
 export const Disabled: Story = {

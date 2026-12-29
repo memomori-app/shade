@@ -1,6 +1,8 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { FileGrid } from '@memomori-app/shade/file/components/organisms/file-grid'
 import { FileListProvider } from '@memomori-app/shade/file/state/contexts/file-list-context'
+import { entryKey } from '@memomori-app/shade/file/state/domain/list-entry'
 import {
   fileEntry,
   directoryEntryFixture,
@@ -13,9 +15,9 @@ function withList(selected: string[] = [], selecting = false): Decorator {
         value={{
           selected: new Set(selected),
           selecting,
-          onOpen: () => {},
+          onOpen: fn(),
           getActions: () => [],
-          onToggleSelect: () => {},
+          onToggleSelect: fn(),
         }}
       >
         <Story />
@@ -34,7 +36,14 @@ const entries = [
 const meta = {
   title: 'Organisms/FileGrid',
   component: FileGrid,
-  decorators: [withList()],
+  decorators: [
+    withList(),
+    (Story) => (
+      <div className="lg:px-4">
+        <Story />
+      </div>
+    ),
+  ],
   args: { entries },
 } satisfies Meta<typeof FileGrid>
 
@@ -44,5 +53,6 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const Selecting: Story = {
-  decorators: [withList(['text-readme.md'], true)],
+  decorators: [withList([entryKey(entries[1]), entryKey(entries[3])], true)],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
 }

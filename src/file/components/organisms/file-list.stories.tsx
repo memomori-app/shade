@@ -1,4 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { Download, Pencil, Trash2 } from 'lucide-react'
 import { FileList } from '@memomori-app/shade/file/components/organisms/file-list'
 import {
@@ -18,9 +19,9 @@ function withList(overrides: Partial<FileListContextValue> = {}): Decorator {
         value={{
           selected: new Set(),
           selecting: false,
-          onOpen: () => {},
+          onOpen: fn(),
           getActions: () => [],
-          onToggleSelect: () => {},
+          onToggleSelect: fn(),
           ...overrides,
         }}
       >
@@ -42,14 +43,26 @@ const entries = [
 const meta = {
   title: 'Organisms/FileList',
   component: FileList,
-  decorators: [withList()],
+  decorators: [
+    withList(),
+    (Story) => (
+      <div className="lg:px-4">
+        <Story />
+      </div>
+    ),
+  ],
   args: { entries },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
 } satisfies Meta<typeof FileList>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const OnAPhone: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 
 export const Selecting: Story = {
   decorators: [
@@ -61,7 +74,7 @@ export const Selecting: Story = {
           key: 'edit',
           label: 'Rename',
           icon: <Pencil size={16} />,
-          onClick: () => {},
+          onClick: fn(),
         },
       ],
       selectionActions: [
@@ -69,13 +82,13 @@ export const Selecting: Story = {
           key: 'download',
           label: 'Download',
           icon: <Download size={16} />,
-          onClick: () => {},
+          onClick: fn(),
         },
         {
           key: 'delete',
           label: 'Delete',
           icon: <Trash2 size={16} />,
-          onClick: () => {},
+          onClick: fn(),
         },
       ],
     }),
@@ -90,8 +103,8 @@ export const Renaming: Story = {
   decorators: [
     withList({
       editingKey: entryKey(readme),
-      onSubmitRename: () => {},
-      onCancelRename: () => {},
+      onSubmitRename: fn(),
+      onCancelRename: fn(),
     }),
   ],
 }

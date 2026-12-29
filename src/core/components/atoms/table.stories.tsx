@@ -63,5 +63,12 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
-export const HeaderFromLarge: Story = { args: { headerFrom: 'lg' } }
+export const HeaderFromLarge: Story = {
+  args: { headerFrom: 'lg' },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+}
+export const NoHeaderBelowLarge: Story = {
+  args: { headerFrom: 'lg' },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 export const OneRow: Story = { args: { rows: plants.slice(0, 1) } }

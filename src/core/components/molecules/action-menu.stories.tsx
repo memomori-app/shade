@@ -41,6 +41,10 @@ const meta = {
       </>
     ),
   },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }))
+  },
   argTypes: {
     actions: { control: false },
     trigger: { control: false },

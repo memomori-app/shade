@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { ColumnHeader } from '@memomori-app/shade/file/components/atoms/column-header'
 
 const meta = {
   title: 'Atoms/ColumnHeader',
   component: ColumnHeader,
-  args: { label: 'Name', field: 'file_name', onSort: () => {} },
+  args: { label: 'Name', field: 'file_name', onSort: fn() },
 } satisfies Meta<typeof ColumnHeader>
 
 export default meta

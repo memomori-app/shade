@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { RenameInput } from '@memomori-app/shade/file/components/molecules/rename-input'
 
 const meta = {
@@ -6,8 +7,8 @@ const meta = {
   component: RenameInput,
   args: {
     name: 'Invoices',
-    onSubmit: () => {},
-    onCancel: () => {},
+    onSubmit: fn(),
+    onCancel: fn(),
   },
 } satisfies Meta<typeof RenameInput>
 

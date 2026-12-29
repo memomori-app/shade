@@ -1,16 +1,26 @@
 import { useRef } from 'react'
+import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
-const extensions = createExtensions(
-  { ...defaultEditorPreferences, lineWrapping: true },
-  { grow: true },
-)
+const preferences = { ...defaultEditorPreferences, lineWrapping: true }
+const extensions = createExtensions(preferences, { grow: true })
+const liveExtensions = createExtensions(preferences, {
+  grow: true,
+  extensions: [
+    liveView({
+      draw: drawHtml(renderToHtml),
+      openLink: (source) => console.info('Open', source),
+    }),
+  ],
+})
 
 const LINES = Array.from(
   { length: 30 },
@@ -20,9 +30,11 @@ const doc = ['# Watering plan', ...LINES].join('\n\n')
 
 function EditorWithToolbar({
   besideButton,
+  isLive,
   onFormat,
 }: {
   besideButton?: boolean
+  isLive?: boolean
   onFormat?: () => void
 }) {
   const view = useRef<EditorView>(null)
@@ -31,7 +43,7 @@ function EditorWithToolbar({
       <CodeEditor
         fileId="watering.md"
         doc={doc}
-        extensions={extensions}
+        extensions={isLive ? liveExtensions : extensions}
         viewRef={view}
         className="pt-4"
       />
@@ -57,3 +69,15 @@ export const Default: Story = {}
 export const WithFormat: Story = { args: { onFormat: fn() } }
 
 export const BesideButton: Story = { args: { besideButton: true } }
+
+export const Live: Story = { args: { isLive: true } }
+
+export const HeadingMenu: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Heading' }))
+  },
+}
+
+export const OnAPhone: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}

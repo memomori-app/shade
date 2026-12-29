@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { SelectCheckboxOverlay } from '@memomori-app/shade/file/components/atoms/select-checkbox-overlay'
 
 const meta = {
@@ -8,8 +9,8 @@ const meta = {
     label: 'Select notes.md',
     selected: false,
     selecting: true,
-    onToggle: () => {},
-    onShiftToggle: () => {},
+    onToggle: fn(),
+    onShiftToggle: fn(),
   },
   decorators: [
     (Story) => (
@@ -21,6 +22,7 @@ const meta = {
       </div>
     ),
   ],
+  globals: { viewport: { value: 'laptop', isRotated: false } },
 } satisfies Meta<typeof SelectCheckboxOverlay>
 
 export default meta

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { UploadConflictDialog } from '@memomori-app/shade/file/components/molecules/upload-conflict-dialog'
 
 const meta = {
@@ -6,7 +7,7 @@ const meta = {
   component: UploadConflictDialog,
   args: {
     names: ['notes.md'],
-    onChoose: () => {},
+    onChoose: fn(),
   },
 } satisfies Meta<typeof UploadConflictDialog>
 

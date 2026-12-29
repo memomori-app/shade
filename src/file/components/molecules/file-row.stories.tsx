@@ -1,4 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { Pencil, Trash2 } from 'lucide-react'
 import { FileRow } from '@memomori-app/shade/file/components/molecules/file-row'
 import { entryKey } from '@memomori-app/shade/file/state/domain/list-entry'
@@ -20,13 +21,13 @@ const actions: MenuAction[] = [
     key: 'edit',
     label: 'Rename',
     icon: <Pencil size={16} />,
-    onClick: () => {},
+    onClick: fn(),
   },
   {
     key: 'delete',
     label: 'Delete',
     icon: <Trash2 size={16} />,
-    onClick: () => {},
+    onClick: fn(),
     danger: true,
     separatorBefore: true,
   },
@@ -39,12 +40,12 @@ function withFileList(
       value={{
         selected: new Set(),
         selecting: false,
-        onOpen: () => {},
+        onOpen: fn(),
         getActions: () => actions,
-        onToggleSelect: () => {},
-        onStartRename: () => {},
-        onSubmitRename: () => {},
-        onCancelRename: () => {},
+        onToggleSelect: fn(),
+        onStartRename: fn(),
+        onSubmitRename: fn(),
+        onCancelRename: fn(),
         ...overrides,
       }}
     >
@@ -56,14 +57,26 @@ function withFileList(
 const meta = {
   title: 'Molecules/FileRow',
   component: FileRow,
-  decorators: [withFileList()],
+  decorators: [
+    withFileList(),
+    (Story) => (
+      <div className="lg:px-4">
+        <Story />
+      </div>
+    ),
+  ],
   args: { entry: noteEntry },
+  globals: { viewport: { value: 'laptop', isRotated: false } },
 } satisfies Meta<typeof FileRow>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const OnAPhone: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 
 export const Selected: Story = {
   decorators: [
