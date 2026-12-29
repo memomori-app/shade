@@ -15,11 +15,7 @@ import {
   type EditorPreferences,
 } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
-const note = `---
-tags: [garden, spring]
----
-
-# Watering plan
+const plan = `# Watering plan
 
 The fern wants water **every other day**. See [[plants]] for the rest.
 
@@ -31,6 +27,45 @@ The fern wants water **every other day**. See [[plants]] for the rest.
 \`\`\`ts
 const days = plants.map((plant) => plant.everyDays)
 \`\`\`
+`
+
+const note = `---
+tags: [garden, spring]
+---
+
+${plan}`
+
+const properties = `---
+title: Watering plan for the north balcony
+subtitle: "Ferns: spring and summer"
+status: draft
+date: 2026-03-27
+edited: 2026-03-27T07:18:26Z
+plants: 12
+indoors: false
+shared: true
+source: https://example.com/ferns/watering
+tags: [garden, "north side", spring]
+aliases:
+  - Fern plan
+  - 'Balcony: north'
+care:
+  water: every other day
+  repotted: 2026-02-14
+  soil:
+    mix: peat
+    acidity: 5.5
+harvest:
+  - name: Basil
+    ready: true
+  - name: Mint
+    ready: false
+summary: |
+  Water in the morning.
+  Skip a day after rain.
+next:
+---
+
 `
 
 const code = `type Plant = { name: string; everyDays: number }
@@ -97,7 +132,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Markdown: Story = {}
-const blocks = `${note}
+const blocks = `${properties}${plan}
 | Plant | Every |
 | ----- | ----- |
 | Fern  | 2 days |

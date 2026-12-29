@@ -24,7 +24,7 @@ import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
 export type OpenLink = (source: string, event: MouseEvent) => void
-export type OpenProperty = (path: string, value?: string) => void
+export type OpenProperty = (path: string, value: string) => void
 
 function clickOpener(
   selector: string,
@@ -56,7 +56,7 @@ const propertyOpener = (openProperty: OpenProperty) => [
   clickOpener(`[${PROPERTY_ATTR}]`, (el) =>
     openProperty(
       el.getAttribute(PROPERTY_ATTR)!,
-      el.getAttribute(PROPERTY_VALUE_ATTR) ?? undefined,
+      el.getAttribute(PROPERTY_VALUE_ATTR)!,
     ),
   ),
 ]

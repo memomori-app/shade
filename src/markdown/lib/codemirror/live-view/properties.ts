@@ -13,7 +13,7 @@ import { scalarOf } from '@memomori-app/shade/markdown/lib/properties'
 export type PropertyPart = Span &
   (
     | { kind: 'fence' }
-    | { kind: 'key'; path: string; end: number }
+    | { kind: 'key'; end: number }
     | { kind: 'dash' }
     | { kind: 'mark' }
     | { kind: 'item'; path: string; text: string }
@@ -68,7 +68,7 @@ function readParts(text: string): readonly PropertyPart[] | null {
         const colon = /^ *: */.exec(text.slice(to))
         if (!colon) continue
         const inner = path ? `${path}.${name}` : name
-        add({ kind: 'key', from, to, path: inner, end: to + colon[0].length })
+        add({ kind: 'key', from, to, end: to + colon[0].length })
         walk(value, inner, depth + 1)
       }
       return
@@ -111,34 +111,12 @@ function cachedParts(text: string) {
   return parts
 }
 
-function blankLine(text: string, { from, to }: Span): string {
-  const start = text.lastIndexOf('\n', from - 1) + 1
-  const next = text.indexOf('\n', to)
-  const end = next < 0 ? text.length : next
-  return (
-    text.slice(0, start) +
-    text.slice(start, end).replace(/[^\n]/g, ' ') +
-    text.slice(end)
-  )
-}
-
-export function propertyParts(
-  source: string,
-  carets: readonly Span[],
-): readonly PropertyPart[] {
+export function propertyParts(source: string): readonly PropertyPart[] {
   if (source.length > MAX_LENGTH) return []
   const found = findFrontmatter(source)
   if (!found) return []
-  const start = FENCE_LENGTH + 1
-  const end = start + found.raw.length
-  const text = source.slice(0, end)
-  const parts =
-    cachedParts(text) ??
-    cachedParts(
-      carets
-        .filter(({ from, to }) => from >= start && to <= end)
-        .reduce(blankLine, text),
-    )
+  const end = FENCE_LENGTH + 1 + found.raw.length
+  const parts = cachedParts(source.slice(0, end))
   if (!parts) return []
   return [
     { kind: 'fence', from: 0, to: FENCE_LENGTH },

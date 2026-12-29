@@ -121,9 +121,6 @@ export function revealChanged(before: EditorState, after: EditorState) {
   return before.field(revealField, false) !== after.field(revealField, false)
 }
 
-export const revealedSpans = (state: EditorState) =>
-  state.field(revealField).spans
-
 export function isRevealed(state: EditorState, from: number, to: number) {
   return state
     .field(revealField)

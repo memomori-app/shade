@@ -33,7 +33,6 @@ import {
 import {
   isRevealed,
   revealChanged,
-  revealedSpans,
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
@@ -174,13 +173,12 @@ function linkMark(source: string | null, className = LINK_CLASS) {
   })
 }
 
-function propertyMark(className: string, path: string, value?: string) {
+const propertyKey = Decoration.mark({ class: 'cm-live-property-key' })
+
+function propertyItem(path: string, value: string) {
   return Decoration.mark({
-    class: className,
-    attributes: {
-      [PROPERTY_ATTR]: path,
-      ...(value !== undefined && { [PROPERTY_VALUE_ATTR]: value }),
-    },
+    class: 'cm-live-property-item',
+    attributes: { [PROPERTY_ATTR]: path, [PROPERTY_VALUE_ATTR]: value },
   })
 }
 
@@ -406,15 +404,10 @@ function decorate(
   }
 
   function frontmatter(node: SyntaxNode) {
-    styleLines(
-      { from: node.from, to: doc.lineAt(node.to - 1).to },
-      'cm-live-frontmatter',
-    )
-    if (node.from !== 0) return
-    for (const part of propertyParts(
-      state.sliceDoc(node.from, node.to),
-      revealedSpans(state),
-    )) {
+    const end = doc.lineAt(node.to - 1).to
+    styleLines({ from: node.from, to: end }, 'cm-live-frontmatter')
+    if (node.from !== 0 || isRevealed(state, node.from, end)) return
+    for (const part of propertyParts(state.sliceDoc(node.from, node.to))) {
       const { from, to } = part
       if (to < viewport.from || from > viewport.to) continue
       const line = doc.lineAt(from)
@@ -424,13 +417,12 @@ function decorate(
             class: `cm-live-property-${part.kind}-line`,
           }).range(line.from),
         )
-      if (isRevealed(state, line.from, line.to)) continue
       switch (part.kind) {
         case 'fence':
           found.push(rule.range(from, to))
           break
         case 'key':
-          mark(propertyMark('cm-live-property-key', part.path), from, to)
+          mark(propertyKey, from, to)
           hide(to, part.end)
           break
         case 'dash':
@@ -438,11 +430,7 @@ function decorate(
           hide(from, to)
           break
         case 'item':
-          mark(
-            propertyMark('cm-live-property-item', part.path, part.text),
-            from,
-            to,
-          )
+          mark(propertyItem(part.path, part.text), from, to)
           break
         case 'value':
           propertyValue(part.path, part.value, from, to)

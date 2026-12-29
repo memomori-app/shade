@@ -135,8 +135,8 @@ export const liveTheme = EditorView.theme({
     borderRadius: '6px',
     backgroundColor: 'var(--charon-code-inline-background)',
   },
-  '&.cm-live-opens-properties .cm-live-property-key, &.cm-live-opens-properties .cm-live-property-item':
-    { cursor: 'pointer' },
-  '&.cm-live-opens-properties .cm-live-property-key:hover, &.cm-live-opens-properties .cm-live-property-item:hover':
-    { textDecoration: 'underline' },
+  '&.cm-live-opens-properties .cm-live-property-item': { cursor: 'pointer' },
+  '&.cm-live-opens-properties .cm-live-property-item:hover': {
+    textDecoration: 'underline',
+  },
 })

@@ -545,23 +545,24 @@ test('frontmatter reads as a sheet of keys and values', () => {
   expect(shown(view)).not.toContain('---')
 })
 
-test('only the frontmatter line with the caret shows its YAML, and nothing below moves', async () => {
+test('the caret anywhere in the frontmatter shows all its YAML, and nothing below moves', async () => {
   const { view } = setup(SHEET)
   const top = () => lineOf(view, 'Body').getBoundingClientRect().top
   const before = top()
+  const yaml = SHEET.split('\n').slice(0, -2)
+  const rows = () =>
+    [...view.dom.querySelectorAll('.cm-live-frontmatter')].map(
+      (row) => row.textContent,
+    )
 
-  for (const [at, yaml] of [
-    ['---', '---'],
-    ['title', 'title: "Trip plan"'],
-    ['tags', 'tags: [travel, food]'],
-    ['  - Ann', '  - Ann'],
-    ['done', 'done: false'],
-  ] as const) {
+  for (const at of ['---', 'title', '  - Ann', '---\n\nBody']) {
     putCaret(view, at)
-    await vi.waitFor(() => expect(rowText(view, at)).toBe(yaml), {
-      interval: 1,
-    })
-    expect(rowText(view, 'date')).toBe('dateNov 26, 2026')
+    await vi.waitFor(() => expect(rows()).toEqual(yaml), { interval: 1 })
+    expect(view.dom.querySelector('.cm-live-property-key-line')).toBeNull()
+    expect(top()).toBe(before)
+
+    putCaret(view, 'Body')
+    expect(rowText(view, 'title')).toBe('titleTrip plan')
     expect(top()).toBe(before)
   }
 })
@@ -582,23 +583,6 @@ test('a drawn frontmatter row is as tall as its plain YAML', () => {
   expect(height(view)).toBe(height(broken))
 })
 
-test('YAML broken on the line being typed leaves the other rows drawn', async () => {
-  const { view } = setup(SHEET)
-  putCaret(view, 'done')
-  view.dispatch({
-    changes: {
-      from: SHEET.indexOf('done: false'),
-      to: SHEET.indexOf('done: false') + 'done: false'.length,
-      insert: 'done [',
-    },
-  })
-
-  await vi.waitFor(() => expect(rowText(view, 'done')).toBe('done ['), {
-    interval: 1,
-  })
-  expect(rowText(view, 'title')).toBe('titleTrip plan')
-})
-
 test('ticking a frontmatter flag rewrites its value, and a read-only note refuses', () => {
   const { view } = setup(SHEET)
   const box = view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!
@@ -615,21 +599,26 @@ test('ticking a frontmatter flag rewrites its value, and a read-only note refuse
   ).toBe(true)
 })
 
-test('a click on a key or list item reports the property, and a link opens', () => {
+test('a click on a list item reports the property, a link opens and a key shows the YAML', async () => {
   const { view, openLink, openProperty } = setup(SHEET)
   const find = (text: string) =>
     [...view.dom.querySelectorAll('.cm-live-frontmatter span')].findLast(
       (el) => el.textContent === text,
     )!
 
-  click(find('city'))
-  expect(openProperty).toHaveBeenLastCalledWith('place.city', undefined)
   click(find('travel'))
   expect(openProperty).toHaveBeenLastCalledWith('tags', 'travel')
   click(find('Ann'))
   expect(openProperty).toHaveBeenLastCalledWith('people', 'Ann')
   click(find('example.com/a'))
   expect(openLink.mock.calls[0]![0]).toBe('https://www.example.com/a')
+
+  click(find('city'))
+  await vi.waitFor(() => expect(rowText(view, 'city')).toBe('  city: Kyoto'), {
+    interval: 1,
+  })
+  expect(openProperty).toHaveBeenCalledTimes(2)
+  expect(openLink).toHaveBeenCalledTimes(1)
 })
 
 test('the app can word a frontmatter date', () => {
