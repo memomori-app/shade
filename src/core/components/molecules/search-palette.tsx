@@ -38,13 +38,27 @@ export function SearchPalette({
   )
 }
 
-export function SearchPaletteFooter({ results }: { results: number }) {
+export type KeyHint = { keys: string[]; label: string }
+
+const SEARCH_HINTS: readonly KeyHint[] = [
+  { keys: ['↑', '↓'], label: 'navigate' },
+  { keys: ['↵'], label: 'open' },
+  { keys: ['esc'], label: 'close' },
+]
+
+export function SearchPaletteFooter({
+  results = 0,
+  hints = SEARCH_HINTS,
+}: {
+  results?: number
+  hints?: readonly KeyHint[]
+}) {
   return (
     <footer className="flex items-center justify-between gap-4 shrink-0 h-9 px-3 border-t border-line bg-surface-subtle text-xs text-muted">
       <span className="hidden sm:flex items-center gap-3">
-        <Hint keys={['↑', '↓']} label="navigate" />
-        <Hint keys={['↵']} label="open" />
-        <Hint keys={['esc']} label="close" />
+        {hints.map((hint) => (
+          <Hint key={hint.label} {...hint} />
+        ))}
       </span>
       <span aria-live="polite" className="ml-auto tabular-nums">
         {results > 0 && plural(results, 'result')}
@@ -53,7 +67,7 @@ export function SearchPaletteFooter({ results }: { results: number }) {
   )
 }
 
-function Hint({ keys, label }: { keys: string[]; label: string }) {
+function Hint({ keys, label }: KeyHint) {
   return (
     <Flex as="span" align="center" gap={1}>
       {keys.map((key) => (
