@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { EditorPreferencesPanel } from '@memomori-app/shade/markdown/components/organisms/editor-preferences-panel'
-import { defaultSidePanels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import {
   defaultEditorPreferences,
   type EditorPreferences,
@@ -11,13 +10,11 @@ import '../../../../.storybook/styles.css'
 
 function setup(overrides: Partial<EditorPreferences> = {}) {
   const togglePreference = vi.fn()
-  const onSidePanelsChange = vi.fn()
   const preferences = { ...defaultEditorPreferences, ...overrides }
   render(
     <EditorPreferencesPanel
       preferences={preferences}
       togglePreference={togglePreference}
-      onSidePanelsChange={onSidePanelsChange}
     />,
   )
   // Each row is `<label> <switch>`; the switch is the label's next sibling.
@@ -28,7 +25,7 @@ function setup(overrides: Partial<EditorPreferences> = {}) {
     if (!control) throw new Error(`no toggle for ${label}`)
     return control
   }
-  return { togglePreference, toggleFor, onSidePanelsChange }
+  return { togglePreference, toggleFor }
 }
 
 describe('EditorPreferencesPanel', () => {
@@ -41,8 +38,6 @@ describe('EditorPreferencesPanel', () => {
       ['Auto close tag', 'autoCloseTag'],
       ['Line wrapping', 'lineWrapping'],
       ['Vim', 'vimMode'],
-      ['Preview links on hover', 'linkPreview'],
-      ['Toolbar in Live view', 'toolbar'],
     ]
 
     for (const [label, key] of rows) {
@@ -60,15 +55,6 @@ describe('EditorPreferencesPanel', () => {
       'false',
     )
   })
-
-  test.each(['Preview links on hover', 'Toolbar in Live view'])(
-    '%s starts on',
-    (label) => {
-      const { toggleFor } = setup()
-
-      expect(toggleFor(label).getAttribute('aria-checked')).toBe('true')
-    },
-  )
 
   test('relative number is only clickable while line numbers are on', () => {
     const off = setup({ lineNumber: false })
@@ -99,20 +85,5 @@ describe('EditorPreferencesPanel', () => {
     const on = setup({ vimMode: true })
     fireEvent.click(on.toggleFor('Enter creates new line'))
     expect(on.togglePreference).toHaveBeenCalledWith('vimEnterNewLine')
-  })
-
-  test('each side panel section turns on and off by itself', () => {
-    const { toggleFor, onSidePanelsChange } = setup()
-
-    fireEvent.click(toggleFor('Metadata'))
-    expect(onSidePanelsChange).toHaveBeenLastCalledWith({
-      ...defaultSidePanels,
-      metadata: true,
-    })
-    fireEvent.click(toggleFor('On this page'))
-    expect(onSidePanelsChange).toHaveBeenLastCalledWith({
-      ...defaultSidePanels,
-      outline: false,
-    })
   })
 })

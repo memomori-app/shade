@@ -10,7 +10,6 @@ const meta = {
   args: {
     preferences: defaultEditorPreferences,
     togglePreference: fn(),
-    onSidePanelsChange: fn(),
   },
   decorators: [
     (Story) => (
@@ -31,10 +30,6 @@ const meta = {
             preferences: { ...preferences, [key]: !preferences[key] },
           })
         }}
-        onSidePanelsChange={(sidePanels) => {
-          args.onSidePanelsChange(sidePanels)
-          updateArgs({ preferences: { ...preferences, sidePanels } })
-        }}
       />
     )
   },
@@ -54,23 +49,6 @@ export const NestedTogglesDisabled: Story = {
     preferences: {
       ...defaultEditorPreferences,
       lineNumber: false,
-    },
-  },
-}
-
-export const SidePanelsAll: Story = {
-  play: ({ canvas }) => canvas.getAllByRole('switch').at(-1)?.scrollIntoView(),
-  args: {
-    preferences: {
-      ...defaultEditorPreferences,
-      sidePanels: {
-        outline: true,
-        siblings: true,
-        metadata: true,
-        links: true,
-        externalLinks: true,
-        backlinks: true,
-      },
     },
   },
 }
