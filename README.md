@@ -212,7 +212,9 @@ Tailwind's do. `columns`, `gap` and `rowGap` can change at `sm` and `lg`:
 ```
 
 Put `ToastProvider` from `core/state/contexts/toast-context` around the app to show
-messages with `notifyToast`. F6 moves the focus into them.
+messages with `notifyToast`. Pass `{ message, description }` to put the reason and
+next step under the message. A toast without a set duration stays up longer the
+longer its text. F6 moves the focus into them.
 
 ## Shortcuts
 

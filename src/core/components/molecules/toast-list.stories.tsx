@@ -80,6 +80,49 @@ export const Stacked: Story = {
   },
 }
 
+export const WithDescription: Story = {
+  args: {
+    toasts: [
+      {
+        id: 1,
+        message: 'Failed to update star',
+        description:
+          'Can’t reach the server. Check your connection and try again.',
+      },
+      {
+        id: 2,
+        message: 'Couldn’t save trip.md',
+        description:
+          'The problem is on our side. Keep this page open and retry in a minute.',
+        action: { label: 'Retry', onClick: fn() },
+      },
+    ],
+  },
+}
+
+export const LongMessage: Story = {
+  args: {
+    toasts: [
+      {
+        id: 1,
+        message:
+          'Failed to update star. Can’t reach the server. Check your connection and try again.',
+      },
+      {
+        id: 2,
+        message:
+          'Couldn’t save trip.md. The problem is on our side. Keep this page open and retry in a minute.',
+        action: { label: 'Retry', onClick: fn() },
+      },
+      {
+        id: 3,
+        message:
+          'Could not upload quarterly_report_with_a_name_that_never_breaks_anywhere_final_v2.pdf',
+      },
+    ],
+  },
+}
+
 export const WithAction: Story = {
   args: {
     toasts: [
