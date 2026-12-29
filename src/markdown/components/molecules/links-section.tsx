@@ -1,7 +1,6 @@
 import { clsx } from 'clsx'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
-import { sidePanelSectionLabels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 
 export type SectionLink = {
@@ -11,16 +10,18 @@ export type SectionLink = {
 }
 
 export function LinksSection<Link extends SectionLink>({
+  title,
   links,
   onNavigate,
 }: {
+  title: string
   links: readonly Link[]
   onNavigate: (link: Link) => void
 }) {
   if (links.length === 0) return null
 
   return (
-    <SidePanelSection title={sidePanelSectionLabels.links}>
+    <SidePanelSection title={title}>
       <Stack gap={0.5}>
         {links.map((link) => (
           <SidePanelRow key={link.id} onClick={() => onNavigate(link)}>

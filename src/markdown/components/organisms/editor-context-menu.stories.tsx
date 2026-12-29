@@ -4,6 +4,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
+import {
+  formatTool,
+  insertGroup,
+} from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
@@ -18,7 +22,11 @@ function EditorWithMenu({
 }) {
   const view = useRef<EditorView>(null)
   return (
-    <EditorContextMenu viewRef={view} disabled={disabled} onFormat={onFormat}>
+    <EditorContextMenu
+      viewRef={view}
+      disabled={disabled}
+      groups={onFormat ? [insertGroup, [formatTool(onFormat)]] : [insertGroup]}
+    >
       <CodeEditor
         fileId="watering.md"
         doc={

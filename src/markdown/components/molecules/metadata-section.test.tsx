@@ -15,6 +15,7 @@ describe('MetadataSection', () => {
     const onOpenTag = vi.fn()
     render(
       <MetadataSection
+        title="Metadata"
         metadata={'tags: [AI, "to read"]\nauthors: [ada]'}
         onOpenTag={onOpenTag}
       />,
@@ -31,6 +32,7 @@ describe('MetadataSection', () => {
     const onSearch = vi.fn()
     render(
       <MetadataSection
+        title="Metadata"
         metadata={'"a:b": true'}
         search={{ query: (key, value) => `${key}=${value}`, open: onSearch }}
       />,
@@ -42,14 +44,14 @@ describe('MetadataSection', () => {
   })
 
   it('tags are plain chips where nothing can search them', () => {
-    render(<MetadataSection metadata={'tags: [ai]'} />)
+    render(<MetadataSection title="Metadata" metadata={'tags: [ai]'} />)
 
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByText('ai')).toBeTruthy()
   })
 
   it('renders a key beside the kind of thing its value is', () => {
-    render(<MetadataSection metadata={FRONTMATTER} />)
+    render(<MetadataSection title="Metadata" metadata={FRONTMATTER} />)
 
     expect(screen.getByText('Claude Dispatch workflows')).toBeTruthy()
     expect(screen.getByText('Mar 27, 2026').getAttribute('title')).toBe(
@@ -68,7 +70,12 @@ describe('MetadataSection', () => {
   })
 
   it('reads a key as words rather than as its raw punctuation', () => {
-    render(<MetadataSection metadata={'word_count: 512\nread-time: 3 min'} />)
+    render(
+      <MetadataSection
+        title="Metadata"
+        metadata={'word_count: 512\nread-time: 3 min'}
+      />,
+    )
 
     expect(screen.getByText('word count')).toBeTruthy()
     expect(screen.getByText('read time')).toBeTruthy()
@@ -76,7 +83,7 @@ describe('MetadataSection', () => {
   })
 
   it('shows the source of a block it cannot lay out, rather than nothing', () => {
-    render(<MetadataSection metadata={'title: [unclosed'} />)
+    render(<MetadataSection title="Metadata" metadata={'title: [unclosed'} />)
 
     expect(screen.getByText('Metadata')).toBeTruthy()
     expect(screen.getByText('title: [unclosed')).toBeTruthy()
@@ -84,7 +91,7 @@ describe('MetadataSection', () => {
 
   it('takes no room when every value is blank', () => {
     const { container } = render(
-      <MetadataSection metadata={'title:\ntags: []'} />,
+      <MetadataSection title="Metadata" metadata={'title:\ntags: []'} />,
     )
 
     expect(container.firstChild).toBe(null)

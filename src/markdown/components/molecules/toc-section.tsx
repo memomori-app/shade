@@ -2,16 +2,17 @@ import { clsx } from 'clsx'
 import type { TocEntry } from '@memomori-app/charon/toc'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
-import { sidePanelSectionLabels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 
 type TocItem = Pick<TocEntry, 'level' | 'text' | 'id'>
 
 export function TocSection<Entry extends TocItem>({
+  title,
   entries,
   activeIndex,
   onNavigate,
 }: {
+  title: string
   entries: Entry[]
   activeIndex: number
   onNavigate: (entry: Entry, index: number) => void
@@ -19,7 +20,7 @@ export function TocSection<Entry extends TocItem>({
   if (entries.length === 0) return null
 
   return (
-    <SidePanelSection title={sidePanelSectionLabels.outline}>
+    <SidePanelSection title={title}>
       <Stack gap={0.5}>
         {entries.map((entry, i) => (
           <SidePanelRow

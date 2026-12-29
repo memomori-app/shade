@@ -26,17 +26,25 @@ import type {
   ListingSelection,
 } from '@memomori-app/shade/file/state/domain/listing'
 
+export type ListingLabels = {
+  loading: string
+  error: string
+  errorHint?: string
+}
+
 function listingStatus({
+  labels,
   pending,
   isError,
   count,
 }: {
+  labels: ListingLabels
   pending: boolean
   isError: boolean
   count: number
 }): string {
-  if (isError) return "Couldn't load this directory."
-  if (pending && count === 0) return 'Loading directory'
+  if (isError) return labels.error
+  if (pending && count === 0) return labels.loading
   return count === 1 ? '1 item' : `${count} items`
 }
 
@@ -51,6 +59,7 @@ function stop(e: React.SyntheticEvent) {
 
 export function FileListing<Entry extends ListEntry, Field extends string>({
   listing,
+  labels,
   ready,
   list,
   entries,
@@ -68,6 +77,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   onRetry,
 }: {
   listing: string
+  labels: ListingLabels
   ready: boolean
   list: FileListContextValue<Entry>
   entries: Entry[]
@@ -110,7 +120,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   return (
     <>
       <div role="status" aria-live="polite" className="sr-only">
-        {listingStatus({ pending, isError, count: entries.length })}
+        {listingStatus({ labels, pending, isError, count: entries.length })}
       </div>
 
       {pending && entries.length === 0 && !isError && (
@@ -126,8 +136,8 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
           <Message
             role="alert"
             icon={<TriangleAlert size={48} />}
-            title="Couldn't load this directory."
-            description="Check your connection and try again."
+            title={labels.error}
+            description={labels.errorHint}
             onRetry={onRetry}
           />
         ) : (

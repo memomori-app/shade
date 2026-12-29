@@ -1,11 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, type ComponentProps } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { EditorView } from '@codemirror/view'
-import {
-  EditorContextMenu,
-  type ClipboardActions,
-} from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
+import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
+import { insertGroup } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
+import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const insertInline = vi.fn()
 const insertBlock = vi.fn()
@@ -23,10 +22,8 @@ beforeEach(() => {
 function setup(
   props: {
     view?: EditorView | null
-    onFormat?: () => void
-    onEmbed?: () => void
+    groups?: ComponentProps<typeof EditorContextMenu>['groups']
     disabled?: boolean
-    clipboard?: ClipboardActions
   } = {},
 ) {
   const view =
@@ -41,9 +38,7 @@ function setup(
   render(
     <EditorContextMenu
       viewRef={viewRef}
-      onFormat={props.onFormat}
-      onEmbed={props.onEmbed}
-      clipboard={props.clipboard}
+      groups={props.groups ?? [insertGroup]}
       disabled={props.disabled}
     >
       <div data-testid="surface">editor</div>
@@ -73,24 +68,13 @@ describe('EditorContextMenu insertions', () => {
     expect(insertInline).toHaveBeenCalledTimes(cases.length)
   })
 
-  test('without a handler of its own, embed puts its brackets around the selection', () => {
+  test('embed puts its brackets around the selection', () => {
     const { view, openMenu, item } = setup()
 
     openMenu()
-    expect(screen.queryByRole('menuitem', { name: 'Paste' })).toBeNull()
     fireEvent.click(item('Embed'))
 
     expect(insertInline).toHaveBeenCalledExactlyOnceWith(view, '![[', ']]')
-  })
-
-  test('cut, copy and paste show for an app that handles them', () => {
-    const clipboard = { onCut: vi.fn(), onCopy: vi.fn(), onPaste: vi.fn() }
-    const { openMenu, item } = setup({ clipboard })
-
-    openMenu()
-    fireEvent.click(item('Paste'))
-
-    expect(clipboard.onPaste).toHaveBeenCalledTimes(1)
   })
 
   test('does nothing when the editor view is not mounted', () => {
@@ -102,25 +86,22 @@ describe('EditorContextMenu insertions', () => {
     expect(insertInline).not.toHaveBeenCalled()
   })
 
-  test('embed and format delegate to their callbacks', () => {
-    const onEmbed = vi.fn()
-    const onFormat = vi.fn()
-    const { openMenu, item } = setup({ onEmbed, onFormat })
+  test('the menu holds only the tools it is given, in their order', () => {
+    const run = vi.fn()
+    const { view, openMenu, item } = setup({
+      groups: [
+        [editorTools.table, editorTools.link],
+        [{ ...editorTools.embed, run }],
+      ],
+    })
 
     openMenu()
+    expect(
+      screen.getAllByRole('menuitem').map((entry) => entry.textContent),
+    ).toEqual(['Table', 'Link', 'Embed'])
     fireEvent.click(item('Embed'))
-    expect(onEmbed).toHaveBeenCalledTimes(1)
-
-    openMenu()
-    fireEvent.click(item('Format'))
-    expect(onFormat).toHaveBeenCalledTimes(1)
-  })
-
-  test('hides the format entry when no formatter is available', () => {
-    const { openMenu } = setup()
-    openMenu()
-
-    expect(screen.queryByRole('menuitem', { name: 'Format' })).toBeNull()
+    expect(run).toHaveBeenCalledExactlyOnceWith(view)
+    expect(insertInline).not.toHaveBeenCalled()
   })
 
   test('suppresses the whole menu while disabled', () => {

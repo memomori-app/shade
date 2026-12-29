@@ -11,6 +11,11 @@ const meta = {
   title: 'Organisms/FileListing',
   component: FileListing,
   args: {
+    labels: {
+      loading: 'Loading directory',
+      error: 'Couldn’t load this directory.',
+      errorHint: 'Check your connection and try again.',
+    },
     listing: 'photos',
     ready: true,
     list: {

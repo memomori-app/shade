@@ -5,6 +5,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
+import {
+  formatTool,
+  toolbarGroups,
+} from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
@@ -49,7 +53,9 @@ function EditorWithToolbar({
       />
       <EditorToolbar
         viewRef={view}
-        onFormat={onFormat}
+        groups={
+          onFormat ? [...toolbarGroups, [formatTool(onFormat)]] : toolbarGroups
+        }
         besideButton={besideButton}
       />
     </div>

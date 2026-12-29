@@ -20,12 +20,6 @@ export const UPDATED_COLUMN = {
   time: (entry) => entry.updatedAt,
 } as const satisfies FileColumn
 
-export const DELETED_COLUMN = {
-  label: 'Deleted',
-  sortField: 'deleted_at',
-  time: (entry) => entry.deletedAt,
-} as const satisfies FileColumn
-
 export const SIZE_COLUMN = { label: 'Size' } as const satisfies FileColumn
 
 export const SORTED_SIZE_COLUMN = {

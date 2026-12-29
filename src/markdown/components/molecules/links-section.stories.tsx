@@ -6,6 +6,7 @@ const meta = {
   title: 'Molecules/LinksSection',
   component: LinksSection,
   args: {
+    title: 'Internal links',
     links: [
       { id: '1', label: 'Watering plan' },
       { id: '2', label: 'Plants > Fern' },

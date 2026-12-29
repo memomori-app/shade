@@ -1,16 +1,24 @@
 import '@videojs/react/audio/skin.css'
 import { Audio, AudioPlayer, AudioSkin } from '@videojs/react/audio'
-import { MediaFailure } from '@memomori-app/shade/file/components/molecules/media-failure'
-import { useResigningSource } from '@memomori-app/shade/file/hooks/use-resigning-source'
+import {
+  MediaFailure,
+  type MediaFailureText,
+} from '@memomori-app/shade/file/components/molecules/media-failure'
+import {
+  useResigningSource,
+  type SourceFailure,
+} from '@memomori-app/shade/file/hooks/use-resigning-source'
 
 export type AudioPreviewProps = {
   url: string
+  failures: Record<SourceFailure, MediaFailureText>
   refreshUrl?: () => Promise<string | undefined>
   embedded?: boolean
 }
 
 export default function AudioPreview({
   url,
+  failures,
   refreshUrl,
   embedded = false,
 }: AudioPreviewProps) {
@@ -19,9 +27,8 @@ export default function AudioPreview({
   if (source.failure) {
     return (
       <MediaFailure
-        kind="audio"
-        reason={source.failure}
-        onRetry={source.retry}
+        {...failures[source.failure]}
+        onRetry={source.failure === 'unavailable' ? source.retry : undefined}
       />
     )
   }

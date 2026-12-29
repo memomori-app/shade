@@ -5,11 +5,10 @@ import {
 } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
-import { sidePanelSectionLabels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import type {
   Backlink,
   BacklinkKind,
-} from '@memomori-app/shade/markdown/state/domain/types'
+} from '@memomori-app/shade/markdown/state/domain/backlink'
 import { readableSnippet } from '@memomori-app/shade/markdown/utils/readable-snippet'
 import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
 import {
@@ -25,6 +24,7 @@ const KIND_LABELS: Partial<Record<BacklinkKind, string>> = {
 }
 
 export function BacklinksSection({
+  title,
   links,
   hasMore = false,
   loadingMore = false,
@@ -32,6 +32,7 @@ export function BacklinksSection({
   hrefFor,
   onOpen,
 }: {
+  title: string
   links: readonly Backlink[]
   hasMore?: boolean
   loadingMore?: boolean
@@ -44,7 +45,7 @@ export function BacklinksSection({
   const count = hasMore ? `${links.length}+` : String(links.length)
 
   return (
-    <SidePanelSection title={sidePanelSectionLabels.backlinks} count={count}>
+    <SidePanelSection title={title} count={count}>
       <Stack gap={0.5}>
         {links.map((link) => (
           <BacklinkRow

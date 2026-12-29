@@ -13,6 +13,7 @@ describe('LinksSection', () => {
   test('every row is a button, and a broken or ambiguous one says so in its colour', () => {
     render(
       <LinksSection
+        title="Internal links"
         links={[
           link('clear'),
           link('someday', 'broken'),
@@ -35,7 +36,11 @@ describe('LinksSection', () => {
     const onNavigate = vi.fn()
     const someday = link('someday', 'broken')
     render(
-      <LinksSection links={[link('clear'), someday]} onNavigate={onNavigate} />,
+      <LinksSection
+        title="Internal links"
+        links={[link('clear'), someday]}
+        onNavigate={onNavigate}
+      />,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'someday' }))
@@ -45,7 +50,7 @@ describe('LinksSection', () => {
 
   test('takes no room without links', () => {
     const { container } = render(
-      <LinksSection links={[]} onNavigate={() => {}} />,
+      <LinksSection title="Internal links" links={[]} onNavigate={() => {}} />,
     )
 
     expect(container.innerHTML).toBe('')

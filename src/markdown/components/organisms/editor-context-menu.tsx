@@ -1,14 +1,12 @@
-import { useRef, useState, type RefObject, type ReactNode } from 'react'
+import {
+  Fragment,
+  useRef,
+  useState,
+  type RefObject,
+  type ReactNode,
+} from 'react'
 import { EditorView } from '@codemirror/view'
 import { ContextMenu } from '@base-ui/react/context-menu'
-import {
-  Table,
-  Smile,
-  Paintbrush,
-  Scissors,
-  Copy,
-  ClipboardPaste,
-} from 'lucide-react'
 import {
   MenuItem,
   ContextMenuPopup,
@@ -18,22 +16,14 @@ import {
   InsertPicker,
   type OpenPicker,
 } from '@memomori-app/shade/markdown/components/molecules/insert-picker'
-import {
-  insertions,
-  type Tool,
-} from '@memomori-app/shade/markdown/lib/insertions'
-
-export type ClipboardActions = {
-  onCut: () => void
-  onCopy: () => void
-  onPaste: () => void
-}
+import type {
+  PickerTool,
+  Tool,
+} from '@memomori-app/shade/markdown/lib/editor-tools'
 
 type EditorContextMenuProps = {
   viewRef: RefObject<EditorView | null>
-  onFormat?: () => void
-  onEmbed?: () => void
-  clipboard?: ClipboardActions
+  groups: readonly (readonly (Tool | PickerTool)[])[]
   disabled?: boolean
   children: ReactNode
 }
@@ -42,28 +32,14 @@ const ICON_SIZE = 16
 
 export function EditorContextMenu({
   viewRef,
-  onFormat,
-  onEmbed,
-  clipboard,
+  groups,
   disabled = false,
   children,
 }: EditorContextMenuProps) {
   const [overlay, setOverlay] = useState<OpenPicker | null>(null)
   const menuPopupRef = useRef<HTMLDivElement>(null)
 
-  function insertion({ label, Icon, run }: Tool, onInsert?: () => void) {
-    const insert = () => {
-      if (viewRef.current) run(viewRef.current)
-    }
-    return (
-      <MenuItem onClick={onInsert ?? insert}>
-        <Icon size={ICON_SIZE} />
-        {label}
-      </MenuItem>
-    )
-  }
-
-  const openOverlay = (kind: 'emoji' | 'table') => () => {
+  const openOverlay = (kind: OpenPicker['kind']) => {
     const { left, top } = menuPopupRef.current!.getBoundingClientRect()
     setOverlay({ kind, x: left, y: top })
   }
@@ -76,44 +52,23 @@ export function EditorContextMenu({
         </ContextMenu.Trigger>
         {!disabled && (
           <ContextMenuPopup render={<div ref={menuPopupRef} />}>
-            {clipboard && (
-              <>
-                <MenuItem onClick={clipboard.onCut}>
-                  <Scissors size={ICON_SIZE} />
-                  Cut
-                </MenuItem>
-                <MenuItem onClick={clipboard.onCopy}>
-                  <Copy size={ICON_SIZE} />
-                  Copy
-                </MenuItem>
-                <MenuItem onClick={clipboard.onPaste}>
-                  <ClipboardPaste size={ICON_SIZE} />
-                  Paste
-                </MenuItem>
-                <MenuSeparator />
-              </>
-            )}
-            {insertion(insertions.link)}
-            {insertion(insertions.image)}
-            <MenuItem onClick={openOverlay('emoji')}>
-              <Smile size={ICON_SIZE} />
-              Emoji
-            </MenuItem>
-            <MenuItem onClick={openOverlay('table')}>
-              <Table size={ICON_SIZE} />
-              Table
-            </MenuItem>
-            {insertion(insertions.wikilink)}
-            {insertion(insertions.embed, onEmbed)}
-            {onFormat && (
-              <>
-                <MenuSeparator />
-                <MenuItem onClick={onFormat}>
-                  <Paintbrush size={ICON_SIZE} />
-                  Format
-                </MenuItem>
-              </>
-            )}
+            {groups.map((tools, index) => (
+              <Fragment key={index}>
+                {index > 0 && <MenuSeparator />}
+                {tools.map((tool) => (
+                  <MenuItem
+                    key={tool.label}
+                    onClick={() => {
+                      if ('picker' in tool) openOverlay(tool.picker)
+                      else if (viewRef.current) tool.run(viewRef.current)
+                    }}
+                  >
+                    <tool.Icon size={ICON_SIZE} />
+                    {tool.label}
+                  </MenuItem>
+                ))}
+              </Fragment>
+            ))}
           </ContextMenuPopup>
         )}
       </ContextMenu.Root>

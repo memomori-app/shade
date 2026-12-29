@@ -6,6 +6,7 @@ const meta = {
   title: 'Molecules/MetadataSection',
   component: MetadataSection,
   args: {
+    title: 'Metadata',
     metadata: [
       'title: Watering plan for the ferns on the north balcony',
       'date: 2026-03-27',

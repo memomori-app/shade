@@ -11,6 +11,8 @@
 - Shade names none of the apps that use it, in stories and tests too. App data
   comes in as arguments: `createShortcuts` takes the actions, `createThemes` the
   themes and `createExtensions` the editor extensions.
+- Shade draws a component and reports its events. The app picks what appears, its
+  order, words, defaults and keys, and passes them in.
 - Add a component when two apps use it, or when it is a basic building block.
   A larger feature that one app uses stays in that app.
 - Components take no `className`. When a screen needs more, add a prop.

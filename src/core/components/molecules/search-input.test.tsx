@@ -4,7 +4,14 @@ import { SearchInput } from '@memomori-app/shade/core/components/molecules/searc
 
 function setup(props: Partial<Parameters<typeof SearchInput>[0]> = {}) {
   const onChange = vi.fn()
-  const utils = render(<SearchInput value="" onChange={onChange} {...props} />)
+  const utils = render(
+    <SearchInput
+      label="Search files"
+      value=""
+      onChange={onChange}
+      {...props}
+    />,
+  )
   return { onChange, input: screen.getByRole('textbox'), ...utils }
 }
 

@@ -9,6 +9,7 @@ function notes(count: number) {
 function setup(paths: readonly string[], activePath: string) {
   return render(
     <SiblingNotesSection
+      title="Also here"
       paths={paths}
       activePath={activePath}
       hrefFor={(path) => `/files/${path}`}

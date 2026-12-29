@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { MediaFailure } from '@memomori-app/shade/file/components/molecules/media-failure'
+import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
 
 const meta = {
   title: 'Molecules/MediaFailure',
   component: MediaFailure,
-  args: { kind: 'video', reason: 'unplayable', onRetry: fn() },
+  args: mediaFailures.unplayable,
 } satisfies Meta<typeof MediaFailure>
 
 export default meta
@@ -14,9 +15,9 @@ type Story = StoryObj<typeof meta>
 export const Unplayable: Story = {}
 
 export const NoPicture: Story = {
-  args: { reason: 'no-picture', onPlaySoundOnly: fn() },
+  args: { ...mediaFailures['no-picture'], onPlaySoundOnly: fn() },
 }
 
 export const Unavailable: Story = {
-  args: { kind: 'audio', reason: 'unavailable' },
+  args: { ...mediaFailures.unavailable, description: undefined, onRetry: fn() },
 }

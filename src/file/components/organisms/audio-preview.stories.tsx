@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
 import AudioPreview from '@memomori-app/shade/file/components/organisms/audio-preview'
 import {
   brokenVideoUrl,
@@ -8,7 +9,7 @@ import {
 const meta = {
   title: 'Organisms/AudioPreview',
   component: AudioPreview,
-  args: { url: soundOnlyUrl() },
+  args: { failures: mediaFailures, url: soundOnlyUrl() },
 } satisfies Meta<typeof AudioPreview>
 
 export default meta

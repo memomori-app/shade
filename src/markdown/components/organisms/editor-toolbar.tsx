@@ -1,32 +1,9 @@
-import { useState, type MouseEvent, type RefObject } from 'react'
-import { redo, undo } from '@codemirror/commands'
+import { Fragment, useState, type MouseEvent, type RefObject } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { Menu } from '@base-ui/react/menu'
 import { Toolbar } from '@base-ui/react/toolbar'
 import { clsx } from 'clsx'
-import {
-  Bold,
-  Code,
-  Heading,
-  Heading1,
-  Heading2,
-  Heading3,
-  Highlighter,
-  Italic,
-  List,
-  ListOrdered,
-  ListTodo,
-  Minus,
-  Paintbrush,
-  Redo2,
-  Smile,
-  SquareCode,
-  Strikethrough,
-  Table,
-  TextQuote,
-  Undo2,
-  type LucideIcon,
-} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import {
   MenuItem,
@@ -50,52 +27,14 @@ import {
   shortcutBinding,
   type ComponentShortcutId,
 } from '@memomori-app/shade/markdown/lib/component-shortcuts'
-import {
-  editTool,
-  insertions,
-  type Tool,
-} from '@memomori-app/shade/markdown/lib/insertions'
-
-function runAndFocus(command: (view: EditorView) => boolean) {
-  return (view: EditorView) => {
-    command(view)
-    view.focus()
-  }
-}
+import type {
+  PickerTool,
+  Tool,
+  ToolMenu,
+} from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const PICKER_GAP = 4
 const MENU_GAP = 8
-
-const HISTORY: Tool[] = [
-  { label: 'Undo', Icon: Undo2, run: runAndFocus(undo), keys: 'Mod-z' },
-  { label: 'Redo', Icon: Redo2, run: runAndFocus(redo), keys: 'Mod-Shift-z' },
-]
-
-const INLINE: Tool[] = [
-  editTool('Bold', Bold, 'bold'),
-  editTool('Italic', Italic, 'italic'),
-  editTool('Strikethrough', Strikethrough, 'strikethrough'),
-  editTool('Highlight', Highlighter, 'highlight'),
-  editTool('Inline code', Code, 'inlineCode'),
-]
-
-const HEADINGS: Tool[] = [
-  editTool('Heading 1', Heading1, 'heading1'),
-  editTool('Heading 2', Heading2, 'heading2'),
-  editTool('Heading 3', Heading3, 'heading3'),
-]
-
-const LISTS: Tool[] = [
-  editTool('Bullet list', List, 'bulletList'),
-  editTool('Numbered list', ListOrdered, 'numberedList'),
-  editTool('Task list', ListTodo, 'taskList'),
-]
-
-const BLOCKS: Tool[] = [
-  editTool('Quote', TextQuote, 'quote'),
-  editTool('Code block', SquareCode, 'codeBlock'),
-  editTool('Divider', Minus, 'divider'),
-]
 
 function useToolKeys(shortcut?: ComponentShortcutId, keys?: string) {
   const bindings = useKeybindings()
@@ -158,7 +97,7 @@ function ToolButton({
   )
 }
 
-function ToolMenu({
+function ToolMenuButton({
   label,
   Icon,
   items,
@@ -166,7 +105,7 @@ function ToolMenu({
 }: {
   label: string
   Icon: LucideIcon
-  items: Tool[]
+  items: readonly Tool[]
   viewRef: RefObject<EditorView | null>
 }) {
   return (
@@ -202,27 +141,14 @@ function Separator() {
 
 export function EditorToolbar({
   viewRef,
-  onFormat,
-  onEmbed,
+  groups,
   besideButton = false,
 }: {
   viewRef: RefObject<EditorView | null>
-  onFormat?: () => void
-  onEmbed?: () => void
+  groups: readonly (readonly (Tool | PickerTool | ToolMenu)[])[]
   besideButton?: boolean
 }) {
   const [picker, setPicker] = useState<OpenPicker | null>(null)
-
-  function tool({ run, ...props }: Tool, onPress?: () => void) {
-    const runOnView = () => {
-      if (viewRef.current) run(viewRef.current)
-    }
-    return (
-      <ToolButton key={props.label} {...props} onClick={onPress ?? runOnView} />
-    )
-  }
-
-  const tools = (items: Tool[]) => items.map((item) => tool(item))
 
   const open =
     (kind: OpenPicker['kind']) => (event: MouseEvent<HTMLElement>) => {
@@ -234,6 +160,25 @@ export function EditorToolbar({
         y: bar.getBoundingClientRect().top - PICKER_GAP,
       })
     }
+
+  function button(tool: Tool | PickerTool | ToolMenu) {
+    if ('items' in tool)
+      return <ToolMenuButton key={tool.label} {...tool} viewRef={viewRef} />
+    if ('picker' in tool) {
+      const { picker, ...props } = tool
+      return <ToolButton key={tool.label} {...props} onClick={open(picker)} />
+    }
+    const { run, ...props } = tool
+    return (
+      <ToolButton
+        key={tool.label}
+        {...props}
+        onClick={() => {
+          if (viewRef.current) run(viewRef.current)
+        }}
+      />
+    )
+  }
 
   return (
     <>
@@ -255,41 +200,12 @@ export function EditorToolbar({
               'pointer-events-auto flex max-w-full items-center overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] pointer-coarse:gap-3 pointer-coarse:px-2.5',
             )}
           >
-            {tools(HISTORY)}
-            <Separator />
-            {tools(INLINE)}
-            <Separator />
-            <ToolMenu
-              label="Heading"
-              Icon={Heading}
-              items={HEADINGS}
-              viewRef={viewRef}
-            />
-            <ToolMenu
-              label="List"
-              Icon={List}
-              items={LISTS}
-              viewRef={viewRef}
-            />
-            {tools(BLOCKS)}
-            <Separator />
-            {tool(insertions.link)}
-            {tool(insertions.image)}
-            <ToolButton label="Emoji" Icon={Smile} onClick={open('emoji')} />
-            <ToolButton label="Table" Icon={Table} onClick={open('table')} />
-            {tool(insertions.wikilink)}
-            {tool(insertions.embed, onEmbed)}
-            {onFormat && (
-              <>
-                <Separator />
-                <ToolButton
-                  label="Format"
-                  shortcut="format"
-                  Icon={Paintbrush}
-                  onClick={onFormat}
-                />
-              </>
-            )}
+            {groups.map((tools, index) => (
+              <Fragment key={index}>
+                {index > 0 && <Separator />}
+                {tools.map(button)}
+              </Fragment>
+            ))}
           </Toolbar.Root>
         </div>
       </div>

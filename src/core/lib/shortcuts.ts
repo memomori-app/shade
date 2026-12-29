@@ -352,3 +352,29 @@ export type ShortcutRegistry<
   Id extends string = string,
   Group extends string = string,
 > = ReturnType<typeof createShortcuts<Id, Group>>
+
+let provided: ShortcutRegistry | null = null
+
+export function provideShortcuts<Id extends string, Group extends string>(
+  registry: ShortcutRegistry<Id, Group> | null,
+) {
+  provided = registry as unknown as ShortcutRegistry | null
+}
+
+export function createComponentShortcuts<
+  Id extends string,
+  Group extends string,
+>(
+  options: Parameters<typeof createShortcuts<Id, Group>>[0],
+): Pick<ShortcutRegistry<Id, Group>, 'matchesShortcut' | 'shortcutBinding'> {
+  const own = createShortcuts(options)
+  const registryOf = (id: Id) =>
+    provided && Object.hasOwn(provided.shortcuts, id)
+      ? (provided as unknown as typeof own)
+      : own
+  return {
+    matchesShortcut: (event, id) => registryOf(id).matchesShortcut(event, id),
+    shortcutBinding: (id, bindings) =>
+      registryOf(id).shortcutBinding(id, bindings),
+  }
+}

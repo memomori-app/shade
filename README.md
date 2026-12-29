@@ -90,23 +90,36 @@ wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
 
 `EditorToolbar` from `markdown/components/organisms/editor-toolbar` floats at the
 bottom of a scrolling editor. Render it after the editor, inside the element that
-scrolls. It always shows, takes its own space below the text, and the caret scrolls
-clear of it:
+scrolls. It takes its own space below the text, and the caret scrolls clear of it.
+You pick the tools, their order and their groups. `editorTools` from
+`markdown/lib/editor-tools` holds the ones Shade can run:
 
 ```tsx
-;<CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />
-{
-  preferences.toolbar && <EditorToolbar viewRef={viewRef} />
-}
+const groups = [
+  [editorTools.undo, editorTools.redo],
+  [
+    editorTools.bold,
+    { label: 'List', Icon: List, items: [editorTools.bulletList, editorTools.taskList] },
+  ],
+  [{ label: 'Save', Icon: Save, run: save }],
+]
+
+<CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />
+<EditorToolbar viewRef={viewRef} groups={groups} />
 ```
 
+A tool is a `label`, an `Icon` and a `run` that receives the editor. Spread one of
+Shade's to change part of it: `{ ...editorTools.embed, run: pickFile }`.
+`EditorContextMenu` takes the same `groups`, without menus inside them.
 `besideButton` leaves room at the right for a floating button.
+
+The side panel sections, such as `TocSection` and `BacklinksSection`, take their
+`title` from you.
 
 The formatting tools have keys of their own, such as Mod-B for bold and Mod-K for a
 link, and `createExtensions` turns them on. The toolbar shows them in its tooltips
-and menus. Spread `componentShortcuts` from `markdown/lib/component-shortcuts` into
-your own `createShortcuts` to list them and let people change them. `divider`,
-`image` and `wikilink` start without a key.
+and menus. `divider`, `image` and `wikilink` start without a key. To set your own
+keys, see [Shortcuts](#shortcuts).
 
 `EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
@@ -130,6 +143,7 @@ const { ready, selection } = useLiveSelection(selected, { pending, listing })
 
 <FileListing
   listing={listing}
+  labels={{ loading: 'Loading plants', error: 'Couldn’t load the plants.' }}
   ready={ready}
   list={{ selected: keys, selecting, onOpen, getActions, renderThumbnail }}
   entries={entries}
@@ -144,17 +158,14 @@ Declare them outside your component, since a new function redraws every row.
 Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
 and it closes when `scope` changes, so pass the current path.
 
-`PathBar` shows the path of the open directory or file with its menu, and turns
-into the toolbar of a selection. The last crumb of `trail.path` is the open
-directory. `DirectoryTree` and `MoveDialog` pick a directory: pass
+`DirectoryTree` and `MoveDialog` pick a directory: pass
 `useDirectories`, a hook that fetches the directories in one, and declare it
-outside your component. `VideoPreview` and `AudioPreview` play a file and need
-`@videojs/react`, which you install yourself.
+outside your component. `VideoPreview` and `AudioPreview` play a file, and show the
+text you pass in `failures` when they can't. They need `@videojs/react`, which you
+install yourself.
 
-The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`.
-Spread them into your own `createShortcuts` to list them and let people change
-them. For keys of your own, `createPageShortcut` from
-`core/hooks/use-page-shortcut` makes a hook from your registry.
+The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`. To
+set your own, see [Shortcuts](#shortcuts).
 
 ## Layout
 
@@ -203,6 +214,18 @@ messages with `notifyToast`. F6 moves the focus into them.
 
 `createShortcuts` from `core/lib/shortcuts` takes your actions and their keys. It
 returns a registry that `ShortcutsDialog` and `ShortcutsPreferencesPanel` read.
+`createPageShortcut` from `core/hooks/use-page-shortcut` makes a hook from it.
+
+The editor and the file listing have keys of their own. Hand them your registry
+before the first render, and they use your keys for every action you define under
+the same id, such as `bold` or `format`:
+
+```ts
+provideShortcuts(registry)
+```
+
+`componentShortcuts` and `fileShortcuts` list those ids with the keys Shade uses
+for the ones you leave out.
 
 ## Font
 
@@ -218,7 +241,7 @@ light or dark mode.
 
 To let people pick, pass themes to `createThemes` from `core/lib/theme`: the
 `lightTheme` and `darkTheme` it exports, or your own. Call the `startTheme` it
-returns before the first render. `AppearancePanel` shows the choice.
+returns before the first render.
 
 A theme of your own has an `id`. Set its colors under that id; any you leave out
 keep the light or dark value of its `colorScheme`:

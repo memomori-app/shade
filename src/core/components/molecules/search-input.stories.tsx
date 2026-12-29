@@ -6,7 +6,12 @@ import { SearchInput } from '@memomori-app/shade/core/components/molecules/searc
 const meta = {
   title: 'Molecules/SearchInput',
   component: SearchInput,
-  args: { value: '', onChange: fn() },
+  args: {
+    label: 'Search files',
+    placeholder: 'Search all files',
+    value: '',
+    onChange: fn(),
+  },
   argTypes: { value: { control: false } },
   render: function Render(args) {
     const [value, setValue] = useState(args.value)

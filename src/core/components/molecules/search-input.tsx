@@ -8,15 +8,15 @@ type SearchInputProps = Omit<
 > & {
   value: string
   onChange: (value: string) => void
-  label?: string
+  label: string
   loading?: boolean
 }
 
 export function SearchInput({
   value,
   onChange,
-  placeholder = 'Search all files',
-  label = 'Search files',
+  placeholder,
+  label,
   loading = false,
   ...props
 }: SearchInputProps) {

@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
-import {
-  DELETED_COLUMN,
-  SIZE_COLUMN,
-} from '@memomori-app/shade/file/state/domain/columns'
+import { SIZE_COLUMN } from '@memomori-app/shade/file/state/domain/columns'
+import { DELETED_COLUMN } from '@memomori-app/shade/file/test-fixtures/deleted-column'
 
 const meta = {
   title: 'Molecules/FileListHeader',

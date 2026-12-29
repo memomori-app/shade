@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
-import { sidePanelSectionLabels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import { FRONTMATTER_TAG_KEYS, foldTag } from '@memomori-app/charon/tags'
 import {
   parseMetadata,
@@ -258,10 +257,12 @@ function FieldList({
 }
 
 export function MetadataSection({
+  title,
   metadata,
   onOpenTag,
   search,
 }: {
+  title: string
   metadata: string
   onOpenTag?: OpenTag
   search?: PropertySearch
@@ -272,7 +273,7 @@ export function MetadataSection({
   if (fields?.length === 0) return null
 
   return (
-    <SidePanelSection title={sidePanelSectionLabels.metadata}>
+    <SidePanelSection title={title}>
       {fields === null ? (
         <pre className="m-0 whitespace-pre-wrap break-words px-3 font-mono text-xs leading-relaxed text-secondary">
           {metadata}

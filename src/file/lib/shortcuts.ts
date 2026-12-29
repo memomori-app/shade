@@ -1,5 +1,5 @@
 import {
-  createShortcuts,
+  createComponentShortcuts,
   type Shortcut,
 } from '@memomori-app/shade/core/lib/shortcuts'
 import { createPageShortcut } from '@memomori-app/shade/core/hooks/use-page-shortcut'
@@ -36,7 +36,7 @@ export const fileShortcuts = {
   },
 } as const satisfies Record<string, Shortcut<'Files'>>
 
-export const { matchesShortcut } = createShortcuts({
+export const { matchesShortcut } = createComponentShortcuts({
   groups: ['Files'],
   shortcuts: fileShortcuts,
 })

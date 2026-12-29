@@ -8,10 +8,8 @@ import {
   type FileListContextValue,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
-import {
-  DELETED_COLUMN,
-  UPDATED_COLUMN,
-} from '@memomori-app/shade/file/state/domain/columns'
+import { UPDATED_COLUMN } from '@memomori-app/shade/file/state/domain/columns'
+import { DELETED_COLUMN } from '@memomori-app/shade/file/test-fixtures/deleted-column'
 import type { ListEntry } from '@memomori-app/shade/file/state/domain/list-entry'
 import {
   directoryEntryFixture,

@@ -25,6 +25,7 @@ describe('BacklinksSection', () => {
     const onOpen = vi.fn()
     render(
       <BacklinksSection
+        title="Linked from"
         links={links}
         hasMore={false}
         hrefFor={(path) => `/files/${path}`}
@@ -42,6 +43,7 @@ describe('BacklinksSection', () => {
   test('nothing renders when no note links here', () => {
     const { container } = render(
       <BacklinksSection
+        title="Linked from"
         links={[]}
         hasMore={false}
         hrefFor={() => ''}
@@ -54,6 +56,7 @@ describe('BacklinksSection', () => {
   test('a row shows the line that links here, with the link read as its label', () => {
     render(
       <BacklinksSection
+        title="Linked from"
         links={[
           {
             ...links[0]!,
@@ -81,6 +84,7 @@ describe('BacklinksSection', () => {
     const onLoadMore = vi.fn()
     render(
       <BacklinksSection
+        title="Linked from"
         links={sources(7)}
         hasMore
         onLoadMore={onLoadMore}
@@ -100,6 +104,7 @@ describe('BacklinksSection', () => {
   test('a page on its way keeps the Load more words and spins instead', () => {
     render(
       <BacklinksSection
+        title="Linked from"
         links={sources(3)}
         hasMore
         loadingMore

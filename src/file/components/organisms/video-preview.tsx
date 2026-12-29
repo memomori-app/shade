@@ -1,15 +1,26 @@
 import '@videojs/react/video/skin.css'
 import { useState } from 'react'
 import { Video, VideoPlayer, VideoSkin } from '@videojs/react/video'
-import { MediaFailure } from '@memomori-app/shade/file/components/molecules/media-failure'
-import { useResigningSource } from '@memomori-app/shade/file/hooks/use-resigning-source'
+import {
+  MediaFailure,
+  type MediaFailureText,
+} from '@memomori-app/shade/file/components/molecules/media-failure'
+import {
+  useResigningSource,
+  type SourceFailure,
+} from '@memomori-app/shade/file/hooks/use-resigning-source'
 
 export type VideoPreviewProps = {
   url: string
+  failures: Record<SourceFailure | 'no-picture', MediaFailureText>
   refreshUrl?: () => Promise<string | undefined>
 }
 
-export default function VideoPreview({ url, refreshUrl }: VideoPreviewProps) {
+export default function VideoPreview({
+  url,
+  failures,
+  refreshUrl,
+}: VideoPreviewProps) {
   const source = useResigningSource(url, refreshUrl)
   const [noPicture, setNoPicture] = useState(false)
   const [soundOnly, setSoundOnly] = useState(false)
@@ -18,9 +29,7 @@ export default function VideoPreview({ url, refreshUrl }: VideoPreviewProps) {
   if (noPicture) {
     return (
       <MediaFailure
-        kind="video"
-        reason="no-picture"
-        onRetry={source.retry}
+        {...failures['no-picture']}
         onPlaySoundOnly={() => {
           setSoundOnly(true)
           setNoPicture(false)
@@ -31,9 +40,8 @@ export default function VideoPreview({ url, refreshUrl }: VideoPreviewProps) {
   if (source.failure) {
     return (
       <MediaFailure
-        kind="video"
-        reason={source.failure}
-        onRetry={source.retry}
+        {...failures[source.failure]}
+        onRetry={source.failure === 'unavailable' ? source.retry : undefined}
       />
     )
   }

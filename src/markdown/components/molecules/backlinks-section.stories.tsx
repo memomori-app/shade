@@ -5,7 +5,7 @@ import { BacklinksSection } from '@memomori-app/shade/markdown/components/molecu
 import type {
   Backlink,
   BacklinkContext,
-} from '@memomori-app/shade/markdown/state/domain/types'
+} from '@memomori-app/shade/markdown/state/domain/backlink'
 
 function backlink(
   path: string,
@@ -23,6 +23,7 @@ const meta = {
   title: 'Molecules/BacklinksSection',
   component: BacklinksSection,
   args: {
+    title: 'Linked from',
     links: [
       backlink('journal.md', {
         before: 'Repotted the fern today, see ',

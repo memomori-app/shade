@@ -64,6 +64,7 @@ function Results({
   return (
     <>
       <SearchInput
+        label="Search files"
         {...inputProps}
         value={query}
         onChange={(next) => {

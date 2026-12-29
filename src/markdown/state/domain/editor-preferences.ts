@@ -1,6 +1,3 @@
-import { defaultSidePanels } from '@memomori-app/shade/markdown/state/domain/side-panels'
-import type { SidePanels } from '@memomori-app/shade/markdown/state/domain/types'
-
 export type EditorPreferences = {
   vimMode: boolean
   vimEnterNewLine: boolean
@@ -9,16 +6,7 @@ export type EditorPreferences = {
   relativeNumber: boolean
   autoCloseTag: boolean
   lineWrapping: boolean
-  linkPreview: boolean
-  toolbar: boolean
-  sidePanels: SidePanels
 }
-
-export type EditorToggle = {
-  [Key in keyof EditorPreferences]: EditorPreferences[Key] extends boolean
-    ? Key
-    : never
-}[keyof EditorPreferences]
 
 export const defaultEditorPreferences: EditorPreferences = {
   vimMode: false,
@@ -28,7 +16,4 @@ export const defaultEditorPreferences: EditorPreferences = {
   relativeNumber: false,
   autoCloseTag: true,
   lineWrapping: false,
-  linkPreview: true,
-  toolbar: true,
-  sidePanels: defaultSidePanels,
 }

@@ -7,6 +7,7 @@ const meta = {
   title: 'Molecules/SiblingNotesSection',
   component: SiblingNotesSection,
   args: {
+    title: 'Also here',
     paths: [
       'garden/fern.md',
       'garden/plants.md',

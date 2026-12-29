@@ -7,7 +7,9 @@ import {
   insertInline,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 
-export type OpenPicker = { kind: 'emoji' | 'table'; x: number; y: number }
+import type { PickerTool } from '@memomori-app/shade/markdown/lib/editor-tools'
+
+export type OpenPicker = { kind: PickerTool['picker']; x: number; y: number }
 
 function generateTable(rows: number, cols: number) {
   const header =

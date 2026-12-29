@@ -24,6 +24,10 @@ function renderListing({
 } = {}) {
   render(
     <FileListing
+      labels={{
+        loading: 'Loading directory',
+        error: 'Couldn’t load this directory.',
+      }}
       listing="photos"
       ready
       list={{

@@ -20,7 +20,12 @@ const content = `# Balcony garden
 const meta = {
   title: 'Molecules/TocSection',
   component: TocSection,
-  args: { entries: extractToc(content), activeIndex: 0, onNavigate: fn() },
+  args: {
+    title: 'On this page',
+    entries: extractToc(content),
+    activeIndex: 0,
+    onNavigate: fn(),
+  },
   render: function Render(args) {
     const [, updateArgs] = useArgs<typeof args>()
     return (

@@ -5,6 +5,7 @@
     "src/test-setup.ts",
     "src/core/test-fixtures",
     "src/file/test-fixtures",
+    "src/markdown/test-fixtures",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.stories.tsx"

@@ -6,6 +6,7 @@ const meta = {
   title: 'Molecules/ExternalLinksSection',
   component: ExternalLinksSection,
   args: {
+    title: 'External links',
     links: [
       { href: 'https://example.com/ferns', label: 'Ferns' },
       {

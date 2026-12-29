@@ -6,7 +6,7 @@ import {
   FileListProvider,
   type FileListContextValue,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
-import { DELETED_COLUMN } from '@memomori-app/shade/file/state/domain/columns'
+import { DELETED_COLUMN } from '@memomori-app/shade/file/test-fixtures/deleted-column'
 import { entryKey } from '@memomori-app/shade/file/state/domain/list-entry'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import {

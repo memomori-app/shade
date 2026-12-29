@@ -14,7 +14,7 @@ export type ListEntry = {
   itemCount?: number
   createdAt?: number
   updatedAt: number
-  deletedAt: number | null
+  deletedAt?: number | null
 }
 
 export type DirectoryOf<Entry extends ListEntry> = Entry & { kind: 'directory' }

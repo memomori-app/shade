@@ -1,4 +1,4 @@
-import { createShortcuts } from '@memomori-app/shade/core/lib/shortcuts'
+import { createComponentShortcuts } from '@memomori-app/shade/core/lib/shortcuts'
 import { createCmBinding } from '@memomori-app/shade/markdown/lib/codemirror/create-cm-binding'
 
 export const componentShortcuts = {
@@ -94,7 +94,7 @@ export const componentShortcuts = {
 
 export type ComponentShortcutId = keyof typeof componentShortcuts
 
-const registry = createShortcuts({
+const registry = createComponentShortcuts({
   groups: ['Editor'],
   shortcuts: componentShortcuts,
 })

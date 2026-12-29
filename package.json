@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://github.com/memomori-app/shade#readme",
@@ -37,7 +37,6 @@
     "./core/lib/toast-focus": null,
     "./core/utils/jaro": null,
     "./markdown/lib/codemirror/toolbar-space": null,
-    "./markdown/lib/insertions": null,
     "./markdown/components/molecules/insert-picker": null,
     "./markdown/utils/readable-snippet": null,
     "./file/components/molecules/card-name": null,

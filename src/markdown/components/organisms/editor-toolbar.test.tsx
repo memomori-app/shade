@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useRef } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { EditorView } from '@codemirror/view'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
+import { toolbarGroups } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
+import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
@@ -12,7 +14,10 @@ import '../../../../.storybook/styles.css'
 
 const extensions = createExtensions(defaultEditorPreferences, { grow: true })
 
-function setup(doc = 'milk', props: { onEmbed?: () => void } = {}) {
+function setup(
+  doc = 'milk',
+  groups: ComponentProps<typeof EditorToolbar>['groups'] = toolbarGroups,
+) {
   let view: EditorView | null = null
   function Editor() {
     const viewRef = useRef<EditorView>(null)
@@ -27,7 +32,7 @@ function setup(doc = 'milk', props: { onEmbed?: () => void } = {}) {
             view = viewRef.current
           }}
         />
-        <EditorToolbar viewRef={viewRef} {...props} />
+        <EditorToolbar viewRef={viewRef} groups={groups} />
       </div>
     )
   }
@@ -142,11 +147,19 @@ test('the table picker opens above the toolbar', async () => {
   expect(view.state.doc.toString()).toBe('milk\n| Column 1 |\n| -------- |')
 })
 
-test('embed goes to the app when it picks the file itself', () => {
-  const onEmbed = vi.fn()
-  const { view } = setup('milk', { onEmbed })
-  fireEvent.click(tool('Embed'))
+test('the bar holds only the tools it is given, in their order', () => {
+  const run = vi.fn()
+  const { view } = setup('milk', [
+    [editorTools.italic, editorTools.bold],
+    [{ ...editorTools.embed, run }],
+  ])
+  const bar = screen.getByRole('toolbar')
+  expect(
+    [...bar.querySelectorAll('button')].map((button) => button.ariaLabel),
+  ).toEqual(['Italic', 'Bold', 'Embed'])
+  expect(bar.querySelectorAll('[role="separator"]')).toHaveLength(1)
 
-  expect(onEmbed).toHaveBeenCalledOnce()
+  fireEvent.click(tool('Embed'))
+  expect(run).toHaveBeenCalledExactlyOnceWith(view)
   expect(view.state.doc.toString()).toBe('milk')
 })
