@@ -1,5 +1,5 @@
 import { defaultSidePanels } from '@memomori-app/shade/markdown/state/domain/side-panels'
-import type { SidePanelLayout } from '@memomori-app/shade/markdown/state/domain/types'
+import type { SidePanels } from '@memomori-app/shade/markdown/state/domain/types'
 
 export type EditorPreferences = {
   vimMode: boolean
@@ -14,7 +14,7 @@ export type EditorPreferences = {
   syncCursor: boolean
   highlightNodeOnScrollSync: boolean
   linkPreview: boolean
-  sidePanels: SidePanelLayout
+  sidePanels: SidePanels
 }
 
 export type EditorToggle = {

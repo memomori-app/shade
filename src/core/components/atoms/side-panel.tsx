@@ -3,8 +3,6 @@ import { clsx } from 'clsx'
 
 const gaps = { 6: 'gap-6', 8: 'gap-8' }
 
-export type SidePanelSide = 'left' | 'right'
-
 export function SidePanel({
   children,
   gap,

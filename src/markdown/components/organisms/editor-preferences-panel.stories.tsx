@@ -59,17 +59,17 @@ export const NestedTogglesDisabled: Story = {
   },
 }
 
-export const SidePanelsRearranged: Story = {
+export const SidePanelsAll: Story = {
   args: {
     preferences: {
       ...defaultEditorPreferences,
       sidePanels: {
-        outline: 'left',
-        siblings: 'right',
-        metadata: 'off',
-        links: 'right',
-        backlinks: 'right',
-        externalLinks: 'off',
+        outline: true,
+        siblings: true,
+        metadata: true,
+        links: true,
+        externalLinks: true,
+        backlinks: true,
       },
     },
   },

@@ -1,19 +1,17 @@
 import {
   sidePanelSections,
-  type SidePanelLayout,
-  type SidePanelPlacement,
+  type SidePanels,
   type SidePanelSectionId,
 } from '@memomori-app/shade/markdown/state/domain/types'
-import type { SidePanelSide } from '@memomori-app/shade/core/components/atoms/side-panel'
 import { isRecord } from '@memomori-app/shade/core/utils/is-record'
 
-export const defaultSidePanels: SidePanelLayout = {
-  outline: 'right',
-  siblings: 'left',
-  metadata: 'off',
-  links: 'off',
-  backlinks: 'off',
-  externalLinks: 'off',
+export const defaultSidePanels: SidePanels = {
+  outline: true,
+  siblings: true,
+  metadata: false,
+  links: false,
+  backlinks: false,
+  externalLinks: false,
 }
 
 export const sidePanelSectionLabels: Record<SidePanelSectionId, string> = {
@@ -25,35 +23,16 @@ export const sidePanelSectionLabels: Record<SidePanelSectionId, string> = {
   externalLinks: 'External links',
 }
 
-function isPlacement(value: unknown): value is SidePanelPlacement {
-  return value === 'left' || value === 'right' || value === 'off'
-}
-
-export function normalizeSidePanels(value: unknown): SidePanelLayout {
+export function normalizeSidePanels(value: unknown): SidePanels {
   const stored = isRecord(value) ? value : {}
-  const layout = { ...defaultSidePanels }
+  const panels = { ...defaultSidePanels }
   for (const id of sidePanelSections) {
-    const placement = stored[id]
-    if (isPlacement(placement)) layout[id] = placement
+    const shown = stored[id]
+    if (typeof shown === 'boolean') panels[id] = shown
   }
-  return layout
+  return panels
 }
 
-export function sameSidePanels(a: SidePanelLayout, b: SidePanelLayout) {
+export function sameSidePanels(a: SidePanels, b: SidePanels) {
   return sidePanelSections.every((id) => a[id] === b[id])
-}
-
-export function placeSection(
-  layout: SidePanelLayout,
-  section: SidePanelSectionId,
-  placement: SidePanelPlacement,
-): SidePanelLayout {
-  return { ...layout, [section]: placement }
-}
-
-export function sectionsOn(
-  layout: SidePanelLayout,
-  side: SidePanelSide,
-): SidePanelSectionId[] {
-  return sidePanelSections.filter((id) => layout[id] === side)
 }

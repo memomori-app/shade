@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { EditorPreferencesPanel } from '@memomori-app/shade/markdown/components/organisms/editor-preferences-panel'
 import { defaultSidePanels } from '@memomori-app/shade/markdown/state/domain/side-panels'
@@ -131,57 +125,18 @@ describe('EditorPreferencesPanel', () => {
     )
   })
 
-  test('each side panel section picks a side or turns off, and the group resets them all', () => {
-    const { onSidePanelsChange } = setup()
+  test('each side panel section turns on and off by itself', () => {
+    const { toggleFor, onSidePanelsChange } = setup()
 
-    expect(
-      screen
-        .getAllByRole('radiogroup')
-        .map(
-          (group) =>
-            document.getElementById(group.getAttribute('aria-labelledby')!)
-              ?.textContent,
-        ),
-    ).toEqual([
-      'On this page',
-      'Also here',
-      'Metadata',
-      'Internal links',
-      'External links',
-      'Linked from',
-    ])
-
-    fireEvent.click(
-      within(
-        screen.getByRole('radiogroup', { name: 'On this page' }),
-      ).getByRole('radio', { name: 'Left' }),
-    )
+    fireEvent.click(toggleFor('Metadata'))
     expect(onSidePanelsChange).toHaveBeenLastCalledWith({
       ...defaultSidePanels,
-      outline: 'left',
+      metadata: true,
     })
-
-    expect(
-      screen.getByRole('button', { name: 'Reset' }).hasAttribute('disabled'),
-    ).toBe(true)
-
-    cleanup()
-    const moved = setup({
-      sidePanels: { ...defaultSidePanels, metadata: 'left' },
+    fireEvent.click(toggleFor('On this page'))
+    expect(onSidePanelsChange).toHaveBeenLastCalledWith({
+      ...defaultSidePanels,
+      outline: false,
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(moved.onSidePanelsChange).toHaveBeenLastCalledWith(defaultSidePanels)
-  })
-
-  test('the Reset button lines up with the right edge of the controls below it', () => {
-    setup()
-
-    const reset = screen.getByRole('button', { name: 'Reset' })
-    const control = screen.getByRole('radiogroup', { name: 'On this page' })
-
-    expect(reset.getBoundingClientRect().right).toBeCloseTo(
-      control.getBoundingClientRect().right,
-      0,
-    )
   })
 })

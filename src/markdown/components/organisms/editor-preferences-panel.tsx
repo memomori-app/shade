@@ -1,36 +1,22 @@
 import {
   sidePanelSections,
-  type SidePanelLayout,
-  type SidePanelPlacement,
+  type SidePanels,
 } from '@memomori-app/shade/markdown/state/domain/types'
 import type {
   EditorPreferences,
   EditorToggle,
 } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
-import {
-  defaultSidePanels,
-  placeSection,
-  sameSidePanels,
-  sidePanelSectionLabels,
-} from '@memomori-app/shade/markdown/state/domain/side-panels'
-import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { SegmentedControl } from '@memomori-app/shade/core/components/atoms/segmented-control'
+import { sidePanelSectionLabels } from '@memomori-app/shade/markdown/state/domain/side-panels'
 import { Switch } from '@memomori-app/shade/core/components/atoms/switch'
 import { SettingRow } from '@memomori-app/shade/core/components/molecules/setting-row'
 import { SettingsGroup } from '@memomori-app/shade/core/components/molecules/settings-group'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 
-const placementOptions: { value: SidePanelPlacement; label: string }[] = [
-  { value: 'left', label: 'Left' },
-  { value: 'right', label: 'Right' },
-  { value: 'off', label: 'Off' },
-]
-
 type EditorPreferencesProps = {
   preferences: EditorPreferences
   togglePreference: (key: EditorToggle) => void
-  onSidePanelsChange: (layout: SidePanelLayout) => void
+  onSidePanelsChange: (sidePanels: SidePanels) => void
 }
 
 export function EditorPreferencesPanel({
@@ -87,32 +73,19 @@ export function EditorPreferencesPanel({
         </Stack>
         {toggle('linkPreview', 'Preview links on hover')}
       </SettingsGroup>
-      <SettingsGroup
-        title="Side panels"
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={sameSidePanels(sidePanels, defaultSidePanels)}
-            onClick={() => onSidePanelsChange(defaultSidePanels)}
-          >
-            Reset
-          </Button>
-        }
-      >
+      <SettingsGroup title="Side panels">
         <Text variant="description">
-          Choose where each section shows beside a Markdown note on a wide
-          screen. Sections on the same side stack in this order.
+          Choose what shows beside a Markdown note on a wide screen.
         </Text>
         {sidePanelSections.map((id) => (
           <SettingRow key={id} label={sidePanelSectionLabels[id]}>
-            {({ labelId }) => (
-              <SegmentedControl
+            {({ id: switchId, labelId }) => (
+              <Switch
+                id={switchId}
                 aria-labelledby={labelId}
-                value={sidePanels[id]}
-                options={placementOptions}
-                onValueChange={(placement) =>
-                  onSidePanelsChange(placeSection(sidePanels, id, placement))
+                checked={sidePanels[id]}
+                onCheckedChange={(shown) =>
+                  onSidePanelsChange({ ...sidePanels, [id]: shown })
                 }
               />
             )}
