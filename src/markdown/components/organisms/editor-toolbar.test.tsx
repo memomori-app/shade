@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -42,8 +42,8 @@ test('pressing a tool edits the note and leaves the focus in it', async () => {
   const blurred = vi.fn()
   view.contentDOM.addEventListener('blur', blurred)
 
-  await userEvent.click(tool('Task list'))
-  expect(view.state.doc.toString()).toBe('- [ ] milk')
+  await userEvent.click(tool('Bold'))
+  expect(view.state.doc.toString()).toBe('****milk')
 
   await userEvent.click(tool('Undo'))
   expect(view.state.doc.toString()).toBe('milk')
@@ -51,25 +51,66 @@ test('pressing a tool edits the note and leaves the focus in it', async () => {
   expect(blurred).not.toHaveBeenCalled()
 })
 
-test('the toolbar hides as the note scrolls down and returns on the way up', async () => {
-  const { port } = setup(Array(60).fill('line').join('\n'))
-  const scrollTo = (top: number) => {
-    port.scrollTop = top
-    act(() => {
-      port.dispatchEvent(new Event('scroll'))
-    })
-  }
-  const expectShown = (shown: boolean) =>
-    vi.waitFor(
-      () => expect(screen.queryByRole('toolbar') !== null).toBe(shown),
-      { interval: 1 },
-    )
+test.each([
+  ['Heading', 'Heading 2', '## milk'],
+  ['List', 'Task list', '- [ ] milk'],
+])('%s opens a menu that edits the note', async (menu, item, text) => {
+  const { view } = setup()
+  view.focus()
+  await userEvent.click(tool(menu))
+  await userEvent.click(await screen.findByRole('menuitem', { name: item }))
 
-  await expectShown(true)
-  scrollTo(200)
-  await expectShown(false)
-  scrollTo(150)
-  await expectShown(true)
+  expect(view.state.doc.toString()).toBe(text)
+  await vi.waitFor(() => {
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(view.hasFocus).toBe(true)
+  })
+})
+
+test('closing a menu with Escape returns to the note', async () => {
+  const { view } = setup()
+  view.focus()
+  await userEvent.click(tool('List'))
+  await screen.findByRole('menu')
+  await userEvent.keyboard('{Escape}')
+
+  await vi.waitFor(() => expect(view.hasFocus).toBe(true))
+  expect(view.state.doc.toString()).toBe('milk')
+})
+
+const LONG = Array(60).fill('line').join('\n')
+
+test('the toolbar stays in view while the note scrolls', () => {
+  const { port } = setup(LONG)
+  for (const top of [0, 200, 400]) {
+    port.scrollTop = top
+    fireEvent.scroll(port)
+    const bar = screen.getByRole('toolbar').getBoundingClientRect()
+    const { top: portTop, bottom } = port.getBoundingClientRect()
+    expect(bar.top).toBeGreaterThan(portTop)
+    expect(bar.bottom).toBeLessThanOrEqual(bottom)
+  }
+})
+
+test('the end of the note scrolls clear of the toolbar', () => {
+  const { view, port } = setup(LONG)
+  port.scrollTop = port.scrollHeight
+  const bar = screen.getByRole('toolbar').getBoundingClientRect()
+  const gap = bar.top - view.dom.getBoundingClientRect().bottom
+  expect(gap).toBeGreaterThanOrEqual(0)
+  expect(gap).toBeLessThanOrEqual(8)
+})
+
+test('the caret scrolls clear of the toolbar', async () => {
+  const { view } = setup(LONG)
+  const { from } = view.state.doc.line(30)
+  view.dispatch({ selection: { anchor: from }, scrollIntoView: true })
+  await vi.waitFor(() => {
+    const bar = screen.getByRole('toolbar').getBoundingClientRect()
+    const caret = view.coordsAtPos(from)!
+    expect(caret.bottom).toBeLessThanOrEqual(bar.top)
+    expect(caret.top).toBeGreaterThan(0)
+  })
 })
 
 test('the table picker opens above the toolbar', async () => {

@@ -34,6 +34,7 @@
     "./markdown/lib/codemirror/live-view/theme": null,
     "./core/lib/toast-focus": null,
     "./core/utils/jaro": null,
+    "./markdown/lib/codemirror/toolbar-space": null,
     "./markdown/lib/insertions": null,
     "./markdown/components/molecules/insert-picker": null,
     "./markdown/utils/readable-snippet": null,

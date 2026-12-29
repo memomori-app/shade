@@ -33,7 +33,7 @@ function EditorWithToolbar({
         doc={doc}
         extensions={extensions}
         viewRef={view}
-        className="py-4"
+        className="pt-4"
       />
       <EditorToolbar
         viewRef={view}

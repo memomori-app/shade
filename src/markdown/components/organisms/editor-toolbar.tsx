@@ -1,11 +1,13 @@
 import { useState, type MouseEvent, type RefObject } from 'react'
 import { redo, undo } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
+import { Menu } from '@base-ui/react/menu'
 import { Toolbar } from '@base-ui/react/toolbar'
 import { clsx } from 'clsx'
 import {
   Bold,
   Code,
+  Heading,
   Heading1,
   Heading2,
   Heading3,
@@ -26,13 +28,16 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
+import {
+  MenuItem,
+  MenuPopup,
+} from '@memomori-app/shade/core/components/atoms/menu'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@memomori-app/shade/core/components/atoms/tooltip'
-import { useScrollDirectionVisibility } from '@memomori-app/shade/core/hooks/use-scroll-direction-visibility'
 import {
   InsertPicker,
   type OpenPicker,
@@ -46,6 +51,7 @@ import {
   type BlockStyle,
   type InlineStyle,
 } from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
+import { TOOLBAR_ATTR } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 import {
   insertions,
   type Tool,
@@ -59,6 +65,7 @@ function runAndFocus(command: (view: EditorView) => boolean) {
 }
 
 const PICKER_GAP = 4
+const MENU_GAP = 8
 
 const HISTORY: Tool[] = [
   { label: 'Undo', Icon: Undo2, run: runAndFocus(undo) },
@@ -85,13 +92,19 @@ const INLINE: Tool[] = [
   inline('Inline code', Code, 'code'),
 ]
 
-const BLOCKS: Tool[] = [
+const HEADINGS: Tool[] = [
   block('Heading 1', Heading1, 'heading1'),
   block('Heading 2', Heading2, 'heading2'),
   block('Heading 3', Heading3, 'heading3'),
+]
+
+const LISTS: Tool[] = [
   block('Bullet list', List, 'bulletList'),
   block('Numbered list', ListOrdered, 'numberedList'),
   block('Task list', ListTodo, 'taskList'),
+]
+
+const BLOCKS: Tool[] = [
   { label: 'Quote', Icon: TextQuote, run: toggleQuote },
   { label: 'Code block', Icon: SquareCode, run: insertCodeBlock },
   { label: 'Divider', Icon: Minus, run: insertDivider },
@@ -101,26 +114,75 @@ function ToolButton({
   label,
   Icon,
   onClick,
+  opensMenu = false,
 }: {
   label: string
   Icon: LucideIcon
-  onClick: (event: MouseEvent<HTMLElement>) => void
+  onClick?: (event: MouseEvent<HTMLElement>) => void
+  opensMenu?: boolean
 }) {
+  const button = (
+    <IconButton label={label} size="toolbar" onClick={onClick}>
+      <Icon />
+    </IconButton>
+  )
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <Toolbar.Button
-            render={
-              <IconButton label={label} size="toolbar" onClick={onClick}>
-                <Icon />
-              </IconButton>
-            }
+            render={opensMenu ? <Menu.Trigger render={button} /> : button}
           />
         }
       />
       <TooltipContent side="top">{label}</TooltipContent>
     </Tooltip>
+  )
+}
+
+function ToolMenu({
+  label,
+  Icon,
+  items,
+  viewRef,
+}: {
+  label: string
+  Icon: LucideIcon
+  items: Tool[]
+  viewRef: RefObject<EditorView | null>
+}) {
+  return (
+    <Menu.Root modal={false}>
+      <ToolButton label={label} Icon={Icon} opensMenu />
+      <Menu.Portal>
+        <Menu.Positioner
+          className="z-overlay"
+          side="top"
+          sideOffset={MENU_GAP}
+          align="start"
+          collisionPadding={8}
+        >
+          <MenuPopup
+            finalFocus={() => {
+              viewRef.current?.focus()
+              return false
+            }}
+          >
+            {items.map((item) => (
+              <MenuItem
+                key={item.label}
+                onClick={() => {
+                  if (viewRef.current) item.run(viewRef.current)
+                }}
+              >
+                <item.Icon size={16} />
+                {item.label}
+              </MenuItem>
+            ))}
+          </MenuPopup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }
 
@@ -140,7 +202,6 @@ export function EditorToolbar({
   besideButton?: boolean
 }) {
   const [picker, setPicker] = useState<OpenPicker | null>(null)
-  const visible = useScrollDirectionVisibility(picker !== null)
 
   function tool({ label, Icon, run }: Tool, onPress?: () => void) {
     const runOnView = () => {
@@ -171,12 +232,14 @@ export function EditorToolbar({
 
   return (
     <>
-      <div className="pointer-events-none sticky bottom-0 z-floating h-0">
+      <div
+        {...{ [TOOLBAR_ATTR]: '' }}
+        className="pointer-events-none sticky bottom-0 z-floating -mt-2 shrink-0 pb-[env(safe-area-inset-bottom)] lg:-mt-4 lg:pb-0"
+      >
         <div
           className={clsx(
-            'absolute inset-x-0 bottom-[env(safe-area-inset-bottom)] flex items-center justify-center p-4 transition-[opacity,visibility] duration-200 lg:bottom-0 lg:px-0 lg:py-6',
+            'flex items-center justify-center p-4 lg:px-0 lg:py-6',
             besideButton && 'min-h-22 pr-22',
-            visible ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         >
           <Toolbar.Root
@@ -191,6 +254,18 @@ export function EditorToolbar({
             <Separator />
             {tools(INLINE)}
             <Separator />
+            <ToolMenu
+              label="Heading"
+              Icon={Heading}
+              items={HEADINGS}
+              viewRef={viewRef}
+            />
+            <ToolMenu
+              label="List"
+              Icon={List}
+              items={LISTS}
+              viewRef={viewRef}
+            />
             {tools(BLOCKS)}
             <Separator />
             {tool(insertions.link)}

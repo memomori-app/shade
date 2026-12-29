@@ -90,7 +90,8 @@ wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
 
 `EditorToolbar` from `markdown/components/organisms/editor-toolbar` floats at the
 bottom of a scrolling editor. Render it after the editor, inside the element that
-scrolls. It hides on the way down and returns on the way up:
+scrolls. It always shows, takes its own space below the text, and the caret scrolls
+clear of it:
 
 ```tsx
 ;<CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />

@@ -54,6 +54,7 @@ import {
   formatDocumentCommand,
 } from '@memomori-app/shade/markdown/lib/codemirror/format'
 import { matchCodeLanguage } from '@memomori-app/shade/markdown/lib/codemirror/languages'
+import { toolbarSpace } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 import { cmBinding } from '@memomori-app/shade/markdown/lib/component-shortcuts'
 
 const chevronDownSvg =
@@ -319,6 +320,7 @@ export function createExtensions(
     }),
     liveUpdateCompartment.of([]),
     ...extensions,
+    toolbarSpace,
     frontmatterFoldService(),
     foldDefaults(),
   ]
