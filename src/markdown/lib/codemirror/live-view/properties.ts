@@ -1,11 +1,11 @@
-import { isMap, isScalar, isSeq } from 'yaml'
+import { isMap, isScalar, isSeq, type YAMLMap } from 'yaml'
 import { findFrontmatter } from '@memomori-app/charon/frontmatter'
 import { boundedCache } from '@memomori-app/shade/core/utils/bounded-cache'
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import {
   classifyScalar,
   MAX_DEPTH,
-  parseMapping,
+  readMapping,
   type MetadataValue,
 } from '@memomori-app/shade/markdown/lib/metadata'
 import { scalarOf } from '@memomori-app/shade/markdown/lib/properties'
@@ -24,12 +24,16 @@ const FENCE_LENGTH = 3
 const MAX_LENGTH = 8_000
 const MAX_CACHED = 8
 
-const cache = boundedCache<readonly PropertyPart[]>(MAX_CACHED)
+export type FrontmatterReading = {
+  parts: readonly PropertyPart[]
+  brokenTo: number | null
+}
 
-function readParts(text: string): readonly PropertyPart[] {
-  const mapping = parseMapping(text)
-  if (!mapping) return []
+const UNREAD: FrontmatterReading = { parts: [], brokenTo: null }
 
+const cache = boundedCache<FrontmatterReading>(MAX_CACHED)
+
+function readParts(text: string, mapping: YAMLMap): readonly PropertyPart[] {
   const parts: PropertyPart[] = [{ kind: 'fence', from: 0, to: FENCE_LENGTH }]
   const add = (part: PropertyPart) => {
     if (part.from < part.to && !text.slice(part.from, part.to).includes('\n'))
@@ -105,14 +109,28 @@ function readParts(text: string): readonly PropertyPart[] {
   return parts
 }
 
-export function propertyParts(source: string): readonly PropertyPart[] {
-  if (source.length > MAX_LENGTH) return []
+function read(text: string, closed: boolean): FrontmatterReading {
+  const { mapping, broken } = readMapping(text)
+  if (!closed) return { parts: [], brokenTo: mapping ? text.length : null }
+  if (broken) return { parts: [], brokenTo: text.length + 1 + FENCE_LENGTH }
+  return { parts: mapping ? readParts(text, mapping) : [], brokenTo: null }
+}
+
+function firstParagraph(source: string): string {
+  const blank = source.search(/\n[ \t]*(?:\n|$)/)
+  return blank === -1 ? source : source.slice(0, blank)
+}
+
+export function readFrontmatter(source: string): FrontmatterReading {
   const found = findFrontmatter(source)
-  if (!found) return []
-  const text = source.slice(0, FENCE_LENGTH + 1 + found.raw.length)
-  const cached = cache.get(text)
+  const text = found
+    ? source.slice(0, FENCE_LENGTH + 1 + found.raw.length)
+    : firstParagraph(source)
+  if (text.length > MAX_LENGTH) return UNREAD
+  const key = `${found ? 'closed' : 'open'}\n${text}`
+  const cached = cache.get(key)
   if (cached) return cached
-  const parts = readParts(text)
-  cache.set(text, parts)
-  return parts
+  const reading = read(text, found !== null)
+  cache.set(key, reading)
+  return reading
 }

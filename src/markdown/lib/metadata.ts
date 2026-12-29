@@ -129,9 +129,20 @@ function toFields(
   return fields
 }
 
+export function readMapping(raw: string): {
+  mapping: YAMLMap | null
+  broken: boolean
+} {
+  const { contents, errors } = parseDocument(raw)
+  return {
+    mapping: isMap(contents) ? contents : null,
+    broken: errors.length > 0,
+  }
+}
+
 export function parseMapping(raw: string): YAMLMap | null {
-  const doc = parseDocument(raw)
-  return doc.errors.length === 0 && isMap(doc.contents) ? doc.contents : null
+  const { mapping, broken } = readMapping(raw)
+  return broken ? null : mapping
 }
 
 export function parseMetadata(raw: string): MetadataField[] | null {

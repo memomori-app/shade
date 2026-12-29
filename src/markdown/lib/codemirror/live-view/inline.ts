@@ -23,7 +23,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import type { MetadataValue } from '@memomori-app/shade/markdown/lib/metadata'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
-import { propertyParts } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
+import { readFrontmatter } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
 import {
   definitionOf,
@@ -406,8 +406,12 @@ function decorate(
   function frontmatter(node: SyntaxNode) {
     const end = doc.lineAt(node.to - 1).to
     styleLines({ from: node.from, to: end }, 'cm-live-frontmatter')
-    if (node.from !== 0 || isRevealed(state, node.from, end)) return
-    for (const part of propertyParts(state.sliceDoc(node.from, node.to))) {
+    if (node.from !== 0) return
+    const { parts, brokenTo } = readFrontmatter(state.sliceDoc(0, node.to))
+    if (brokenTo !== null)
+      styleLines({ from: 0, to: brokenTo }, 'cm-live-frontmatter-broken')
+    if (isRevealed(state, 0, end)) return
+    for (const part of parts) {
       const { from, to } = part
       if (to < viewport.from || from > viewport.to) continue
       if (part.kind === 'key' || part.kind === 'dash')
