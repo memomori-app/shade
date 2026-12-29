@@ -104,6 +104,7 @@ export function labelEditor(label: string) {
 function contentPaddingExtension(mobile = false): Extension {
   const px = mobile ? '8px' : '16px'
   return EditorView.theme({
+    '&': { '--editor-padding-x': px },
     '.cm-scroller': { paddingLeft: px, paddingRight: px },
     '.cm-scroller:has(> .cm-gutters)': { paddingLeft: '0' },
     '.cm-gutters': { paddingLeft: px },

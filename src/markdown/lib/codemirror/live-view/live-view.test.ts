@@ -17,7 +17,10 @@ afterEach(() => {
   }
 })
 
-function setup(doc: string, { readOnly = false } = {}) {
+function setup(
+  doc: string,
+  { readOnly = false, preferences = defaultEditorPreferences } = {},
+) {
   const parent = document.createElement('div')
   parent.style.width = '600px'
   document.body.appendChild(parent)
@@ -27,7 +30,7 @@ function setup(doc: string, { readOnly = false } = {}) {
     parent,
     state: EditorState.create({
       doc,
-      extensions: createExtensions(defaultEditorPreferences, {
+      extensions: createExtensions(preferences, {
         readOnly,
         extensions: [liveView({ draw: drawHtml(render), openLink })],
       }),
@@ -476,3 +479,15 @@ test('a footnote shows its number and scrolls to its note, which is not a link',
   expect(openLink).not.toHaveBeenCalled()
   expect(view.state.selection.main.head).toBe(0)
 })
+
+test.each(['lineNumber', 'gutter'] as const)(
+  'the cursor on a blank line is not clipped when Source has a %s',
+  (preference) => {
+    const { view } = setup('one\n\ntwo', {
+      preferences: { ...defaultEditorPreferences, [preference]: true },
+    })
+    const cursor = view.coordsAtPos(4)!
+    const scroller = view.scrollDOM.getBoundingClientRect()
+    expect(cursor.left - scroller.left).toBe(16)
+  },
+)

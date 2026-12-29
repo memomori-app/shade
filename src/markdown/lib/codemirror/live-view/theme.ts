@@ -2,6 +2,9 @@ import { EditorView } from '@codemirror/view'
 
 export const liveTheme = EditorView.theme({
   '.cm-gutters': { display: 'none' },
+  '.cm-scroller:has(> .cm-gutters)': {
+    paddingLeft: 'var(--editor-padding-x)',
+  },
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-content': { color: 'var(--charon-body)' },
   '.cm-scroller': { lineHeight: '1.75' },
