@@ -324,3 +324,33 @@ test('a link in angle brackets hides them until the caret enters', async () => {
     { interval: 1 },
   )
 })
+
+test('an editor that opened as plain source can turn the live view on, off and on again', () => {
+  const parent = document.createElement('div')
+  document.body.appendChild(parent)
+  const live = new Compartment()
+  const view = new EditorView({
+    parent,
+    state: EditorState.create({
+      doc: 'intro\n\n$$\nx\n$$',
+      extensions: live.of([]),
+    }),
+  })
+  views.push(view)
+  const drawn = () => view.dom.querySelectorAll('.cm-live-block').length
+  const show = (on: boolean) =>
+    view.dispatch({
+      effects: live.reconfigure(
+        on
+          ? liveView({ draw: drawHtml(async (text) => text), openLink() {} })
+          : [],
+      ),
+    })
+
+  show(true)
+  expect(drawn()).toBe(1)
+  show(false)
+  expect(drawn()).toBe(0)
+  show(true)
+  expect(drawn()).toBe(1)
+})

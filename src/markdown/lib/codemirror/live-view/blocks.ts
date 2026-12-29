@@ -188,8 +188,9 @@ export function drawnBlockField(
           true,
         )
       const redrawn =
-        startState.field(drawingRound) !== state.field(drawingRound)
+        startState.field(drawingRound, false) !== state.field(drawingRound)
       const toggled =
+        !redrawn &&
         revealChanged(startState, state) &&
         value.blocks.some(
           ({ from, to }) =>
