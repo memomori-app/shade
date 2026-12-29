@@ -41,6 +41,12 @@ export const liveTheme = EditorView.theme({
   '.cm-live-strike': { textDecoration: 'line-through' },
   '.cm-live-sub': { verticalAlign: 'sub', fontSize: '0.75em' },
   '.cm-live-sup': { verticalAlign: 'super', fontSize: '0.75em' },
+  '.cm-live-footnote': {
+    verticalAlign: 'super',
+    fontSize: '0.75em',
+    cursor: 'pointer',
+    color: 'var(--charon-links)',
+  },
   '.cm-live-inline-code': {
     padding: '0.2em 0.4em',
     borderRadius: '6px',

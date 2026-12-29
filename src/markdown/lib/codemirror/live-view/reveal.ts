@@ -4,7 +4,7 @@ import {
   type EditorState,
   type Extension,
 } from '@codemirror/state'
-import { EditorView, ViewPlugin } from '@codemirror/view'
+import { ViewPlugin, type EditorView } from '@codemirror/view'
 
 export type Span = { from: number; to: number }
 
@@ -85,6 +85,26 @@ const pointerHold = ViewPlugin.fromClass(
   },
 )
 
+const focusTracking = ViewPlugin.define((view) => {
+  let destroyed = false
+  const outdated = () => {
+    const reveal = view.state.field(revealField, false)
+    return reveal !== undefined && reveal.focused !== view.hasFocus
+  }
+  const sync = () => {
+    if (!destroyed && outdated())
+      view.dispatch({ effects: setFocused.of(view.hasFocus) })
+  }
+  return {
+    update() {
+      if (outdated()) queueMicrotask(sync)
+    },
+    destroy() {
+      destroyed = true
+    },
+  }
+})
+
 export function revealTracking(focused: boolean): Extension {
   return [
     revealField.init((state) => ({
@@ -92,9 +112,7 @@ export function revealTracking(focused: boolean): Extension {
       pressed: false,
       spans: focused ? carets(state) : [],
     })),
-    EditorView.focusChangeEffect.of((_state, focusing) =>
-      setFocused.of(focusing),
-    ),
+    focusTracking,
     pointerHold,
   ]
 }

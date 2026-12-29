@@ -85,6 +85,7 @@ export class DrawnWidget extends WidgetType {
     readonly kind: DrawnKind,
     readonly round: number,
     readonly draw: DrawSource,
+    readonly indent = 0,
   ) {
     super()
   }
@@ -93,6 +94,7 @@ export class DrawnWidget extends WidgetType {
     return (
       other.source === this.source &&
       other.kind === this.kind &&
+      other.indent === this.indent &&
       other.round === this.round
     )
   }
@@ -101,6 +103,7 @@ export class DrawnWidget extends WidgetType {
     const inline = this.kind === 'inline'
     const el = document.createElement(inline ? 'span' : 'div')
     el.className = inline ? 'cm-live-drawn' : BLOCK_CLASS
+    if (this.indent > 0) el.style.paddingInlineStart = `${this.indent}ch`
     const erase = this.draw(el, this.source, this.kind)
     const resized = new ResizeObserver(() => view.requestMeasure())
     resized.observe(el)

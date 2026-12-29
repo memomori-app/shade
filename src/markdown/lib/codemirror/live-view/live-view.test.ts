@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { undo } from '@codemirror/commands'
 import { Compartment, EditorState, StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
@@ -113,6 +114,36 @@ test('ticking a checkbox rewrites its task in the source', () => {
   one!.click()
   two!.click()
   expect(view.state.doc.toString()).toBe('- [x] one\n- [ ] two')
+})
+
+test('undo takes back a tick, since the editor has the focus after one', () => {
+  const { view } = setup('- [ ] one')
+  const box = view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!
+  box.focus()
+  box.click()
+  expect(view.hasFocus).toBe(true)
+  undo(view)
+  expect(view.state.doc.toString()).toBe('- [ ] one')
+})
+
+test('ticking by touch does not focus the editor, which would raise the keyboard', () => {
+  const { view } = setup('- [ ] one')
+  const box = view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!
+  box.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }))
+  box.click()
+  expect(view.state.doc.toString()).toBe('- [x] one')
+  expect(view.hasFocus).toBe(false)
+})
+
+test('the block at the caret shows its source when edits follow the focus at once', async () => {
+  const { view } = setup('$$\nx\n$$\n\nend')
+  view.focus()
+  view.dispatch({ selection: { anchor: 3 } })
+  view.dispatch({ effects: StateEffect.appendConfig.of([]) })
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).toBeNull(),
+    { interval: 1 },
+  )
 })
 
 test('a read-only note does not let its checkboxes change', () => {
@@ -353,4 +384,95 @@ test('an editor that opened as plain source can turn the live view on, off and o
   expect(drawn()).toBe(0)
   show(true)
   expect(drawn()).toBe(1)
+})
+
+const drawnSources = (render: ReturnType<typeof setup>['render']) =>
+  render.mock.calls.map(([source]) => source)
+
+test('math, tables and diagrams inside lists and quotes are drawn', () => {
+  const { view, render } = setup(
+    [
+      '1. Step',
+      '',
+      '   $$',
+      '   x',
+      '   $$',
+      '',
+      '   ```mermaid',
+      '   graph',
+      '   ```',
+      '',
+      '> Quote',
+      '>',
+      '> | a | b |',
+      '> | --- | --- |',
+      '> | 1 | 2 |',
+      '',
+      'end',
+    ].join('\n'),
+  )
+  expect(drawnSources(render)).toEqual([
+    '$$\nx\n$$',
+    '```mermaid\ngraph\n```',
+    '> | a | b |\n> | --- | --- |\n> | 1 | 2 |',
+  ])
+  expect(shown(view)).toContain('Quote')
+  expect(shown(view)).toContain('end')
+})
+
+test('a table that starts on its list marker stays as source, so the marker is not lost', () => {
+  const { view } = setup('- | a |\n  | --- |\n  | 1 |')
+  expect(view.dom.querySelector('.cm-live-block')).toBeNull()
+})
+
+test('clicking a cell of a quoted table puts the caret in that cell', async () => {
+  const { view, render } = setup('')
+  render.mockImplementation(drawTable)
+  const quoted = TABLE.replace(/^/gm, '> ')
+  view.dispatch({ changes: { from: 0, insert: `intro\n\n${quoted}\n` } })
+  const cells = () => view.dom.querySelectorAll('td')
+  await vi.waitFor(() => expect(cells()).toHaveLength(2), { interval: 1 })
+  click(cells()[1]!)
+  const { head } = view.state.selection.main
+  expect(view.state.sliceDoc(head - 3, head)).toBe('350')
+})
+
+test('a reference link opens with its definition, wherever that stands', () => {
+  const { view, openLink } = setup(
+    'See [the spec][S], [s] and [gone][x]\n\n[s]: https://e.com/a',
+  )
+  expect(shown(view)).toMatch(/^See the spec, s and \[gone\]\[x\]/)
+  const [spec, short] = view.dom.querySelectorAll('.cm-live-link')
+  click(spec!)
+  click(short!)
+  expect(openLink.mock.calls.map(([source]) => source)).toEqual([
+    '[the spec][S]\n\n[S]: <https://e.com/a>',
+    '[s]\n\n[s]: <https://e.com/a>',
+  ])
+})
+
+test('a drawn table gets the links and footnotes that the note defines elsewhere', () => {
+  const { render } = setup(
+    'a[^n]\n\n| [t][x] `[^n]` [^n] |\n| --- |\n\n[x]: https://e.com\n[^n]: note',
+  )
+  expect(drawnSources(render)).toEqual([
+    '| [t][x] `[^n]` <sup class="footnote-ref"><a href="#fn1">\\[1\\]</a></sup> |\n| --- |\n\n[x]: <https://e.com>',
+  ])
+})
+
+test('a footnote shows its number and scrolls to its note, which is not a link', async () => {
+  const { view, openLink } = setup(
+    `fn[^b] gone[^c]\n${'\nline\n'.repeat(300)}\n[^b]: note`,
+  )
+  view.scrollDOM.style.height = '200px'
+  view.scrollDOM.style.overflow = 'auto'
+  expect(view.contentDOM.innerText).toMatch(/^fn\[1\] gone\[\^c\]/)
+
+  click(view.dom.querySelector('.cm-live-footnote')!)
+  await vi.waitFor(() => expect(shown(view)).toContain('[^b]: note'), {
+    interval: 1,
+  })
+  expect(view.dom.querySelector('.cm-live-link')).toBeNull()
+  expect(openLink).not.toHaveBeenCalled()
+  expect(view.state.selection.main.head).toBe(0)
 })

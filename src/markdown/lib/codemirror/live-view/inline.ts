@@ -24,6 +24,11 @@ import {
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
 import {
+  definitionOf,
+  FOOTNOTE_ATTR,
+  type References,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
+import {
   isRevealed,
   revealChanged,
   type Span,
@@ -65,6 +70,7 @@ class TextWidget extends WidgetType {
     readonly text: string,
     readonly className: string,
     readonly link?: string,
+    readonly linkAttr = LINK_ATTR,
   ) {
     super()
   }
@@ -73,7 +79,8 @@ class TextWidget extends WidgetType {
     return (
       other.text === this.text &&
       other.className === this.className &&
-      other.link === this.link
+      other.link === this.link &&
+      other.linkAttr === this.linkAttr
     )
   }
 
@@ -81,7 +88,7 @@ class TextWidget extends WidgetType {
     const el = document.createElement('span')
     el.className = this.className
     el.textContent = this.text
-    if (this.link) el.setAttribute(LINK_ATTR, this.link)
+    if (this.link) el.setAttribute(this.linkAttr, this.link)
     return el
   }
 
@@ -109,12 +116,18 @@ class CheckboxWidget extends WidgetType {
     el.checked = this.checked
     el.disabled = this.disabled
     el.setAttribute('aria-label', 'Done')
+    let touched = false
+    el.addEventListener('mousedown', (event) => event.preventDefault())
+    el.addEventListener('pointerdown', ({ pointerType }) => {
+      touched = pointerType === 'touch'
+    })
     el.addEventListener('change', () => {
       const from = view.posAtDOM(el) + 1
       view.dispatch({
         changes: { from, to: from + 1, insert: el.checked ? 'x' : ' ' },
         userEvent: 'input',
       })
+      if (!touched) view.focus()
     })
     return el
   }
@@ -142,7 +155,10 @@ const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
 function decorate(
   view: EditorView,
   tree: Tree,
-  allBlocks: readonly Block[],
+  {
+    blocks: allBlocks,
+    references,
+  }: { blocks: readonly Block[]; references: References },
   drawSource: DrawSource,
 ): DecorationSet {
   const { state } = view
@@ -150,7 +166,10 @@ function decorate(
   const { viewport } = view
   const found: Range<Decoration>[] = []
   const blocks = allBlocks.filter(
-    ({ from, to, kind }) => kind !== 'callout' || !isRevealed(state, from, to),
+    ({ from, to, kind }) =>
+      from <= viewport.to &&
+      to >= viewport.from &&
+      (kind !== 'callout' || !isRevealed(state, from, to)),
   )
   const math: Span[] = [...blocks]
 
@@ -168,8 +187,8 @@ function decorate(
   }
   const round = state.field(drawingRound)
   const classOf = state.facet(wikilinkClass)
-  const draw = (from: number, to: number) => {
-    const source = state.sliceDoc(from, to)
+  const draw = (from: number, to: number, definition = '') => {
+    const source = state.sliceDoc(from, to) + definition
     replace(new DrawnWidget(source, 'inline', round, drawSource), from, to)
   }
   const linesOf = function* ({ from, to }: Span) {
@@ -182,7 +201,13 @@ function decorate(
   }
   const styleLines = (span: Span, className: string) => {
     const decoration = Decoration.line({ class: className })
-    for (const line of linesOf(span)) found.push(decoration.range(line.from))
+    for (const line of linesOf(span)) {
+      const drawn = blocks.some(
+        ({ from, to }) =>
+          from <= line.from && line.to <= to && !isRevealed(state, from, to),
+      )
+      if (!drawn) found.push(decoration.range(line.from))
+    }
   }
   const pastSpace = (pos: number) =>
     /[ \t]/.test(doc.sliceString(pos, pos + 1)) ? pos + 1 : pos
@@ -272,16 +297,54 @@ function decorate(
     hide(lastChild.from, lastChild.to)
   }
 
-  function link(node: SyntaxNode) {
-    const url = node.getChild('URL')
+  function referenceLabel(node: SyntaxNode) {
     const [open, close] = node.getChildren('LinkMark')
-    if (!url || !open || !close || inMath(node.from)) return
+    const label = node.getChild('LinkLabel')
+    const named = label && state.sliceDoc(label.from + 1, label.to - 1)
+    return named || (open && close ? state.sliceDoc(open.to, close.from) : '')
+  }
+
+  function definitionFor(node: SyntaxNode) {
+    if (doc.sliceString(node.from - 1, node.from) === '[') return null
+    const definition = definitionOf(referenceLabel(node), references)
+    return definition && `\n\n${definition}`
+  }
+
+  function footnote(node: SyntaxNode): boolean {
+    const label = /^\[\^([^\]\s]+)\]$/.exec(
+      state.sliceDoc(node.from, node.to),
+    )?.[1]
+    if (!label) return false
+    const number = references.footnotes.get(label)
+    if (
+      number !== undefined &&
+      !inMath(node.from) &&
+      doc.sliceString(node.to, node.to + 1) !== ':' &&
+      !isRevealed(state, node.from, node.to)
+    )
+      replace(
+        new TextWidget(`[${number}]`, 'cm-live-footnote', label, FOOTNOTE_ATTR),
+        node.from,
+        node.to,
+      )
+    return true
+  }
+
+  function link(node: SyntaxNode) {
+    const [open, close] = node.getChildren('LinkMark')
+    if (!open || !close || inMath(node.from)) return
+    const definition = node.getChild('URL') ? '' : definitionFor(node)
+    if (definition === null) return
     if (isRevealed(state, node.from, node.to)) {
       mark(linkMark(null), node.from, node.to)
       return
     }
     hide(open.from, open.to)
-    mark(linkMark(state.sliceDoc(node.from, node.to)), open.to, close.from)
+    mark(
+      linkMark(state.sliceDoc(node.from, node.to) + definition),
+      open.to,
+      close.from,
+    )
     hide(close.from, node.to)
   }
 
@@ -320,8 +383,11 @@ function decorate(
       }
       switch (node.name) {
         case 'Link':
+          if (footnote(node)) return false
           link(node)
           return true
+        case 'LinkReference':
+          return doc.sliceString(node.from, node.from + 2) !== '[^'
         case 'Autolink':
           if (!inMath(node.from) && !isRevealed(state, node.from, node.to))
             for (const { from, to } of node.getChildren('LinkMark'))
@@ -357,15 +423,17 @@ function decorate(
           if (!isRevealed(state, node.from, node.to))
             found.push(rule.range(node.from, node.to))
           return false
-        case 'Image':
+        case 'Image': {
+          const definition = node.getChild('URL') ? '' : definitionFor(node)
           if (
-            node.getChild('URL') &&
+            definition !== null &&
             !inMath(node.from) &&
             doc.lineAt(node.from).to >= node.to &&
             !isRevealed(state, node.from, node.to)
           )
-            draw(node.from, node.to)
+            draw(node.from, node.to, definition)
           return false
+        }
         case 'Frontmatter':
           styleLines(node, 'cm-live-frontmatter')
           return false
@@ -383,7 +451,7 @@ function decorate(
 
 export function inlineDecorations(blocksField: BlockField, draw: DrawSource) {
   const build = (view: EditorView, tree: Tree) =>
-    decorate(view, tree, view.state.field(blocksField).blocks, draw)
+    decorate(view, tree, view.state.field(blocksField), draw)
 
   return ViewPlugin.fromClass(
     class {

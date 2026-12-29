@@ -71,6 +71,21 @@ describe('createShortcuts', () => {
     ).toEqual({})
   })
 
+  test('a key someone chose stays theirs when a later version gives it to another action', () => {
+    const { normalizeKeybindings } = createShortcuts({
+      groups: ['Editor'],
+      shortcuts: {
+        format: { keys: ['Mod-j'], label: 'Format', group: 'Editor' },
+        italic: { keys: ['Mod-i', 'Mod-u'], label: 'Italic', group: 'Editor' },
+        bold: { keys: ['Mod-b'], label: 'Bold', group: 'Editor' },
+      },
+    })
+    expect(normalizeKeybindings({ format: ['Mod-I'] })).toEqual({
+      format: ['Mod-I'],
+      italic: ['Mod-u'],
+    })
+  })
+
   test('an app names the keys it cannot give away, and who keeps them', () => {
     const { comboProblem, reservedBy } = createShortcuts({
       groups: ['General'],

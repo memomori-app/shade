@@ -240,6 +240,19 @@ export function createShortcuts<Id extends string, Group extends string>({
       )
       bindings[id] = [...new Set(valid)].slice(0, MAX_KEYS)
     }
+    const chosen = Object.keys(bindings) as Id[]
+    for (const id of ids) {
+      if (bindings[id] || shortcuts[id].unlisted) continue
+      const free = shortcuts[id].keys.filter(
+        (combo) =>
+          !chosen.some(
+            (other) =>
+              shortcuts[other].scope === shortcuts[id].scope &&
+              bindings[other]!.some((keys) => sameCombo(keys, combo)),
+          ),
+      )
+      if (free.length < shortcuts[id].keys.length) bindings[id] = free
+    }
     return bindings
   }
 

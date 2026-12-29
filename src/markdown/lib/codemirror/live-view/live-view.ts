@@ -16,6 +16,7 @@ import {
   LINK_ATTR,
   LINK_CLASS,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
+import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
@@ -58,6 +59,7 @@ export function liveView({
     drawingRound,
     blocks,
     parseWhenIdle(blocks),
+    footnoteOpener((state) => state.field(blocks).references),
     Prec.high([blockKeys(blocks), blockPairs(blocks)]),
     Prec.highest(inlineDecorations(blocks, draw)),
     Prec.highest(liveTheme),

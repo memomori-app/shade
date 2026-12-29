@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://github.com/memomori-app/shade#readme",
@@ -30,6 +30,7 @@
     "./markdown/lib/codemirror/live-view/blocks": null,
     "./markdown/lib/codemirror/live-view/inline": null,
     "./markdown/lib/codemirror/live-view/inline-tokens": null,
+    "./markdown/lib/codemirror/live-view/references": null,
     "./markdown/lib/codemirror/live-view/reveal": null,
     "./markdown/lib/codemirror/live-view/syntax": null,
     "./markdown/lib/codemirror/live-view/theme": null,
