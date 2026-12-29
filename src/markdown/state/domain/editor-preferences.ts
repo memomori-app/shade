@@ -9,10 +9,6 @@ export type EditorPreferences = {
   relativeNumber: boolean
   autoCloseTag: boolean
   lineWrapping: boolean
-  disableSplitView: boolean
-  syncScroll: boolean
-  syncCursor: boolean
-  highlightNodeOnScrollSync: boolean
   linkPreview: boolean
   sidePanels: SidePanels
 }
@@ -31,10 +27,6 @@ export const defaultEditorPreferences: EditorPreferences = {
   relativeNumber: false,
   autoCloseTag: true,
   lineWrapping: false,
-  disableSplitView: false,
-  syncScroll: true,
-  syncCursor: true,
-  highlightNodeOnScrollSync: true,
   linkPreview: true,
   sidePanels: defaultSidePanels,
 }

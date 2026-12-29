@@ -54,7 +54,6 @@ export const NestedTogglesDisabled: Story = {
     preferences: {
       ...defaultEditorPreferences,
       lineNumber: false,
-      syncCursor: false,
     },
   },
 }

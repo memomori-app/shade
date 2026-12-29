@@ -40,9 +40,6 @@ describe('EditorPreferencesPanel', () => {
       ['Show line number', 'lineNumber'],
       ['Auto close tag', 'autoCloseTag'],
       ['Line wrapping', 'lineWrapping'],
-      ['Disable split view', 'disableSplitView'],
-      ['Sync scroll', 'syncScroll'],
-      ['Sync scroll on click', 'syncCursor'],
       ['Vim', 'vimMode'],
       ['Preview links on hover', 'linkPreview'],
     ]
@@ -89,21 +86,6 @@ describe('EditorPreferencesPanel', () => {
     expect(on.togglePreference).toHaveBeenCalledWith('relativeNumber')
   })
 
-  test('highlight node is only clickable while cursor sync is on', () => {
-    const off = setup({ syncCursor: false })
-    expect(off.toggleFor('Highlight node').hasAttribute('data-disabled')).toBe(
-      true,
-    )
-
-    cleanup()
-
-    const on = setup({ syncCursor: true })
-    fireEvent.click(on.toggleFor('Highlight node'))
-    expect(on.togglePreference).toHaveBeenCalledWith(
-      'highlightNodeOnScrollSync',
-    )
-  })
-
   test('the vim enter-newline option is only clickable while vim mode is on', () => {
     const off = setup({ vimMode: false })
     expect(
@@ -115,14 +97,6 @@ describe('EditorPreferencesPanel', () => {
     const on = setup({ vimMode: true })
     fireEvent.click(on.toggleFor('Enter creates new line'))
     expect(on.togglePreference).toHaveBeenCalledWith('vimEnterNewLine')
-  })
-
-  test('scroll sync on scroll does not gate the highlight-node child', () => {
-    const { toggleFor } = setup({ syncScroll: false, syncCursor: true })
-
-    expect(toggleFor('Highlight node').hasAttribute('data-disabled')).toBe(
-      false,
-    )
   })
 
   test('each side panel section turns on and off by itself', () => {

@@ -40,9 +40,6 @@ export type PaneSyncOptions = {
   viewMounted: boolean
   onEdit?: () => void
   anchorsRef: React.RefObject<Anchor[] | null>
-  syncScroll: boolean
-  syncCursor: boolean
-  highlightNodeOnScrollSync: boolean
   ignoreClick?: (target: Element) => boolean
   fileKey: string
 }
@@ -54,15 +51,9 @@ export function usePaneSync({
   viewMounted,
   onEdit,
   anchorsRef,
-  syncScroll,
-  syncCursor,
-  highlightNodeOnScrollSync,
   ignoreClick,
   fileKey,
 }: PaneSyncOptions) {
-  const syncScrollRef = useLatest(syncScroll)
-  const syncCursorRef = useLatest(syncCursor)
-  const highlightNodeOnScrollSyncRef = useLatest(highlightNodeOnScrollSync)
   const onEditRef = useLatest(onEdit)
   const ignoreClickRef = useLatest(ignoreClick)
   const lastCursorLineRef = useRef(-1)
@@ -85,7 +76,6 @@ export function usePaneSync({
       if (movesLines(update)) invalidateAnchors()
       if (
         update.selectionSet &&
-        syncCursorRef.current &&
         !update.transactions.some((tr) => tr.annotation(editorSyncAnnotation))
       ) {
         cursorScrolling = true
@@ -99,11 +89,7 @@ export function usePaneSync({
         if (line !== lastCursorLineRef.current) {
           lastCursorLineRef.current = line
           if (previewRef.current)
-            scrollPreviewToLine(
-              previewRef.current,
-              line,
-              highlightNodeOnScrollSyncRef.current,
-            )
+            scrollPreviewToLine(previewRef.current, line, true)
         }
       }
     })
@@ -152,7 +138,7 @@ export function usePaneSync({
     }
 
     const onScroll = () => {
-      if (!syncScrollRef.current || cursorScrolling) return
+      if (cursorScrolling) return
       if (scrollDriver !== 'editor') return
       cancelAnimationFrame(scrollRaf)
       scrollRaf = requestAnimationFrame(() => {
@@ -170,7 +156,7 @@ export function usePaneSync({
     const onPreviewScroll = (event: Event) => {
       const container = previewRef.current
       if (!container || !scrolls(event, container)) return
-      if (!syncScrollRef.current || scrollDriver !== 'preview') return
+      if (scrollDriver !== 'preview') return
       cancelAnimationFrame(previewScrollRaf)
       previewScrollRaf = requestAnimationFrame(() => {
         scrollDOM.scrollTop = interpolateScroll(
@@ -186,7 +172,7 @@ export function usePaneSync({
     })
 
     const onPreviewClick = (event: MouseEvent) => {
-      if (!syncCursorRef.current || !inPreview(event.target)) return
+      if (!inPreview(event.target)) return
       if (ignoreClickRef.current?.(event.target as Element)) return
       const block = (event.target as Element).closest<HTMLElement>(
         '[data-source-line-start]',
@@ -198,14 +184,12 @@ export function usePaneSync({
       if (start >= doc.lines) return
       const from = doc.line(start + 1).from
       const to = doc.line(Math.min(end + 1, doc.lines)).from
-      const highlight = highlightNodeOnScrollSyncRef.current
       view.dispatch({
         effects: [
           EditorView.scrollIntoView(from, { y: 'nearest' }),
-          ...(highlight ? [setSyncHighlight.of({ from, to })] : []),
+          setSyncHighlight.of({ from, to }),
         ],
       })
-      if (!highlight) return
       clearTimeout(highlightTimer)
       highlightTimer = setTimeout(() => {
         view.dispatch({ effects: setSyncHighlight.of(null) })

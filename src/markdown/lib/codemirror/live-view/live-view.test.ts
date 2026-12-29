@@ -1,0 +1,326 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { Compartment, EditorState, StateEffect } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
+import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
+import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+
+const views: EditorView[] = []
+
+afterEach(() => {
+  for (const view of views.splice(0)) {
+    view.dom.parentElement?.remove()
+    view.destroy()
+  }
+})
+
+function setup(doc: string, { readOnly = false } = {}) {
+  const parent = document.createElement('div')
+  parent.style.width = '600px'
+  document.body.appendChild(parent)
+  const openLink = vi.fn()
+  const render = vi.fn(async (source: string) => `<p>drawn ${source}</p>`)
+  const view = new EditorView({
+    parent,
+    state: EditorState.create({
+      doc,
+      extensions: createExtensions(defaultEditorPreferences, {
+        readOnly,
+        extensions: [liveView({ draw: drawHtml(render), openLink })],
+      }),
+    }),
+  })
+  views.push(view)
+  return { view, render, openLink }
+}
+
+const shown = (view: EditorView) => view.contentDOM.innerText.trim()
+
+function putCaret(view: EditorView, text: string) {
+  view.focus()
+  view.dispatch({
+    selection: { anchor: view.state.doc.toString().indexOf(text) },
+  })
+}
+
+function press(view: EditorView, key: string) {
+  view.contentDOM.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+  )
+}
+
+function click(el: Element) {
+  for (const type of ['mousedown', 'mouseup', 'click'])
+    el.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true, detail: 1 }),
+    )
+}
+
+test('marks stay hidden until the caret enters the text they style', async () => {
+  const { view } = setup('Plain, **bold** and *soft*')
+  expect(shown(view)).toBe('Plain, bold and soft')
+
+  putCaret(view, 'bold')
+  await vi.waitFor(() => expect(shown(view)).toBe('Plain, **bold** and soft'), {
+    interval: 1,
+  })
+
+  putCaret(view, 'lain')
+  expect(shown(view)).toBe('Plain, bold and soft')
+})
+
+test('a heading shows its hashes only while the caret is on its line', async () => {
+  const { view } = setup('intro\n\n## Plan')
+  expect(shown(view)).toMatch(/\nPlan$/)
+
+  putCaret(view, 'Plan')
+  await vi.waitFor(() => expect(shown(view)).toMatch(/## Plan$/), {
+    interval: 1,
+  })
+})
+
+test('marks do not appear under the pointer before the button is released', async () => {
+  const { view } = setup('a **bold** word')
+  const bold = view.dom.querySelector('.cm-live-strong')!
+  const { left, top, width, height } = bold.getBoundingClientRect()
+  const at = {
+    clientX: left + width / 2,
+    clientY: top + height / 2,
+    detail: 1,
+    bubbles: true,
+    cancelable: true,
+  }
+  view.focus()
+  bold.dispatchEvent(new MouseEvent('mousedown', at))
+  await vi.waitFor(
+    () => expect(view.state.selection.main.head).toBeGreaterThan(3),
+    { interval: 1 },
+  )
+  expect(shown(view)).toBe('a bold word')
+
+  view.contentDOM.dispatchEvent(new MouseEvent('mouseup', at))
+  await vi.waitFor(() => expect(shown(view)).toBe('a **bold** word'), {
+    interval: 1,
+  })
+})
+
+test('ticking a checkbox rewrites its task in the source', () => {
+  const { view } = setup('- [ ] one\n- [x] two')
+  const [one, two] =
+    view.dom.querySelectorAll<HTMLInputElement>('.cm-live-checkbox')
+  one!.click()
+  two!.click()
+  expect(view.state.doc.toString()).toBe('- [x] one\n- [ ] two')
+})
+
+test('a read-only note does not let its checkboxes change', () => {
+  const { view } = setup('- [ ] one', { readOnly: true })
+  expect(
+    view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!.disabled,
+  ).toBe(true)
+})
+
+test('clicking a link opens it and leaves the caret where it was', () => {
+  const { view, openLink } = setup(
+    'See [[packing|the list]] or [the site](https://example.com)',
+  )
+  expect(shown(view)).toBe('See the list or the site')
+  const [note, site] = view.dom.querySelectorAll('.cm-live-link')
+  click(note!)
+  click(site!)
+  expect(openLink.mock.calls.map(([source]) => source)).toEqual([
+    '[[packing|the list]]',
+    '[the site](https://example.com)',
+  ])
+  expect(view.state.selection.main.head).toBe(0)
+})
+
+test('math is drawn, while prices, code and emphasis across formulas are left alone', async () => {
+  const { view } = setup('$a*b$ and $c*d$ cost $5 or $6, `$x$`')
+  await vi.waitFor(
+    () =>
+      expect(shown(view)).toBe(
+        'drawn $a*b$ and drawn $c*d$ cost $5 or $6, $x$',
+      ),
+    { interval: 1 },
+  )
+})
+
+test('math blocks below frontmatter replace exactly their own lines', async () => {
+  const { view } = setup('---\na: 1\n---\n\nbefore\n\n$$\nx\n$$\n\nafter')
+  await vi.waitFor(
+    () =>
+      expect(view.dom.querySelector('.cm-live-block')?.textContent).toBe(
+        'drawn $$\nx\n$$',
+      ),
+    { interval: 1 },
+  )
+  expect(shown(view)).toContain('before')
+  expect(shown(view)).toContain('after')
+})
+
+test('arrow keys step into a drawn math block instead of over it', () => {
+  const { view } = setup('above\n$$\nx\n$$\nbelow')
+  const line = () =>
+    view.state.doc.lineAt(view.state.selection.main.head).number
+
+  putCaret(view, 'above')
+  press(view, 'ArrowDown')
+  expect(line()).toBe(2)
+
+  putCaret(view, 'below')
+  press(view, 'ArrowUp')
+  expect(line()).toBe(4)
+})
+
+test('selecting the whole note keeps it rendered', async () => {
+  const { view } = setup('# Plan\n\n**bold** and more')
+  view.focus()
+  view.dispatch({ selection: { anchor: 0, head: view.state.doc.length } })
+  await vi.waitFor(() => expect(view.hasFocus).toBe(true), { interval: 1 })
+  expect(shown(view)).toMatch(/^Plan\s+bold and more$/)
+})
+
+function type(view: EditorView, text: string) {
+  for (const char of text) {
+    const { from, to } = view.state.selection.main
+    const insert = () =>
+      view.state.update({
+        changes: { from, to, insert: char },
+        selection: { anchor: from + char.length },
+      })
+    const handled = view.state
+      .facet(EditorView.inputHandler)
+      .some((handler) => handler(view, from, to, char, insert))
+    if (!handled) view.dispatch(insert())
+  }
+}
+
+test.each(['```', '$$'])(
+  'opening a block with %s does not swallow the text below it',
+  (marker) => {
+    const { view } = setup('\n\n**after**')
+    view.focus()
+    type(view, marker)
+    expect(view.state.doc.toString()).toBe(`${marker}\n${marker}\n\n**after**`)
+    expect(shown(view)).toMatch(/(^|\n)after$/)
+
+    type(view, '\nx\n' + marker)
+    expect(view.state.doc.toString()).toBe(
+      `${marker}\nx\n${marker}\n\n**after**`,
+    )
+  },
+)
+
+test('deleting an opening mark takes its empty pair with it', () => {
+  const { view } = setup('\n\n**after**')
+  view.focus()
+  type(view, '```')
+  press(view, 'Backspace')
+  expect(view.state.doc.toString()).toBe('``\n\n**after**')
+})
+
+const TABLE = '| Hut | Beds |\n| --- | --- |\n| [[a\\|b]] | 350 |'
+const drawTable = async () =>
+  '<table><thead><tr><th>Hut</th><th>Beds</th></tr></thead><tbody><tr><td><a class="wiki-link" data-link-id="packing">b</a></td><td>350</td></tr></tbody></table>'
+
+test('clicking a table cell puts the caret at the end of that cell', async () => {
+  const { view, render } = setup('')
+  render.mockImplementation(drawTable)
+  view.dispatch({ changes: { from: 0, insert: `intro\n\n${TABLE}\n` } })
+  const cells = () => view.dom.querySelectorAll('td')
+  await vi.waitFor(() => expect(cells()).toHaveLength(2), { interval: 1 })
+  click(cells()[1]!)
+  const { head } = view.state.selection.main
+  expect(view.state.sliceDoc(head - 3, head)).toBe('350')
+  await vi.waitFor(() => expect(cells()).toHaveLength(0), { interval: 1 })
+})
+
+test('a link inside a drawn table is left to the page, and does not reveal the table', async () => {
+  const { view, render } = setup('')
+  render.mockImplementation(drawTable)
+  view.dispatch({ changes: { from: 0, insert: `intro\n\n${TABLE}\n` } })
+  const link = () => view.dom.querySelector('td a')
+  await vi.waitFor(() => expect(link()).not.toBeNull(), { interval: 1 })
+  click(link()!)
+  expect(view.state.selection.main.head).toBe(0)
+  expect(link()).not.toBeNull()
+})
+
+test('an image stays in view while its source is edited', async () => {
+  const { view, render } = setup('intro\n\n![Hut](hut.png)\n\nend')
+  render.mockImplementation(async () => '<p><img alt="Hut"></p>')
+  putCaret(view, 'Hut')
+  await vi.waitFor(() => expect(shown(view)).toContain('![Hut](hut.png)'), {
+    interval: 1,
+  })
+  expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
+})
+
+test('an HTML element that spans blank lines is drawn as one block', async () => {
+  const html =
+    '<details>\n<summary>More</summary>\n\nHidden **text**\n\n</details>'
+  const { view, render } = setup(`${html}\n\nafter`)
+  await vi.waitFor(() => expect(render).toHaveBeenCalledWith(html), {
+    interval: 1,
+  })
+  expect(view.dom.querySelectorAll('.cm-live-block')).toHaveLength(1)
+})
+
+test('an HTML element that never closes stays as source', () => {
+  const { view } = setup('<div>\n\ntext')
+  expect(shown(view)).toContain('<div>')
+})
+
+test('a tag opens, a heading in a wikilink does not count as one, and emoji names are drawn', () => {
+  const { view, openLink } = setup('[[plan#later]] #later :tada:')
+  expect(shown(view)).toMatch(/ #later 🎉$/)
+  const links = view.dom.querySelectorAll('.cm-live-link')
+  expect(links).toHaveLength(2)
+  click(links[1]!)
+  expect(openLink).toHaveBeenCalledWith('#later', expect.anything())
+})
+
+test('a long note keeps its drawn blocks while typing and finds new ones after a pause', async () => {
+  const { view } = setup(`${'word '.repeat(5000)}\n\n$$\na\n$$\n`)
+  view.dispatch({
+    changes: { from: 0, insert: '$$\nb\n$$\n\n' },
+    selection: { anchor: 20 },
+  })
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).not.toBeNull(),
+    { interval: 5 },
+  )
+})
+
+test('a wikilink takes the class its app gives it, and changes when the app does', () => {
+  const { view } = setup('intro [[plan]] and [[gone]]')
+  const broken = () =>
+    [...view.dom.querySelectorAll('.cm-live-broken')].map(
+      (el) => el.textContent,
+    )
+  const classes = new Compartment()
+  const missing = (name: string) =>
+    wikilinkClass.of((target) => (target === name ? 'cm-live-broken' : null))
+
+  view.dispatch({
+    effects: StateEffect.appendConfig.of(classes.of(missing('gone'))),
+  })
+  expect(broken()).toEqual(['gone'])
+
+  view.dispatch({ effects: classes.reconfigure(missing('plan')) })
+  expect(broken()).toEqual(['plan'])
+})
+
+test('a link in angle brackets hides them until the caret enters', async () => {
+  const { view } = setup('intro <https://example.org>')
+  expect(shown(view)).toBe('intro https://example.org')
+
+  putCaret(view, 'example')
+  await vi.waitFor(
+    () => expect(shown(view)).toBe('intro <https://example.org>'),
+    { interval: 1 },
+  )
+})

@@ -69,9 +69,6 @@ function makeViewRef(overrides = {}) {
 
 type SyncProps = {
   fileKey: string
-  syncScroll: boolean
-  syncCursor: boolean
-  highlightNodeOnScrollSync: boolean
 }
 
 function makeScrollablePreviewRef() {
@@ -104,9 +101,6 @@ function setupSync(
     {
       initialProps: {
         fileKey: 'doc-1',
-        syncScroll: true,
-        syncCursor: true,
-        highlightNodeOnScrollSync: false,
         ...overrides,
       },
     },
@@ -186,17 +180,8 @@ describe('usePaneSync cursor sync', () => {
     expect(scrollPreviewToLine).toHaveBeenCalledWith(
       previewRef.current,
       12,
-      false,
+      true,
     )
-  })
-
-  test('passes the highlight preference through', async () => {
-    setupSync({ highlightNodeOnScrollSync: true })
-    await act(async () => {})
-
-    act(() => selectionChange(3))
-
-    expect(vi.mocked(scrollPreviewToLine).mock.calls[0][2]).toBe(true)
   })
 
   test('moving within a line does not re-scroll', async () => {
@@ -217,23 +202,6 @@ describe('usePaneSync cursor sync', () => {
     act(() => selectionChange(12, true))
 
     expect(scrollPreviewToLine).not.toHaveBeenCalled()
-  })
-
-  test('does nothing when cursor sync is off', async () => {
-    const { rerender } = setupSync({ syncCursor: false })
-    await act(async () => {})
-
-    act(() => selectionChange(4))
-    expect(scrollPreviewToLine).not.toHaveBeenCalled()
-
-    rerender({
-      fileKey: 'doc-1',
-      syncScroll: true,
-      syncCursor: true,
-      highlightNodeOnScrollSync: false,
-    })
-    act(() => selectionChange(4))
-    expect(scrollPreviewToLine).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -360,18 +328,6 @@ describe('usePaneSync preview-driven scroll sync', () => {
     expect(vi.mocked(interpolateScroll).mock.calls.at(-1)![2]).toBe('editorTop')
     raf.mockRestore()
   })
-
-  test('with scroll sync off, neither pane drives the other', async () => {
-    const raf = stubRaf()
-    const { viewRef, previewRef } = setupSync({ syncScroll: false })
-    await act(async () => {})
-
-    act(() => scrollEditor(viewRef, 240))
-    act(() => wheelPreview(previewRef, 500))
-
-    expect(interpolateScroll).not.toHaveBeenCalled()
-    raf.mockRestore()
-  })
 })
 
 describe('usePaneSync preview click', () => {
@@ -390,14 +346,15 @@ describe('usePaneSync preview click', () => {
 
     act(() => clickBlock(previewRef, 4, 6))
 
-    expect(effectsOf(viewRef)).toEqual([{ scrollIntoView: 40, y: 'nearest' }])
+    expect(effectsOf(viewRef)).toContainEqual({
+      scrollIntoView: 40,
+      y: 'nearest',
+    })
   })
 
-  test('with highlight on, flashes those lines in the editor', async () => {
+  test('flashes those lines in the editor', async () => {
     vi.useFakeTimers()
-    const { viewRef, previewRef } = setupSync({
-      highlightNodeOnScrollSync: true,
-    })
+    const { viewRef, previewRef } = setupSync()
     await act(async () => {})
 
     act(() => clickBlock(previewRef, 4, 6))
@@ -410,16 +367,6 @@ describe('usePaneSync preview click', () => {
     })
     expect(effectsOf(viewRef)).toEqual({ highlight: null })
     vi.useRealTimers()
-  })
-
-  test('does nothing when cursor sync is off', async () => {
-    const { viewRef, previewRef } = setupSync({ syncCursor: false })
-    await act(async () => {})
-    const dispatches = viewRef.current.dispatch.mock.calls.length
-
-    act(() => clickBlock(previewRef, 4, 6))
-
-    expect(viewRef.current.dispatch).toHaveBeenCalledTimes(dispatches)
   })
 })
 

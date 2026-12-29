@@ -1,0 +1,103 @@
+import { EditorView } from '@codemirror/view'
+
+export const liveTheme = EditorView.theme({
+  '.cm-gutters': { display: 'none' },
+  '.cm-activeLine': { backgroundColor: 'transparent' },
+  '.cm-content': { color: 'var(--charon-body)' },
+  '.cm-scroller': { lineHeight: '1.75' },
+  '.cm-line': { paddingLeft: '0', paddingRight: '0' },
+  '.cm-live-heading': {
+    color: 'var(--charon-headings)',
+    fontWeight: '600',
+    lineHeight: '1.4',
+    paddingTop: '0.8em',
+    paddingBottom: '0.3em',
+  },
+  '.cm-line.cm-live-heading *': { color: 'inherit', fontWeight: 'inherit' },
+  '.cm-live-h1': { fontSize: '2.25em', fontWeight: '800', lineHeight: '1.2' },
+  '.cm-live-h2': { fontSize: '1.5em', fontWeight: '700' },
+  '.cm-live-h3': { fontSize: '1.25em' },
+  '.cm-line:first-child.cm-live-heading': { paddingTop: '0' },
+  '.cm-line.cm-live-quote': {
+    paddingLeft: '1em',
+    borderLeft: '0.25rem solid var(--charon-quote-borders)',
+    color: 'var(--charon-quotes)',
+    fontStyle: 'italic',
+  },
+  '.cm-line.cm-live-quote *': { color: 'inherit' },
+  '.cm-live-strong, .cm-live-strong *': {
+    color: 'var(--charon-bold)',
+    fontWeight: '600',
+  },
+  '.cm-live-em, .cm-live-em *': {
+    color: 'var(--charon-body)',
+    fontStyle: 'italic',
+  },
+  '.cm-live-mark, .cm-live-mark *': {
+    color: 'MarkText',
+    backgroundColor: 'Mark',
+  },
+  '.cm-live-ins': { textDecoration: 'underline' },
+  '.cm-live-strike': { textDecoration: 'line-through' },
+  '.cm-live-sub': { verticalAlign: 'sub', fontSize: '0.75em' },
+  '.cm-live-sup': { verticalAlign: 'super', fontSize: '0.75em' },
+  '.cm-live-inline-code': {
+    padding: '0.2em 0.4em',
+    borderRadius: '6px',
+    fontSize: '0.875em',
+    backgroundColor: 'var(--charon-code-inline-background)',
+  },
+  '.cm-live-inline-code, .cm-live-inline-code *': {
+    color: 'var(--charon-code)',
+  },
+  '.cm-live-link': { cursor: 'pointer', fontWeight: '500' },
+  '.cm-live-link, .cm-live-link *': {
+    color: 'var(--charon-links)',
+    textDecoration: 'underline',
+  },
+  '.cm-live-link.cm-live-tag': { fontWeight: 'inherit' },
+  '.cm-live-link.cm-live-tag, .cm-live-link.cm-live-tag *': {
+    color: 'var(--charon-tag)',
+    textDecoration: 'none',
+  },
+  '.cm-live-link.cm-live-tag:hover, .cm-live-link.cm-live-tag:hover *': {
+    textDecoration: 'underline',
+  },
+  '.cm-live-link.cm-live-broken, .cm-live-link.cm-live-broken *': {
+    color: 'var(--charon-wiki-broken)',
+  },
+  '.cm-live-link.cm-live-ambiguous, .cm-live-link.cm-live-ambiguous *': {
+    color: 'var(--charon-wiki-ambiguous)',
+  },
+  '.cm-live-bullet, .cm-live-counter, .cm-live-counter *': {
+    color: 'var(--charon-counters)',
+  },
+  '.cm-live-checkbox': { verticalAlign: 'middle' },
+  '.cm-live-rule': {
+    display: 'inline-block',
+    width: '100%',
+    verticalAlign: 'middle',
+    borderTop: '1px solid var(--charon-hr)',
+  },
+  '.cm-line.cm-live-code': {
+    paddingLeft: '1.25em',
+    paddingRight: '1.25em',
+    fontSize: '0.875em',
+    backgroundColor: 'var(--charon-code-background)',
+  },
+  '.cm-live-block': {
+    display: 'flow-root',
+    cursor: 'text',
+    whiteSpace: 'normal',
+  },
+  '.cm-live-block .charon > *, .cm-live-block .charon img, .cm-live-drawn .charon > *':
+    {
+      marginTop: '0',
+      marginBottom: '0',
+    },
+  '.cm-live-block a': { cursor: 'pointer' },
+  '.cm-line.cm-live-frontmatter': { fontSize: '0.875em' },
+  '.cm-line.cm-live-frontmatter, .cm-line.cm-live-frontmatter *': {
+    color: 'var(--charon-counters)',
+  },
+})

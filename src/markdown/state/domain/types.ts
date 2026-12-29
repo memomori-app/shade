@@ -1,4 +1,4 @@
-export const modes = ['editor', 'split', 'preview'] as const
+export const modes = ['editor', 'split', 'preview', 'source', 'live'] as const
 export type ViewMode = (typeof modes)[number]
 
 export const sidePanelSections = [

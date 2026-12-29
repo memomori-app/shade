@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
@@ -7,6 +8,8 @@ import {
   configureLanguage,
   createCodeExtensions,
 } from '@memomori-app/shade/markdown/lib/codemirror/code-extensions'
+import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import {
   defaultEditorPreferences,
   type EditorPreferences,
@@ -38,14 +41,21 @@ export function due(plants: Plant[], day: number) {
 }
 `
 
+const live = liveView({
+  draw: drawHtml(renderToHtml),
+  openLink: (source) => console.info('Open', source),
+})
+
 function Editor({
   fileName,
   doc,
+  isLive = false,
   readOnly = false,
   preferences,
 }: {
   fileName: string
   doc: string
+  isLive?: boolean
   readOnly?: boolean
   preferences?: Partial<EditorPreferences>
 }) {
@@ -59,7 +69,7 @@ function Editor({
       viewRef={view}
       extensions={create(
         { ...defaultEditorPreferences, ...preferences },
-        { readOnly },
+        { readOnly, extensions: isLive ? [live] : [] },
       )}
       onMount={() => {
         if (!isNote && view.current)
@@ -76,6 +86,7 @@ const meta = {
   args: { fileName: 'watering.md', doc: note },
   argTypes: {
     fileName: { control: false },
+    isLive: { control: false },
     readOnly: { control: false },
     preferences: { control: false },
   },
@@ -85,6 +96,20 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Markdown: Story = {}
+const blocks = `${note}
+| Plant | Every |
+| ----- | ----- |
+| Fern  | 2 days |
+
+$$
+w = \\frac{d}{2}
+$$
+
+> [!tip] Feel the soil
+> Dry to the first knuckle means water. #watering
+`
+
+export const Live: Story = { args: { doc: blocks, isLive: true } }
 export const Code: Story = { args: { fileName: 'due.ts', doc: code } }
 export const LineNumbersAndFolding: Story = {
   args: { preferences: { lineNumber: true, gutter: true } },

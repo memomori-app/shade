@@ -57,6 +57,37 @@ import { shade } from '@memomori-app/shade/markdown/vite'
 export default defineConfig({ plugins: [tailwindcss(), shade()] })
 ```
 
+`liveView` turns the editor into an editable preview. It hides Markdown marks away
+from the caret and draws tables, math, images, callouts and diagrams in place:
+
+```ts
+import { renderToHtml } from '@memomori-app/charon/parser'
+import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
+
+const extensions = createExtensions(preferences, {
+  extensions: [
+    liveView({
+      draw: drawHtml(renderToHtml),
+      openLink: (source, event) => openMarkdownLink(source, event),
+    }),
+  ],
+})
+```
+
+`openLink` receives the link as written, such as `[[plants]]` or `#tag`. To draw
+blocks with your own components, pass a `draw` that fills the element it gets and
+returns a cleanup. Name the fences it can draw in `fences`.
+
+To color links to missing notes, add `wikilinkClass` from
+`live-view/wikilink-class`. It receives each target, and returning
+`cm-live-broken` or `cm-live-ambiguous` colors the link:
+
+```ts
+wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
+```
+
 `EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
 

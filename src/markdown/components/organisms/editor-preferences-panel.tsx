@@ -49,29 +49,21 @@ export function EditorPreferencesPanel({
 
   return (
     <Stack gap={12}>
-      <SettingsGroup title="Display">
-        {toggle('gutter', 'Code folding')}
-        <Stack gap={3}>
-          {toggle('lineNumber', 'Show line number')}
-          {toggle('relativeNumber', 'Relative number', 'lineNumber')}
-        </Stack>
-        {toggle('lineWrapping', 'Line wrapping')}
-      </SettingsGroup>
-      <SettingsGroup title="Editing">
+      <SettingsGroup title="Writing">
+        {toggle('linkPreview', 'Preview links on hover')}
         {toggle('autoCloseTag', 'Auto close tag')}
         <Stack gap={3}>
           {toggle('vimMode', 'Vim')}
           {toggle('vimEnterNewLine', 'Enter creates new line', 'vimMode')}
         </Stack>
       </SettingsGroup>
-      <SettingsGroup title="Preview">
-        {toggle('disableSplitView', 'Disable split view')}
-        {toggle('syncScroll', 'Sync scroll')}
+      <SettingsGroup title="Source view and code files">
+        {toggle('lineWrapping', 'Line wrapping')}
+        {toggle('gutter', 'Code folding')}
         <Stack gap={3}>
-          {toggle('syncCursor', 'Sync scroll on click')}
-          {toggle('highlightNodeOnScrollSync', 'Highlight node', 'syncCursor')}
+          {toggle('lineNumber', 'Show line number')}
+          {toggle('relativeNumber', 'Relative number', 'lineNumber')}
         </Stack>
-        {toggle('linkPreview', 'Preview links on hover')}
       </SettingsGroup>
       <SettingsGroup title="Side panels">
         <Text variant="description">
