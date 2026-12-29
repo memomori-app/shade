@@ -11,7 +11,6 @@ import { Switch } from '@memomori-app/shade/core/components/atoms/switch'
 import { SettingRow } from '@memomori-app/shade/core/components/molecules/setting-row'
 import { SettingsGroup } from '@memomori-app/shade/core/components/molecules/settings-group'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
-import { Text } from '@memomori-app/shade/core/components/atoms/text'
 
 type EditorPreferencesProps = {
   preferences: EditorPreferences
@@ -77,7 +76,7 @@ export function EditorPreferencesPanel({
           {toggle('vimEnterNewLine', 'Enter creates new line', 'vimMode')}
         </Stack>
       </SettingsGroup>
-      <SettingsGroup title="Source view and code files">
+      <SettingsGroup title="Source">
         {toggle('lineWrapping', 'Line wrapping')}
         {toggle('gutter', 'Code folding')}
         <Stack gap={3}>
@@ -86,9 +85,6 @@ export function EditorPreferencesPanel({
         </Stack>
       </SettingsGroup>
       <SettingsGroup title="Side panels">
-        <Text variant="description">
-          Choose what shows beside a Markdown note on a wide screen.
-        </Text>
         {sidePanelSections.map((id) => (
           <SwitchRow
             key={id}
