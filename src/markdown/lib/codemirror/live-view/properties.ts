@@ -24,13 +24,13 @@ const FENCE_LENGTH = 3
 const MAX_LENGTH = 8_000
 const MAX_CACHED = 8
 
-const cache = boundedCache<readonly PropertyPart[] | null>(MAX_CACHED)
+const cache = boundedCache<readonly PropertyPart[]>(MAX_CACHED)
 
-function readParts(text: string): readonly PropertyPart[] | null {
+function readParts(text: string): readonly PropertyPart[] {
   const mapping = parseMapping(text)
-  if (!mapping) return null
+  if (!mapping) return []
 
-  const parts: PropertyPart[] = []
+  const parts: PropertyPart[] = [{ kind: 'fence', from: 0, to: FENCE_LENGTH }]
   const add = (part: PropertyPart) => {
     if (part.from < part.to && !text.slice(part.from, part.to).includes('\n'))
       parts.push(part)
@@ -100,14 +100,8 @@ function readParts(text: string): readonly PropertyPart[] | null {
   }
 
   walk(mapping, '', 0)
-  return parts
-}
-
-function cachedParts(text: string) {
-  const cached = cache.get(text)
-  if (cached !== undefined) return cached
-  const parts = readParts(text)
-  cache.set(text, parts)
+  const close = text.length + 1
+  parts.push({ kind: 'fence', from: close, to: close + FENCE_LENGTH })
   return parts
 }
 
@@ -115,12 +109,10 @@ export function propertyParts(source: string): readonly PropertyPart[] {
   if (source.length > MAX_LENGTH) return []
   const found = findFrontmatter(source)
   if (!found) return []
-  const end = FENCE_LENGTH + 1 + found.raw.length
-  const parts = cachedParts(source.slice(0, end))
-  if (!parts) return []
-  return [
-    { kind: 'fence', from: 0, to: FENCE_LENGTH },
-    ...parts,
-    { kind: 'fence', from: end + 1, to: end + 1 + FENCE_LENGTH },
-  ]
+  const text = source.slice(0, FENCE_LENGTH + 1 + found.raw.length)
+  const cached = cache.get(text)
+  if (cached) return cached
+  const parts = readParts(text)
+  cache.set(text, parts)
+  return parts
 }

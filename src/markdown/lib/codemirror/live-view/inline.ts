@@ -150,7 +150,7 @@ class CheckboxWidget extends WidgetType {
         },
         userEvent: 'input',
       })
-      if (!touched) view.focus()
+      if (!touched && this.states === TASK_STATES) view.focus()
     })
     return el
   }
@@ -410,12 +410,11 @@ function decorate(
     for (const part of propertyParts(state.sliceDoc(node.from, node.to))) {
       const { from, to } = part
       if (to < viewport.from || from > viewport.to) continue
-      const line = doc.lineAt(from)
       if (part.kind === 'key' || part.kind === 'dash')
         found.push(
           Decoration.line({
             class: `cm-live-property-${part.kind}-line`,
-          }).range(line.from),
+          }).range(doc.lineAt(from).from),
         )
       switch (part.kind) {
         case 'fence':

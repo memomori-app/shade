@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
 import { Compartment, EditorState, StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -533,6 +534,10 @@ const lineOf = (view: EditorView, text: string) => {
 const rowText = (view: EditorView, text: string) =>
   lineOf(view, text).textContent
 
+const sheetRows = (view: EditorView) => [
+  ...view.dom.querySelectorAll('.cm-live-frontmatter'),
+]
+
 test('frontmatter reads as a sheet of keys and values', () => {
   const { view } = setup(SHEET)
 
@@ -550,10 +555,7 @@ test('the caret anywhere in the frontmatter shows all its YAML, and nothing belo
   const top = () => lineOf(view, 'Body').getBoundingClientRect().top
   const before = top()
   const yaml = SHEET.split('\n').slice(0, -2)
-  const rows = () =>
-    [...view.dom.querySelectorAll('.cm-live-frontmatter')].map(
-      (row) => row.textContent,
-    )
+  const rows = () => sheetRows(view).map((row) => row.textContent)
 
   for (const at of ['---', 'title', '  - Ann', '---\n\nBody']) {
     putCaret(view, at)
@@ -576,9 +578,7 @@ test('a drawn frontmatter row is as tall as its plain YAML', () => {
 
   expect(rowText(broken, 'title')).toBe('title: "Trip plan"')
   const heights = (of: EditorView) =>
-    [...of.contentDOM.querySelectorAll('.cm-live-frontmatter')].map(
-      (row) => row.getBoundingClientRect().height,
-    )
+    sheetRows(of).map((row) => row.getBoundingClientRect().height)
   expect(heights(view)).toEqual(heights(broken))
   expect(height(view)).toBe(height(broken))
 })
@@ -597,6 +597,22 @@ test('ticking a frontmatter flag rewrites its value, and a read-only note refuse
   expect(
     locked.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!.disabled,
   ).toBe(true)
+})
+
+test('ticking a frontmatter flag with the mouse keeps the rows drawn, so it can be ticked back', async () => {
+  const { view } = setup(SHEET)
+  const box = () =>
+    view.dom.querySelector<HTMLInputElement>('.cm-live-checkbox')!
+
+  for (const value of [true, false]) {
+    await userEvent.click(box())
+    expect(view.state.doc.toString()).toBe(
+      SHEET.replace('done: false', `done: ${value}`),
+    )
+    await new Promise(requestAnimationFrame)
+    expect(box().checked).toBe(value)
+    expect(rowText(view, 'title')).toBe('titleTrip plan')
+  }
 })
 
 test('a click on a list item reports the property, a link opens and a key shows the YAML', async () => {
