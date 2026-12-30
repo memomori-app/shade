@@ -7,7 +7,7 @@ const icons = {
   busy: <Spinner size={16} />,
 }
 
-const ABOVE_EDGE_PX = 48
+const ABOVE_EDGE_PX = 76
 
 export function DropLabel({
   at,

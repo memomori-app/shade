@@ -64,7 +64,7 @@ export function SheetItem({
         ),
         children: (
           <>
-            <span className="shrink-0">{icon}</span>
+            <span className="shrink-0 empty:hidden [&_svg]:size-5">{icon}</span>
             {label}
             {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
           </>

@@ -1,12 +1,14 @@
 export function createMediaQuery(query: string) {
-  const mql = window.matchMedia(query)
+  let list: MediaQueryList | undefined
+  const media = () => (list ??= window.matchMedia(query))
   return {
     subscribe(callback: () => void) {
-      mql.addEventListener('change', callback)
-      return () => mql.removeEventListener('change', callback)
+      const watched = media()
+      watched.addEventListener('change', callback)
+      return () => watched.removeEventListener('change', callback)
     },
     getSnapshot() {
-      return mql.matches
+      return media().matches
     },
   }
 }

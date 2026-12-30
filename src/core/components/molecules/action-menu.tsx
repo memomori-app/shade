@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -70,9 +71,13 @@ function ActionPopup({
   triggerContent,
   side = 'bottom',
 }: ActionMenuProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
   return (
     <Menu.Root>
-      <Menu.Trigger render={trigger}>{triggerContent}</Menu.Trigger>
+      <Menu.Trigger ref={triggerRef} render={trigger}>
+        {triggerContent}
+      </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
           className="z-overlay"
@@ -80,7 +85,7 @@ function ActionPopup({
           sideOffset={4}
           align={side === 'right' ? 'end' : 'start'}
         >
-          <MenuPopup>
+          <MenuPopup finalFocus={() => triggerRef.current !== null}>
             <MenuActions actions={actions} />
           </MenuPopup>
         </Menu.Positioner>

@@ -1,12 +1,7 @@
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from '@memomori-app/shade/core/components/atoms/tooltip'
-import {
   FILE_VIEW_MODE_OPTIONS,
-  nextFileViewMode,
+  FILE_VIEW_MODES,
   type FileViewMode,
 } from '@memomori-app/shade/file/state/domain/file-view-mode'
 
@@ -17,25 +12,26 @@ export function FileViewModeToggle({
   mode: FileViewMode
   onSelect: (mode: FileViewMode) => void
 }) {
-  const { icon: Icon } = FILE_VIEW_MODE_OPTIONS[mode]
-  const next = nextFileViewMode(mode)
-  const action = `Switch to ${FILE_VIEW_MODE_OPTIONS[next].label.toLowerCase()}`
-
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
+    <div role="group" aria-label="Layout" className="flex shrink-0 gap-0.5">
+      {FILE_VIEW_MODES.map((option) => {
+        const { label, icon: Icon } = FILE_VIEW_MODE_OPTIONS[option]
+        const active = option === mode
+        return (
           <IconButton
-            variant="outline"
-            size="md"
-            label={action}
-            onClick={() => onSelect(next)}
-          />
-        }
-      >
-        <Icon size={14} />
-      </TooltipTrigger>
-      <TooltipContent>{action}</TooltipContent>
-    </Tooltip>
+            key={option}
+            size="toolbar"
+            tone={active ? undefined : 'muted'}
+            active={active}
+            label={label}
+            title={label}
+            aria-pressed={active}
+            onClick={() => onSelect(option)}
+          >
+            <Icon />
+          </IconButton>
+        )
+      })}
+    </div>
   )
 }

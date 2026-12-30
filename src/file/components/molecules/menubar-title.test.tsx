@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { MenubarTitle } from '@memomori-app/shade/file/components/molecules/menubar-title'
 
@@ -28,7 +29,42 @@ describe('MenubarTitle menu', () => {
   })
 })
 
+function RenamedBesideText() {
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <textarea aria-label="Note" />
+      <MenubarTitle
+        fileName="notes.md"
+        menu={[
+          {
+            key: 'rename',
+            label: 'Rename',
+            icon: null,
+            onClick: () => setEditing(true),
+          },
+        ]}
+        editing={editing}
+        onSubmitRename={() => setEditing(false)}
+        onCancelRename={() => setEditing(false)}
+      />
+    </>
+  )
+}
+
 describe('MenubarTitle renaming', () => {
+  test('the note that had the cursor does not take it back from the name being edited', async () => {
+    render(<RenamedBesideText />)
+    screen.getByRole('textbox', { name: 'Note' }).focus()
+
+    fireEvent.click(screen.getByRole('button', { name: /notes/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+
+    expect(document.activeElement).toBe(screen.getByDisplayValue('notes'))
+  })
+
   test('editing without both rename handlers falls back to the static title', () => {
     render(
       <MenubarTitle fileName="notes.md" editing onSubmitRename={() => {}} />,

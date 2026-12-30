@@ -162,6 +162,8 @@ export function fileDropLine(onDrop: DropFiles): Extension {
         zIndex: '2',
       },
       '.cm-file-drop-line[hidden]': { display: 'none' },
+      '&:has(> .cm-scroller > .cm-content[aria-readonly=true]) .cm-dropCursor':
+        { display: 'none' },
     }),
   ]
 }

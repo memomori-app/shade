@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { FileName } from '@memomori-app/shade/file/components/atoms/file-name'
-import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
+import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
 
 export type PreviewLink = {
@@ -22,27 +21,23 @@ export function PreviewHeader({
   links?: PreviewLink[]
 }) {
   return (
-    <div className="flex items-center gap-3 px-3 py-2 border-b border-line">
-      {links.length > 0 && (
-        <div className="flex shrink-0 items-center gap-1.5">
-          {links.map((link) => (
-            <Button
-              key={link.label}
-              variant="outline"
-              size="sm"
-              href={link.href}
-              onClick={link.onClick && routerLinkClick(link.onClick)}
-              icon={link.icon}
-            >
-              {link.label}
-            </Button>
-          ))}
-        </div>
-      )}
-      <h2 className="flex-1 min-w-0 text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap text-center flex items-center justify-center gap-2">
-        <FileName fileName={fileName} />
+    <div className="flex h-13 shrink-0 items-center gap-1 pr-3 pl-4">
+      <h2 className="flex-1 min-w-0 truncate text-base font-semibold">
+        {getBaseName(fileName)}
       </h2>
-      <IconButton label="Close preview" onClick={onClose}>
+      {links.map((link) => (
+        <IconButton
+          key={link.label}
+          size="toolbar"
+          label={link.label}
+          title={link.label}
+          href={link.href}
+          onClick={link.onClick && routerLinkClick(link.onClick)}
+        >
+          {link.icon}
+        </IconButton>
+      ))}
+      <IconButton size="toolbar" label="Close preview" onClick={onClose}>
         <X />
       </IconButton>
     </div>
