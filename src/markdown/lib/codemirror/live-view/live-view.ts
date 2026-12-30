@@ -22,6 +22,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import { steadyScroll } from '@memomori-app/shade/markdown/lib/codemirror/live-view/steady-scroll'
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
 export type OpenLink = (source: string, event: MouseEvent) => void
@@ -89,6 +90,7 @@ export function liveView({
     blocks,
     embedControls(blocks),
     parseWhenIdle(blocks),
+    steadyScroll(blocks),
     footnoteOpener((state) => state.field(blocks).references),
     Prec.high([blockKeys(blocks), blockPairs(blocks)]),
     Prec.highest(inlineDecorations(blocks, draw, formatDate)),

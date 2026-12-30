@@ -35,6 +35,7 @@ import {
   type ParseEnv,
   type References,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
+import { clickedAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/steady-scroll'
 import { sharedSyntax } from '@memomori-app/shade/markdown/lib/codemirror/live-view/syntax'
 
 type BlockKind = Exclude<DrawnKind, 'inline'>
@@ -528,6 +529,20 @@ function selectionFor(
   }
 }
 
+function clickedY(target: Element, lineHeight: number) {
+  const cell = target.closest('td, th')
+  if (!cell)
+    return (
+      target.closest(`.${BLOCK_CLASS}`)!.getBoundingClientRect().top +
+      lineHeight / 2
+    )
+  const text = document.createRange()
+  text.selectNodeContents(cell)
+  const { top, bottom } =
+    [...text.getClientRects()].at(-1) ?? cell.getBoundingClientRect()
+  return (top + bottom) / 2
+}
+
 export function blockClicks(field: BlockField) {
   const selectionAt = (view: EditorView, { button, target }: MouseEvent) => {
     const block = button === 0 && editableBlockAt(view, field, target)
@@ -539,8 +554,14 @@ export function blockClicks(field: BlockField) {
     click(event, view) {
       const selection = selectionAt(view, event)
       if (selection === null) return false
+      const annotations =
+        selection.head === undefined
+          ? clickedAt.of(
+              clickedY(event.target as Element, view.defaultLineHeight),
+            )
+          : []
       view.focus()
-      view.dispatch({ selection, userEvent: 'select.pointer' })
+      view.dispatch({ selection, annotations, userEvent: 'select.pointer' })
       return true
     },
   })

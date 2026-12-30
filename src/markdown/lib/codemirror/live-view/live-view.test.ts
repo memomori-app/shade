@@ -24,10 +24,12 @@ function setup(
     readOnly = false,
     preferences = defaultEditorPreferences,
     formatDate,
+    render: draws = async (source) => `<p>drawn ${source}</p>`,
   }: {
     readOnly?: boolean
     preferences?: typeof defaultEditorPreferences
     formatDate?: (written: string) => string
+    render?: (source: string) => Promise<string>
   } = {},
 ) {
   const parent = document.createElement('div')
@@ -35,7 +37,7 @@ function setup(
   document.body.appendChild(parent)
   const openLink = vi.fn()
   const openProperty = vi.fn()
-  const render = vi.fn(async (source: string) => `<p>drawn ${source}</p>`)
+  const render = vi.fn(draws)
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -835,4 +837,116 @@ test('a heading right below the frontmatter is not drawn as frontmatter', () => 
 
   expect(lineOf(view, '# Title').className).toContain('cm-live-h1')
   expect(lineOf(view, '# Title').className).not.toContain('frontmatter')
+})
+
+const TALL_TABLE = [
+  '| Name | Notes |',
+  '| --- | --- |',
+  ...Array.from({ length: 12 }, (_, i) => `| row${i} | ${'long '.repeat(60)}|`),
+].join('\n')
+const FILLER = Array.from({ length: 30 }, (_, i) => `filler ${i}`).join('\n\n')
+
+async function setupScrolled(scroller: 'editor' | 'page', slow = false) {
+  const { view } = setup(
+    `${FILLER}\n\n${TALL_TABLE}\n\nafter the table\n\n${FILLER}`,
+    {
+      render: async () => {
+        if (slow) await new Promise(requestAnimationFrame)
+        return `<table>${Array.from({ length: 13 }, (_, i) => `<tr style="height:60px"><td>${i ? `row${i - 1}` : 'Name'}</td><td>notes</td></tr>`).join('')}</table>`
+      },
+    },
+  )
+  const parent = view.dom.parentElement!
+  parent.style.height = '500px'
+  if (scroller === 'page') {
+    parent.style.overflowY = 'auto'
+    view.dom.style.height = 'auto'
+  } else {
+    view.dom.style.height = '100%'
+  }
+  const scrolls = scroller === 'page' ? parent : view.scrollDOM
+  return { view, scrolls }
+}
+
+function middleOf(view: EditorView, text: string) {
+  const walker = document.createTreeWalker(view.contentDOM, 4)
+  while (walker.nextNode()) {
+    const at = walker.currentNode.textContent!.indexOf(text)
+    if (at < 0) continue
+    const range = document.createRange()
+    range.setStart(walker.currentNode, at)
+    range.setEnd(walker.currentNode, at + text.length)
+    const { top, bottom } = range.getBoundingClientRect()
+    return (top + bottom) / 2
+  }
+  return null
+}
+
+const frame = () => new Promise(requestAnimationFrame)
+
+async function bringTo(
+  { view, scrolls }: Awaited<ReturnType<typeof setupScrolled>>,
+  text: string,
+  y: number,
+) {
+  const pos = view.state.doc.toString().indexOf(text)
+  view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
+  await vi.waitFor(() => expect(middleOf(view, text)).not.toBeNull(), {
+    interval: 1,
+  })
+  for (let i = 0; i < 4; i++) {
+    scrolls.scrollTop +=
+      middleOf(view, text)! - scrolls.getBoundingClientRect().top - y
+    await frame()
+  }
+  return middleOf(view, text)!
+}
+
+test.each(['editor', 'page'] as const)(
+  'a clicked table row stays under the pointer when its source appears and the %s scrolls',
+  async (scroller) => {
+    const note = await setupScrolled(scroller)
+    const { view } = note
+    const y = await bringTo(note, 'row8', 200)
+    const cell = [...view.dom.querySelectorAll('td')].find(
+      (td) => td.textContent === 'row8',
+    )!
+    click(cell)
+    await vi.waitFor(() => expect(shown(view)).toContain('| row8'), {
+      interval: 1,
+    })
+    for (let i = 0; i < 4; i++) await frame()
+    expect(Math.abs(middleOf(view, 'row8')! - y)).toBeLessThan(2)
+  },
+)
+
+test.each([
+  ['editor', false],
+  ['page', false],
+  ['editor', true],
+] as const)(
+  'text below an open table stays put when the caret leaves the table (%s scrolls, drawn late: %s)',
+  async (scroller, slow) => {
+    const note = await setupScrolled(scroller, slow)
+    const { view } = note
+    putCaret(view, 'row8')
+    await vi.waitFor(() => expect(shown(view)).toContain('| row8'), {
+      interval: 1,
+    })
+    const y = await bringTo(note, 'after the table', 200)
+    putCaret(view, 'after the table')
+    await vi.waitFor(() => expect(shown(view)).not.toContain('| row8'), {
+      interval: 1,
+    })
+    for (let i = 0; i < 4; i++) await frame()
+    expect(Math.abs(middleOf(view, 'after the table')! - y)).toBeLessThan(2)
+  },
+)
+
+test('moving the caret from code to a table out of sight does not scroll there', async () => {
+  const { view, scrolls } = await setupScrolled('editor')
+  view.focus()
+  putCaret(view, 'row8')
+  for (let i = 0; i < 4; i++) await frame()
+  expect(scrolls.scrollTop).toBe(0)
 })
