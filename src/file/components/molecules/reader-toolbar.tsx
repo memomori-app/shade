@@ -11,7 +11,7 @@ import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-butto
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 import { Divider } from '@memomori-app/shade/core/components/atoms/divider'
 
-export type ReaderStep = {
+type ReaderStep = {
   label: string
   disabled?: boolean
   onClick: () => void
@@ -136,7 +136,7 @@ export function ReaderToolbar({
     <div
       role="toolbar"
       aria-label={label}
-      className={`${surfaceClass({ pill: true })} mx-auto flex max-w-full items-center gap-0.5 px-1.5 py-1`}
+      className={`${surfaceClass({ pill: true })} flex max-w-full items-center gap-0.5 px-1.5 py-1`}
     >
       {leading}
       <IconButton

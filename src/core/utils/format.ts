@@ -84,6 +84,7 @@ const TIMESTAMP = {
   second: '2-digit',
 } as const
 const DAY = { weekday: 'short', month: 'short', day: 'numeric' } as const
+const WEEKDAY = { weekday: 'short' } as const
 const DAY_WITH_YEAR = { ...DAY, year: 'numeric' } as const
 
 export function formatTime(ts: number): string {
@@ -112,6 +113,14 @@ export function formatDay(ts: number): string {
   if (day === today.getTime()) return 'Yesterday'
   const sameYear = new Date(ts).getFullYear() === today.getFullYear()
   return dateFormatter(sameYear ? DAY : DAY_WITH_YEAR).format(new Date(ts))
+}
+
+export function formatWeekday(ts: number): string {
+  return dateFormatter(WEEKDAY).format(new Date(ts))
+}
+
+export function formatWeekdayDate(ts: number): string {
+  return dateFormatter(DAY).format(new Date(ts))
 }
 
 export function formatLongDate(iso: string): string {

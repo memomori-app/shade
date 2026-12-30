@@ -1,7 +1,5 @@
 import clsx from 'clsx'
 
-export type DocumentSkeletonVariant = 'prose' | 'code'
-
 type ProseBlock =
   | { kind: 'title' | 'heading'; width: number }
   | { kind: 'paragraph' | 'list'; lines: number[] }
@@ -60,7 +58,7 @@ export function DocumentSkeleton({
   variant = 'prose',
   cover = false,
 }: {
-  variant?: DocumentSkeletonVariant
+  variant?: 'prose' | 'code'
   cover?: boolean
 }) {
   return (

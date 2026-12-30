@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { clsx } from 'clsx'
 import { ThumbnailFallback } from '@memomori-app/shade/file/components/atoms/thumbnail-fallback'
+import { useResetOn } from '@memomori-app/shade/core/hooks/use-reset-on'
 import { blurhashDataUrl } from '@memomori-app/shade/core/lib/image-placeholder'
 
 export function BlobThumbnail({
@@ -16,15 +17,9 @@ export function BlobThumbnail({
   fallbackIconSize?: number
   alt: string
 }) {
-  const [image, setImage] = useState({
-    url: thumbnailUrl,
-    loaded: false,
-    failed: false,
-  })
-  if (image.url !== thumbnailUrl) {
-    setImage({ url: thumbnailUrl, loaded: false, failed: false })
-  }
-  const { loaded, failed } = image
+  const [outcome, setOutcome] = useState<'loaded' | 'failed' | null>(null)
+  useResetOn(thumbnailUrl ?? '', () => setOutcome(null))
+  const loaded = outcome === 'loaded'
   const placeholder = blurhash && !loaded ? blurhashDataUrl(blurhash) : null
 
   if (!thumbnailUrl && !blurhash) {
@@ -37,39 +32,37 @@ export function BlobThumbnail({
   }
 
   return (
-    <div className="w-full h-full">
-      <div className="relative w-full h-full">
-        {placeholder && (
-          <img
-            src={placeholder}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full"
-          />
-        )}
-        {thumbnailUrl &&
-          (failed ? (
-            <div className="absolute inset-0">
-              <ThumbnailFallback
-                extension={fallbackExtension}
-                iconSize={fallbackIconSize}
-              />
-            </div>
-          ) : (
-            <img
-              src={thumbnailUrl}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              onLoad={() => setImage({ ...image, loaded: true })}
-              onError={() => setImage({ ...image, failed: true })}
-              className={clsx(
-                'absolute inset-0 w-full h-full object-contain transition-opacity duration-200',
-                loaded ? 'opacity-100' : 'opacity-0',
-              )}
+    <div className="relative w-full h-full">
+      {placeholder && (
+        <img
+          src={placeholder}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full"
+        />
+      )}
+      {thumbnailUrl &&
+        (outcome === 'failed' ? (
+          <div className="absolute inset-0">
+            <ThumbnailFallback
+              extension={fallbackExtension}
+              iconSize={fallbackIconSize}
             />
-          ))}
-      </div>
+          </div>
+        ) : (
+          <img
+            src={thumbnailUrl}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setOutcome('loaded')}
+            onError={() => setOutcome('failed')}
+            className={clsx(
+              'absolute inset-0 w-full h-full object-contain transition-opacity duration-200',
+              loaded ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+        ))}
     </div>
   )
 }

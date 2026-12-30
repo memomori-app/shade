@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
+import { formatWeekday } from '@memomori-app/shade/core/utils/format'
 
 export type ActivityLevel = 0 | 1 | 2 | 3 | 4
 
@@ -17,8 +18,6 @@ const levelClasses: Record<ActivityLevel, string> = {
   3: 'bg-foreground/72',
   4: 'bg-foreground',
 }
-
-const DAY_LABELS = ['Mon', '', 'Wed', '', 'Fri', '', '']
 
 export function ActivityHeatmap({
   weeks,
@@ -66,12 +65,12 @@ function Grid({
         className="grid w-max grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] text-[11px] leading-none text-muted"
       >
         <span className="sticky left-0 bg-surface" />
-        {DAY_LABELS.map((day, index) => (
+        {weeks[0]?.map(({ date }, index) => (
           <span
-            key={index}
+            key={date.toISOString()}
             className="sticky left-0 flex h-3 items-center bg-surface pr-2"
           >
-            {day}
+            {index % 2 === 0 && index < 6 && formatWeekday(date.getTime())}
           </span>
         ))}
         {weeks.map((week, index) => [

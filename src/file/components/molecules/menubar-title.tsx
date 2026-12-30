@@ -6,7 +6,7 @@ import { RenameInput } from '@memomori-app/shade/file/components/molecules/renam
 import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
 
 const TITLE_CLASS =
-  'group flex items-center gap-2 min-w-0 text-base font-semibold text-foreground no-underline px-1.5 py-0.5 rounded'
+  'flex items-center min-w-0 text-base font-semibold text-foreground px-1.5 py-0.5'
 
 export function MenubarTitle({
   fileName,
@@ -23,45 +23,41 @@ export function MenubarTitle({
   onSubmitRename?: (fileName: string) => void
   onCancelRename?: () => void
 }) {
-  if (editing && onSubmitRename && onCancelRename) {
-    const name = fileName || 'Untitled'
+  const name = fileName || 'Untitled'
+
+  if (editing && onSubmitRename && onCancelRename)
     return (
-      <span className="flex items-center gap-2 min-w-0 text-base font-semibold text-foreground px-1.5 py-0.5">
-        <span className="inline-flex items-center gap-1.5 min-w-0 flex-1">
-          <span className="shrink-0 text-faint">
-            <FileIcon extension={getExtension(name)} size={16} />
-          </span>
-          <RenameInput
-            name={name}
-            keepExtension
-            fill
-            onSubmit={onSubmitRename}
-            onCancel={onCancelRename}
-          />
+      <span className={clsx(TITLE_CLASS, 'gap-1.5')}>
+        <span className="shrink-0 text-faint">
+          <FileIcon extension={getExtension(name)} size={16} />
         </span>
+        <RenameInput
+          name={name}
+          keepExtension
+          fill
+          onSubmit={onSubmitRename}
+          onCancel={onCancelRename}
+        />
       </span>
     )
-  }
 
+  if (href)
+    return (
+      <a
+        href={href}
+        title="Open file"
+        onClick={routerLinkClick(onOpen)}
+        className={clsx(
+          TITLE_CLASS,
+          'group gap-2 rounded no-underline cursor-pointer hover:bg-surface-active/60',
+        )}
+      >
+        <FileName fileName={name} />
+      </a>
+    )
   return (
-    <span className="flex items-center gap-2 min-w-0">
-      {href ? (
-        <a
-          href={href}
-          title="Open file"
-          onClick={routerLinkClick(onOpen)}
-          className={clsx(
-            TITLE_CLASS,
-            'cursor-pointer hover:bg-surface-active/60',
-          )}
-        >
-          <FileName fileName={fileName || 'Untitled'} />
-        </a>
-      ) : (
-        <span aria-current="page" className={TITLE_CLASS}>
-          <FileName fileName={fileName || 'Untitled'} />
-        </span>
-      )}
+    <span aria-current="page" className={clsx(TITLE_CLASS, 'group gap-2')}>
+      <FileName fileName={name} />
     </span>
   )
 }

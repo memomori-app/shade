@@ -1,26 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Component, NotepadText, Plus } from 'lucide-react'
-import {
-  FabAction,
-  SpeedDial,
-} from '@memomori-app/shade/core/components/molecules/speed-dial'
-
-const actions = (
-  <>
-    <FabAction
-      label="Write"
-      icon={NotepadText}
-      onClick={() => {}}
-      disabled={false}
-    />
-    <FabAction
-      label="Draw"
-      icon={Component}
-      onClick={() => {}}
-      disabled={false}
-    />
-  </>
-)
+import { fn } from 'storybook/test'
+import { SpeedDial } from '@memomori-app/shade/core/components/molecules/speed-dial'
 
 const meta = {
   title: 'Molecules/SpeedDial',
@@ -35,11 +16,12 @@ const meta = {
   args: {
     label: 'Create',
     icon: <Plus />,
+    actions: [
+      { label: 'Write', icon: NotepadText, onClick: fn() },
+      { label: 'Draw', icon: Component, onClick: fn() },
+    ],
     open: false,
-    pending: false,
-    close: () => {},
-    toggle: () => {},
-    children: null,
+    onOpenChange: fn(),
   },
 } satisfies Meta<typeof SpeedDial>
 
@@ -48,6 +30,6 @@ type Story = StoryObj<typeof meta>
 
 export const Closed: Story = {}
 
-export const Open: Story = { args: { open: true, children: actions } }
+export const Open: Story = { args: { open: true } }
 
 export const Pending: Story = { args: { pending: true } }

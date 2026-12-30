@@ -13,16 +13,14 @@ const action = (label: string) => ({
 })
 
 const directory: PathBarProps = {
-  trail: {
-    path: [
-      { label: 'Files', href: '#files' },
-      { label: 'Work', href: '#work' },
-    ],
-    actions: [action('Rename')],
-  },
+  path: [
+    { label: 'Files', href: '#files' },
+    { label: 'Work', href: '#work' },
+  ],
+  menu: [action('Rename')],
 }
 
-test('the open directory ends the trail as text, and its parents are links', () => {
+test('the open directory ends the path as text, and its parents are links', () => {
   render(<PathBar {...directory} />)
 
   expect(screen.getByRole('link', { name: 'Files' })).toBeTruthy()
@@ -31,19 +29,19 @@ test('the open directory ends the trail as text, and its parents are links', () 
   expect(screen.getByRole('button', { name: 'Directory actions' })).toBeTruthy()
 })
 
-test('beside a file every directory of the trail is a link', () => {
+test('beside a file every directory of the path is a link', () => {
   render(<PathBar {...directory} file={{ fileName: 'notes.md' }} />)
 
   expect(screen.getByRole('link', { name: 'Work' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'File actions' })).toBeTruthy()
 })
 
-test('the site menu comes after the page controls', () => {
+test('the end slot comes after the page controls', () => {
   render(
     <PathBar
       {...directory}
       controls={<button type="button">New</button>}
-      siteMenu={<button type="button">Menu</button>}
+      end={<button type="button">Menu</button>}
     />,
   )
 

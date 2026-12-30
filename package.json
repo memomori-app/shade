@@ -49,6 +49,7 @@
     "./markdown/lib/codemirror/toolbar-space": null,
     "./markdown/components/molecules/insert-picker": null,
     "./markdown/utils/readable-snippet": null,
+    "./core/components/atoms/list-option-button": null,
     "./file/components/molecules/card-name": null,
     "./file/components/molecules/crumb-actions-menu": null,
     "./file/components/molecules/menubar-title": null,

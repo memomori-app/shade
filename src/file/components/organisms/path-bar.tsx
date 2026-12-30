@@ -25,59 +25,15 @@ import type { ListingSelection } from '@memomori-app/shade/file/state/domain/lis
 
 export type PathBarFile = ComponentProps<typeof MenubarTitle>
 
-export type PathBarTrail = {
-  path: [Crumb, ...Crumb[]]
-  actions?: MenuAction[]
-}
-
 export type PathBarProps = {
-  siteMenu?: ReactNode
-  trail?: PathBarTrail
+  path?: Crumb[]
   file?: PathBarFile
-  title?: string
-  parents?: Crumb[]
   controls?: ReactNode
   actions?: ReactNode
   compactActions?: ReactNode
   menu?: MenuAction[]
   selection?: ListingSelection
-}
-
-function CompactBar({
-  path,
-  title,
-  trailing,
-  siteMenu,
-}: {
-  path?: Crumb[]
-  title: ReactNode
-  trailing?: ReactNode
-  siteMenu?: ReactNode
-}) {
-  const hasPath = path !== undefined && path.length > 0
-  const columns: ('auto' | 'fill')[] = ['fill']
-  if (trailing) columns.push('auto')
-  if (siteMenu) columns.push('auto')
-  return (
-    <Grid fill align="center" gap={2} rowGap={1} columns={columns}>
-      {hasPath && (
-        <div className={clsx('flex min-w-0', trailing && 'col-span-2')}>
-          <CompactBreadcrumbs path={path} />
-        </div>
-      )}
-      <span className="flex min-w-0">{title}</span>
-      {trailing && (
-        <div className="shrink-0 flex items-center gap-1">{trailing}</div>
-      )}
-      {siteMenu && (
-        <div
-          className={clsx('col-end-[-1] row-start-1', hasPath && 'row-end-3')}
-        >
-          {siteMenu}
-        </div>
-      )}
-    </Grid>
-  )
+  end?: ReactNode
 }
 
 const BAR_ICON =
@@ -99,15 +55,13 @@ function BackLink({ to }: { to: Crumb }) {
 }
 
 function CompactFileBar({
-  bar,
+  path = [],
   file,
-}: {
-  bar: PathBarProps
-  file: PathBarFile
-}) {
-  const { trail, controls, compactActions } = bar
-  const back = trail?.path.at(-1)
-  const menu = bar.menu ?? trail?.actions ?? []
+  controls,
+  compactActions,
+  menu = [],
+}: PathBarProps & { file: PathBarFile }) {
+  const back = path.at(-1)
   const fileName = file.fileName || 'Untitled'
 
   return (
@@ -155,42 +109,50 @@ function CompactFileBar({
   )
 }
 
-function CompactPageBar({
-  siteMenu,
-  trail,
-  title,
-  parents,
-  controls,
-}: PathBarProps) {
-  if (trail) {
-    return (
-      <CompactBar
-        siteMenu={siteMenu}
-        path={trail.path.slice(0, -1)}
-        title={
+function CompactPageBar({ path = [], controls, menu, end }: PathBarProps) {
+  const page = path.at(-1)
+  const parents = path.slice(0, -1)
+  const hasParents = parents.length > 0
+  const columns: ('auto' | 'fill')[] = ['fill']
+  if (controls) columns.push('auto')
+  if (end) columns.push('auto')
+
+  return (
+    <Grid fill align="center" gap={2} rowGap={1} columns={columns}>
+      {hasParents && (
+        <div className={clsx('flex min-w-0', controls && 'col-span-2')}>
+          <CompactBreadcrumbs path={parents} />
+        </div>
+      )}
+      <span className="flex min-w-0">
+        {page && (
           <TitleActionsMenu
-            title={trail.path.at(-1)!.label}
-            actions={trail.actions}
+            title={page.label}
+            actions={menu}
             label="Directory actions"
           />
-        }
-        trailing={controls}
-      />
-    )
-  }
-  return (
-    <CompactBar
-      siteMenu={siteMenu}
-      path={parents}
-      title={title && <TitleActionsMenu title={title} label="Page actions" />}
-      trailing={controls}
-    />
+        )}
+      </span>
+      {controls && (
+        <div className="shrink-0 flex items-center gap-1">{controls}</div>
+      )}
+      {end && (
+        <div
+          className={clsx(
+            'col-end-[-1] row-start-1',
+            hasParents && 'row-end-3',
+          )}
+        >
+          {end}
+        </div>
+      )}
+    </Grid>
   )
 }
 
 export function PathBar(bar: PathBarProps) {
   const isCompact = useIsCompact()
-  const { siteMenu, trail, file, parents, controls, actions, selection } = bar
+  const { path = [], file, controls, actions, menu = [], selection, end } = bar
 
   if (selection && selection.count > 0) {
     return (
@@ -204,44 +166,33 @@ export function PathBar(bar: PathBarProps) {
   }
   if (isCompact)
     return file ? (
-      <CompactFileBar bar={bar} file={file} />
+      <CompactFileBar {...bar} file={file} />
     ) : (
       <CompactPageBar {...bar} />
     )
 
-  const title = file ? (
-    <MenubarTitle {...file} />
-  ) : (
-    bar.title && (
-      <span className="truncate text-base font-semibold text-foreground">
-        {bar.title}
-      </span>
-    )
-  )
-  const open = trail?.path.at(-1)
-  const menu = bar.menu ?? trail?.actions ?? []
+  const page = file ? undefined : path.at(-1)
 
   return (
     <div className="flex items-center gap-x-4 gap-y-2 flex-1 min-w-0 text-base">
       <div className="flex items-center gap-1 min-w-0">
-        <Breadcrumbs
-          path={trail?.path.slice(0, title ? undefined : -1) ?? parents ?? []}
-        >
-          {title || (open && <BreadcrumbPage>{open.label}</BreadcrumbPage>)}
+        <Breadcrumbs path={file ? path : path.slice(0, -1)}>
+          {file && <MenubarTitle {...file} />}
+          {page && <BreadcrumbPage>{page.label}</BreadcrumbPage>}
           {menu.length > 0 && (
             <CrumbActionsMenu
               actions={menu}
-              title={file?.fileName ?? open?.label ?? bar.title ?? ''}
+              title={file?.fileName ?? page?.label ?? ''}
               label={file ? 'File actions' : 'Directory actions'}
             />
           )}
         </Breadcrumbs>
       </div>
-      {(actions || controls || siteMenu) && (
+      {(actions || controls || end) && (
         <div className="ml-auto shrink-0 flex items-center gap-1.5">
           {controls}
           {actions}
-          {siteMenu}
+          {end}
         </div>
       )}
     </div>

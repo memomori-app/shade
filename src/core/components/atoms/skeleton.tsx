@@ -42,7 +42,7 @@ export function SkeletonRows({
   )
 }
 
-export function ListingSkeleton({ rows = 2 }: { rows?: number }) {
+export function TableSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <Stack role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, row) => (

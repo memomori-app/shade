@@ -8,7 +8,7 @@ const root = { label: 'Files', href: '#files' }
 const work = { label: 'Work', href: '#work' }
 const year = { label: '2026', href: '#2026' }
 
-const actions = [
+const menu = [
   {
     key: 'download',
     label: 'Download',
@@ -28,7 +28,7 @@ const actions = [
 const meta = {
   title: 'Organisms/PathBar',
   component: PathBar,
-  args: { trail: { path: [root, work, year], actions } },
+  args: { path: [root, work, year], menu },
 } satisfies Meta<typeof PathBar>
 
 export default meta
@@ -69,9 +69,8 @@ export const Renaming: Story = {
 
 export const Page: Story = {
   args: {
-    trail: undefined,
-    title: 'Editor',
-    parents: [{ label: 'Settings', href: '#settings' }],
+    path: [{ label: 'Settings', href: '#settings' }, { label: 'Editor' }],
+    menu: undefined,
   },
 }
 

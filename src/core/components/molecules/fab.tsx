@@ -3,8 +3,8 @@ import { clsx } from 'clsx'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import { useScrollDirectionVisibility } from '@memomori-app/shade/core/hooks/use-scroll-direction-visibility'
 
-export const fabClearanceClass =
-  '[--fab-clearance:5.5rem] [--page-end:0px] scroll-pb-(--fab-clearance)'
+export const fabClass =
+  'pointer-events-auto flex items-center justify-center size-14 rounded-full text-on-primary cursor-pointer border-none shadow-floating'
 
 export function FabAnchor({
   children,
@@ -42,7 +42,8 @@ export function FabButton({
   children: ReactNode
 }) {
   const className = clsx(
-    'pointer-events-auto flex items-center justify-center size-14 rounded-full bg-primary text-on-primary cursor-pointer border-none shadow-floating [&_svg]:size-5',
+    fabClass,
+    'bg-primary [&_svg]:size-5',
     expanded && '-rotate-[135deg]',
   )
 

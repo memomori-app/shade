@@ -22,3 +22,22 @@ test('a day still to come keeps its place but says nothing', () => {
   expect(screen.queryByTitle('Day 2')).not.toBeNull()
   expect(screen.queryByTitle('Day 3')).toBeNull()
 })
+
+test('the rows are named after the days the weeks start with', () => {
+  render(
+    <ActivityHeatmap
+      label="Changes"
+      months={[]}
+      weeks={[
+        Array.from({ length: 7 }, (_, day) => ({
+          date: new Date(2026, 0, 4 + day),
+          level: 0 as const,
+        })),
+      ]}
+    />,
+  )
+
+  expect(screen.getByText('Sun')).toBeTruthy()
+  expect(screen.getByText('Tue')).toBeTruthy()
+  expect(screen.queryByText('Mon')).toBeNull()
+})

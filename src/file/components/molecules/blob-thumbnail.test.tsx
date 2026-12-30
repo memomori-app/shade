@@ -48,9 +48,7 @@ describe('BlobThumbnail', () => {
     )
   })
 
-  // The image is `object-contain`, so it does not cover the box it is drawn in:
-  // a blurhash left underneath shows through as coloured bars beside it.
-  test('the blurhash goes once the image has loaded', () => {
+  test('the blurhash goes once the image has loaded, or it would show beside an image that does not fill the box', () => {
     const { container } = render(
       <BlobThumbnail
         thumbnailUrl="/thumb.webp"

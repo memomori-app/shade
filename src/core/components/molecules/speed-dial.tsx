@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { SCRIM_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 import {
@@ -10,17 +10,18 @@ import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 const miniFabIconClass =
   'flex items-center justify-center size-10 rounded-full bg-surface text-foreground cursor-pointer border border-line shadow-floating hover:bg-surface-hover disabled:opacity-50 disabled:cursor-default'
 
-export function FabAction({
+export type SpeedDialAction = {
+  label: string
+  icon: LucideIcon
+  onClick: () => void
+}
+
+function Action({
   label,
   icon: Icon,
   onClick,
   disabled,
-}: {
-  label: string
-  icon: LucideIcon
-  onClick: () => void
-  disabled: boolean
-}) {
+}: SpeedDialAction & { disabled: boolean }) {
   return (
     <div className="pointer-events-auto flex items-center gap-2 mr-2">
       <span className="text-sm font-medium text-on-overlay">{label}</span>
@@ -40,36 +41,45 @@ export function FabAction({
 export function SpeedDial({
   label,
   icon,
+  actions,
   open,
-  close,
-  toggle,
-  pending,
-  children,
+  onOpenChange,
+  pending = false,
 }: {
   label: string
   icon: ReactNode
+  actions: SpeedDialAction[]
   open: boolean
-  close: () => void
-  toggle: () => void
-  pending: boolean
-  children: ReactNode
+  onOpenChange: (open: boolean) => void
+  pending?: boolean
 }) {
   return (
     <>
       {open && (
         <div
           className={`fixed inset-0 z-30 animate-in fade-in duration-150 ${SCRIM_CLASS}`}
-          onClick={close}
+          onClick={() => onOpenChange(false)}
         />
       )}
       <FabAnchor>
         <Stack align="end" gap={3}>
-          {children}
+          {open &&
+            actions.map((action) => (
+              <Action
+                key={action.label}
+                {...action}
+                disabled={pending}
+                onClick={() => {
+                  onOpenChange(false)
+                  action.onClick()
+                }}
+              />
+            ))}
           <FabButton
             label={label}
             expanded={open}
             pending={pending}
-            onClick={toggle}
+            onClick={() => onOpenChange(!open)}
           >
             {icon}
           </FabButton>
