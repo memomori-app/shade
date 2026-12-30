@@ -2,6 +2,13 @@ import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
 import { type ChangeSpec, type EditorState, type Line } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 
+import { startBelowTable } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
+import {
+  cellBlock,
+  cellSpans,
+  touchesTable,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
+
 type Span = { from: number; to: number }
 type MarkPair = { open: Span; close: Span }
 
@@ -63,6 +70,8 @@ function selectedLines(state: EditorState): Line[] {
 function selectedText(state: EditorState): Span[] {
   const { from, to, empty } = state.selection.main
   if (empty) return [{ from, to }]
+  const cells = cellSpans(state, { from, to })
+  if (cells) return cells
   return selectedLines(state).flatMap((line) => {
     const start = Math.max(
       from,
@@ -159,8 +168,9 @@ export function toggleInline(view: EditorView, style: InlineStyle) {
               ],
         ),
   )
-  const from = changes.mapPos(main.from, 1)
-  const to = Math.max(from, changes.mapPos(main.to, -1))
+  const side = cellBlock(state) ? -1 : 1
+  const from = changes.mapPos(main.from, side)
+  const to = Math.max(from, changes.mapPos(main.to, -side))
   edit(
     view,
     changes,
@@ -177,6 +187,7 @@ function editLines(view: EditorView, changes: ChangeSpec) {
 }
 
 export function toggleBlock(view: EditorView, style: BlockStyle) {
+  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const { marker, matches } = BLOCK_STYLES[style]
   const selected = selectedLines(view.state)
   const lines = selected
@@ -198,6 +209,7 @@ export function toggleBlock(view: EditorView, style: BlockStyle) {
 }
 
 export function toggleQuote(view: EditorView) {
+  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const lines = selectedLines(view.state)
   const quotes = lines.map((line) => QUOTE_RE.exec(line.text)?.[0].length ?? 0)
   const remove = quotes.every((length) => length > 0)
@@ -210,6 +222,7 @@ export function toggleQuote(view: EditorView) {
 }
 
 export function insertCodeBlock(view: EditorView) {
+  startBelowTable(view)
   const { state } = view
   const { main } = state.selection
   const lines = selectedLines(state)
@@ -240,6 +253,7 @@ export function insertCodeBlock(view: EditorView) {
 }
 
 export function insertDivider(view: EditorView) {
+  startBelowTable(view)
   const { doc, selection } = view.state
   const line = doc.lineAt(selection.main.to)
   const follows =

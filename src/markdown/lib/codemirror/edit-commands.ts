@@ -26,7 +26,7 @@ const block =
   (view) =>
     toggleBlock(view, style)
 
-export const around =
+const around =
   (before: string, after: string): Edit =>
   (view) =>
     insertInline(view, before, after)

@@ -22,6 +22,12 @@ import {
   type DrawSource,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import type { MetadataValue } from '@memomori-app/shade/markdown/lib/metadata'
+import {
+  gridTables,
+  shownCells,
+  tableAt,
+  unescapePipes,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { readFrontmatter } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
@@ -110,9 +116,9 @@ function spanCoversRange(
   return span !== undefined && span.from <= from
 }
 
-const hidden = Decoration.replace({})
+export const hidden = Decoration.replace({})
 
-class TextWidget extends WidgetType {
+export class TextWidget extends WidgetType {
   constructor(
     readonly text: string,
     readonly className: string,
@@ -223,6 +229,7 @@ function propertyItem(path: string, value: string) {
   })
 }
 
+const HTML_RE = /<(?!br\s*\/?>)[a-z][\w-]*(\s[^>]*)?>/i
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
 
 function decorate(
@@ -239,6 +246,7 @@ function decorate(
   const { doc } = state
   const { viewport } = view
   const found: Range<Decoration>[] = []
+  const tables = state.facet(gridTables)
   const checked: CheckedReveal[] = []
   const revealed = (from: number, to: number) => {
     const open = isRevealed(state, from, to)
@@ -253,6 +261,7 @@ function decorate(
     i++
   ) {
     const block = allBlocks[i]!
+    if (block.table && tables.includes(block.table)) continue
     if (block.kind !== 'callout' || !revealed(block.from, block.to))
       blocks.push(block)
   }
@@ -273,7 +282,9 @@ function decorate(
   const round = state.field(drawingRound)
   const classOf = state.facet(wikilinkClass)
   const draw = (from: number, to: number, definition = '') => {
-    const source = state.sliceDoc(from, to) + definition
+    const written = state.sliceDoc(from, to)
+    const source =
+      (tableAt(state, from) ? unescapePipes(written) : written) + definition
     replace(new DrawnWidget(source, 'inline', round, drawSource), from, to)
   }
   const linesOf = function* ({ from, to }: Span) {
@@ -295,7 +306,28 @@ function decorate(
   const pastSpace = (pos: number) =>
     /[ \t]/.test(doc.sliceString(pos, pos + 1)) ? pos + 1 : pos
 
-  for (const line of linesOf({ from: 0, to: doc.length })) {
+  const textsOf = function* (): Generator<{ from: number; text: string }> {
+    for (const line of linesOf({ from: 0, to: doc.length })) {
+      const table = tableAt(state, line.from)
+      if (!table) {
+        yield line
+        continue
+      }
+      const row = table.rows.find(({ from }) => from === line.from)
+      if (!row) continue
+      for (const { textFrom, textTo } of shownCells(table, row)) {
+        const text = doc.sliceString(textFrom, textTo)
+        if (!HTML_RE.test(text) || revealed(textFrom, textTo)) {
+          yield { from: textFrom, text }
+          continue
+        }
+        draw(textFrom, textTo)
+        inlineMath.push({ from: textFrom, to: textTo })
+      }
+    }
+  }
+
+  for (const line of textsOf()) {
     if (inMath(line.from)) continue
     const inCode = (at: number) => isOpaque(tree, line.from + at)
     for (const token of inlineTokens(line.text, inCode)) {
@@ -341,18 +373,20 @@ function decorate(
     if (line.text.includes('[[')) {
       for (const { match, from, to } of matchesOf(WIKILINK_RE)) {
         if (isEscaped(line.text, match.index)) continue
-        const label = refLabel(match[1]!)
-        const extra = classOf(match[1]!)
+        const target = unescapePipes(match[1]!)
+        const source = unescapePipes(match[0])
+        const label = refLabel(target)
+        const extra = classOf(target)
         const className = extra ? `${LINK_CLASS} ${extra}` : LINK_CLASS
         if (revealed(from, to)) {
           mark(linkMark(null, className), from, to)
-        } else if (label && match[1]!.endsWith(label)) {
+        } else if (label && target.endsWith(label)) {
           const start = to - 2 - label.length
           hide(from, start)
-          mark(linkMark(match[0], className), start, to - 2)
+          mark(linkMark(source, className), start, to - 2)
           hide(to - 2, to)
         } else {
-          replace(new TextWidget(label, className, match[0]), from, to)
+          replace(new TextWidget(label, className, source), from, to)
         }
       }
     }
@@ -592,6 +626,9 @@ function decorate(
           frontmatter(node)
           return false
         case 'Table':
+          return tables.some(
+            ({ from, to }) => from <= node.to && node.from <= to,
+          )
         case 'HTMLBlock':
           return false
         default:
@@ -650,6 +687,7 @@ export function inlineDecorations(
           startState.readOnly !== state.readOnly ||
           startState.field(drawingRound) !== state.field(drawingRound) ||
           startState.facet(wikilinkClass) !== state.facet(wikilinkClass) ||
+          startState.facet(gridTables) !== state.facet(gridTables) ||
           startState.field(blocksField).blocks !==
             state.field(blocksField).blocks ||
           syntaxTree(startState) !== syntaxTree(state)

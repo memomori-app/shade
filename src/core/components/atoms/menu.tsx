@@ -1,10 +1,14 @@
-import { Fragment, type ComponentProps } from 'react'
+import { Fragment, type ComponentProps, type ReactNode } from 'react'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { Menu } from '@base-ui/react/menu'
 import { clsx } from 'clsx'
+import { ChevronRight } from 'lucide-react'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
+
+const ITEM_CLASS =
+  'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none select-none data-[highlighted]:bg-surface-hover'
 
 export function MenuPopup(
   props: Omit<ComponentProps<typeof Menu.Popup>, 'className'>,
@@ -34,7 +38,8 @@ export function MenuItem({
   return (
     <Menu.Item
       className={clsx(
-        'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none select-none data-[highlighted]:bg-surface-hover data-[disabled]:cursor-default data-[disabled]:opacity-50',
+        ITEM_CLASS,
+        'data-[disabled]:cursor-default data-[disabled]:opacity-50',
         danger && 'text-danger',
       )}
       {...props}
@@ -61,4 +66,31 @@ export function MenuActions({ actions }: { actions: readonly MenuAction[] }) {
       </MenuItem>
     </Fragment>
   ))
+}
+
+export function Submenu({
+  label,
+  icon,
+  children,
+}: {
+  label: string
+  icon?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Menu.SubmenuRoot>
+      <Menu.SubmenuTrigger
+        className={clsx(ITEM_CLASS, 'data-[popup-open]:bg-surface-hover')}
+      >
+        {icon}
+        {label}
+        <ChevronRight size={14} className="ml-auto" />
+      </Menu.SubmenuTrigger>
+      <Menu.Portal>
+        <Menu.Positioner className="z-overlay" collisionPadding={8}>
+          <MenuPopup>{children}</MenuPopup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.SubmenuRoot>
+  )
 }
