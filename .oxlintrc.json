@@ -64,6 +64,29 @@
       }
     },
     {
+      "files": ["src/csv/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@memomori-app/shade/**",
+                  "!@memomori-app/shade/core/**",
+                  "!@memomori-app/shade/csv/**",
+                  "@memomori-app/charon/**",
+                  "!@memomori-app/charon/delimited",
+                  "@codemirror/**"
+                ],
+                "message": "Shade's CSV domain builds on core and Charon's CSV parser."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/markdown/**"],
       "rules": {
         "no-restricted-imports": [
@@ -71,7 +94,10 @@
           {
             "patterns": [
               {
-                "group": ["@memomori-app/shade/file/**"],
+                "group": [
+                  "@memomori-app/shade/file/**",
+                  "@memomori-app/shade/csv/**"
+                ],
                 "message": "Shade's Markdown domain builds on core alone."
               }
             ]

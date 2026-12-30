@@ -1,0 +1,217 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { page, userEvent } from 'vitest/browser'
+import { describe, expect, test } from 'vitest'
+import '../../../../.storybook/styles.css'
+import { CsvTable } from '@memomori-app/shade/csv/components/organisms/csv-table'
+import { useTextEditor } from '@memomori-app/shade/csv/test-fixtures/use-text-editor'
+
+const PEAKS = 'peak,height\nFuji,3776\nKita,3193\n'
+
+function setup(doc: string) {
+  let shown = doc
+  function Host() {
+    const { text, editor } = useTextEditor(doc)
+    shown = text
+    return (
+      <div style={{ height: 300, display: 'flex', flexDirection: 'column' }}>
+        <CsvTable content={text} delimiter="," editor={editor} />
+      </div>
+    )
+  }
+  render(<Host />)
+  return { text: () => shown }
+}
+
+const cell = (row: number, column: number) =>
+  document.querySelector<HTMLTableCellElement>(
+    `tr[aria-rowindex="${row + 1}"] > :nth-child(${column + 2})`,
+  )!
+
+const click = (row: number, column: number) =>
+  userEvent.click(cell(row, column), { position: { x: 12, y: 12 } })
+
+const focused = () => document.activeElement as HTMLTextAreaElement
+
+const place = () => focused().getAttribute('aria-label')
+
+async function choose(menu: string, item: string) {
+  await userEvent.click(page.getByRole('menuitem', { name: menu }))
+  await userEvent.click(page.getByRole('menuitem', { name: item }))
+}
+
+function clipboard(type: 'copy' | 'cut' | 'paste', data = new DataTransfer()) {
+  fireEvent(
+    focused(),
+    new ClipboardEvent(type, {
+      clipboardData: data,
+      bubbles: true,
+      cancelable: true,
+    }),
+  )
+  return data
+}
+
+describe('editing a CSV table', () => {
+  test('typing writes only that cell, and undo and redo follow each cell', async () => {
+    const { text } = setup(PEAKS)
+    await click(1, 1)
+    await userEvent.keyboard('{End}m{Tab}{End}!')
+    expect(text()).toBe('peak,height\nFuji,3776m\nKita!,3193\n')
+    await userEvent.keyboard('{Control>}z{/Control}')
+    expect(text()).toBe('peak,height\nFuji,3776m\nKita,3193\n')
+    expect(focused().value).toBe('Kita')
+    await userEvent.keyboard('{Control>}z{/Control}')
+    expect(text()).toBe(PEAKS)
+    await userEvent.keyboard('{Control>}{Shift>}z{/Shift}{/Control}')
+    expect(text()).toBe('peak,height\nFuji,3776m\nKita,3193\n')
+  })
+
+  test('keys walk the cells, and Tab and Enter add a row at the end', async () => {
+    const { text } = setup(PEAKS)
+    await click(0, 0)
+    expect(place()).toBe('Header, column 1')
+    await userEvent.keyboard('{ArrowDown}{Tab}')
+    expect(place()).toBe('height, row 1')
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Home}{ArrowLeft}{Enter}')
+    expect(place()).toBe('peak, row 2')
+    await userEvent.keyboard('{End}{ArrowRight}{Tab}')
+    expect(place()).toBe('peak, row 3')
+    expect(text()).toBe(`${PEAKS.trimEnd()}\n,\n`)
+    await userEvent.keyboard('{Enter}')
+    expect(text()).toBe(PEAKS)
+  })
+
+  test('Shift+Enter breaks the line inside a cell', async () => {
+    const { text } = setup(PEAKS)
+    await click(1, 0)
+    await userEvent.keyboard('{End}{Shift>}{Enter}{/Shift}san')
+    expect(text()).toBe('peak,height\n"Fuji\nsan",3776\nKita,3193\n')
+  })
+
+  test('an edit lands on the shown row while sorted, and the rows hold still', async () => {
+    const { text } = setup(PEAKS)
+    await userEvent.click(page.getByRole('button', { name: 'Sort by height' }))
+    expect(cell(1, 0).textContent).toContain('Kita')
+    await click(1, 1)
+    await userEvent.keyboard('{Control>}a{/Control}9999{Enter}')
+    expect(text()).toBe('peak,height\nFuji,3776\nKita,9999\n')
+    expect(cell(1, 0).textContent).toContain('Kita')
+    await userEvent.click(cell(1, 0), { button: 'right' })
+    await choose('Row', 'Add row below')
+    expect(place()).toBe('peak, row 2')
+    await userEvent.keyboard('Aino')
+    expect(text()).toBe('peak,height\nFuji,3776\nKita,9999\nAino,\n')
+    expect(cell(3, 0).textContent).toContain('Fuji')
+  })
+
+  test('deleting a row while sorted removes the shown one and keeps the order', async () => {
+    const { text } = setup('n\n1\n4\n3\n2\n')
+    await userEvent.click(page.getByRole('button', { name: 'Sort by n' }))
+    await userEvent.click(cell(2, 0), { button: 'right' })
+    await choose('Row', 'Delete row')
+    expect(text()).toBe('n\n1\n4\n3\n')
+    expect([1, 2, 3].map((row) => cell(row, 0).innerText)).toEqual([
+      '1',
+      '3',
+      '4',
+    ])
+  })
+
+  test('moving a column takes its cells and its width along', async () => {
+    const { text } = setup(PEAKS)
+    const { width } = cell(0, 0).getBoundingClientRect()
+    await userEvent.click(cell(1, 0), { button: 'right' })
+    await choose('Column', 'Move column right')
+    expect(text()).toBe('height,peak\n3776,Fuji\n3193,Kita\n')
+    expect(place()).toBe('peak, row 1')
+    expect(cell(0, 1).getBoundingClientRect().width).toBe(width)
+  })
+
+  test('the menu adds, moves and deletes rows and columns', async () => {
+    const { text } = setup(PEAKS)
+    await userEvent.click(cell(1, 0), { button: 'right' })
+    await choose('Row', 'Move row down')
+    expect(text()).toBe('peak,height\nKita,3193\nFuji,3776\n')
+    await userEvent.click(cell(2, 0), { button: 'right' })
+    await choose('Column', 'Add column right')
+    await userEvent.keyboard('x')
+    expect(text()).toBe('peak,,height\nKita,,3193\nFuji,x,3776\n')
+    await userEvent.click(cell(1, 1), { button: 'right' })
+    await choose('Column', 'Delete column')
+    await userEvent.click(cell(1, 1), { button: 'right' })
+    await choose('Row', 'Delete row')
+    expect(text()).toBe('peak,height\nFuji,3776\n')
+  })
+
+  test('a block copies, clears and pastes as cells', async () => {
+    const { text } = setup(PEAKS)
+    await click(1, 0)
+    fireEvent.mouseDown(cell(1, 0), { button: 0 })
+    fireEvent.mouseMove(cell(2, 1), { buttons: 1 })
+    const copied = clipboard('cut')
+    expect(copied.getData('text/plain')).toBe('Fuji\t3776\nKita\t3193')
+    expect(text()).toBe('peak,height\n,\n,\n')
+    await click(2, 1)
+    clipboard('paste', copied)
+    expect(text()).toBe('peak,height,\n,\n,Fuji,3776\n,Kita,3193\n')
+  })
+
+  test('typing over a block replaces its first cell', async () => {
+    const { text } = setup(PEAKS)
+    await click(1, 0)
+    await userEvent.keyboard('{Escape}Aka')
+    expect(text()).toBe('peak,height\nAka,3776\nKita,3193\n')
+  })
+
+  test('an empty file starts with one cell', async () => {
+    const { text } = setup('')
+    await click(0, 0)
+    await userEvent.keyboard('name{Enter}Ada')
+    expect(text()).toBe('name\nAda')
+  })
+
+  test('the cell being edited stays mounted when it scrolls away', async () => {
+    const rows = Array.from({ length: 3000 }, (_, i) => `row ${i},${i}`)
+    const { text } = setup(['a,b', ...rows].join('\n'))
+    await click(1, 0)
+    const scroller = screen.getByRole('grid').parentElement!.parentElement!
+    act(() => {
+      scroller.scrollTop = 40_000
+    })
+    await expect
+      .poll(() => within(scroller).queryByText('row 1430'))
+      .not.toBeNull()
+    await userEvent.keyboard('{End}!')
+    expect(text()).toContain('\nrow 0!,0\n')
+  })
+
+  test('long text scrolls inside its cell, and the column keeps its width', async () => {
+    const { text } = setup(PEAKS)
+    const before = cell(1, 0).getBoundingClientRect()
+    await click(1, 0)
+    await userEvent.keyboard(`{End}${' san'.repeat(20)}`)
+    const box = focused().getBoundingClientRect()
+    expect(box.width).toBeLessThanOrEqual(before.width)
+    expect(box.height).toBeLessThanOrEqual(before.height)
+    expect(focused().scrollLeft).toBeGreaterThan(0)
+    await userEvent.keyboard('{Tab}')
+    expect(text()).toContain(' san san,3776')
+    expect(cell(1, 0).getBoundingClientRect().width).toBe(before.width)
+    await userEvent.keyboard('{Control>}z{/Control}')
+    expect(cell(1, 0).getBoundingClientRect().width).toBe(before.width)
+  })
+
+  test('a cell with line breaks opens downward and shows every line', async () => {
+    setup('a,b\n"one\ntwo\nthree",1\n2,3\n')
+    const { width } = cell(1, 0).getBoundingClientRect()
+    await click(1, 0)
+    const input = focused()
+    expect(input.getBoundingClientRect().height).toBeGreaterThanOrEqual(60)
+    expect(input.getBoundingClientRect().width).toBeLessThanOrEqual(width)
+    input.setSelectionRange(5, 5)
+    await userEvent.keyboard('{ArrowDown}')
+    expect(place()).toBe('a, row 1')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(place()).toBe('a, row 2')
+  })
+})

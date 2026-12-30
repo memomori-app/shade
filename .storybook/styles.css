@@ -1,4 +1,5 @@
 @import 'tailwindcss';
 @import '../src/core/styles.css';
+@import '../src/csv/styles.css';
 @import '../src/file/styles.css';
 @import '../src/markdown/styles.css';

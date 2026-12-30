@@ -1,0 +1,484 @@
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
+import type { Delimiter } from '@memomori-app/charon/delimited'
+import { copyCells, pastedCells } from '@memomori-app/shade/csv/lib/clipboard'
+import {
+  changeText,
+  deleteColumns,
+  deleteRows,
+  insertColumn,
+  insertRow,
+  moveColumns,
+  moveRows,
+  moveSlice,
+  rowSpan,
+  setCellIn,
+  setCells,
+  type TableEdit,
+} from '@memomori-app/shade/csv/lib/edits'
+import type { Span } from '@memomori-app/shade/csv/lib/rows'
+import type { CellCommand, CsvEditor } from '@memomori-app/shade/csv/lib/editor'
+import {
+  blockOf,
+  clampSelection,
+  inBlock,
+  range,
+  type CellPlace,
+  type CellSelection,
+} from '@memomori-app/shade/csv/lib/selection'
+
+export type Draft = { value: string; base: string; row: Span; shown: string }
+
+type ShownRows = {
+  count: number
+  columns: number
+  cell: (place: CellPlace) => string
+  source: (row: number) => number
+  sorted: boolean
+}
+
+type CellEditingOptions = {
+  text: string
+  delimiter: Delimiter
+  rows: ShownRows
+  editor: CsvEditor | undefined
+  draft: Draft | null
+  setDraft: (draft: Draft | null) => void
+  onWritten: (text: string) => void
+  onRowInserted: (source: number, shown: number) => void
+  onRowsDeleted: (sources: number[]) => void
+  onColumnsChanged: (edit: <T>(columns: T[]) => void) => void
+}
+
+const cellSelection = (
+  place: CellPlace,
+  caret = Number.MAX_SAFE_INTEGER,
+): CellSelection => ({ anchor: place, head: place, typing: true, caret })
+
+function placeOf(target: EventTarget): CellPlace | null {
+  if (!(target instanceof Element)) return null
+  const cell = target.closest<HTMLTableCellElement>('td, th')
+  const row = cell?.closest('tr')?.ariaRowIndex
+  return cell && row
+    ? { row: Number(row) - 1, column: cell.cellIndex - 1 }
+    : null
+}
+
+function caretAt({ clientX, clientY }: MouseEvent): number | undefined {
+  const caret = document.caretPositionFromPoint?.(clientX, clientY)
+  if (caret)
+    return caret.offsetNode.nodeType === Node.TEXT_NODE
+      ? caret.offset
+      : undefined
+  const at = document.caretRangeFromPoint?.(clientX, clientY)
+  return at?.startContainer.nodeType === Node.TEXT_NODE
+    ? at.startOffset
+    : undefined
+}
+
+const same = (a: CellPlace, b: CellPlace) =>
+  a.row === b.row && a.column === b.column
+
+export function useCellEditing({
+  text,
+  delimiter,
+  rows,
+  editor,
+  draft,
+  setDraft,
+  onWritten,
+  onRowInserted,
+  onRowsDeleted,
+  onColumnsChanged,
+}: CellEditingOptions) {
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const dragFrom = useRef<CellPlace | null>(null)
+  const [stored, setSelection] = useState<CellSelection | null>(null)
+  const selection =
+    stored && editor ? clampSelection(stored, rows.count, rows.columns) : null
+  const block = selection && blockOf(selection)
+
+  useLayoutEffect(() => {
+    const input = inputRef.current
+    if (!stored || !input) return
+    if (document.activeElement !== input) input.focus({ preventScroll: true })
+    if (stored.caret !== undefined)
+      input.setSelectionRange(stored.caret, stored.caret)
+    const { anchor, head } = stored
+    const shown = same(anchor, head)
+      ? input
+      : input.closest('table')?.querySelector('[data-head]')
+    shown?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [stored])
+
+  const select = (next: CellSelection | null) => {
+    setDraft(null)
+    setSelection(next)
+  }
+
+  const edit = (change: TableEdit) => {
+    if (!editor) return
+    const base = draft?.base ?? text
+    onWritten(editor.write(base, change(base, delimiter)))
+    setDraft(null)
+  }
+
+  const editCells = (
+    cells: readonly (readonly string[])[],
+    { row, column }: CellPlace,
+  ) =>
+    edit(
+      setCells(
+        cells.flatMap((values, down) =>
+          values.map((value, across) => ({
+            row: row + down < rows.count ? rows.source(row + down) : row + down,
+            column: column + across,
+            value,
+          })),
+        ),
+      ),
+    )
+
+  const fill = (value: string) => {
+    if (!block) return
+    const { top, bottom, left, right } = block
+    editCells(
+      range(top, bottom).map(() => range(left, right).map(() => value)),
+      { row: top, column: left },
+    )
+  }
+
+  const addRow = (at: number, column: number) => {
+    const source =
+      at === 0 ? 0 : at < rows.count ? rows.source(at - 1) + 1 : rows.count
+    edit(insertRow(source))
+    onRowInserted(source, at)
+    setSelection(cellSelection({ row: at, column }))
+  }
+
+  const removeRows = (top: number, bottom: number, column: number) => {
+    const sources = range(top, bottom).map(rows.source)
+    edit(deleteRows(sources))
+    onRowsDeleted(sources)
+    setSelection(cellSelection({ row: top, column }))
+  }
+
+  const type = (value: string) => {
+    if (!editor || !selection) return
+    const { anchor } = selection
+    const row = rows.source(anchor.row)
+    const { column } = anchor
+    const before = draft?.base ?? text
+    const changes = draft
+      ? setCellIn(before, delimiter, draft.row, column, value)
+      : setCells([{ row, column, value }])(before, delimiter)
+    onWritten(editor.write(before, changes, { typing: true, newStep: !draft }))
+    const base = changeText(before, changes)
+    setDraft({
+      value,
+      base,
+      row: draft
+        ? { ...draft.row, to: draft.row.to + base.length - before.length }
+        : rowSpan(base, delimiter, row),
+      shown: text,
+    })
+    if (!selection.typing) setSelection({ anchor, head: anchor, typing: true })
+  }
+
+  const shiftSelection = (row: number, column: number) => {
+    if (!selection) return
+    const shift = (place: CellPlace) => ({
+      row: place.row + row,
+      column: place.column + column,
+    })
+    setSelection({
+      ...selection,
+      anchor: shift(selection.anchor),
+      head: shift(selection.head),
+      caret: inputRef.current?.selectionStart,
+    })
+  }
+
+  const moveBlockRows = (by: number) => {
+    if (!block || rows.sorted) return
+    if (block.top + by < 0 || block.bottom + by >= rows.count) return
+    edit(moveRows(block.top, block.bottom, by))
+    shiftSelection(by, 0)
+  }
+
+  const moveBlockColumns = (by: number) => {
+    if (!block) return
+    const { left, right } = block
+    if (left + by < 0 || right + by >= rows.columns) return
+    edit(moveColumns(left, right, by))
+    onColumnsChanged((columns) => moveSlice(columns, left, right, by))
+    shiftSelection(0, by)
+  }
+
+  const addColumn = (at: number) => {
+    if (!block) return
+    edit(insertColumn(at))
+    onColumnsChanged((columns) => {
+      columns.splice(at, 0, undefined as never)
+    })
+    setSelection(cellSelection({ row: block.top, column: at }))
+  }
+
+  const removeColumns = () => {
+    if (!block) return
+    const { top, left, right } = block
+    edit(deleteColumns(left, right))
+    onColumnsChanged((columns) => {
+      columns.splice(left, right - left + 1)
+    })
+    setSelection(cellSelection({ row: top, column: left }))
+  }
+
+  const commands: Record<CellCommand, () => void> = {
+    insertRowAbove: () => void (block && addRow(block.top, block.left)),
+    insertRowBelow: () => void (block && addRow(block.bottom + 1, block.left)),
+    moveRowUp: () => moveBlockRows(-1),
+    moveRowDown: () => moveBlockRows(1),
+    deleteRow: () =>
+      void (block && removeRows(block.top, block.bottom, block.left)),
+    insertColumnLeft: () => void (block && addColumn(block.left)),
+    insertColumnRight: () => void (block && addColumn(block.right + 1)),
+    moveColumnLeft: () => moveBlockColumns(-1),
+    moveColumnRight: () => moveBlockColumns(1),
+    deleteColumn: removeColumns,
+  }
+
+  const goTo = (place: CellPlace, caret?: number) => {
+    if (place.row < 0 || place.row >= rows.count) return
+    if (place.column < 0 || place.column >= rows.columns) return
+    select(cellSelection(place, caret))
+  }
+
+  const nextCell = ({ row, column }: CellPlace) => {
+    if (column + 1 < rows.columns) goTo({ row, column: column + 1 })
+    else if (row + 1 < rows.count) goTo({ row: row + 1, column: 0 })
+    else addRow(row + 1, 0)
+  }
+
+  const previousCell = ({ row, column }: CellPlace) =>
+    column > 0
+      ? goTo({ row, column: column - 1 })
+      : goTo({ row: row - 1, column: rows.columns - 1 })
+
+  const nextRow = ({ row, column }: CellPlace) => {
+    if (row + 1 < rows.count) return goTo({ row: row + 1, column })
+    const isEmpty = range(0, rows.columns - 1).every(
+      (at) => rows.cell({ row, column: at }) === '',
+    )
+    if (row < 2 || !isEmpty || draft?.value) return addRow(row + 1, column)
+    removeRows(row, row, column)
+    setSelection(null)
+    inputRef.current?.blur()
+  }
+
+  const selectAll = () =>
+    select({
+      anchor: { row: 0, column: 0 },
+      head: { row: rows.count - 1, column: rows.columns - 1 },
+      typing: false,
+    })
+
+  const moveLine = (
+    event: KeyboardEvent<HTMLTextAreaElement>,
+    { row, column }: CellPlace,
+    by: number,
+  ) => {
+    const { selectionStart, selectionEnd, value } = event.currentTarget
+    const crossed =
+      by < 0 ? value.slice(0, selectionStart) : value.slice(selectionEnd)
+    if (crossed.includes('\n')) return
+    event.preventDefault()
+    const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
+    goTo({ row: row + by, column }, selectionStart - lineStart)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!selection || !editor) return
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    const { anchor, head, typing } = selection
+    const { key, shiftKey, altKey } = event
+    const mod = event.metaKey || event.ctrlKey
+    const input = event.currentTarget
+    const handle = (run: () => void) => {
+      event.preventDefault()
+      run()
+    }
+
+    const step = (run: () => string | undefined) =>
+      handle(() => {
+        setDraft(null)
+        const next = run()
+        if (next !== undefined) onWritten(next)
+      })
+
+    if (editor.matchesShortcut(event.nativeEvent, 'undo'))
+      return step(editor.undo)
+    if (editor.matchesShortcut(event.nativeEvent, 'redo'))
+      return step(editor.redo)
+    if (mod && !altKey && key.toLowerCase() === 'y') return step(editor.redo)
+    if (altKey && !mod && !shiftKey && key === 'ArrowUp')
+      return handle(commands.moveRowUp)
+    if (altKey && !mod && !shiftKey && key === 'ArrowDown')
+      return handle(commands.moveRowDown)
+    if (key === 'Tab' && !mod && !altKey)
+      return handle(() => (shiftKey ? previousCell(anchor) : nextCell(anchor)))
+    if (key === 'Escape')
+      return handle(() => {
+        if (typing) return select({ anchor, head: anchor, typing: false })
+        select(null)
+        input.blur()
+      })
+    if (mod && !altKey && !shiftKey && key.toLowerCase() === 'a') {
+      const whole =
+        input.selectionStart === 0 && input.selectionEnd === input.value.length
+      return whole ? handle(selectAll) : undefined
+    }
+
+    if (!typing) {
+      if (key === 'Enter' || key === 'F2') return handle(() => goTo(anchor))
+      if (key === 'Backspace' || key === 'Delete') return handle(() => fill(''))
+      const arrow = {
+        ArrowUp: [-1, 0],
+        ArrowDown: [1, 0],
+        ArrowLeft: [0, -1],
+        ArrowRight: [0, 1],
+      }[key]
+      if (!arrow || mod || altKey) return
+      const to = {
+        row: head.row + arrow[0]!,
+        column: head.column + arrow[1]!,
+      }
+      return handle(() => {
+        if (shiftKey) select({ anchor, head: to, typing: false })
+        else goTo(to)
+      })
+    }
+
+    if (mod || altKey || shiftKey) return
+    const { selectionStart, selectionEnd, value } = input
+    const collapsed = selectionStart === selectionEnd
+    switch (key) {
+      case 'Enter':
+        return handle(() => nextRow(anchor))
+      case 'ArrowUp':
+        return moveLine(event, anchor, -1)
+      case 'ArrowDown':
+        return moveLine(event, anchor, 1)
+      case 'ArrowLeft':
+        if (collapsed && selectionStart === 0)
+          handle(() => goTo({ ...anchor, column: anchor.column - 1 }))
+        return
+      case 'ArrowRight':
+        if (collapsed && selectionStart === value.length)
+          handle(() => goTo({ ...anchor, column: anchor.column + 1 }, 0))
+        return
+    }
+  }
+
+  const copy = (event: ClipboardEvent) => {
+    if (!block || selection?.typing) return false
+    event.preventDefault()
+    copyCells(
+      event.clipboardData,
+      range(block.top, block.bottom).map((row) =>
+        range(block.left, block.right).map((column) =>
+          rows.cell({ row, column }),
+        ),
+      ),
+    )
+    return true
+  }
+
+  const onPaste = (event: ClipboardEvent) => {
+    if (!block || !selection) return
+    const cells = pastedCells(event.clipboardData)
+    const start = { row: block.top, column: block.left }
+    if (cells) {
+      event.preventDefault()
+      editCells(cells, start)
+      const width = Math.max(...cells.map((row) => row.length))
+      setSelection({
+        anchor: start,
+        head: {
+          row: start.row + cells.length - 1,
+          column: start.column + width - 1,
+        },
+        typing: false,
+      })
+    } else if (!selection.typing) {
+      event.preventDefault()
+      fill(event.clipboardData.getData('text/plain'))
+    }
+  }
+
+  const tableEvents = {
+    onMouseDown(event: MouseEvent) {
+      if (event.button !== 0 || !(event.target instanceof Element)) return
+      if (event.target.closest('button, [role="separator"]')) return
+      const place = placeOf(event.target)
+      if (!place) return
+      if (place.column < 0) {
+        event.preventDefault()
+        select({
+          anchor: { row: place.row, column: 0 },
+          head: { row: place.row, column: rows.columns - 1 },
+          typing: false,
+        })
+        return
+      }
+      if (event.shiftKey && selection && !same(selection.anchor, place)) {
+        event.preventDefault()
+        select({ anchor: selection.anchor, head: place, typing: false })
+        return
+      }
+      dragFrom.current = place
+      if (event.target === inputRef.current) return
+      event.preventDefault()
+      goTo(place, caretAt(event))
+    },
+    onMouseMove(event: MouseEvent) {
+      if (event.buttons !== 1) dragFrom.current = null
+      const anchor = dragFrom.current
+      const place = placeOf(event.target)
+      if (!anchor || !place || place.column < 0) return
+      if (selection && same(selection.head, place)) return
+      select({ anchor, head: place, typing: false })
+    },
+    onContextMenu(event: MouseEvent) {
+      const place = placeOf(event.target)
+      if (!place) return
+      const row = { ...place, column: Math.max(0, place.column) }
+      if (!block || !inBlock(block, row))
+        select({ anchor: row, head: row, typing: false })
+    },
+  }
+
+  return {
+    inputRef,
+    selection,
+    block,
+    commands,
+    tableEvents: editor ? tableEvents : undefined,
+    inputEvents: {
+      onType: type,
+      onKeyDown,
+      onBlur: () => setDraft(null),
+      onCopy: (event: ClipboardEvent) => void copy(event),
+      onCut: (event: ClipboardEvent) => {
+        if (copy(event)) fill('')
+      },
+      onPaste,
+    },
+  }
+}
