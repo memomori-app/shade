@@ -41,6 +41,7 @@ import {
   cellBlock,
   clampToCell,
   gridTables,
+  inOneTable,
   inBlock,
   isEmptyRow,
   isUnpadded,
@@ -252,12 +253,6 @@ const gridField = StateField.define<Grid>({
   ],
 })
 
-const singleTable = (state: EditorState) => {
-  const { anchor, head } = state.selection.main
-  const table = tableAt(state, head)
-  return table !== null && tableAt(state, anchor) === table
-}
-
 export function placeOf(view: EditorView, target: EventTarget | null) {
   if (!(target instanceof Element)) return null
   const el = target.closest(`.${CELL_CLASS}`)
@@ -421,7 +416,7 @@ const caretFollowsScroll = ViewPlugin.define((view) => {
   const follow = () => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-      if (!singleTable(view.state)) return
+      if (!inOneTable(view.state)) return
       view.dispatch({ selection: view.state.selection })
       const { head, assoc } = view.state.selection.main
       const caret = view.coordsAtPos(head, assoc < 0 ? -1 : 1)
@@ -455,7 +450,7 @@ const inCell =
     const { state } = view
     if (state.selection.ranges.length > 1 || inNormalMode(view)) return false
     const place = activeCell(state)
-    return place !== null && singleTable(state) && run(view, place)
+    return place !== null && inOneTable(state) && run(view, place)
   }
 
 const editing = (run: (view: EditorView, place: CellPlace) => boolean) =>

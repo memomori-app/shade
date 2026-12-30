@@ -152,6 +152,14 @@ export function touchesTable(state: EditorState, { from, to }: Span) {
     .some((table) => table.from <= to && from <= table.to)
 }
 
+export function inOneTable(
+  state: EditorState,
+  { from, to }: Span = state.selection.main,
+) {
+  const table = tableAt(state, from)
+  return table !== null && to <= table.to
+}
+
 export function cellBlock(
   state: EditorState,
   { from, to }: Span = state.selection.main,
@@ -211,9 +219,13 @@ export function cellSpans(state: EditorState, span: Span): Span[] | null {
       .filter(({ from, to }) => from < to)
   const { from, to } = span
   if (!tableAt(state, from) || !tableAt(state, to)) return null
+  const overlaps = (part: Span) => part.from < to && part.to > from
   const cells = state
     .facet(gridTables)
-    .flatMap((table) => table.rows.flatMap((row) => shownCells(table, row)))
+    .filter(overlaps)
+    .flatMap((table) =>
+      table.rows.filter(overlaps).flatMap((row) => shownCells(table, row)),
+    )
     .filter((cell) => cell.textFrom < to && cell.textTo > from)
   if (cells.length === 0) return null
   return cells

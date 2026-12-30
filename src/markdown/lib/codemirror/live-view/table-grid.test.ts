@@ -742,18 +742,15 @@ test('selected text in a wrapped cell is highlighted inside that cell only', asy
     pick(view, from, to)
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
-    expect(highlights().length).toBeGreaterThan(1)
-    const cell = cellEl(view, 1, column).getBoundingClientRect()
-    for (const highlight of highlights()) {
-      const { left, right, top, bottom } = highlight.getBoundingClientRect()
-      expect(left).toBeGreaterThanOrEqual(cell.left)
-      expect(right).toBeLessThanOrEqual(cell.right)
-      expect(top).toBeGreaterThanOrEqual(cell.top)
-      expect(bottom).toBeLessThanOrEqual(cell.bottom)
-    }
     const lines = highlights().map((el) => el.getBoundingClientRect())
-    for (const [index, line] of lines.slice(1).entries()) {
-      expect(line.top).toBeCloseTo(lines[index]!.bottom, 0)
+    expect(lines.length).toBeGreaterThan(1)
+    const cell = cellEl(view, 1, column).getBoundingClientRect()
+    for (const [index, line] of lines.entries()) {
+      expect(line.left).toBeGreaterThanOrEqual(cell.left)
+      expect(line.right).toBeLessThanOrEqual(cell.right)
+      expect(line.top).toBeGreaterThanOrEqual(cell.top)
+      expect(line.bottom).toBeLessThanOrEqual(cell.bottom)
+      if (index > 0) expect(line.top).toBeCloseTo(lines[index - 1]!.bottom, 0)
     }
     expect(new Set(lines.slice(0, -1).map((line) => line.right)).size).toBe(1)
   }
