@@ -5,6 +5,10 @@ import {
   type MediaFailureText,
 } from '@memomori-app/shade/file/components/molecules/media-failure'
 import {
+  AUDIO_WIDTH,
+  audioFrame,
+} from '@memomori-app/shade/file/utils/player-frame'
+import {
   useResigningSource,
   type SourceFailure,
 } from '@memomori-app/shade/file/hooks/use-resigning-source'
@@ -29,13 +33,9 @@ export default function AudioPreview({
   }
 
   return (
-    <div
-      className={
-        embedded ? 'my-4' : 'flex items-center justify-center w-full p-8'
-      }
-    >
+    <div className={audioFrame(embedded)}>
       <AudioPlayer>
-        <AudioSkin className="w-full max-w-lg">
+        <AudioSkin className={AUDIO_WIDTH}>
           <Audio
             src={source.src}
             preload="metadata"

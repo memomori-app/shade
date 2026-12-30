@@ -7,6 +7,10 @@ import {
   type MediaFailureText,
 } from '@memomori-app/shade/file/components/molecules/media-failure'
 import {
+  VIDEO_RATIO,
+  videoFrame,
+} from '@memomori-app/shade/file/utils/player-frame'
+import {
   useResigningSource,
   type SourceFailure,
 } from '@memomori-app/shade/file/hooks/use-resigning-source'
@@ -32,7 +36,7 @@ export default function VideoPreview({
   const source = useResigningSource(url, refreshUrl)
   const [noPicture, setNoPicture] = useState(false)
   const [soundOnly, setSoundOnly] = useState(false)
-  const [ratio, setRatio] = useState(16 / 9)
+  const [ratio, setRatio] = useState(VIDEO_RATIO)
 
   if (noPicture) {
     const { playSoundOnly, ...text } = failures['no-picture']
@@ -55,14 +59,7 @@ export default function VideoPreview({
 
   return (
     <Player>
-      <VideoSkin
-        className="m-auto"
-        style={{
-          height: 'auto',
-          aspectRatio: ratio,
-          width: `min(100%, calc(75dvh * ${ratio}))`,
-        }}
-      >
+      <VideoSkin className="m-auto" style={videoFrame(ratio)}>
         <Video
           src={source.src}
           playsInline
