@@ -6,7 +6,7 @@ import {
 
 const fabBgClass: Record<ProgressStatus, string> = {
   'in-progress': 'bg-primary text-on-primary',
-  failure: 'bg-destructive text-white',
+  failure: 'bg-danger-solid text-white',
 }
 
 const meta = {

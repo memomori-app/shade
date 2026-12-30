@@ -11,7 +11,7 @@ export function Skeleton({
   return (
     <span
       aria-hidden
-      className="block max-w-full shrink-0 animate-pulse rounded-xs bg-surface-active"
+      className="block max-w-full shrink-0 animate-pulse rounded-sm bg-surface-active"
       style={{
         width: typeof width === 'number' ? rem(width) : width,
         height: rem(height),

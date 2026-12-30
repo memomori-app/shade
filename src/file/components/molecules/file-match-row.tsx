@@ -56,7 +56,7 @@ export function FileMatchRow({
       onFocus={onActivate}
       onClick={onOpen}
       className={clsx(
-        'flex flex-col gap-1 w-full px-3 py-2 rounded-lg border-none text-left font-[inherit] cursor-pointer transition-colors duration-100',
+        'flex flex-col gap-1 w-full px-3 py-2 rounded-lg border-none text-left font-[inherit] cursor-pointer transition-colors duration-150',
         active ? 'bg-surface-hover' : 'bg-transparent',
       )}
     >

@@ -2,23 +2,9 @@
 @import '@memomori-app/charon/typography.css' layer(components);
 @import '@memomori-app/charon/charon.css';
 
-@theme inline {
-  --color-sync: var(--theme-sync);
-  --color-on-sync: var(--theme-on-sync);
-  --color-wiki-broken: var(--theme-wiki-broken);
-  --color-wiki-ambiguous: var(--theme-wiki-ambiguous);
-}
-
-:root {
-  --theme-sync: light-dark(#7c3aed, #a78bfa);
-  --theme-on-sync: light-dark(#ffffff, #0a0a0a);
-  --theme-wiki-broken: light-dark(#d1242f, #ff7b72);
-  --theme-wiki-ambiguous: light-dark(#9a6700, #e3b341);
-}
-
 /* What a synced pane was scrolled to. */
 .sync-highlight {
-  outline: 2px solid var(--theme-sync);
+  outline: 2px solid var(--theme-selected);
 }
 
 .embed-container > svg,
@@ -31,7 +17,7 @@
   border: 1px solid var(--theme-line) !important;
   border-radius: 0.375rem !important;
   background-color: var(--theme-surface) !important;
-  color: var(--theme-emphasis) !important;
+  color: var(--theme-foreground) !important;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.12) !important;
   overflow: hidden;
 }
@@ -48,7 +34,7 @@
 
 .cm-tooltip-autocomplete ul li[aria-selected] {
   background-color: var(--theme-surface-hover) !important;
-  color: var(--theme-emphasis) !important;
+  color: var(--theme-foreground) !important;
 }
 
 .cm-tooltip-autocomplete .cm-completionIcon {

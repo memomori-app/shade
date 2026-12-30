@@ -4,9 +4,9 @@ import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { Switch } from '@memomori-app/shade/core/components/atoms/switch'
 import '../../.storybook/styles.css'
 
-function blue500() {
+function focusColor() {
   const probe = document.createElement('span')
-  probe.style.color = 'var(--color-blue-500)'
+  probe.style.color = 'var(--theme-foreground)'
   document.body.append(probe)
   const color = getComputedStyle(probe).color
   probe.remove()
@@ -20,7 +20,7 @@ function settledOutline(element: HTMLElement) {
 }
 
 describe('focus ring', () => {
-  test('buttons, switches and plain links draw the same blue ring', () => {
+  test('buttons, switches and plain links draw the same ring in the text color', () => {
     render(
       <>
         <Button>Save</Button>
@@ -29,7 +29,7 @@ describe('focus ring', () => {
         <input aria-label="Name" />
       </>,
     )
-    const ring = `solid 2px ${blue500()}`
+    const ring = `solid 2px ${focusColor()}`
 
     for (const control of [
       screen.getByText('Save'),

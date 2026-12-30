@@ -159,7 +159,7 @@ function ToastCard({
       }}
       onBlur={() => setFocused(false)}
       className={clsx(
-        'flex items-start gap-2 max-w-full px-4 py-3 wrap-anywhere rounded-lg border border-primary-hover bg-primary text-on-primary text-sm shadow-lg pointer-events-auto',
+        'flex items-start gap-2 max-w-full px-4 py-3 wrap-anywhere rounded-lg border border-primary-hover bg-primary text-on-primary text-sm shadow-floating pointer-events-auto',
         className,
       )}
     >

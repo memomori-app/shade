@@ -15,7 +15,7 @@ function DialogRoot(props: React.ComponentProps<typeof Dialog.Root>) {
 }
 
 const sheetClass =
-  'gap-4 p-6 lg:data-[starting-style]:scale-95 lg:data-[ending-style]:scale-95 max-lg:max-w-full max-lg:rounded-t-2xl max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0 max-lg:pb-[max(env(safe-area-inset-bottom),1.5rem)] max-lg:data-[starting-style]:translate-y-full max-lg:data-[ending-style]:translate-y-full'
+  'gap-4 p-6 lg:data-[starting-style]:scale-95 lg:data-[ending-style]:scale-95 max-lg:max-w-full max-lg:rounded-t-lg max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0 max-lg:pb-[max(env(safe-area-inset-bottom),1.5rem)] max-lg:data-[starting-style]:translate-y-full max-lg:data-[ending-style]:translate-y-full'
 
 const dialogContentSizeClass = {
   sm: `${sheetClass} lg:max-w-sm`,
@@ -48,7 +48,7 @@ function DialogContent({
     <Dialog.Popup
       data-slot="dialog-content"
       className={clsx(
-        'relative grid w-full rounded-lg border border-line shadow-lg bg-surface text-foreground transition-all duration-200 outline-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
+        'relative grid w-full rounded-lg border border-line shadow-dialog bg-surface text-foreground transition-all duration-200 outline-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
         dialogContentSizeClass[size],
       )}
       {...props}

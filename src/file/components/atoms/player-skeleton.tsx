@@ -6,7 +6,7 @@ import {
   videoFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
 
-const BAR = 'animate-pulse rounded-xs bg-surface-active'
+const BAR = 'animate-pulse rounded-sm bg-surface-active'
 
 export function VideoSkeleton() {
   return (

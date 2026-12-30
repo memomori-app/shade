@@ -32,7 +32,7 @@ const meta = {
   component: RowSheetItems,
   decorators: [
     (Story) => (
-      <div className="flex flex-col w-72 p-2 rounded-xl bg-surface">
+      <div className="flex flex-col w-72 p-2 rounded-lg bg-surface">
         <Story />
       </div>
     ),

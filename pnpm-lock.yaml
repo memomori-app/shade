@@ -205,9 +205,12 @@ importers:
       '@iizukak/codemirror-lang-wgsl':
         specifier: ^0.3.0
         version: 0.3.0
+      '@lezer/highlight':
+        specifier: ^1.2.3
+        version: 1.2.3
       '@memomori-app/charon':
         specifier: latest
-        version: 2.8.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
+        version: 2.9.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
       '@replit/codemirror-lang-nix':
         specifier: ^6.0.1
         version: 6.0.1(@codemirror/autocomplete@6.20.3)(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)(@lezer/common@1.5.2)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
@@ -232,9 +235,6 @@ importers:
       '@tanstack/store':
         specifier: ^0.11.3
         version: 0.11.3
-      '@uiw/codemirror-theme-github':
-        specifier: ^4.25.11
-        version: 4.25.11(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)
       blurhash:
         specifier: ^2.0.5
         version: 2.0.5
@@ -1094,8 +1094,8 @@ packages:
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
-  '@memomori-app/charon@2.8.0':
-    resolution: {integrity: sha512-dKlsa9OG7bqo9O5l8U646pMgQ8AEFrFBCYJqG3y6etUmfhSknUoiravPpeuqSw0Zg0JeDDwUu/lAvjWcivbvqw==}
+  '@memomori-app/charon@2.9.0':
+    resolution: {integrity: sha512-py1eH+IWow9uSGctEMd2eBRFUhIvvrX8Br51/qPeDbDez/xTN31u01xGbkPKCsuRVgjV999IZO1vTRE/LbbP7w==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -2259,16 +2259,6 @@ packages:
 
   '@types/statuses@2.0.6':
     resolution: {integrity: sha512-xMAgYwceFhRA2zY+XbEA7mxYbA093wdiW8Vu6gZPGWy9cmOyU9XesH1tNcEWsKFd5Vzrqx5T3D38PWx1FIIXkA==}
-
-  '@uiw/codemirror-theme-github@4.25.11':
-    resolution: {integrity: sha512-3s0LK3gX2mvGI996z3G0tEHZqshbeJRly+QMRsKGAI1Tfr1V475bfaW9NvnoDdINuQHt+RB+ri6q57+WWF8d+A==}
-
-  '@uiw/codemirror-themes@4.25.11':
-    resolution: {integrity: sha512-SBNCOgRsCtewGNocRbmjbCkltGXlFcPJsvhxQ351VynQjnWUiPbUrFcEU/haQ3HanROdAAjWXZJPk5bMBxl2jw==}
-    peerDependencies:
-      '@codemirror/language': '>=6.0.0'
-      '@codemirror/state': '>=6.0.0'
-      '@codemirror/view': '>=6.0.0'
 
   '@videojs/core@10.6.0':
     resolution: {integrity: sha512-tJUghkaapzbKmi2QjcTsvbiuRzqVsHI47TLQsn3FNGWyX7KOQODKh/PgyKpnHaRmOfaK1pG7N+f0yrC5Yg0JhQ==}
@@ -4611,7 +4601,7 @@ snapshots:
 
   '@marijn/find-cluster-break@1.0.4': {}
 
-  '@memomori-app/charon@2.8.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)':
+  '@memomori-app/charon@2.9.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)':
     dependencies:
       '@memomori-app/obol': 1.4.0
       '@tanstack/highlight': 1.2.12
@@ -5446,20 +5436,6 @@ snapshots:
 
   '@types/statuses@2.0.6':
     optional: true
-
-  '@uiw/codemirror-theme-github@4.25.11(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)':
-    dependencies:
-      '@uiw/codemirror-themes': 4.25.11(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)
-    transitivePeerDependencies:
-      - '@codemirror/language'
-      - '@codemirror/state'
-      - '@codemirror/view'
-
-  '@uiw/codemirror-themes@4.25.11(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)':
-    dependencies:
-      '@codemirror/language': 6.12.4
-      '@codemirror/state': 6.7.4
-      '@codemirror/view': 6.43.11
 
   '@videojs/core@10.6.0(react@19.2.8)':
     dependencies:

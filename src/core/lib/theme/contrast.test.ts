@@ -40,13 +40,16 @@ const pairs = [
   ['faint', 'surface-hover'],
   ['success', 'surface'],
   ['danger', 'surface'],
-  ['danger-strong', 'danger-surface'],
+  ['danger', 'danger-surface'],
+  ['muted', 'selected-surface'],
+  ['success', 'selected-surface'],
+  ['danger', 'selected-surface'],
+  ['warning', 'surface'],
   ['warning', 'warning-surface'],
   ['on-primary', 'primary'],
   ['on-primary', 'primary-hover'],
-  ['on-destructive', 'destructive'],
-  ['on-destructive', 'destructive-hover'],
-  ['on-highlight-current', 'highlight-current'],
+  ['on-danger', 'danger-solid'],
+  ['on-danger', 'danger-solid-hover'],
 ] as const
 
 test.each(

@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'vitest'
+import { LanguageDescription } from '@codemirror/language'
+import { languages } from '@codemirror/language-data'
 import { EditorView } from '@codemirror/view'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import {
@@ -55,3 +57,29 @@ test.each(['light', 'dark'] as const)(
     view.destroy()
   },
 )
+
+test('code in the editor has the colors that Charon gives it in a rendered note', async () => {
+  const javascript = await LanguageDescription.matchLanguageName(
+    languages,
+    'js',
+  )!.load()
+  document.body.style.setProperty('--charon-code-keyword', 'rgb(1, 2, 3)')
+  document.body.style.setProperty('--charon-code-string', 'rgb(4, 5, 6)')
+  const view = new EditorView({
+    doc: "const name = 'Aiko'",
+    parent: document.body,
+    extensions: [javascript, codeThemeExtension('light')],
+  })
+  const colorOf = (text: string) =>
+    getComputedStyle(
+      [...view.dom.querySelectorAll('.cm-line span')].find(
+        (span) => span.textContent === text,
+      )!,
+    ).color
+
+  expect(colorOf('const')).toBe('rgb(1, 2, 3)')
+  expect(colorOf("'Aiko'")).toBe('rgb(4, 5, 6)')
+  view.destroy()
+  document.body.style.removeProperty('--charon-code-keyword')
+  document.body.style.removeProperty('--charon-code-string')
+})

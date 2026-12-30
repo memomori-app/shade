@@ -85,7 +85,7 @@ export function Select<T extends string>({
           <BaseSelect.Popup
             className={clsx(
               surfaceClass(),
-              'min-w-[max(var(--anchor-width),10rem)] origin-[var(--transform-origin)] p-1 text-sm transition-[opacity,scale] duration-100 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none',
+              'min-w-[max(var(--anchor-width),10rem)] origin-[var(--transform-origin)] p-1 text-sm transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none',
             )}
           >
             <BaseSelect.List className="max-h-[var(--available-height)] overflow-y-auto">
@@ -94,7 +94,7 @@ export function Select<T extends string>({
                   key={option.value}
                   value={option.value}
                   style={{ fontFamily: option.fontFamily }}
-                  className="flex cursor-pointer items-center rounded px-2 py-1.5 outline-none select-none text-secondary data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground data-[selected]:font-medium data-[selected]:text-emphasis"
+                  className="flex cursor-pointer items-center rounded px-2 py-1.5 outline-none select-none text-secondary data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground data-[selected]:font-medium data-[selected]:text-foreground"
                 >
                   <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
                 </BaseSelect.Item>

@@ -54,7 +54,7 @@ export function HoverCard({
             className={clsx(
               surfaceClass(),
               'flex max-h-(--available-height) w-[min(30rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
-              'origin-(--transform-origin) transition-[opacity,scale] duration-100 data-[starting-style]:opacity-0 data-[starting-style]:scale-98 data-[ending-style]:opacity-0',
+              'origin-(--transform-origin) transition-[opacity,scale] duration-150 data-[starting-style]:opacity-0 data-[starting-style]:scale-98 data-[ending-style]:opacity-0',
             )}
             onPointerDown={selection.onPointerDown}
             onPointerLeave={(event) => {

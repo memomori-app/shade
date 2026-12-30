@@ -100,7 +100,7 @@ export function UploadProgress({
   }
 
   return (
-    <div className="fixed inset-0 z-floating flex flex-col bg-surface lg:inset-auto lg:bottom-6 lg:right-6 lg:w-[28rem] lg:max-h-[calc(100vh-3rem)] lg:rounded-xl lg:border lg:border-line lg:shadow-2xl lg:overflow-hidden">
+    <div className="fixed inset-0 z-floating flex flex-col bg-surface lg:inset-auto lg:bottom-6 lg:right-6 lg:w-[28rem] lg:max-h-[calc(100vh-3rem)] lg:rounded-lg lg:border lg:border-line lg:shadow-floating lg:overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="text-base font-semibold text-foreground">
@@ -143,7 +143,7 @@ export function UploadProgress({
       />
 
       {summary.halted && (
-        <div className="px-4 py-2 text-sm text-danger-strong bg-danger-surface border-b border-danger-line">
+        <div className="px-4 py-2 text-sm text-danger bg-danger-surface border-b border-danger-line">
           {summary.halted}
         </div>
       )}
@@ -198,7 +198,7 @@ function UploadRows({
   if (items === null) {
     const rows = prefixCount === null ? entries : entries.slice(0, prefixCount)
     return (
-      <div ref={containerRef} className="relative divide-y divide-line-subtle">
+      <div ref={containerRef} className="relative divide-y divide-line">
         {rows.map((entry) => (
           <UploadProgressRow key={entry.id} entry={entry} onRemove={onRemove} />
         ))}
@@ -213,7 +213,7 @@ function UploadRows({
           key={item.key}
           data-index={item.index}
           ref={measureElement}
-          className="absolute top-0 left-0 w-full border-b border-line-subtle"
+          className="absolute top-0 left-0 w-full border-b border-line"
           style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
         >
           <UploadProgressRow entry={entries[item.index]} onRemove={onRemove} />
