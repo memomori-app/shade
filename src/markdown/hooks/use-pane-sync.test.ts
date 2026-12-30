@@ -122,6 +122,7 @@ function selectionChange(line: number, annotated = false) {
       doc: { lineAt: () => ({ number: line + 1 }) },
       selection: { main: { head: 0 } },
     },
+    view: { viewport: { from: 0, to: 0 } },
   })
 }
 
@@ -401,7 +402,7 @@ describe('usePaneSync anchors', () => {
     expect(anchorsRef.current).toBeNull()
   })
 
-  test('folding or a changed editor setup drops the recorded anchors, but measuring lines does not', () => {
+  test('folding or a changed editor setup drops the recorded anchors, but a measure that changes no height does not', () => {
     const { anchorsRef } = setupSync()
     const update = (transactions: object[]) =>
       updateListener!({ geometryChanged: true, transactions })
