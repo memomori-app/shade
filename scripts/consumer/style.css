@@ -1,5 +1,4 @@
 @import 'tailwindcss';
 @import '@memomori-app/shade/core/styles.css';
-@import '@memomori-app/shade/csv/styles.css';
 @import '@memomori-app/shade/file/styles.css';
 @import '@memomori-app/shade/markdown/styles.css';

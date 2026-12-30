@@ -32,8 +32,7 @@ Shade has one folder per domain:
 - `markdown`: the parts of a Markdown editor and reader, such as `code-editor` and
   `toc-section`. It builds on `core`.
 - `file`: the parts of a file browser, such as `file-listing` and
-  `upload-progress`. It builds on `core`.
-- `csv`: a table for CSV and TSV files, `csv-table`. It builds on `core`.
+  `upload-progress`, and `csv-table` for CSV and TSV files. It builds on `core`.
 
 Each sorts its components by size:
 
@@ -172,13 +171,7 @@ install yourself.
 The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`. To
 set your own, see [Shortcuts](#shortcuts).
 
-## CSV
-
-An app that uses `csv` also needs its styles:
-
-```css
-@import '@memomori-app/shade/csv/styles.css';
-```
+### CSV
 
 `CsvTable` draws the text of a CSV or TSV file, and only the rows on screen. It
 fills a flex column, and a click on a header sorts the view:
@@ -192,8 +185,8 @@ text changes, so the rest of the file stays as it was written. Your app applies 
 changes, returns the new text and passes it back as `content`:
 
 ```tsx
-import { changeText } from '@memomori-app/shade/csv/lib/edits'
-import type { CsvEditor } from '@memomori-app/shade/csv/lib/editor'
+import { changeText } from '@memomori-app/shade/file/lib/csv/edits'
+import type { CsvEditor } from '@memomori-app/shade/file/lib/csv/editor'
 
 const editor: CsvEditor = {
   write: (base, changes) => save(changeText(base, changes)),

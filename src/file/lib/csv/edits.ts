@@ -5,7 +5,7 @@ import {
   textStart,
   type RowSource,
   type Span,
-} from '@memomori-app/shade/csv/lib/rows'
+} from '@memomori-app/shade/file/lib/csv/rows'
 
 export type TextChange = { from: number; to: number; insert: string }
 

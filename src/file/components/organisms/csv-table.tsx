@@ -11,21 +11,21 @@ import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { clsx } from 'clsx'
 import { parseDelimited, type Delimiter } from '@memomori-app/charon/delimited'
-import type { CellPlace } from '@memomori-app/shade/csv/lib/selection'
+import type { CellPlace } from '@memomori-app/shade/file/lib/csv/selection'
 import {
   nextSort,
   orderAfterDelete,
   orderAfterInsert,
   sortRows,
   type Sort,
-} from '@memomori-app/shade/csv/lib/sort'
-import type { CsvEditor } from '@memomori-app/shade/csv/lib/editor'
-import { CellInput } from '@memomori-app/shade/csv/components/molecules/cell-input'
-import { CellMenu } from '@memomori-app/shade/csv/components/molecules/cell-menu'
+} from '@memomori-app/shade/file/lib/csv/sort'
+import type { CsvEditor } from '@memomori-app/shade/file/lib/csv/editor'
+import { CellInput } from '@memomori-app/shade/file/components/molecules/cell-input'
+import { CellMenu } from '@memomori-app/shade/file/components/molecules/cell-menu'
 import {
   useCellEditing,
   type Draft,
-} from '@memomori-app/shade/csv/hooks/use-cell-editing'
+} from '@memomori-app/shade/file/hooks/use-cell-editing'
 import { ResizeHandle } from '@memomori-app/shade/core/components/atoms/resize-handle'
 import { titleWhenCut } from '@memomori-app/shade/core/utils/title-when-cut'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'

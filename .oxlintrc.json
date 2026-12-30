@@ -48,6 +48,7 @@
                   "!@memomori-app/shade/file/**",
                   "**/markdown/**",
                   "@memomori-app/charon/**",
+                  "!@memomori-app/charon/delimited",
                   "@codemirror/**",
                   "@iizukak/codemirror-*",
                   "@replit/codemirror-*",
@@ -56,30 +57,7 @@
                   "prettier",
                   "prettier/**"
                 ],
-                "message": "Shade's file domain builds on core alone."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/csv/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": [
-                  "@memomori-app/shade/**",
-                  "!@memomori-app/shade/core/**",
-                  "!@memomori-app/shade/csv/**",
-                  "@memomori-app/charon/**",
-                  "!@memomori-app/charon/delimited",
-                  "@codemirror/**"
-                ],
-                "message": "Shade's CSV domain builds on core and Charon's CSV parser."
+                "message": "Shade's file domain builds on core and Charon's CSV parser."
               }
             ]
           }
@@ -94,10 +72,7 @@
           {
             "patterns": [
               {
-                "group": [
-                  "@memomori-app/shade/file/**",
-                  "@memomori-app/shade/csv/**"
-                ],
+                "group": ["@memomori-app/shade/file/**"],
                 "message": "Shade's Markdown domain builds on core alone."
               }
             ]

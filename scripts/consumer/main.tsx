@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { ConfirmDialog } from '@memomori-app/shade/core/components/molecules/confirm-dialog'
-import { CsvTable } from '@memomori-app/shade/csv/components/organisms/csv-table'
+import { CsvTable } from '@memomori-app/shade/file/components/organisms/csv-table'
 import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
 import { FileListing } from '@memomori-app/shade/file/components/organisms/file-listing'
 import {

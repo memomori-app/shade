@@ -1,5 +1,5 @@
 import { parseDelimited } from '@memomori-app/charon/delimited'
-import { writeCell } from '@memomori-app/shade/csv/lib/edits'
+import { writeCell } from '@memomori-app/shade/file/lib/csv/edits'
 
 const escapeHtml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')

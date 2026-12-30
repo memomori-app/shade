@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import type { TextChange } from '@memomori-app/shade/csv/lib/edits'
+import type { TextChange } from '@memomori-app/shade/file/lib/csv/edits'
 
 export type CellCommand =
   | 'insertRowAbove'

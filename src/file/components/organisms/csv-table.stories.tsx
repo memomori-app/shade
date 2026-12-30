@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { CsvTable } from '@memomori-app/shade/csv/components/organisms/csv-table'
-import { useTextEditor } from '@memomori-app/shade/csv/test-fixtures/use-text-editor'
+import { CsvTable } from '@memomori-app/shade/file/components/organisms/csv-table'
+import { useTextEditor } from '@memomori-app/shade/file/test-fixtures/use-text-editor'
 
 const meta = {
-  title: 'Csv/Organisms/CsvTable',
+  title: 'Organisms/CsvTable',
   component: CsvTable,
   decorators: [
     (Story) => (
