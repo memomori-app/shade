@@ -724,3 +724,34 @@ test('a right-click moves the caret to its cell but keeps a block it lands in', 
   })
   expect(view.state.selection.main.head).toBeLessThanOrEqual(5)
 })
+
+test('selected text in a wrapped cell is highlighted inside that cell only', async () => {
+  const words = 'some words that wrap '.repeat(6).trim()
+  const { view } = setup(
+    `intro\n\n| A | B | C |\n| --- | --- | --- |\n| one<br>two | ${words} | ${words} |`,
+    { width: 500 },
+  )
+  const highlights = () =>
+    [...view.dom.querySelectorAll('.cm-selectionBackground')].filter((el) =>
+      el.checkVisibility(),
+    )
+  for (const [column, from, to] of [
+    [0, 'ne<br>', 'two'],
+    [1, 'words', 'wrap some words that wrap some words'],
+  ] as const) {
+    pick(view, from, to)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    expect(highlights().length).toBeGreaterThan(1)
+    const cell = cellEl(view, 1, column).getBoundingClientRect()
+    for (const highlight of highlights()) {
+      const { left, right, top, bottom } = highlight.getBoundingClientRect()
+      expect(left).toBeGreaterThanOrEqual(cell.left)
+      expect(right).toBeLessThanOrEqual(cell.right)
+      expect(top).toBeGreaterThanOrEqual(cell.top)
+      expect(bottom).toBeLessThanOrEqual(cell.bottom)
+    }
+  }
+  view.dispatch({ selection: { anchor: 0, head: 5 } })
+  await vi.waitFor(() => expect(highlights()).toHaveLength(1), { interval: 1 })
+})
