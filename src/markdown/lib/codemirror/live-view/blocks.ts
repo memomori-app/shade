@@ -637,5 +637,14 @@ export function blockClicks(field: BlockField) {
       view.dispatch({ selection, userEvent: 'select.pointer' })
       return true
     },
+    contextmenu({ target }, view) {
+      const block = editableBlockAt(view, field, target)
+      if (block?.kind !== 'image' || isPicked(view.state, block)) return false
+      view.dispatch({
+        selection: { anchor: block.to },
+        userEvent: 'select.pointer',
+      })
+      return false
+    },
   })
 }

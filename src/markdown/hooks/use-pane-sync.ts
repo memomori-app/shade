@@ -33,6 +33,11 @@ function movesLines({ transactions }: ViewUpdate) {
   )
 }
 
+function showsCaret({ state, view }: ViewUpdate) {
+  const { head } = state.selection.main
+  return head >= view.viewport.from && head <= view.viewport.to
+}
+
 export type PaneSyncOptions = {
   active: boolean
   viewRef: React.RefObject<EditorView | null>
@@ -79,8 +84,14 @@ export function usePaneSync({
         return
       }
       if (movesLines(update)) invalidateAnchors()
+      if (update.heightChanged) {
+        invalidateAnchors()
+        if (scrollDriver === 'preview') followPreview()
+        else followEditor()
+      }
       if (
         update.selectionSet &&
+        showsCaret(update) &&
         !update.transactions.some((tr) => tr.annotation(editorSyncAnnotation))
       ) {
         cursorScrolling = true
@@ -142,7 +153,7 @@ export function usePaneSync({
       })
     }
 
-    const onScroll = () => {
+    const followEditor = () => {
       if (cursorScrolling) return
       if (scrollDriver !== 'editor') return
       cancelAnimationFrame(scrollRaf)
@@ -156,21 +167,26 @@ export function usePaneSync({
         )
       })
     }
-    scrollDOM.addEventListener('scroll', onScroll, { passive: true })
-    followEditorRef.current = onScroll
+    scrollDOM.addEventListener('scroll', followEditor, { passive: true })
+    followEditorRef.current = followEditor
 
-    const onPreviewScroll = (event: Event) => {
-      const container = previewRef.current
-      if (!container || !scrolls(event, container)) return
-      if (scrollDriver !== 'preview') return
+    const followPreview = () => {
       cancelAnimationFrame(previewScrollRaf)
       previewScrollRaf = requestAnimationFrame(() => {
+        const container = previewRef.current
+        if (!container || scrollDriver !== 'preview') return
         scrollDOM.scrollTop = interpolateScroll(
           anchorsOf(container),
           container.scrollTop,
           'previewTop',
         )
       })
+    }
+
+    const onPreviewScroll = (event: Event) => {
+      const container = previewRef.current
+      if (!container || !scrolls(event, container)) return
+      if (scrollDriver === 'preview') followPreview()
     }
     document.addEventListener('scroll', onPreviewScroll, {
       capture: true,
@@ -218,7 +234,7 @@ export function usePaneSync({
       document.removeEventListener('click', onPreviewClick)
       resizeObserver.disconnect()
       document.removeEventListener('load', onLoad, true)
-      scrollDOM.removeEventListener('scroll', onScroll)
+      scrollDOM.removeEventListener('scroll', followEditor)
       followEditorRef.current = () => {}
       lastCursorLineRef.current = -1
       viewRef.current?.dispatch({

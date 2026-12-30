@@ -385,6 +385,23 @@ test('an embed keeps its source in place while a format holds the note read-only
   expect(shown(view)).toContain('![[note]]')
 })
 
+test('a right-click on an embed puts the caret beside it, so its menu inserts there', () => {
+  const { view } = setup('Before\n![[note]]\nAfter', {
+    embedSource: 'editable',
+  })
+  const embed = view.dom.querySelector('.cm-live-block')!
+  const rightClick = () =>
+    embed.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+
+  rightClick()
+  const end = 'Before\n![[note]]'.length
+  expect(view.state.selection.main).toMatchObject({ from: end, to: end })
+
+  click(embed)
+  rightClick()
+  expect(view.state.selection.main.empty).toBe(false)
+})
+
 test('a second click on an embed shows its source to edit', async () => {
   const { view } = setup('![[note]]\n\nAfter')
   const embed = () => view.dom.querySelector('.cm-live-block')!
