@@ -52,6 +52,7 @@
     "./core/components/atoms/list-option-button": null,
     "./file/components/molecules/card-name": null,
     "./core/hooks/use-edge-swipe": null,
+    "./core/components/atoms/slide": null,
     "./file/components/atoms/upload-line": null,
     "./file/components/molecules/crumb-actions-menu": null,
     "./file/components/molecules/folder-select": null,

@@ -49,7 +49,7 @@ export function SheetItem({
   useRender.ComponentProps<'button'>,
   'children' | 'className' | 'style'
 > & {
-  icon: ReactNode
+  icon?: ReactNode
   label: ReactNode
   trailing?: ReactNode
   danger?: boolean
@@ -64,7 +64,7 @@ export function SheetItem({
         ),
         children: (
           <>
-            <span className="shrink-0 empty:hidden [&_svg]:size-5">{icon}</span>
+            {icon && <span className="shrink-0 [&_svg]:size-5">{icon}</span>}
             {label}
             {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
           </>

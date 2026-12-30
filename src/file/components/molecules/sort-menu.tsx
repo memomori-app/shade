@@ -25,7 +25,6 @@ export function SortMenu<Field extends string>({
       actions={options.map((option) => ({
         key: option.field,
         label: option.label,
-        icon: null,
         current: option.field === field,
         trailing:
           option.field === field ? (

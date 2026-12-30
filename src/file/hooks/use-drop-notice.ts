@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { shallow } from '@tanstack/store'
+import { DROP_TARGET } from '@memomori-app/shade/file/hooks/use-drop-target'
 import {
   carriesFiles,
   dropPointOf,
   elementOf,
-  NOTICE_TARGET,
+  trackOwnDrag,
   type DropPoint,
 } from '@memomori-app/shade/core/lib/file-drag'
 
@@ -12,9 +14,7 @@ const TAKES_FILES = 'input[type="file"], [contenteditable="true"]'
 export type DropNotice = DropPoint & { text: string; blocked: boolean }
 
 function noticeOf(target: EventTarget | null): DropNotice | null {
-  const element = elementOf(target)?.closest<HTMLElement>(
-    `[data-drop-directory], ${NOTICE_TARGET}`,
-  )
+  const element = elementOf(target)?.closest<HTMLElement>(DROP_TARGET)
   const { dropNotice, dropBlocked } = element?.dataset ?? {}
   const text = dropBlocked ?? dropNotice
   if (!element || text === undefined) return null
@@ -26,29 +26,18 @@ export function useDropNotice(): DropNotice | null {
 
   useEffect(() => {
     let entered: EventTarget | null = null
-    let ownDrag = false
+    const ownDrag = trackOwnDrag()
 
     function stop() {
       entered = null
-      ownDrag = false
       setNotice(null)
     }
 
-    function start() {
-      ownDrag = true
-    }
-
     function over(event: DragEvent) {
-      if (ownDrag || !carriesFiles(event)) return
+      if (ownDrag.active() || !carriesFiles(event)) return
       entered = event.target
       const next = noticeOf(event.target)
-      setNotice((current) =>
-        current?.text === next?.text &&
-        current?.left === next?.left &&
-        current?.bottom === next?.bottom
-          ? current
-          : next,
-      )
+      setNotice((current) => (shallow(current, next) ? current : next))
     }
 
     function leave(event: DragEvent) {
@@ -66,7 +55,6 @@ export function useDropNotice(): DropNotice | null {
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'none'
     }
 
-    window.addEventListener('dragstart', start, true)
     window.addEventListener('dragend', stop, true)
     window.addEventListener('dragover', over, true)
     window.addEventListener('dragleave', leave, true)
@@ -74,7 +62,7 @@ export function useDropNotice(): DropNotice | null {
     window.addEventListener('dragover', refuse)
     window.addEventListener('drop', refuse)
     return () => {
-      window.removeEventListener('dragstart', start, true)
+      ownDrag.stop()
       window.removeEventListener('dragend', stop, true)
       window.removeEventListener('dragover', over, true)
       window.removeEventListener('dragleave', leave, true)

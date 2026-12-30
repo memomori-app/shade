@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { useEdgeSwipe } from '@memomori-app/shade/core/hooks/use-edge-swipe'
+import {
+  SLIDE_CLASS,
+  SLIDE_MS,
+} from '@memomori-app/shade/core/components/atoms/slide'
+import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
-
-const SLIDE_MS = 300
-const MOVE = 'duration-300 ease-out motion-reduce:transition-none'
 
 function slideOut(node: HTMLElement) {
   const parent = node.parentElement
@@ -13,12 +15,11 @@ function slideOut(node: HTMLElement) {
     (element, index) =>
       element.scrollTop > 0 ? [[index, element.scrollTop] as const] : [],
   )
-  const ghost = node.cloneNode(true) as HTMLElement
-  ghost.inert = true
-  ghost.dataset.leaving = ''
-  ghost.removeAttribute('data-detail')
   queueMicrotask(() => {
     if (!parent.isConnected) return
+    const ghost = node.cloneNode(true) as HTMLElement
+    ghost.inert = true
+    ghost.removeAttribute('data-detail')
     parent.append(ghost)
     const copies = [ghost, ...ghost.querySelectorAll<HTMLElement>('*')]
     for (const [index, top] of scrolled) copies[index].scrollTop = top
@@ -43,8 +44,7 @@ function DetailPane({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const isCompact = useIsCompact()
-  const compact = useRef(isCompact)
-  compact.current = isCompact
+  const compact = useLatest(isCompact)
   useEdgeSwipe(ref, isCompact ? onBack : undefined)
 
   useLayoutEffect(() => {
@@ -52,7 +52,7 @@ function DetailPane({
     return () => {
       if (node && compact.current) slideOut(node)
     }
-  }, [])
+  }, [compact])
 
   return (
     <div
@@ -60,8 +60,9 @@ function DetailPane({
       data-detail=""
       className={clsx(
         'absolute inset-y-0 right-0 flex min-h-0 min-w-0 flex-col bg-surface transition-[left]',
-        MOVE,
-        isCompact ? 'left-0 z-floating' : beside ? 'left-75' : 'left-0',
+        SLIDE_CLASS,
+        beside ? 'left-75' : 'left-0',
+        isCompact && 'z-floating',
         animated &&
           'animate-in ease-out motion-reduce:animate-none max-lg:slide-in-from-right lg:fade-in lg:slide-in-from-right-14',
       )}
@@ -84,8 +85,8 @@ export function ListDetail({
 }) {
   const isCompact = useIsCompact()
   const open = detail !== undefined && detail !== null
-  const hidden = open && listHidden && !isCompact
-  const covered = open && (hidden || isCompact)
+  const covered = open && (listHidden || isCompact)
+  const hidden = covered && !isCompact
   const [closedOnce, setClosedOnce] = useState(!open)
   if (!open && !closedOnce) setClosedOnce(true)
   const [listed, setListed] = useState(!covered)
@@ -98,7 +99,7 @@ export function ListDetail({
         inert={covered}
         className={clsx(
           'relative z-1 flex min-h-0 min-w-0 flex-none flex-col overflow-hidden bg-surface transition-[width,translate,visibility]',
-          MOVE,
+          SLIDE_CLASS,
           open && !isCompact ? 'w-75 border-r border-line' : 'w-full',
           hidden && 'invisible -translate-x-full',
         )}
@@ -106,7 +107,7 @@ export function ListDetail({
         {listed && list}
       </div>
       {open && (
-        <DetailPane beside={!hidden} animated={closedOnce} onBack={onBack}>
+        <DetailPane beside={!covered} animated={closedOnce} onBack={onBack}>
           {detail}
         </DetailPane>
       )}

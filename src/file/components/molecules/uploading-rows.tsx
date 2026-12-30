@@ -1,8 +1,7 @@
-import { Folder } from 'lucide-react'
-import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
+import { memo } from 'react'
+import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { UploadLine } from '@memomori-app/shade/file/components/atoms/upload-line'
-import { rowIconSize } from '@memomori-app/shade/file/components/molecules/entry-icon'
-import { getExtension } from '@memomori-app/shade/core/utils/path'
+import { PlainEntryIcon } from '@memomori-app/shade/file/components/molecules/entry-icon'
 import {
   ROW_HEIGHT,
   type RowLayout,
@@ -12,27 +11,23 @@ import {
   type RowUpload,
 } from '@memomori-app/shade/file/state/domain/upload'
 
-export type UploadingRow = RowUpload & { name: string }
+const MAX_ROWS = 20
 
-export function UploadingRows({
-  rows,
+const UploadingRow = memo(function UploadingRow({
+  path,
+  percent,
+  count,
   layout,
-}: {
-  rows: readonly UploadingRow[]
-  layout: RowLayout
-}) {
-  return rows.map((row) => (
+}: RowUpload & { path: string; layout: RowLayout }) {
+  const name = getBaseName(path)
+
+  return (
     <div
-      key={row.name}
       className="relative flex items-center gap-3 px-2 text-muted"
       style={{ height: ROW_HEIGHT[layout] }}
     >
       <span className="shrink-0 text-faint">
-        {row.count === undefined ? (
-          <FileIcon extension={getExtension(row.name)} size={rowIconSize} />
-        ) : (
-          <Folder size={rowIconSize} />
-        )}
+        <PlainEntryIcon name={name} directory={count !== undefined} />
       </span>
       <span
         className={
@@ -41,12 +36,26 @@ export function UploadingRows({
             : 'flex min-w-0 flex-1 flex-col'
         }
       >
-        <span className="truncate text-lg lg:text-base">{row.name}</span>
+        <span className="truncate text-lg lg:text-base">{name}</span>
         <span className="shrink-0 truncate text-sm tabular-nums lg:text-xs">
-          {uploadText(row)}
+          {uploadText({ percent, count })}
         </span>
       </span>
-      <UploadLine ratio={row.ratio} />
+      <UploadLine percent={percent} />
     </div>
-  ))
+  )
+})
+
+export function UploadingRows({
+  uploads,
+  layout,
+}: {
+  uploads: readonly (readonly [path: string, upload: RowUpload])[]
+  layout: RowLayout
+}) {
+  return uploads
+    .slice(0, MAX_ROWS)
+    .map(([path, upload]) => (
+      <UploadingRow key={path} path={path} layout={layout} {...upload} />
+    ))
 }

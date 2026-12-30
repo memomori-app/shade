@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type MenuAction = {
   key: string
   label: ReactNode
-  icon: ReactNode
+  icon?: ReactNode
   onClick: () => void
   trailing?: ReactNode
   danger?: boolean

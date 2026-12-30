@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { TriangleAlert } from 'lucide-react'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
@@ -11,10 +11,7 @@ import {
   ROW_HEIGHT,
   useRowLayout,
 } from '@memomori-app/shade/file/hooks/use-row-layout'
-import {
-  UploadingRows,
-  type UploadingRow,
-} from '@memomori-app/shade/file/components/molecules/uploading-rows'
+import { UploadingRows } from '@memomori-app/shade/file/components/molecules/uploading-rows'
 import {
   FileListProvider,
   staleFileList,
@@ -53,6 +50,15 @@ function listingStatus({
   return labels.count(count)
 }
 
+function unlisted(
+  uploads: FileListContextValue['uploads'],
+  entries: readonly ListEntry[],
+) {
+  if (!uploads || uploads.size === 0) return []
+  const listed = new Set(entries.map((entry) => entry.path))
+  return [...uploads].filter(([path]) => !listed.has(path))
+}
+
 function swallow(e: React.SyntheticEvent) {
   e.preventDefault()
   e.stopPropagation()
@@ -76,7 +82,6 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   emptyState,
   viewMode = 'list',
   onGridColumns,
-  uploading = [],
   isLoading = false,
   isPlaceholder = false,
   isError = false,
@@ -99,7 +104,6 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   emptyState: ReactNode
   viewMode?: FileViewMode
   onGridColumns?: (columns: number) => void
-  uploading?: readonly UploadingRow[]
   isLoading?: boolean
   isPlaceholder?: boolean
   isError?: boolean
@@ -112,7 +116,11 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
     selectionActions: selection.actions,
     columns,
   }
-  const uploadingRows = <UploadingRows rows={uploading} layout={layout} />
+  const uploading = useMemo(
+    () => unlisted(list.uploads, entries),
+    [list.uploads, entries],
+  )
+  const uploadingRows = <UploadingRows uploads={uploading} layout={layout} />
   const header = (
     <FileListHeader
       sortBy={sort?.field}
@@ -170,17 +178,12 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
               isPlaceholder && 'opacity-50',
             )}
           >
+            {viewMode === 'list' && header}
+            {uploadingRows}
             {viewMode === 'grid' ? (
-              <>
-                {uploadingRows}
-                <FileGrid entries={entries} onColumnsChange={onGridColumns} />
-              </>
+              <FileGrid entries={entries} onColumnsChange={onGridColumns} />
             ) : (
-              <>
-                {header}
-                {uploadingRows}
-                <FileList key={listing} entries={entries} />
-              </>
+              <FileList key={listing} entries={entries} />
             )}
             {pagination && (
               <LoadMoreSentinel

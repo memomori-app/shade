@@ -1,9 +1,34 @@
-export const NOTICE_TARGET = '[data-drop-notice], [data-drop-blocked]'
-
 export type DropPoint = { left: number; bottom: number }
 
 export function carriesFiles(event: DragEvent): boolean {
   return event.dataTransfer?.types.includes('Files') === true
+}
+
+export function trackOwnDrag() {
+  let source: EventTarget | null = null
+
+  function end() {
+    source?.removeEventListener('dragend', end)
+    source = null
+  }
+
+  function start(event: DragEvent) {
+    end()
+    source = event.target
+    source?.addEventListener('dragend', end)
+  }
+
+  window.addEventListener('dragstart', start, true)
+  window.addEventListener('dragend', end, true)
+
+  return {
+    active: () => source !== null,
+    stop() {
+      window.removeEventListener('dragstart', start, true)
+      window.removeEventListener('dragend', end, true)
+      end()
+    },
+  }
 }
 
 export function elementOf(target: EventTarget | null): Element | null {

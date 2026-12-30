@@ -32,19 +32,19 @@ test('files in the directory get their own row and nested ones share their folde
   )
 
   expect([...rows]).toEqual([
-    ['house/a.jpg', { ratio: 0.36 }],
-    ['house/photos', { ratio: 0.25, count: 2 }],
+    ['house/a.jpg', { percent: 36 }],
+    ['house/photos', { percent: 25, count: 2 }],
   ])
 })
 
 test('an empty file counts as not started instead of dividing by zero', () => {
   expect(uploadsIn([{ ...upload('a', 0), size: 0 }], '').get('a')).toEqual({
-    ratio: 0,
+    percent: 0,
   })
 })
 
 test('the text names the files a folder is taking', () => {
-  expect(uploadText({ ratio: 0.369 })).toBe('Uploading · 36%')
-  expect(uploadText({ ratio: 0.5, count: 1 })).toBe('Uploading 1 file · 50%')
-  expect(uploadText({ ratio: 0.5, count: 2 })).toBe('Uploading 2 files · 50%')
+  expect(uploadText({ percent: 36 })).toBe('Uploading · 36%')
+  expect(uploadText({ percent: 50, count: 1 })).toBe('Uploading 1 file · 50%')
+  expect(uploadText({ percent: 50, count: 2 })).toBe('Uploading 2 files · 50%')
 })

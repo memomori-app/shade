@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { Checkbox } from '@memomori-app/shade/core/components/atoms/checkbox'
 import {
   ColumnHeader,
@@ -35,7 +36,8 @@ export function FileListHeader<Field extends string>({
     <div
       inert={collapsed}
       className={clsx(
-        'relative group/header hidden lg:flex items-center px-2 transition-[height,opacity] duration-300 ease-out motion-reduce:transition-none',
+        'relative group/header hidden lg:flex items-center px-2 transition-[height,opacity]',
+        SLIDE_CLASS,
         collapsed ? 'h-0 overflow-hidden opacity-0' : 'h-7 pb-2',
       )}
     >

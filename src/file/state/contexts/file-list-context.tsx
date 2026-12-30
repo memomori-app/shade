@@ -182,8 +182,6 @@ function useStableHandlers(value: FileListContextValue): FileListHandlers {
     editsExtension,
     narrow,
     takesDrops,
-    narrow,
-    takesDrops,
     renderThumbnail,
     renderIcon,
     renderMark,
@@ -260,8 +258,9 @@ export function useEntryState(entry: ListEntry, key: string) {
     pendingActions: row.pendingActionsOf?.(entry.id),
     selectionActions: row.selected.has(key) ? row.selectionActions : undefined,
     dragging: row.draggingKeys.has(key),
-    open: row.openPath !== undefined && row.openPath === entry.path,
-    upload: row.uploads.get(entry.path),
+    open: row.openPath === entry.path,
+    uploadPercent: row.uploads.get(entry.path)?.percent,
+    uploadCount: row.uploads.get(entry.path)?.count,
   }))
 
   const actions = state.getActions(entry)
@@ -275,7 +274,10 @@ export function useEntryState(entry: ListEntry, key: string) {
     selected: state.selected,
     dragging: state.dragging,
     open: state.open,
-    upload: state.upload,
+    upload:
+      state.uploadPercent === undefined
+        ? undefined
+        : { percent: state.uploadPercent, count: state.uploadCount },
     previewing: state.previewing,
     previewOpen: state.previewOpen,
     editing: renameable && state.editing,

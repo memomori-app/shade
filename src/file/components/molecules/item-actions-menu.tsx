@@ -101,16 +101,19 @@ export function ItemActionsMenu({
     run()
   }
 
+  const body = {
+    'data-row-body': '',
+    'aria-current': current ? ('page' as const) : undefined,
+    style: { height },
+    tabIndex,
+  }
   const rowBody = (props: React.HTMLAttributes<HTMLElement>) =>
     href ? (
       <a
         {...props}
-        data-row-body=""
-        aria-current={current ? 'page' : undefined}
-        style={{ height }}
+        {...body}
         href={href}
         draggable={false}
-        tabIndex={tabIndex}
         onKeyDown={handleRowKeyDown}
         onClickCapture={(e) => {
           props.onClickCapture?.(e)
@@ -120,10 +123,7 @@ export function ItemActionsMenu({
     ) : (
       <div
         {...props}
-        data-row-body=""
-        aria-current={current ? 'page' : undefined}
-        style={{ height }}
-        tabIndex={tabIndex}
+        {...body}
         role={tabIndex === undefined ? undefined : 'link'}
         onKeyDown={tabIndex === undefined ? undefined : handleRowKeyDown}
       />

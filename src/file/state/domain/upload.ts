@@ -1,3 +1,5 @@
+import { plural } from '@memomori-app/shade/core/utils/format'
+
 export type UploadStatus = 'uploading' | 'completed' | 'failed'
 
 export type UploadEntry = {
@@ -20,12 +22,15 @@ export type UploadSummary = {
   halted: string | null
 }
 
-export type RowUpload = { ratio: number; count?: number }
+export type RowUpload = { percent: number; count?: number }
 
-export function uploadText({ ratio, count }: RowUpload): string {
-  const percent = `${Math.floor(ratio * 100)}%`
-  if (count === undefined) return `Uploading · ${percent}`
-  return `Uploading ${count} ${count === 1 ? 'file' : 'files'} · ${percent}`
+export function uploadPercent(loaded: number, size: number): number {
+  return size === 0 ? 0 : Math.min(100, Math.floor((loaded * 100) / size))
+}
+
+export function uploadText({ percent, count }: RowUpload): string {
+  const subject = count === undefined ? '' : ` ${plural(count, 'file')}`
+  return `Uploading${subject} · ${percent}%`
 }
 
 export function uploadsIn(
@@ -39,25 +44,22 @@ export function uploadsIn(
   >()
   for (const { fileName, status, loaded, size } of entries) {
     if (status !== 'uploading' || !fileName.startsWith(prefix)) continue
-    const [name = '', ...rest] = fileName.slice(prefix.length).split('/')
-    const path = `${prefix}${name}`
-    const sum = sums.get(path) ?? {
-      loaded: 0,
-      size: 0,
-      files: 0,
-      nested: false,
+    const slash = fileName.indexOf('/', prefix.length)
+    const path = slash === -1 ? fileName : fileName.slice(0, slash)
+    let sum = sums.get(path)
+    if (!sum) {
+      sum = { loaded: 0, size: 0, files: 0, nested: false }
+      sums.set(path, sum)
     }
-    sums.set(path, {
-      loaded: sum.loaded + loaded,
-      size: sum.size + size,
-      files: sum.files + 1,
-      nested: sum.nested || rest.length > 0,
-    })
+    sum.loaded += loaded
+    sum.size += size
+    sum.files += 1
+    sum.nested ||= slash !== -1
   }
   return new Map(
     [...sums].map(([path, { loaded, size, files, nested }]) => {
-      const ratio = size === 0 ? 0 : Math.min(1, loaded / size)
-      return [path, nested ? { ratio, count: files } : { ratio }]
+      const percent = uploadPercent(loaded, size)
+      return [path, nested ? { percent, count: files } : { percent }]
     }),
   )
 }

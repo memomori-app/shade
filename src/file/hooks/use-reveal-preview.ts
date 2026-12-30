@@ -12,25 +12,21 @@ export function useRevealPreview(
 ) {
   const previewId = usePreviewId()
   const openPath = useOpenPath()
-  const revealRef = useLatest((id: string) => {
-    const index = entries.findIndex(
-      (entry) => entry.kind !== 'directory' && entry.id === id,
-    )
-    if (index >= 0) reveal(index)
-  })
-
-  const revealOpenRef = useLatest((path: string) => {
-    const index = entries.findIndex((entry) => entry.path === path)
+  const revealWhere = useLatest((matches: (entry: ListEntry) => boolean) => {
+    const index = entries.findIndex(matches)
     if (index >= 0) reveal(index)
   })
   const listsOpen =
     openPath !== undefined && entries.some((entry) => entry.path === openPath)
 
   useEffect(() => {
-    if (openPath !== undefined && listsOpen) revealOpenRef.current(openPath)
-  }, [openPath, listsOpen, revealOpenRef])
+    if (listsOpen) revealWhere.current((entry) => entry.path === openPath)
+  }, [openPath, listsOpen, revealWhere])
 
   useEffect(() => {
-    if (previewId !== undefined) revealRef.current(previewId)
-  }, [previewId, revealRef])
+    if (previewId !== undefined)
+      revealWhere.current(
+        (entry) => entry.kind !== 'directory' && entry.id === previewId,
+      )
+  }, [previewId, revealWhere])
 }

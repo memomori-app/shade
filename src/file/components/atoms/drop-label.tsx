@@ -1,4 +1,5 @@
 import { Lock, Upload } from 'lucide-react'
+import type { DropPoint } from '@memomori-app/shade/core/lib/file-drag'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 
 const icons = {
@@ -14,7 +15,7 @@ export function DropLabel({
   icon = 'add',
   children,
 }: {
-  at?: { left: number; bottom: number }
+  at?: DropPoint
   icon?: keyof typeof icons
   children: string
 }) {

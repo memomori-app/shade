@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
+import { shallow } from '@tanstack/store'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import {
   dropPointOf,
   elementOf,
-  NOTICE_TARGET,
   type DropPoint,
 } from '@memomori-app/shade/core/lib/file-drag'
 
@@ -11,9 +11,15 @@ const HOLD_DIRECTORY_MS = 900
 const HOLD_MENU_MS = 400
 const STILL_PX = 4
 
-const TARGET = `[data-drop-directory], ${NOTICE_TARGET}`
+export const DROP_TARGET =
+  '[data-drop-directory], [data-drop-notice], [data-drop-blocked]'
 
 export type DropTarget = DropPoint & { directory: string }
+
+export function dropAttributes(directory: string | undefined) {
+  if (directory === undefined) return undefined
+  return { 'data-drop-directory': directory, 'data-drop-open': '' }
+}
 
 export type DropHandlers = {
   effect: 'copy' | 'move'
@@ -26,7 +32,7 @@ export type DropHandlers = {
 type Hit = { element: HTMLElement; directory: string }
 
 function hitOf(target: EventTarget | null): Hit | null {
-  const element = elementOf(target)?.closest<HTMLElement>(TARGET)
+  const element = elementOf(target)?.closest<HTMLElement>(DROP_TARGET)
   const directory = element?.dataset.dropDirectory
   return !element || directory === undefined ? null : { element, directory }
 }
@@ -37,17 +43,6 @@ function targetOf({ element, directory }: Hit): DropTarget {
     document.querySelector('[data-drop-pane]') ??
     element
   return { directory, ...dropPointOf(pane) }
-}
-
-function sameTarget(a: DropTarget | null, b: DropTarget | null) {
-  return (
-    a === b ||
-    (a !== null &&
-      b !== null &&
-      a.directory === b.directory &&
-      a.left === b.left &&
-      a.bottom === b.bottom)
-  )
 }
 
 export function useDropTarget(
@@ -87,7 +82,7 @@ export function useDropTarget(
     function show(hit: Hit | null) {
       mark(hit?.element ?? null)
       const next = hit && targetOf(hit)
-      setTarget((current) => (sameTarget(current, next) ? current : next))
+      setTarget((current) => (shallow(current, next) ? current : next))
     }
 
     function stop() {

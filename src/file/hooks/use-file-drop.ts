@@ -3,7 +3,10 @@ import {
   useDropTarget,
   type DropTarget,
 } from '@memomori-app/shade/file/hooks/use-drop-target'
-import { carriesFiles } from '@memomori-app/shade/core/lib/file-drag'
+import {
+  carriesFiles,
+  trackOwnDrag,
+} from '@memomori-app/shade/core/lib/file-drag'
 import { withDirectoryPrefix } from '@memomori-app/shade/file/utils/directory-prefix'
 
 function readFile(entry: FileSystemFileEntry): Promise<File> {
@@ -69,31 +72,12 @@ export function useFileDrop(
   { onOpenDirectory }: { onOpenDirectory?: (directory: string) => void } = {},
 ): FileDrop {
   const [reading, setReading] = useState(0)
-  const ownDrag = useRef(false)
+  const ownDrag = useRef<ReturnType<typeof trackOwnDrag>>(null)
 
   useEffect(() => {
-    let source: EventTarget | null = null
-
-    function stop() {
-      source?.removeEventListener('dragend', stop)
-      source = null
-      ownDrag.current = false
-    }
-
-    function start(event: DragEvent) {
-      stop()
-      ownDrag.current = true
-      source = event.target
-      source?.addEventListener('dragend', stop)
-    }
-
-    window.addEventListener('dragstart', start, true)
-    window.addEventListener('dragend', stop, true)
-    return () => {
-      window.removeEventListener('dragstart', start, true)
-      window.removeEventListener('dragend', stop, true)
-      stop()
-    }
+    const drag = trackOwnDrag()
+    ownDrag.current = drag
+    return drag.stop
   }, [])
 
   async function handleDrop(event: DragEvent, directory: string) {
@@ -115,7 +99,7 @@ export function useFileDrop(
   const target = useDropTarget(
     upload && {
       effect: 'copy',
-      carries: (event) => !ownDrag.current && carriesFiles(event),
+      carries: (event) => !ownDrag.current?.active() && carriesFiles(event),
       onDrop: (event, directory) => void handleDrop(event, directory),
       onOpenDirectory,
     },

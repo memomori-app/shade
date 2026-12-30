@@ -11,7 +11,8 @@ export type Crumb = {
   onPrefetch?: () => void
 }
 
-const crumbKey = (crumb: Crumb, index: number) => `${index}:${crumb.label}`
+export const crumbKey = (crumb: Crumb, index: number) =>
+  `${index}:${crumb.label}`
 
 function Separator() {
   return <ChevronRight size={14} className="shrink-0 text-faint" />

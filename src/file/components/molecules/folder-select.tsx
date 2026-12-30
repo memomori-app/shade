@@ -12,14 +12,16 @@ import {
   SHEET_ICON_SIZE,
 } from '@memomori-app/shade/core/components/atoms/sheet'
 import { PAGE_TITLE } from '@memomori-app/shade/core/components/atoms/page-title'
-import type { Crumb } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
+import {
+  crumbKey,
+  type Crumb,
+} from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
 type FolderSelectProps = {
   path: readonly Crumb[]
   menu?: MenuAction[]
-  takesDrops?: boolean
 }
 
 const TITLE = clsx(
@@ -55,18 +57,33 @@ export function FolderSelect(props: FolderSelectProps) {
   return isCompact ? <FolderSheet {...props} /> : <FolderMenu {...props} />
 }
 
-function FolderMenu({ path, takesDrops }: FolderSelectProps) {
-  const [open, setOpen] = useState(false)
-  const last = path.length - 1
+function folderActions(path: readonly Crumb[], size: number): MenuAction[] {
+  return path.map((crumb, index) => {
+    const Icon = index === 0 ? House : Folder
+    const current = index === path.length - 1
+    return {
+      key: crumbKey(crumb, index),
+      label: crumb.label,
+      icon: <Icon size={size} />,
+      current,
+      onClick: () => {
+        if (!current) crumb.onClick?.()
+      },
+    }
+  })
+}
+
+function FolderMenu({ path }: FolderSelectProps) {
+  const takesDrops = path.some((crumb) => crumb.directory !== undefined)
 
   return (
-    <Menu.Root modal={false} open={open} onOpenChange={setOpen}>
+    <Menu.Root modal={false}>
       <Menu.Trigger
         className={TRIGGER}
         title="Folders above"
         data-drop-menu={takesDrops ? '' : undefined}
       >
-        <FolderTitle name={path[last].label} />
+        <FolderTitle name={path[path.length - 1].label} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
@@ -76,15 +93,15 @@ function FolderMenu({ path, takesDrops }: FolderSelectProps) {
           align="start"
         >
           <MenuPopup>
-            {path.map((crumb, index) => (
+            {folderActions(path, 16).map((folder, index) => (
               <MenuItem
-                key={`${index}:${crumb.label}`}
-                current={index === last}
-                data-drop-directory={takesDrops ? crumb.directory : undefined}
-                onClick={index === last ? undefined : crumb.onClick}
+                key={folder.key}
+                current={folder.current}
+                data-drop-directory={path[index].directory}
+                onClick={folder.onClick}
               >
-                {index === 0 ? <House size={16} /> : <Folder size={16} />}
-                {crumb.label}
+                {folder.icon}
+                {folder.label}
               </MenuItem>
             ))}
           </MenuPopup>
@@ -96,21 +113,11 @@ function FolderMenu({ path, takesDrops }: FolderSelectProps) {
 
 function FolderSheet({ path, menu = [] }: FolderSelectProps) {
   const [shown, setShown] = useState<'folders' | 'actions' | null>(null)
-  const last = path.length - 1
-  const folders: MenuAction[] = path.map((crumb, index) => ({
-    key: `${index}:${crumb.label}`,
-    label: crumb.label,
-    icon:
-      index === 0 ? (
-        <House size={SHEET_ICON_SIZE} />
-      ) : (
-        <Folder size={SHEET_ICON_SIZE} />
-      ),
-    current: index === last,
-    onClick: () => {
-      if (index !== last) crumb.onClick?.()
-    },
-  }))
+  const folders = folderActions(path, SHEET_ICON_SIZE)
+  const run = (action: MenuAction) => {
+    setShown(null)
+    action.onClick()
+  }
   const actions: MenuAction = {
     key: 'actions',
     label: 'Directory actions',
@@ -127,7 +134,7 @@ function FolderSheet({ path, menu = [] }: FolderSelectProps) {
         className={TRIGGER}
         onClick={() => setShown('folders')}
       >
-        <FolderTitle name={path[last].label} />
+        <FolderTitle name={path[path.length - 1].label} />
       </button>
       <Sheet
         side="bottom"
@@ -136,25 +143,16 @@ function FolderSheet({ path, menu = [] }: FolderSelectProps) {
       >
         <SheetActions
           actions={menu.length > 0 ? [...folders, actions] : folders}
-          onSelect={(action) => {
-            setShown(null)
-            action.onClick()
-          }}
+          onSelect={run}
         />
       </Sheet>
       <Sheet
         side="bottom"
-        title={path[last].label}
+        title={path[path.length - 1].label}
         open={shown === 'actions'}
         onOpenChange={(open) => !open && setShown(null)}
       >
-        <SheetActions
-          actions={menu}
-          onSelect={(action) => {
-            setShown(null)
-            action.onClick()
-          }}
-        />
+        <SheetActions actions={menu} onSelect={run} />
       </Sheet>
     </>
   )

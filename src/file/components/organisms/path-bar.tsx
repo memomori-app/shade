@@ -36,10 +36,8 @@ export type PathBarProps = {
   actions?: ReactNode
   compactActions?: ReactNode
   menu?: MenuAction[]
-  compactMenu?: MenuAction[]
   sort?: ListSort
   narrow?: boolean
-  takesDrops?: boolean
   onSearch?: () => void
   selection?: ListingSelection
   end?: ReactNode
@@ -96,15 +94,12 @@ function CompactFileBar({
   controls,
   compactActions,
   menu = [],
-  compactMenu = menu,
 }: PathBarProps & { file: PathBarFile }) {
   const back = path.at(-1)
 
   return (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-      {file.editing ? (
-        <MenubarTitle {...file} />
-      ) : back ? (
+      {back && !file.editing ? (
         <BackLink to={back} />
       ) : (
         <MenubarTitle {...file} />
@@ -113,7 +108,7 @@ function CompactFileBar({
         {controls}
         {compactActions}
         <CompactMenu
-          actions={compactMenu}
+          actions={menu}
           title={getBaseName(file.fileName) || 'Untitled'}
           description={description}
           label={file.menuLabel ?? 'File actions'}
@@ -128,13 +123,12 @@ function FolderBar({
   controls,
   menu,
   sort,
-  takesDrops,
   onSearch,
   end,
 }: PathBarProps) {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-      <FolderSelect path={path} menu={menu} takesDrops={takesDrops} />
+      <FolderSelect path={path} menu={menu} />
       <div className="flex shrink-0 items-center gap-1 text-muted max-lg:gap-2.5">
         {onSearch && (
           <IconButton
@@ -220,17 +214,17 @@ export function PathBar(bar: PathBarProps) {
     )
 
   const page = file ? undefined : path.at(-1)
-  const { description: _description, ...title } = file ?? { fileName: '' }
+  const title = file && <MenubarTitle {...file} menu={menu} />
 
   return (
     <div className="flex items-center gap-x-4 gap-y-2 flex-1 min-w-0 text-base">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         {leading}
         {file && path.length === 0 ? (
-          <MenubarTitle {...title} menu={menu} />
+          title
         ) : (
           <Breadcrumbs path={file ? path : path.slice(0, -1)}>
-            {file && <MenubarTitle {...title} menu={menu} />}
+            {title}
             {page && <BreadcrumbPage>{page.label}</BreadcrumbPage>}
             {page && menu.length > 0 && (
               <CrumbActionsMenu

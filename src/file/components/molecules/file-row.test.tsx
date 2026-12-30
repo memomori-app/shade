@@ -252,7 +252,7 @@ describe('FileRow in a narrow list', () => {
 
   test('says how far an upload into the folder has come', () => {
     renderRow(
-      { uploads: new Map([['docs', { ratio: 0.36, count: 2 }]]) },
+      { uploads: new Map([['docs', { percent: 36, count: 2 }]]) },
       directoryEntryFixture('docs'),
     )
 

@@ -1,3 +1,4 @@
+import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
 import { clsx } from 'clsx'
 import { memo } from 'react'
 import { CardName } from '@memomori-app/shade/file/components/molecules/card-name'
@@ -74,10 +75,9 @@ export const FileCard = memo(function FileCard({
   return (
     <div
       {...intent}
-      data-drop-directory={
-        list.takesDrops && isDirectoryEntry(entry) ? entry.path : undefined
-      }
-      data-drop-open=""
+      {...dropAttributes(
+        list.takesDrops && isDirectoryEntry(entry) ? entry.path : undefined,
+      )}
     >
       <ItemActionsMenu
         actions={menuActions}

@@ -11,6 +11,22 @@ import {
 
 export const rowIconSize = 20
 
+export function PlainEntryIcon({
+  name,
+  directory,
+  size = rowIconSize,
+}: {
+  name: string
+  directory: boolean
+  size?: number
+}) {
+  return directory ? (
+    <Folder size={size} />
+  ) : (
+    <FileIcon extension={getExtension(name)} size={size} />
+  )
+}
+
 export function EntryIcon({
   entry,
   size = rowIconSize,
@@ -23,12 +39,13 @@ export function EntryIcon({
   const { renderIcon } = useEntryRenderers()
   return (
     <span className={clsx('shrink-0 text-faint', className)}>
-      {renderIcon?.(entry, size) ??
-        (isDirectoryEntry(entry) ? (
-          <Folder size={size} />
-        ) : (
-          <FileIcon extension={getExtension(entryName(entry))} size={size} />
-        ))}
+      {renderIcon?.(entry, size) ?? (
+        <PlainEntryIcon
+          name={entryName(entry)}
+          directory={isDirectoryEntry(entry)}
+          size={size}
+        />
+      )}
     </span>
   )
 }

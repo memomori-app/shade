@@ -1,7 +1,11 @@
 import { syntaxTree } from '@codemirror/language'
 import type { ChangeSpec, EditorState, Extension } from '@codemirror/state'
 import { EditorView, ViewPlugin } from '@codemirror/view'
-import { carriesFiles, elementOf } from '@memomori-app/shade/core/lib/file-drag'
+import {
+  carriesFiles,
+  elementOf,
+  trackOwnDrag,
+} from '@memomori-app/shade/core/lib/file-drag'
 
 type SyntaxNode = ReturnType<typeof syntaxTree>['topNode']
 
@@ -12,8 +16,11 @@ function blockStarts(view: EditorView): number[] {
   const starts: number[] = []
 
   function collect(parent: SyntaxNode) {
-    for (let node = parent.firstChild; node; node = node.nextSibling) {
-      if (node.to < from) continue
+    for (
+      let node = parent.childAfter(from - 1);
+      node;
+      node = node.nextSibling
+    ) {
       if (node.from > to) break
       if (WRAPPERS.has(node.name)) collect(node)
       else if (node.name !== 'Frontmatter')
@@ -29,14 +36,15 @@ function blockStarts(view: EditorView): number[] {
 function edgeOf(view: EditorView, pos: number): number {
   const block = view.lineBlockAt(pos)
   const end = pos === view.state.doc.length && pos > block.from
-  return view.documentTop + (end ? block.bottom : block.top)
+  return end ? block.bottom : block.top
 }
 
 export function fileDropPosition(view: EditorView, clientY: number): number {
   let nearest = view.state.doc.length
   let distance = Number.POSITIVE_INFINITY
+  const y = clientY - view.documentTop
   for (const pos of blockStarts(view)) {
-    const away = Math.abs(edgeOf(view, pos) - clientY)
+    const away = Math.abs(edgeOf(view, pos) - y)
     if (away < distance) {
       nearest = pos
       distance = away
@@ -78,18 +86,12 @@ export function fileDropLine(onDrop: DropFiles): Extension {
       line.hidden = true
       view.scrollDOM.append(line)
 
-      let ownDrag = false
-      const start = () => {
-        ownDrag = true
-      }
-      const end = () => {
-        ownDrag = false
-      }
+      const ownDrag = trackOwnDrag()
 
       function takes(event: DragEvent): boolean {
         const pane = view.dom.closest('[data-drop-notice]') ?? view.dom
         return (
-          !ownDrag &&
+          !ownDrag.active() &&
           !view.state.readOnly &&
           carriesFiles(event) &&
           pane.contains(elementOf(event.target))
@@ -102,7 +104,8 @@ export function fileDropLine(onDrop: DropFiles): Extension {
         const padding = Number.parseFloat(
           getComputedStyle(view.contentDOM).paddingLeft,
         )
-        const y = edgeOf(view, fileDropPosition(view, clientY))
+        const y =
+          view.documentTop + edgeOf(view, fileDropPosition(view, clientY))
         line.hidden = false
         line.style.top = `${y - scroller.top + view.scrollDOM.scrollTop}px`
         line.style.left = `${content.left - scroller.left + view.scrollDOM.scrollLeft + padding}px`
@@ -134,16 +137,13 @@ export function fileDropLine(onDrop: DropFiles): Extension {
       }
 
       const page = view.dom.ownerDocument
-      page.addEventListener('dragstart', start, true)
-      page.addEventListener('dragend', end, true)
       page.addEventListener('dragover', over, true)
       page.addEventListener('dragleave', leave, true)
       page.addEventListener('drop', drop, true)
 
       return {
         destroy() {
-          page.removeEventListener('dragstart', start, true)
-          page.removeEventListener('dragend', end, true)
+          ownDrag.stop()
           page.removeEventListener('dragover', over, true)
           page.removeEventListener('dragleave', leave, true)
           page.removeEventListener('drop', drop, true)

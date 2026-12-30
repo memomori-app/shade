@@ -24,6 +24,8 @@ import {
   isDirectoryEntry,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
+import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
+import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { DEFAULT_COLUMNS } from '@memomori-app/shade/file/state/domain/columns'
 import { uploadText } from '@memomori-app/shade/file/state/domain/upload'
 import {
@@ -31,8 +33,6 @@ import {
   useEntryState,
   useFileList,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
-
-const MOVE = 'duration-300 ease-out motion-reduce:transition-none'
 
 function displayName(entry: ListEntry, renamed?: string): string {
   if (renamed !== undefined) return renamed
@@ -109,10 +109,7 @@ function FileRowInner({
     <div
       ref={rowRef}
       data-row-index={index}
-      data-drop-directory={
-        list.takesDrops && directory ? entry.path : undefined
-      }
-      data-drop-open=""
+      {...dropAttributes(list.takesDrops && directory ? entry.path : undefined)}
       className={clsx('relative group/row', dragging && 'opacity-50')}
       onPointerDown={intent.onPointerDown}
       onPointerEnter={() => {
@@ -140,7 +137,7 @@ function FileRowInner({
         current={open}
         className={clsx(
           'relative flex items-center gap-3 rounded px-2 -outline-offset-2 transition-[height]',
-          MOVE,
+          SLIDE_CLASS,
           !editing && 'cursor-pointer active:bg-surface-hover',
           !editing && !open && 'hover:bg-surface-hover',
           selected
@@ -172,7 +169,7 @@ function FileRowInner({
         <div
           className={clsx(
             'relative flex h-6 min-w-0 flex-1 items-center gap-2 transition-transform',
-            MOVE,
+            SLIDE_CLASS,
             !wide && '-translate-y-2.5',
           )}
         >
@@ -217,7 +214,7 @@ function FileRowInner({
             aria-hidden={wide || undefined}
             className={clsx(
               'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums transition-opacity lg:text-xs lg:leading-4',
-              MOVE,
+              SLIDE_CLASS,
               wide && 'opacity-0',
             )}
           >
@@ -228,7 +225,7 @@ function FileRowInner({
           aria-hidden={!wide || undefined}
           className={clsx(
             'relative flex shrink-0 items-center transition-opacity',
-            MOVE,
+            SLIDE_CLASS,
             !wide && 'pointer-events-none -ml-3 opacity-0',
           )}
         >
@@ -240,7 +237,7 @@ function FileRowInner({
               key={label}
               className={clsx(
                 'shrink-0 truncate text-xs text-muted text-right transition-[width]',
-                MOVE,
+                SLIDE_CLASS,
                 !wide ? 'w-0' : time ? 'w-24' : 'w-20',
               )}
             >
@@ -251,7 +248,7 @@ function FileRowInner({
                   <Timestamp at={time(entry)} empty="—" />
                 )
               ) : upload ? (
-                `${Math.floor(upload.ratio * 100)}%`
+                `${upload.percent}%`
               ) : (
                 entryMeta(entry)
               )}
@@ -263,7 +260,7 @@ function FileRowInner({
             <Check size={18} strokeWidth={2.5} />
           </span>
         )}
-        {upload && <UploadLine ratio={upload.ratio} />}
+        {upload && <UploadLine percent={upload.percent} />}
       </ItemActionsMenu>
     </div>
   )

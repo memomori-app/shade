@@ -87,8 +87,10 @@ export const Uploading: Story = {
   args: {
     list: {
       ...meta.args.list,
-      uploads: new Map([['photos/2024', { ratio: 0.36, count: 2 }]]),
+      uploads: new Map([
+        ['photos/2024', { percent: 36, count: 2 }],
+        ['receipt.pdf', { percent: 60 }],
+      ]),
     },
-    uploading: [{ name: 'receipt.pdf', ratio: 0.6 }],
   },
 }
