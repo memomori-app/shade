@@ -19,6 +19,7 @@ import {
   Compartment,
   Prec,
   type Extension,
+  type StateEffect,
 } from '@codemirror/state'
 import type { EditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 import {
@@ -196,8 +197,8 @@ function editorBaseTheme(contentPaddingBottom?: string): Extension {
     },
     '.cm-lineNumbers .cm-gutterElement': {
       fontSize: '12px',
+      lineHeight: '1lh',
       display: 'flex',
-      alignItems: 'center',
       justifyContent: 'center',
     },
     '.cm-activeLineGutter': {
@@ -205,8 +206,9 @@ function editorBaseTheme(contentPaddingBottom?: string): Extension {
       fontWeight: 'bold',
     },
     '.cm-foldGutter': { marginLeft: '4px', marginRight: '12px' },
-    '.cm-foldGutter .cm-gutterElement': {
+    '.cm-foldGutter .cm-gutterElement > span': {
       display: 'flex',
+      height: '1lh',
       alignItems: 'center',
     },
   })
@@ -449,10 +451,7 @@ const HTML_LINE_RE =
 
 export function foldDefaultBlocks(view: EditorView) {
   const { state } = view
-  const effects = []
-
-  const frontmatter = frontmatterRange(state)
-  if (frontmatter) effects.push(foldEffect.of(frontmatter))
+  const effects: StateEffect<unknown>[] = []
 
   const tree = HTML_LINE_RE.test(state.doc.toString())
     ? (ensureSyntaxTree(state, state.doc.length, FOLD_PARSE_BUDGET_MS) ??

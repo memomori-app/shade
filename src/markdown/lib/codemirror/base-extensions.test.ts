@@ -176,9 +176,8 @@ describe('foldDefaultBlocks', () => {
     expect(foldDefaults('---\na: 1\nbody')).toEqual([])
   })
 
-  test('folds frontmatter and body blocks in the same document', () => {
+  test('leaves frontmatter open above the body blocks it folds', () => {
     expect(foldDefaults('---\na: 1\n---\n<div>\nx\n</div>')).toEqual([
-      '\na: 1\n---',
       '\nx\n</div>',
     ])
   })
@@ -237,8 +236,32 @@ describe('horizontal scroll', () => {
   })
 })
 
+test('the number and fold arrow of a wrapped line sit on its first row', () => {
+  const view = mount(
+    `# ${'word '.repeat(80)}\n\ntext`,
+    createExtensions({ ...withGutter, lineNumber: true, lineWrapping: true }),
+  )
+  view.dom.parentElement!.style.width = '300px'
+  view.requestMeasure()
+  const line = view.contentDOM.querySelector('.cm-line')!
+  const row = view.coordsAtPos(0)!
+  expect(line.getBoundingClientRect().height).toBeGreaterThan(100)
+
+  const number = [
+    ...view.dom.querySelectorAll('.cm-lineNumbers .cm-gutterElement'),
+  ].find((el) => el.textContent === '1' && el.clientHeight > 0)!
+  const text = document.createRange()
+  text.selectNodeContents(number)
+  const arrow = view.dom.querySelector('.cm-foldGutter svg')!
+  for (const box of [text, arrow].map((part) => part.getBoundingClientRect()))
+    expect(
+      Math.abs((box.top + box.bottom) / 2 - (row.top + row.bottom) / 2),
+    ).toBeLessThan(5)
+})
+
 describe('the gutter preference', () => {
   const frontmatter = '---\na: 1\n---\nbody'
+  const htmlBlock = '<div>\nx\n</div>'
 
   function pressFoldKey(view: EditorView) {
     return runScopeHandlers(
@@ -255,7 +278,7 @@ describe('the gutter preference', () => {
 
   test('off, the default blocks stay open', () => {
     const view = mount(
-      frontmatter,
+      htmlBlock,
       createExtensions({ ...defaultEditorPreferences, gutter: false }),
     )
     foldDefaultBlocks(view)
@@ -265,7 +288,7 @@ describe('the gutter preference', () => {
 
   test('turning it off opens what was folded', () => {
     const view = mount(frontmatter, createExtensions(withGutter))
-    foldDefaultBlocks(view)
+    pressFoldKey(view)
     expect(foldedText(view)).toEqual(['\na: 1\n---'])
 
     view.dispatch({
@@ -300,15 +323,15 @@ describe('the mount-time fold', () => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     })
 
-  test('folds the frontmatter a frame after mount', async () => {
-    const view = mount('---\na: 1\n---\nbody', createExtensions(withGutter))
+  test('folds HTML blocks a frame after mount', async () => {
+    const view = mount('<div>\nx\n</div>', createExtensions(withGutter))
     await nextFrames()
 
-    expect(foldedText(view)).toEqual(['\na: 1\n---'])
+    expect(foldedText(view)).toEqual(['\nx\n</div>'])
   })
 
   test('a view destroyed before the frame fires is never dispatched to', async () => {
-    const view = mount('---\na: 1\n---\nbody', createExtensions(withGutter))
+    const view = mount('<div>\nx\n</div>', createExtensions(withGutter))
     const dispatch = vi.spyOn(view, 'dispatch')
     view.destroy()
 
@@ -443,16 +466,16 @@ test('a long note without HTML blocks is not parsed to the end just to fold them
   expect(syntaxTreeAvailable(view.state)).toBe(false)
 })
 
-test('a note opened in the same editor starts with its frontmatter folded', async () => {
+test('a note opened in the same editor starts with its HTML blocks folded', async () => {
   const view = mount('', createExtensions(withGutter))
   await new Promise(requestAnimationFrame)
 
   view.dispatch({
-    changes: { from: 0, insert: '---\na: 1\n---\nbody' },
+    changes: { from: 0, insert: '<div>\nx\n</div>' },
     effects: freshDocument.of(null),
   })
 
-  await vi.waitFor(() => expect(foldedText(view)).toEqual(['\na: 1\n---']), {
+  await vi.waitFor(() => expect(foldedText(view)).toEqual(['\nx\n</div>']), {
     interval: 1,
   })
 })
