@@ -39,7 +39,8 @@ export type PaneSyncOptions = {
   previewRef: React.RefObject<HTMLElement | null>
   viewMounted: boolean
   onEdit?: () => void
-  anchorsRef: React.RefObject<Anchor[] | null>
+  anchorsRef?: React.RefObject<Anchor[] | null>
+  content?: string
   ignoreClick?: (target: Element) => boolean
   fileKey: string
 }
@@ -50,13 +51,17 @@ export function usePaneSync({
   previewRef,
   viewMounted,
   onEdit,
-  anchorsRef,
+  anchorsRef: givenAnchorsRef,
+  content,
   ignoreClick,
   fileKey,
 }: PaneSyncOptions) {
   const onEditRef = useLatest(onEdit)
   const ignoreClickRef = useLatest(ignoreClick)
   const lastCursorLineRef = useRef(-1)
+  const ownAnchorsRef = useRef<Anchor[] | null>(null)
+  const anchorsRef = givenAnchorsRef ?? ownAnchorsRef
+  const followEditorRef = useRef(() => {})
 
   useEffect(() => {
     if (!active || !viewRef.current) return
@@ -152,6 +157,7 @@ export function usePaneSync({
       })
     }
     scrollDOM.addEventListener('scroll', onScroll, { passive: true })
+    followEditorRef.current = onScroll
 
     const onPreviewScroll = (event: Event) => {
       const container = previewRef.current
@@ -213,10 +219,20 @@ export function usePaneSync({
       resizeObserver.disconnect()
       document.removeEventListener('load', onLoad, true)
       scrollDOM.removeEventListener('scroll', onScroll)
+      followEditorRef.current = () => {}
       lastCursorLineRef.current = -1
       viewRef.current?.dispatch({
         effects: liveUpdateCompartment.reconfigure([]),
       })
     }
   }, [active, viewMounted, fileKey])
+
+  useEffect(() => {
+    anchorsRef.current = null
+  }, [content, anchorsRef])
+
+  const drawn = active && viewMounted && Boolean(content)
+  useEffect(() => {
+    if (drawn) followEditorRef.current()
+  }, [drawn, fileKey])
 }

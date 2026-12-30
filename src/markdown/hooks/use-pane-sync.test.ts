@@ -69,6 +69,7 @@ function makeViewRef(overrides = {}) {
 
 type SyncProps = {
   fileKey: string
+  content?: string
 }
 
 function makeScrollablePreviewRef() {
@@ -442,5 +443,43 @@ describe('usePaneSync anchors', () => {
 
     await vi.waitFor(() => expect(anchorsRef.current).toBeNull())
     previewRef.current.remove()
+  })
+})
+
+describe('usePaneSync preview content', () => {
+  afterEach(() => {
+    vi.mocked(buildAnchors).mockClear()
+    vi.mocked(interpolateScroll).mockClear()
+  })
+
+  test('a preview drawn after the editor scrolled lines up with it once', () => {
+    const raf = stubRaf()
+    const { viewRef, previewRef, rerender } = setupSync({ content: '' })
+    viewRef.current.scrollDOM.scrollTop = 240
+    expect(interpolateScroll).not.toHaveBeenCalled()
+
+    rerender({ fileKey: 'doc-1', content: '<p>one</p>' })
+    expect(interpolateScroll).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      240,
+      'editorTop',
+    )
+    expect(previewRef.current.scrollTop).toBe(321)
+
+    rerender({ fileKey: 'doc-1', content: '<p>two</p>' })
+    expect(interpolateScroll).toHaveBeenCalledTimes(1)
+    raf.mockRestore()
+  })
+
+  test('new content is measured again on the next scroll', () => {
+    const raf = stubRaf()
+    const { viewRef, rerender } = setupSync({ content: '<p>one</p>' })
+    act(() => scrollEditor(viewRef, 100))
+    expect(buildAnchors).toHaveBeenCalledTimes(1)
+
+    rerender({ fileKey: 'doc-1', content: '<p>two</p>' })
+    act(() => scrollEditor(viewRef, 200))
+    expect(buildAnchors).toHaveBeenCalledTimes(2)
+    raf.mockRestore()
   })
 })
