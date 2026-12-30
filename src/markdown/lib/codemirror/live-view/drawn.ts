@@ -23,7 +23,7 @@ export type DrawSource = (
   el: HTMLElement,
   source: string,
   kind: DrawnKind,
-  round?: number,
+  round: number,
 ) => (() => void) | void
 
 export const redrawLiveView = StateEffect.define<null>()
@@ -60,14 +60,12 @@ export function drawHtml(
     const key = `${round}\0${source}`
     const pending = inflight.get(key)
     if (pending) return pending
-    const promise = render(source).finally(() => {
-      if (inflight.get(key) === promise) inflight.delete(key)
-    })
+    const promise = render(source).finally(() => inflight.delete(key))
     inflight.set(key, promise)
     return promise
   }
 
-  return (el, source, kind, round = 0) => {
+  return (el, source, kind, round) => {
     const cached = drawn.get(source)
     if (cached !== undefined) {
       show(el, cached.html, kind)
@@ -80,14 +78,7 @@ export function drawHtml(
     void renderOnce(source, round)
       .then((html) => {
         drawn.set(source, { html, round })
-        if (!active) return
-        if (
-          cached !== undefined &&
-          html === cached.html &&
-          !el.style.visibility
-        )
-          return
-        show(el, html, kind)
+        if (active && html !== cached?.html) show(el, html, kind)
       })
       .catch((error) => {
         console.warn('Failed to draw Markdown', error)

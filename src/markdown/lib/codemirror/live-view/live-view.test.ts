@@ -1024,3 +1024,53 @@ test('typing plain prose shifts blocks below without dropping or re-rendering th
   expect(view.dom.querySelector('.cm-live-block')).toBe(blockEl)
   expect(render).toHaveBeenCalledTimes(1)
 })
+
+test('an undo that moves the caret out of a block draws the block again', async () => {
+  const { view } = setup('hello world\n\n$$\nx\n$$\n\nafter')
+  view.focus()
+  view.dispatch({
+    changes: { from: 5, insert: ' there' },
+    selection: { anchor: 11 },
+    userEvent: 'input',
+  })
+  putCaret(view, 'x')
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).toBeNull(),
+    { interval: 1 },
+  )
+
+  undo(view)
+  expect(view.state.doc.line(1).text).toBe('hello world')
+  expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
+})
+
+test('outdenting prose that held a list item open reads the blocks below again', async () => {
+  const { view } = setup(
+    '1.  item\n\n    prose\n\n    | a |\n    | - |\n    | b |\n\nafter',
+  )
+  expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
+
+  const { from } = view.state.doc.line(3)
+  view.dispatch({ changes: { from, to: from + 4 } })
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).toBeNull(),
+    { interval: 1 },
+  )
+})
+
+test('editing a link definition wrapped onto its own line redraws the table that uses it', async () => {
+  const { view, render } = setup(
+    '| [a][ref] |\n| - |\n| b |\n\n[ref]:\nfirst\n\nafter',
+  )
+  await vi.waitFor(
+    () => expect(render.mock.lastCall?.[0]).toContain('<first>'),
+    { interval: 1 },
+  )
+
+  const { from, to } = view.state.doc.line(6)
+  view.dispatch({ changes: { from, to, insert: 'second' } })
+  await vi.waitFor(
+    () => expect(render.mock.lastCall?.[0]).toContain('<second>'),
+    { interval: 1 },
+  )
+})

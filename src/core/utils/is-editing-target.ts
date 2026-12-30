@@ -6,10 +6,11 @@ export function blocksPageShortcut(event: KeyboardEvent): boolean {
 }
 
 export function belongsToFocus(event: KeyboardEvent): boolean {
-  return (
-    isEditingTarget(event) ||
-    document.querySelector('[role="dialog"], [role="menu"]') !== null
-  )
+  return isEditingTarget(event) || overlayIsOpen()
+}
+
+export function overlayIsOpen(): boolean {
+  return document.querySelector('[role="dialog"], [role="menu"]') !== null
 }
 
 export function isEditingTarget(event: {

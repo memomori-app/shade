@@ -24,9 +24,11 @@ import {
   type DrawSource,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import {
+  firstEndingAtOrAfter,
   isRevealed,
   revealChanged,
   revealSpans,
+  spanAt,
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import {
@@ -123,19 +125,11 @@ function unwrap(raw: string, quotes: number) {
     .split('\n')
     .map((line) => line.slice(quotePrefix(line, quotes)))
   const indent = leadingIndent(lines[0]!)
-  if (indent === 0) return { indent: 0, lines }
   return {
     indent,
-    lines: lines.map((line) => {
-      let i = 0
-      while (
-        i < indent &&
-        i < line.length &&
-        (line[i] === ' ' || line[i] === '\t')
-      )
-        i++
-      return line.slice(i)
-    }),
+    lines: lines.map((line) =>
+      line.slice(Math.min(indent, leadingIndent(line))),
+    ),
   }
 }
 
@@ -223,47 +217,18 @@ const PARSE_WHILE_TYPING = 20_000
 const PARSE_AFTER_MS = 150
 const PAUSE_PER_PARSE = 3
 const parseBlocks = StateEffect.define<null>()
-const BLOCK_SYNTAX_CHAR_RE = /[$\\`~|\-=:![\]><]/
-const LIST_MARKER_RE = /^[ \t]*(?:[-*+]|\d+[.)])(?:[ \t]|$)/
-
-function firstBlockEndingAtOrAfter(
-  blocks: readonly Block[],
-  pos: number,
-): number {
-  let lo = 0
-  let hi = blocks.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (blocks[mid]!.to < pos) lo = mid + 1
-    else hi = mid
-  }
-  return lo
-}
+const BLOCK_SYNTAX_RE = /[$\\`~|[\]><]|^[\s\-=:]*$/
 
 function blockOverlaps(
   blocks: readonly Block[],
   from: number,
   to: number,
 ): boolean {
-  const i = firstBlockEndingAtOrAfter(blocks, from)
+  const i = firstEndingAtOrAfter(blocks, from)
   return i < blocks.length && blocks[i]!.from <= to
 }
 
-function findBlockAt(blocks: readonly Block[], pos: number): Block | undefined {
-  const i = firstBlockEndingAtOrAfter(blocks, pos)
-  const block = blocks[i]
-  return block && block.from <= pos ? block : undefined
-}
-
-function isPlainProseLine(text: string): boolean {
-  return (
-    text.trim().length > 0 &&
-    !BLOCK_SYNTAX_CHAR_RE.test(text) &&
-    !LIST_MARKER_RE.test(text)
-  )
-}
-
-function canShiftPlainEdit(
+function isPlainEdit(
   startState: EditorState,
   state: EditorState,
   changes: ChangeDesc,
@@ -284,36 +249,13 @@ function canShiftPlainEdit(
   const oldLine = startState.doc.lineAt(fromA)
   if (toA > oldLine.to) return false
   const newLine = state.doc.lineAt(fromB)
-  if (!isPlainProseLine(oldLine.text) || !isPlainProseLine(newLine.text))
+  if (BLOCK_SYNTAX_RE.test(oldLine.text) || BLOCK_SYNTAX_RE.test(newLine.text))
     return false
   return !blockOverlaps(
     blocks,
     Math.max(0, oldLine.from - 1),
     Math.min(startState.doc.length, oldLine.to + 1),
   )
-}
-
-function shiftBlocks(
-  blocks: readonly Block[],
-  changes: ChangeDesc,
-): readonly Block[] {
-  if (blocks.length === 0) return blocks
-  let firstChanged = blocks.length
-  changes.iterChangedRanges((fromA) => {
-    const i = firstBlockEndingAtOrAfter(blocks, fromA)
-    if (i < firstChanged) firstChanged = i
-  })
-  if (firstChanged >= blocks.length) return blocks
-  const next = blocks.slice(0, firstChanged)
-  for (let i = firstChanged; i < blocks.length; i++) {
-    const block = blocks[i]!
-    next.push({
-      ...block,
-      from: changes.mapPos(block.from, -1),
-      to: changes.mapPos(block.to, 1),
-    })
-  }
-  return next
 }
 
 function moveBlocks(
@@ -370,7 +312,7 @@ function anyShownBlockChanged(
   for (let r = 0; r < ranges.length; r++) {
     const range = ranges[r]!
     for (
-      let i = firstBlockEndingAtOrAfter(blocks, range.from);
+      let i = firstEndingAtOrAfter(blocks, range.from);
       i < blocks.length && blocks[i]!.from <= range.to;
       i++
     ) {
@@ -424,28 +366,11 @@ export function drawnBlockField(
       const parses = tr.effects.some((effect) => effect.is(parseBlocks))
       if (parses) return show(state, noteBlocks(state.doc, fences))
       if (docChanged) {
-        if (
-          !value.stale &&
-          canShiftPlainEdit(startState, state, tr.changes, value.blocks)
-        ) {
-          const blocks = shiftBlocks(value.blocks, tr.changes)
-          const redrawn =
-            startState.field(drawingRound, false) !== state.field(drawingRound)
-          if (!redrawn) {
-            return {
-              blocks,
-              references: value.references,
-              stale: false,
-              decorations: value.decorations.map(tr.changes),
-            }
-          }
-          return show(state, { blocks, references: value.references })
-        }
-        if (
-          state.doc.length < PARSE_WHILE_TYPING ||
-          startState.doc.length < PARSE_WHILE_TYPING
-        )
-          return show(state, noteBlocks(state.doc, fences))
+        const parsesNow =
+          (state.doc.length < PARSE_WHILE_TYPING ||
+            startState.doc.length < PARSE_WHILE_TYPING) &&
+          !isPlainEdit(startState, state, tr.changes, value.blocks)
+        if (parsesNow) return show(state, noteBlocks(state.doc, fences))
         return show(
           state,
           {
@@ -644,7 +569,7 @@ export function cellEnd(row: string, column: number): number {
 }
 
 function blockAtElement(view: EditorView, field: BlockField, el: HTMLElement) {
-  return findBlockAt(view.state.field(field).blocks, view.posAtDOM(el))
+  return spanAt(view.state.field(field).blocks, view.posAtDOM(el))
 }
 
 function editableBlockAt(

@@ -133,4 +133,22 @@ describe('VideoPreview', () => {
       interval: 1,
     })
   })
+
+  it('resumes at the same moment when a retry follows a failed re-sign', async () => {
+    const { container } = render(
+      <VideoPreview
+        failures={mediaFailures}
+        url={videoClipUrl()}
+        refreshUrl={async () => undefined}
+      />,
+    )
+    const video = await loadedVideo(container)
+    video.currentTime = 1.5
+    fireEvent.error(video)
+
+    fireEvent.click(await screen.findByRole('button', { name: /retry|again/i }))
+
+    const again = await loadedVideo(container)
+    await waitFor(() => expect(again.currentTime).toBe(1.5), { interval: 1 })
+  })
 })

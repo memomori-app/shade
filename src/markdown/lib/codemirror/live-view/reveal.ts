@@ -8,48 +8,63 @@ import { ViewPlugin, type EditorView } from '@codemirror/view'
 
 export type Span = { from: number; to: number }
 
+export function firstEndingAtOrAfter(
+  spans: readonly Span[],
+  pos: number,
+): number {
+  let lo = 0
+  let hi = spans.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (spans[mid]!.to < pos) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+export function spanAt<T extends Span>(
+  spans: readonly T[],
+  pos: number,
+): T | undefined {
+  const span = spans[firstEndingAtOrAfter(spans, pos)]
+  return span && span.from <= pos ? span : undefined
+}
+
 const carets = (state: EditorState): Span[] =>
   state.selection.ranges.map(({ head }) => ({ from: head, to: head }))
 
-type Reveal =
-  | { kind: 'blurred'; spans: readonly [] }
-  | { kind: 'focused'; spans: readonly Span[] }
-  | { kind: 'pressed'; focused: boolean; spans: readonly Span[] }
+type Reveal = {
+  focused: boolean
+  pressed: boolean
+  spans: readonly Span[]
+}
 
-const BLURRED: Reveal = { kind: 'blurred', spans: [] }
+const BLURRED: Reveal = { focused: false, pressed: false, spans: [] }
 
 const setFocused = StateEffect.define<boolean>()
 const setPressed = StateEffect.define<boolean>()
 
-function isFocused(reveal: Reveal): boolean {
-  return (
-    reveal.kind === 'focused' || (reveal.kind === 'pressed' && reveal.focused)
-  )
-}
-
 const revealField = StateField.define<Reveal>({
   create: () => BLURRED,
   update(value, tr) {
-    let focused = isFocused(value)
-    let pressed = value.kind === 'pressed'
+    let { focused, pressed } = value
     for (const effect of tr.effects) {
       if (effect.is(setFocused)) focused = effect.value
       if (effect.is(setPressed)) pressed = effect.value
     }
-    const changed =
-      focused !== isFocused(value) || pressed !== (value.kind === 'pressed')
-    const moved = tr.selection !== undefined && focused && !pressed
+    const changed = focused !== value.focused || pressed !== value.pressed
+    const moved = tr.selection && focused && !pressed
     if (!changed && !tr.docChanged && !moved) return value
     if (pressed)
       return {
-        kind: 'pressed',
         focused,
+        pressed,
         spans: value.spans.map(({ from, to }) => ({
           from: tr.changes.mapPos(from),
           to: tr.changes.mapPos(to),
         })),
       }
-    return focused ? { kind: 'focused', spans: carets(tr.state) } : BLURRED
+    return focused ? { focused, pressed, spans: carets(tr.state) } : BLURRED
   },
 })
 
@@ -103,7 +118,7 @@ const focusTracking = ViewPlugin.define((view) => {
   let pending = false
   const outdated = () => {
     const reveal = view.state.field(revealField, false)
-    return reveal !== undefined && isFocused(reveal) !== view.hasFocus
+    return reveal !== undefined && reveal.focused !== view.hasFocus
   }
   const sync = () => {
     pending = false
@@ -126,7 +141,7 @@ const focusTracking = ViewPlugin.define((view) => {
 export function revealTracking(focused: boolean): Extension {
   return [
     revealField.init((state) =>
-      focused ? { kind: 'focused', spans: carets(state) } : BLURRED,
+      focused ? { ...BLURRED, focused, spans: carets(state) } : BLURRED,
     ),
     focusTracking,
     pointerHold,
@@ -142,10 +157,5 @@ export function revealSpans(state: EditorState): readonly Span[] {
 }
 
 export function isRevealed(state: EditorState, from: number, to: number) {
-  const { spans } = state.field(revealField)
-  for (let i = 0; i < spans.length; i++) {
-    const span = spans[i]!
-    if (span.from <= to && span.to >= from) return true
-  }
-  return false
+  return revealSpans(state).some((span) => span.from <= to && span.to >= from)
 }

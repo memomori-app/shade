@@ -31,6 +31,7 @@ import {
   type References,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import {
+  firstEndingAtOrAfter,
   isRevealed,
   revealChanged,
   type Span,
@@ -96,14 +97,8 @@ const HEADING_LINES: Record<string, Decoration> = {
 type CheckedReveal = Span & { open: boolean }
 
 function spanContainsPos(spans: readonly Span[], pos: number): boolean {
-  let lo = 0
-  let hi = spans.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (spans[mid]!.to <= pos) lo = mid + 1
-    else hi = mid
-  }
-  return lo < spans.length && spans[lo]!.from <= pos
+  const span = spans[firstEndingAtOrAfter(spans, pos + 1)]
+  return span !== undefined && span.from <= pos
 }
 
 function spanCoversRange(
@@ -111,29 +106,8 @@ function spanCoversRange(
   from: number,
   to: number,
 ): boolean {
-  let lo = 0
-  let hi = spans.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (spans[mid]!.to < to) lo = mid + 1
-    else hi = mid
-  }
-  return lo < spans.length && spans[lo]!.from <= from
-}
-
-function findViewportBlockRange(
-  allBlocks: readonly Block[],
-  from: number,
-  to: number,
-): number {
-  let lo = 0
-  let hi = allBlocks.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (allBlocks[mid]!.to < from) lo = mid + 1
-    else hi = mid
-  }
-  return lo < allBlocks.length && allBlocks[lo]!.from <= to ? lo : -1
+  const span = spans[firstEndingAtOrAfter(spans, to)]
+  return span !== undefined && span.from <= from
 }
 
 const hidden = Decoration.replace({})
@@ -273,18 +247,14 @@ function decorate(
   }
 
   const blocks: Block[] = []
-  const firstBlock = findViewportBlockRange(
-    allBlocks,
-    viewport.from,
-    viewport.to,
-  )
-  if (firstBlock >= 0) {
-    for (let i = firstBlock; i < allBlocks.length; i++) {
-      const block = allBlocks[i]!
-      if (block.from > viewport.to) break
-      if (block.kind !== 'callout' || !revealed(block.from, block.to))
-        blocks.push(block)
-    }
+  for (
+    let i = firstEndingAtOrAfter(allBlocks, viewport.from);
+    i < allBlocks.length && allBlocks[i]!.from <= viewport.to;
+    i++
+  ) {
+    const block = allBlocks[i]!
+    if (block.kind !== 'callout' || !revealed(block.from, block.to))
+      blocks.push(block)
   }
   const inlineMath: Span[] = []
 
@@ -316,19 +286,9 @@ function decorate(
   }
   const styleLines = (span: Span, decoration: Decoration) => {
     for (const line of linesOf(span)) {
-      let drawn = false
-      let lo = 0
-      let hi = blocks.length
-      while (lo < hi) {
-        const mid = (lo + hi) >>> 1
-        if (blocks[mid]!.to < line.to) lo = mid + 1
-        else hi = mid
-      }
-      if (lo < blocks.length) {
-        const block = blocks[lo]!
-        if (block.from <= line.from && !revealed(block.from, block.to))
-          drawn = true
-      }
+      const block = blocks[firstEndingAtOrAfter(blocks, line.to)]
+      const drawn =
+        block && block.from <= line.from && !revealed(block.from, block.to)
       if (!drawn) found.push(decoration.range(line.from))
     }
   }
@@ -647,11 +607,9 @@ function anyRevealFlipped(
   checked: readonly CheckedReveal[],
   state: EditorView['state'],
 ): boolean {
-  for (let i = 0; i < checked.length; i++) {
-    const item = checked[i]!
-    if (isRevealed(state, item.from, item.to) !== item.open) return true
-  }
-  return false
+  return checked.some(
+    ({ from, to, open }) => isRevealed(state, from, to) !== open,
+  )
 }
 
 export function inlineDecorations(

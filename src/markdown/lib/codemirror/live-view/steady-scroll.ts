@@ -2,7 +2,10 @@ import { Annotation, type EditorState } from '@codemirror/state'
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view'
 import { nearestScroller } from '@memomori-app/shade/core/utils/nearest-scroller'
 import type { BlockField } from '@memomori-app/shade/markdown/lib/codemirror/live-view/blocks'
-import { revealChanged } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import {
+  revealChanged,
+  spanAt,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
 const HOLD_MS = 1000
 const READER_EVENTS = ['wheel', 'pointerdown', 'keydown'] as const
@@ -54,9 +57,7 @@ function visibleBand(view: EditorView) {
 function heldPlace(state: EditorState, before: EditorState, field: BlockField) {
   const { head } = state.selection.main
   const { from, to } = state.doc.lineAt(head)
-  const block = state
-    .field(field)
-    .blocks.find((span) => span.from <= head && head <= span.to)
+  const block = spanAt(state.field(field).blocks, head)
   if (!block) return { pos: from, edge: 'top' as const }
   const climbs = head < before.selection.main.head && from > block.from
   return climbs && to === block.to
@@ -76,7 +77,6 @@ export function steadyScroll(field: BlockField) {
     }
 
     function settle() {
-      if (!active || !view.dom.isConnected) return
       for (let i = 0; active && i < 3; i++) {
         view.requestMeasure()
         view.coordsAtPos(view.state.selection.main.head)
