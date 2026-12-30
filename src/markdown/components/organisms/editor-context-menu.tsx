@@ -57,6 +57,7 @@ export function EditorContextMenu({
   return (
     <>
       <ContextMenu.Root
+        disabled={disabled}
         onOpenChange={(open) => {
           const view = viewRef.current
           if (open)

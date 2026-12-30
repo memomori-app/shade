@@ -113,10 +113,11 @@ describe('EditorContextMenu insertions', () => {
     expect(insertInline).not.toHaveBeenCalled()
   })
 
-  test('suppresses the whole menu while disabled', () => {
+  test('leaves the right click to the browser while disabled', () => {
     const { openMenu } = setup({ disabled: true })
-    openMenu()
+    const reachedBrowser = openMenu()
 
+    expect(reachedBrowser).toBe(true)
     expect(screen.queryByRole('menuitem', { name: 'Link' })).toBeNull()
   })
 })
