@@ -3,6 +3,7 @@ import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import {
   insertBlock,
+  insertEmbed,
   insertInline,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 
@@ -112,5 +113,23 @@ describe('insertBlock', () => {
     insertBlock(editor.view, '- ')
 
     expect(editor.doc()).toBe('  \n- ')
+  })
+})
+
+describe('insertEmbed', () => {
+  test('opens the embed on its own line with the cursor inside the brackets', () => {
+    const editor = setup('some text', 4)
+    insertEmbed(editor.view)
+
+    expect(editor.doc()).toBe('some text\n![[]]')
+    expect(editor.selection()).toEqual({ anchor: 13, head: 13 })
+  })
+
+  test('reuses an empty line instead of adding a blank one', () => {
+    const editor = setup('para\n\ntail', 5)
+    insertEmbed(editor.view)
+
+    expect(editor.doc()).toBe('para\n![[]]\ntail')
+    expect(editor.selection()).toEqual({ anchor: 8, head: 8 })
   })
 })

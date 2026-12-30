@@ -25,8 +25,8 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react'
+import { insertEmbed } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 import {
-  around,
   editCommands,
   type EditCommand,
 } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
@@ -77,7 +77,7 @@ export const editorTools = {
   link: edit('Link', ExternalLink, 'link'),
   image: edit('Image / Video', Image, 'image'),
   wikilink: edit('Wikilink', Link, 'wikilink'),
-  embed: { label: 'Embed', Icon: Layers2, run: around('![[', ']]') },
+  embed: { label: 'Embed', Icon: Layers2, run: insertEmbed },
   emoji: { label: 'Emoji', Icon: Smile, picker: 'emoji' },
   table: { label: 'Table', Icon: Table, picker: 'table' },
 } satisfies Record<string, Tool | PickerTool>

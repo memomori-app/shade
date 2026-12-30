@@ -23,9 +23,14 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
-import { steadyScroll } from '@memomori-app/shade/markdown/lib/codemirror/live-view/steady-scroll'
+import {
+  tableControls,
+  type OpenTableMenu,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
+import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
+export type { TableMenuRequest } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 export type OpenLink = (source: string, event: MouseEvent) => void
 export type OpenProperty = (path: string, value: string) => void
 
@@ -68,6 +73,7 @@ export function liveView({
   draw,
   openLink,
   openProperty,
+  openTableMenu,
   formatDate,
   fences = ['mermaid'],
   embedSource = 'caret',
@@ -76,6 +82,7 @@ export function liveView({
   draw: DrawSource
   openLink: OpenLink
   openProperty?: OpenProperty
+  openTableMenu?: OpenTableMenu
   formatDate?: FormatDate
   fences?: readonly string[]
   embedSource?: EmbedSource
@@ -92,8 +99,9 @@ export function liveView({
     drawingRound,
     blocks,
     embedControls(blocks),
+    tableGrid(),
+    tableControls(openTableMenu),
     parseWhenIdle(blocks),
-    steadyScroll(blocks),
     footnoteOpener((state) => state.field(blocks).references),
     Prec.high([blockKeys(blocks), blockPairs(blocks)]),
     Prec.highest(inlineDecorations(blocks, draw, formatDate)),

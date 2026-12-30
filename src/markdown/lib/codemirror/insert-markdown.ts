@@ -1,7 +1,30 @@
 import { EditorView } from '@codemirror/view'
+import { startBelowTable } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
+import {
+  cellBlock,
+  cellSpans,
+  tableAt,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
 export function insertInline(view: EditorView, before: string, after: string) {
   const { from, to } = view.state.selection.main
+  if (cellBlock(view.state)) {
+    const changes = view.state.changes(
+      cellSpans(view.state, { from, to })!.flatMap((cell) => [
+        { from: cell.from, insert: before },
+        { from: cell.to, insert: after },
+      ]),
+    )
+    view.dispatch({
+      changes,
+      selection: {
+        anchor: changes.mapPos(from, -1),
+        head: changes.mapPos(to, 1),
+      },
+    })
+    view.focus()
+    return
+  }
   const selected = view.state.sliceDoc(from, to)
   if (selected) {
     view.dispatch({
@@ -18,6 +41,7 @@ export function insertInline(view: EditorView, before: string, after: string) {
 }
 
 export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
+  startBelowTable(view)
   const { from } = view.state.selection.main
   const line = view.state.doc.lineAt(from)
   const atLineStart = from === line.from && line.text === ''
@@ -32,4 +56,19 @@ export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
     selection: { anchor: cursorOffset },
   })
   view.focus()
+}
+
+export function insertEmbed(view: EditorView) {
+  const { state } = view
+  const { head, empty } = state.selection.main
+  if (empty && !tableAt(state, head)) {
+    const line = state.doc.lineAt(head)
+    if (line.text) {
+      view.dispatch({
+        changes: { from: line.to, insert: '\n' },
+        selection: { anchor: line.to + 1 },
+      })
+    }
+  }
+  insertInline(view, '![[', ']]')
 }

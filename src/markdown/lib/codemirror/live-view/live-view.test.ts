@@ -31,13 +31,11 @@ function setup(
     preferences = defaultEditorPreferences,
     formatDate,
     embedSource,
-    render: draws = async (source) => `<p>drawn ${source}</p>`,
   }: {
     readOnly?: boolean
     preferences?: typeof defaultEditorPreferences
     formatDate?: (written: string) => string
     embedSource?: 'caret' | 'editable'
-    render?: (source: string) => Promise<string>
   } = {},
 ) {
   const parent = document.createElement('div')
@@ -45,7 +43,7 @@ function setup(
   document.body.appendChild(parent)
   const openLink = vi.fn()
   const openProperty = vi.fn()
-  const render = vi.fn(draws)
+  const render = vi.fn(async (source: string) => `<p>drawn ${source}</p>`)
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -284,26 +282,14 @@ test('deleting an opening mark takes its empty pair with it', () => {
   expect(view.state.doc.toString()).toBe('``\n\n**after**')
 })
 
-const TABLE = '| Hut | Beds |\n| --- | --- |\n| [[a\\|b]] | 350 |'
+const QUOTED_TABLE = '> | Hut | Beds |\n> | --- | --- |\n> | [[a\\|b]] | 350 |'
 const drawTable = async () =>
   '<table><thead><tr><th>Hut</th><th>Beds</th></tr></thead><tbody><tr><td><a class="wiki-link" data-link-id="packing">b</a></td><td>350</td></tr></tbody></table>'
-
-test('clicking a table cell puts the caret at the end of that cell', async () => {
-  const { view, render } = setup('')
-  render.mockImplementation(drawTable)
-  view.dispatch({ changes: { from: 0, insert: `intro\n\n${TABLE}\n` } })
-  const cells = () => view.dom.querySelectorAll('td')
-  await vi.waitFor(() => expect(cells()).toHaveLength(2), { interval: 1 })
-  click(cells()[1]!)
-  const { head } = view.state.selection.main
-  expect(view.state.sliceDoc(head - 3, head)).toBe('350')
-  await vi.waitFor(() => expect(cells()).toHaveLength(0), { interval: 1 })
-})
 
 test('a link inside a drawn table is left to the page, and does not reveal the table', async () => {
   const { view, render } = setup('')
   render.mockImplementation(drawTable)
-  view.dispatch({ changes: { from: 0, insert: `intro\n\n${TABLE}\n` } })
+  view.dispatch({ changes: { from: 0, insert: `intro\n\n${QUOTED_TABLE}\n` } })
   const link = () => view.dom.querySelector('td a')
   await vi.waitFor(() => expect(link()).not.toBeNull(), { interval: 1 })
   click(link()!)
@@ -622,8 +608,7 @@ test('a table that starts on its list marker stays as source, so the marker is n
 test('clicking a cell of a quoted table puts the caret in that cell', async () => {
   const { view, render } = setup('')
   render.mockImplementation(drawTable)
-  const quoted = TABLE.replace(/^/gm, '> ')
-  view.dispatch({ changes: { from: 0, insert: `intro\n\n${quoted}\n` } })
+  view.dispatch({ changes: { from: 0, insert: `intro\n\n${QUOTED_TABLE}\n` } })
   const cells = () => view.dom.querySelectorAll('td')
   await vi.waitFor(() => expect(cells()).toHaveLength(2), { interval: 1 })
   click(cells()[1]!)
@@ -647,10 +632,10 @@ test('a reference link opens with its definition, wherever that stands', () => {
 
 test('a drawn table gets the links and footnotes that the note defines elsewhere', () => {
   const { render } = setup(
-    'a[^n]\n\n| [t][x] `[^n]` [^n] |\n| --- |\n\n[x]: https://e.com\n[^n]: note',
+    'a[^n]\n\n> | [t][x] `[^n]` [^n] |\n> | --- |\n\n[x]: https://e.com\n[^n]: note',
   )
   expect(drawnSources(render)).toEqual([
-    '| [t][x] `[^n]` <sup class="footnote-ref"><a href="#fn1">\\[1\\]</a></sup> |\n| --- |\n\n[x]: <https://e.com>',
+    '> | [t][x] `[^n]` <sup class="footnote-ref"><a href="#fn1">\\[1\\]</a></sup> |\n> | --- |\n\n[x]: <https://e.com>',
   ])
 })
 
@@ -869,118 +854,6 @@ test('a heading right below the frontmatter is not drawn as frontmatter', () => 
   expect(lineOf(view, '# Title').className).not.toContain('frontmatter')
 })
 
-const TALL_TABLE = [
-  '| Name | Notes |',
-  '| --- | --- |',
-  ...Array.from({ length: 12 }, (_, i) => `| row${i} | ${'long '.repeat(60)}|`),
-].join('\n')
-const FILLER = Array.from({ length: 30 }, (_, i) => `filler ${i}`).join('\n\n')
-
-async function setupScrolled(scroller: 'editor' | 'page', slow = false) {
-  const { view } = setup(
-    `${FILLER}\n\n${TALL_TABLE}\n\nafter the table\n\n${FILLER}`,
-    {
-      render: async () => {
-        if (slow) await new Promise(requestAnimationFrame)
-        return `<table>${Array.from({ length: 13 }, (_, i) => `<tr style="height:60px"><td>${i ? `row${i - 1}` : 'Name'}</td><td>notes</td></tr>`).join('')}</table>`
-      },
-    },
-  )
-  const parent = view.dom.parentElement!
-  parent.style.height = '500px'
-  if (scroller === 'page') {
-    parent.style.overflowY = 'auto'
-    view.dom.style.height = 'auto'
-  } else {
-    view.dom.style.height = '100%'
-  }
-  const scrolls = scroller === 'page' ? parent : view.scrollDOM
-  return { view, scrolls }
-}
-
-function middleOf(view: EditorView, text: string) {
-  const walker = document.createTreeWalker(view.contentDOM, 4)
-  while (walker.nextNode()) {
-    const at = walker.currentNode.textContent!.indexOf(text)
-    if (at < 0) continue
-    const range = document.createRange()
-    range.setStart(walker.currentNode, at)
-    range.setEnd(walker.currentNode, at + text.length)
-    const { top, bottom } = range.getBoundingClientRect()
-    return (top + bottom) / 2
-  }
-  return null
-}
-
-const frame = () => new Promise(requestAnimationFrame)
-
-async function bringTo(
-  { view, scrolls }: Awaited<ReturnType<typeof setupScrolled>>,
-  text: string,
-  y: number,
-) {
-  const pos = view.state.doc.toString().indexOf(text)
-  view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
-  await vi.waitFor(() => expect(middleOf(view, text)).not.toBeNull(), {
-    interval: 1,
-  })
-  for (let i = 0; i < 4; i++) {
-    scrolls.scrollTop +=
-      middleOf(view, text)! - scrolls.getBoundingClientRect().top - y
-    await frame()
-  }
-  return middleOf(view, text)!
-}
-
-test.each(['editor', 'page'] as const)(
-  'a clicked table row stays under the pointer when its source appears and the %s scrolls',
-  async (scroller) => {
-    const note = await setupScrolled(scroller)
-    const { view } = note
-    const y = await bringTo(note, 'row8', 200)
-    const cell = [...view.dom.querySelectorAll('td')].find(
-      (td) => td.textContent === 'row8',
-    )!
-    click(cell)
-    await vi.waitFor(() => expect(shown(view)).toContain('| row8'), {
-      interval: 1,
-    })
-    for (let i = 0; i < 4; i++) await frame()
-    expect(Math.abs(middleOf(view, 'row8')! - y)).toBeLessThan(2)
-  },
-)
-
-test.each([
-  ['editor', false],
-  ['page', false],
-  ['editor', true],
-] as const)(
-  'text below an open table stays put when the caret leaves the table (%s scrolls, drawn late: %s)',
-  async (scroller, slow) => {
-    const note = await setupScrolled(scroller, slow)
-    const { view } = note
-    putCaret(view, 'row8')
-    await vi.waitFor(() => expect(shown(view)).toContain('| row8'), {
-      interval: 1,
-    })
-    const y = await bringTo(note, 'after the table', 200)
-    putCaret(view, 'after the table')
-    await vi.waitFor(() => expect(shown(view)).not.toContain('| row8'), {
-      interval: 1,
-    })
-    for (let i = 0; i < 4; i++) await frame()
-    expect(Math.abs(middleOf(view, 'after the table')! - y)).toBeLessThan(2)
-  },
-)
-
-test('moving the caret from code to a table out of sight does not scroll there', async () => {
-  const { view, scrolls } = await setupScrolled('editor')
-  view.focus()
-  putCaret(view, 'row8')
-  for (let i = 0; i < 4; i++) await frame()
-  expect(scrolls.scrollTop).toBe(0)
-})
-
 test('drawHtml reuses cached output across toggles until redrawLiveView bumps the round', async () => {
   const { view, render } = setup('above\n\n$$\nx\n$$\n\nbelow')
   await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(1), {
@@ -1048,19 +921,19 @@ test('outdenting prose that held a list item open reads the blocks below again',
   const { view } = setup(
     '1.  item\n\n    prose\n\n    | a |\n    | - |\n    | b |\n\nafter',
   )
-  expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
+  expect(view.dom.querySelector('.cm-live-table')).not.toBeNull()
 
   const { from } = view.state.doc.line(3)
   view.dispatch({ changes: { from, to: from + 4 } })
   await vi.waitFor(
-    () => expect(view.dom.querySelector('.cm-live-block')).toBeNull(),
+    () => expect(view.dom.querySelector('.cm-live-table')).toBeNull(),
     { interval: 1 },
   )
 })
 
 test('editing a link definition wrapped onto its own line redraws the table that uses it', async () => {
   const { view, render } = setup(
-    '| [a][ref] |\n| - |\n| b |\n\n[ref]:\nfirst\n\nafter',
+    '> | [a][ref] |\n> | - |\n> | b |\n\n[ref]:\nfirst\n\nafter',
   )
   await vi.waitFor(
     () => expect(render.mock.lastCall?.[0]).toContain('<first>'),

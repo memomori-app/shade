@@ -38,7 +38,12 @@ import {
   type ParseEnv,
   type References,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
-import { clickedAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/steady-scroll'
+import {
+  cellEnd,
+  gridTables,
+  readTable,
+  type Table,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import { sharedSyntax } from '@memomori-app/shade/markdown/lib/codemirror/live-view/syntax'
 
 type BlockKind = Exclude<DrawnKind, 'inline'>
@@ -47,6 +52,7 @@ export type Block = Span & {
   quotes: number
   indent: number
   source: string
+  table?: Table
 }
 
 const MAY_HOLD_BLOCK_RE =
@@ -192,6 +198,8 @@ export function noteBlocks(doc: Text, fences: ReadonlySet<string>): NoteBlocks {
       from,
       to,
       source: drawnSource(doc.sliceString(from, to), shape, references),
+      ...(kind === 'table' &&
+        quotes === 0 && { table: readTable(doc, { from, to }) }),
     })
   }
 
@@ -208,6 +216,7 @@ export function noteBlocks(doc: Text, fences: ReadonlySet<string>): NoteBlocks {
 }
 
 type BlockState = NoteBlocks & {
+  tables: readonly Table[]
   stale: boolean
   decorations: DecorationSet
 }
@@ -264,22 +273,28 @@ function moveBlocks(
   doc: Text,
 ): Block[] {
   return blocks.flatMap((block) => {
-    const moved = {
+    const touched = changes.touchesRange(block.from, block.to)
+    const moved: Block = {
       ...block,
       from: changes.mapPos(block.from, -1),
       to: changes.mapPos(block.to, 1),
     }
-    if (changes.touchesRange(block.from, block.to))
+    if (!touched && moved.from === block.from) return [block]
+    if (touched)
       moved.source = drawnSource(
         doc.sliceString(moved.from, moved.to),
         block,
         references,
       )
-    return moved.from < moved.to &&
-      doc.lineAt(moved.from).from === moved.from &&
-      doc.lineAt(moved.to).to === moved.to
-      ? [moved]
-      : []
+    if (
+      moved.from >= moved.to ||
+      doc.lineAt(moved.from).from !== moved.from ||
+      doc.lineAt(moved.to).to !== moved.to
+    )
+      return []
+    if (!block.table) return [moved]
+    if (doc.lineAt(moved.from).number === doc.lineAt(moved.to).number) return []
+    return [{ ...moved, table: readTable(doc, moved) }]
   })
 }
 
@@ -332,22 +347,33 @@ export function drawnBlockField(
   function showsSource(state: EditorState, block: Block) {
     if (block.kind === 'image' && keepsEmbedSource(state, embedSource))
       return true
-    return !isPicked(state, block) && isRevealed(state, block.from, block.to)
+    const { from, to } = block.table?.delimiter ?? block
+    return !isPicked(state, block) && isRevealed(state, from, to)
   }
 
   function show(
     state: EditorState,
     { blocks, references }: NoteBlocks,
+    known: readonly Table[] = [],
     stale = false,
   ): BlockState {
     const round = state.field(drawingRound)
+    const tables = blocks.flatMap((block) =>
+      block.table && !showsSource(state, block) ? [block.table] : [],
+    )
     return {
       blocks,
       references,
       stale,
+      tables:
+        tables.length === known.length &&
+        tables.every((table, index) => table === known[index])
+          ? known
+          : tables,
       decorations: Decoration.set(
         blocks.flatMap((block) => {
-          const { from, to, kind, source, indent } = block
+          const { from, to, kind, source, indent, table } = block
+          if (table) return []
           const widget = new DrawnWidget(source, kind, round, draw, indent)
           if (!showsSource(state, block))
             return [Decoration.replace({ widget, block: true }).range(from, to)]
@@ -370,19 +396,21 @@ export function drawnBlockField(
           (state.doc.length < PARSE_WHILE_TYPING ||
             startState.doc.length < PARSE_WHILE_TYPING) &&
           !isPlainEdit(startState, state, tr.changes, value.blocks)
-        if (parsesNow) return show(state, noteBlocks(state.doc, fences))
+        if (parsesNow)
+          return show(state, noteBlocks(state.doc, fences), value.tables)
         return show(
           state,
           {
             blocks: moveBlocks(value, tr.changes, state.doc),
             references: value.references,
           },
+          value.tables,
           true,
         )
       }
       const redrawn =
         startState.field(drawingRound, false) !== state.field(drawingRound)
-      if (redrawn) return show(state, value, value.stale)
+      if (redrawn) return show(state, value, value.tables, value.stale)
       const embedModeChanged =
         keepsEmbedSource(startState, embedSource) !==
         keepsEmbedSource(state, embedSource)
@@ -391,16 +419,18 @@ export function drawnBlockField(
           (block) =>
             showsSource(startState, block) !== showsSource(state, block),
         )
-          ? show(state, value, value.stale)
+          ? show(state, value, value.tables, value.stale)
           : value
       }
       const toggled =
         (tr.selection !== undefined || revealChanged(startState, state)) &&
         anyShownBlockChanged(value.blocks, startState, state, showsSource)
-      return toggled ? show(state, value, value.stale) : value
+      return toggled ? show(state, value, value.tables, value.stale) : value
     },
-    provide: (field) =>
+    provide: (field) => [
       EditorView.decorations.from(field, ({ decorations }) => decorations),
+      gridTables.from(field, ({ tables }) => tables),
+    ],
   })
 }
 
@@ -554,20 +584,6 @@ export function blockKeys(field: BlockField) {
   ])
 }
 
-const CELL_EDGE_RE = /\\.|!?\[\[[^[\]\n]+\]\]|\|/g
-
-export function cellEnd(row: string, column: number): number {
-  const edges = [...row.matchAll(CELL_EDGE_RE)].flatMap(({ 0: mark, index }) =>
-    mark === '|' ? [index] : [],
-  )
-  if (!/^\s*\|/.test(row)) edges.unshift(-1)
-  const start = (edges[column] ?? row.length - 1) + 1
-  const cell = row.slice(start, edges[column + 1])
-  return (
-    start + (cell.trim() ? cell.trimEnd().length : Math.min(1, cell.length))
-  )
-}
-
 function blockAtElement(view: EditorView, field: BlockField, el: HTMLElement) {
   return spanAt(view.state.field(field).blocks, view.posAtDOM(el))
 }
@@ -606,20 +622,6 @@ function selectionFor(
   }
 }
 
-function clickedY(target: Element, lineHeight: number) {
-  const cell = target.closest('td, th')
-  if (!cell)
-    return (
-      target.closest(`.${BLOCK_CLASS}`)!.getBoundingClientRect().top +
-      lineHeight / 2
-    )
-  const text = document.createRange()
-  text.selectNodeContents(cell)
-  const { top, bottom } =
-    [...text.getClientRects()].at(-1) ?? cell.getBoundingClientRect()
-  return (top + bottom) / 2
-}
-
 export function blockClicks(field: BlockField) {
   const selectionAt = (view: EditorView, { button, target }: MouseEvent) => {
     const block = button === 0 && editableBlockAt(view, field, target)
@@ -631,14 +633,8 @@ export function blockClicks(field: BlockField) {
     click(event, view) {
       const selection = selectionAt(view, event)
       if (selection === null) return false
-      const annotations =
-        selection.head === undefined
-          ? clickedAt.of(
-              clickedY(event.target as Element, view.defaultLineHeight),
-            )
-          : []
       view.focus()
-      view.dispatch({ selection, annotations, userEvent: 'select.pointer' })
+      view.dispatch({ selection, userEvent: 'select.pointer' })
       return true
     },
   })
