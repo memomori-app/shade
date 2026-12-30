@@ -27,6 +27,7 @@ import {
   tableControls,
   type OpenTableMenu,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
+import { cellSelection } from '@memomori-app/shade/markdown/lib/codemirror/live-view/cell-selection'
 import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
@@ -100,6 +101,7 @@ export function liveView({
     blocks,
     embedControls(blocks),
     tableGrid(),
+    cellSelection,
     tableControls(openTableMenu),
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),

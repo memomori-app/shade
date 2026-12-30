@@ -168,7 +168,7 @@ export const liveTheme = EditorView.theme({
   '.cm-live-cell-picked': {
     backgroundColor: 'color-mix(in srgb, var(--theme-accent) 18%, transparent)',
   },
-  '&.cm-live-picks-cells .cm-selectionLayer, &.cm-live-picks-cells .cm-cursorLayer, &.cm-live-caret-clipped .cm-cursorLayer':
+  '&.cm-live-selects-in-cells .cm-selectionLayer:not(.cm-live-cell-selection) > .cm-selectionBackground, &.cm-live-picks-cells .cm-selectionLayer, &.cm-live-picks-cells .cm-cursorLayer, &.cm-live-caret-clipped .cm-cursorLayer':
     { display: 'none' },
   '.cm-live-table-controls': {
     position: 'absolute',
