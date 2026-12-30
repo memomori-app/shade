@@ -54,6 +54,7 @@ export function NameDialog({
           placeholder={placeholder}
           maxLength={maxLength}
           autoFocus
+          selectTextOnFocus
           readOnly={pending}
           returnKeyType="done"
           submitBehavior="submit"

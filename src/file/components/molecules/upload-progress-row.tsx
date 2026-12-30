@@ -1,12 +1,14 @@
 import { X } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { UploadStatusIcon } from '@memomori-app/shade/file/components/atoms/upload-status-icon'
-import type { UploadEntry } from '@memomori-app/shade/file/state/domain/upload'
+import {
+  uploadDetail,
+  type UploadEntry,
+} from '@memomori-app/shade/file/state/domain/upload'
 import {
   getBaseName,
   parentDirectoryPath,
 } from '@memomori-app/shade/core/utils/path'
-const PROGRESS_DETAIL_BYTES = 1024 * 1024
 
 export function UploadProgressRow({
   entry,
@@ -16,12 +18,7 @@ export function UploadProgressRow({
   onRemove: (id: number) => void
 }) {
   const dir = parentDirectoryPath(entry.fileName)
-  const detail =
-    entry.status === 'failed'
-      ? entry.error
-      : entry.status === 'uploading' && entry.size >= PROGRESS_DETAIL_BYTES
-        ? `${Math.floor((entry.loaded / entry.size) * 100)}%`
-        : null
+  const detail = uploadDetail(entry)
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <UploadStatusIcon status={entry.status} />

@@ -32,6 +32,18 @@ const placements = {
       borderTopRightRadius: 16,
     },
   },
+  page: {
+    axis: 'translateY',
+    from: 1,
+    frame: { justifyContent: 'flex-end' },
+    panel: {
+      width: '100%',
+      height: '90%',
+      borderTopWidth: 1,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+    },
+  },
   center: {
     axis: 'translateY',
     from: 0,

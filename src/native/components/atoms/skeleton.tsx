@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Animated, type DimensionValue } from 'react-native'
+import { Animated, View, type DimensionValue } from 'react-native'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
 export function Skeleton({
@@ -37,5 +37,30 @@ export function Skeleton({
         opacity,
       }}
     />
+  )
+}
+
+export function SkeletonRows({
+  count = 8,
+  rowHeight,
+}: {
+  count?: number
+  rowHeight: number
+}) {
+  return (
+    <View aria-hidden>
+      {Array.from({ length: count }, (_, index) => (
+        <View
+          key={index}
+          style={{
+            justifyContent: 'center',
+            height: rowHeight,
+            paddingHorizontal: 16,
+          }}
+        >
+          <Skeleton width="40%" height={4} />
+        </View>
+      ))}
+    </View>
   )
 }

@@ -73,6 +73,9 @@
               {
                 "group": [
                   "@memomori-app/shade/file/**",
+                  "!@memomori-app/shade/file/hooks/**",
+                  "!@memomori-app/shade/file/state/domain/**",
+                  "!@memomori-app/shade/file/test-fixtures/**",
                   "@memomori-app/shade/markdown/**",
                   "@memomori-app/shade/editor-page/**",
                   "!@memomori-app/shade/editor-page/html",

@@ -1,6 +1,6 @@
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import type {
   UploadEntry,
@@ -12,53 +12,10 @@ import type { ProgressStatus } from '@memomori-app/shade/core/components/atoms/c
 import { UploadProgressFab } from '@memomori-app/shade/file/components/molecules/upload-progress-fab'
 import { UploadProgressRow } from '@memomori-app/shade/file/components/molecules/upload-progress-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
-import {
-  formatDuration,
-  formatSize,
-} from '@memomori-app/shade/core/utils/format'
+import { useUploadStatus } from '@memomori-app/shade/file/hooks/use-upload-status'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 
 const ESTIMATED_ROW_HEIGHT = 52
-const ESTIMATE_AFTER_MS = 2000
-
-function useClock(running: boolean) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!running) return
-    setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [running])
-  return now
-}
-
-function describeThroughput(summary: UploadSummary, now: number) {
-  if (summary.allDone || summary.startedAt === null) return null
-  const elapsed = now - summary.startedAt
-  if (elapsed < ESTIMATE_AFTER_MS || summary.bytesLoaded === 0) return null
-  const perSecond = summary.bytesLoaded / (elapsed / 1000)
-  const remaining = (summary.bytesTotal - summary.bytesLoaded) / perSecond
-  return `${formatSize(perSecond)}/s · ${formatDuration(remaining)} left`
-}
-
-function progressRatio(summary: UploadSummary) {
-  if (summary.total === 0) return 0
-  if (summary.bytesTotal === 0) return summary.finished / summary.total
-  return summary.bytesLoaded / summary.bytesTotal
-}
-
-function statusOf(summary: UploadSummary): ProgressStatus {
-  return summary.allDone && summary.failed > 0 ? 'failure' : 'in-progress'
-}
-
-function failuresFirst(entries: UploadEntry[]) {
-  const failed: UploadEntry[] = []
-  const rest: UploadEntry[] = []
-  for (const entry of entries) {
-    ;(entry.status === 'failed' ? failed : rest).push(entry)
-  }
-  return failed.length === 0 ? entries : [...failed, ...rest]
-}
 
 export function UploadProgress({
   entries,
@@ -81,11 +38,8 @@ export function UploadProgress({
     setBatch(summary.startedAt)
     setMinimized(false)
   }
-  const now = useClock(!summary.allDone)
-  const ordered = useMemo(() => failuresFirst(entries), [entries])
-  const ratio = progressRatio(summary)
-  const status = statusOf(summary)
-  const throughput = describeThroughput(summary, now)
+  const { ordered, ratio, failed, totals } = useUploadStatus(entries, summary)
+  const status: ProgressStatus = failed ? 'failure' : 'in-progress'
 
   if (minimized) {
     return (
@@ -107,10 +61,7 @@ export function UploadProgress({
             {summary.allDone ? 'Uploads' : 'Uploading'}
           </span>
           <Text as="span" variant="caption" numeric truncate>
-            {summary.finished.toLocaleString()}/{summary.total.toLocaleString()}{' '}
-            · {formatSize(summary.bytesLoaded)} /{' '}
-            {formatSize(summary.bytesTotal)}
-            {throughput && ` · ${throughput}`}
+            {totals}
           </Text>
         </div>
         <Flex gap={1} align="center">
@@ -135,12 +86,7 @@ export function UploadProgress({
         </Flex>
       </div>
 
-      <ProgressBar
-        label="Upload progress"
-        ratio={ratio}
-        danger={status === 'failure'}
-        thin
-      />
+      <ProgressBar label="Upload progress" ratio={ratio} danger={failed} thin />
 
       {summary.halted && (
         <div className="px-4 py-2 text-sm text-danger-strong bg-danger-surface border-b border-danger-line">

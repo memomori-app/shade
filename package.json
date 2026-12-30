@@ -56,6 +56,9 @@
     "./file/components/molecules/upload-progress-row": null,
     "./file/components/atoms/select-checkbox-overlay": null,
     "./file/hooks/use-reveal-preview": null,
+    "./native/components/molecules/entry-trailing": null,
+    "./native/components/molecules/file-card": null,
+    "./native/components/molecules/file-row": null,
     "./oxlint-plugin": "./oxlint-plugin.js",
     "./*.css": "./dist/*.css",
     "./*": {

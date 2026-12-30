@@ -17,8 +17,8 @@ export function useListingPhase(
 
   useEffect(() => {
     if (landed === settled) return
-    const timer = window.setTimeout(() => setSettled(landed), SETTLE_MS)
-    return () => window.clearTimeout(timer)
+    const timer = setTimeout(() => setSettled(landed), SETTLE_MS)
+    return () => clearTimeout(timer)
   }, [landed, settled])
 
   if (pending) return 'placeholder'

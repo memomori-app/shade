@@ -6,8 +6,9 @@
 - `markdown/` holds the Markdown editor and reader, and `file/` the file browser.
   Each builds on `core/` alone. Add a folder beside them when another kind of app
   needs parts of its own.
-- `native/` holds the React Native components. It takes from `core/` only what runs
-  without a browser, and `tsconfig.native.json` enforces that. Its colors copy
+- `native/` holds the React Native components. It takes from `core/`, and
+  from `file/hooks` and `file/state/domain`, only what runs without a browser, and
+  `tsconfig.native.json` enforces that. Its colors copy
   `core/lib/theme/styles.css`, and a test keeps them equal.
 - `editor-page/` is the Markdown editor as one page for a web view. `pnpm build` packs
   it into `dist/editor-page/html.js`; in the source `html.ts` is empty. `native/`

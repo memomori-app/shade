@@ -274,6 +274,72 @@ const fonts = {
 }
 ```
 
+### Files
+
+`FileListing` is the file browser: a list or a grid that scrolls, loads more and
+refreshes. A tap opens an entry, holding one starts a selection, and its menu opens a
+sheet. It takes the same entries as the web one, and the hooks for selecting are shared:
+
+```tsx
+import { useEntrySelection } from '@memomori-app/shade/file/hooks/use-entry-selection'
+import { useLiveSelection } from '@memomori-app/shade/file/hooks/use-live-selection'
+import { Message } from '@memomori-app/shade/native/components/atoms/message'
+import { SelectionToolbar } from '@memomori-app/shade/native/components/molecules/selection-toolbar'
+import { FileListing } from '@memomori-app/shade/native/components/organisms/file-listing'
+import {
+  deleteAction,
+  renameAction,
+} from '@memomori-app/shade/native/lib/entry-actions'
+
+const labels = {
+  loading: 'Loading folder',
+  error: { title: "Couldn't load this folder." },
+}
+
+function Folder({ path, entries, isPending, open, rename, remove }) {
+  const picked = useEntrySelection({
+    entries,
+    scopeKey: path,
+    isPending,
+    isPlaceholder: false,
+  })
+  const { ready, selection } = useLiveSelection(
+    {
+      count: picked.count,
+      onClear: picked.clear,
+      allSelected: picked.allSelected,
+      onToggleSelectAll: picked.toggleSelectAll,
+      actions: [deleteAction(() => remove(picked.selected))],
+    },
+    { pending: isPending, listing: path },
+  )
+  return (
+    <>
+      {selection.count > 0 && <SelectionToolbar {...selection} />}
+      <FileListing
+        listing={path}
+        labels={labels}
+        entries={entries}
+        isLoading={isPending}
+        ready={ready}
+        selected={picked.selected}
+        onOpen={open}
+        onToggleSelect={picked.toggleEntry}
+        getActions={(entry) => [renameAction(() => rename(entry))]}
+        emptyState={<Message title="This folder is empty." />}
+      />
+    </>
+  )
+}
+```
+
+- `FileListing` is the scroll view, so give it the height of the screen and put what
+  scrolls along in `header`.
+- Keep `renderIcon`, `renderMark` and `renderThumbnail` outside the component. A new
+  function redraws every row.
+- `RenameDialog`, `FolderPicker` for moving, `FileConflictDialog` and
+  `UploadProgress` cover the rest. Each is a sheet that the app opens.
+
 ### Editor
 
 `MarkdownEditor` runs Shade's editor with its live preview in a web view. The page
