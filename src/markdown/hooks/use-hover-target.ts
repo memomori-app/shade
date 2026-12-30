@@ -4,6 +4,7 @@ import { isOnPathTo, type Point } from '@memomori-app/shade/core/lib/hover-path'
 import {
   LINK_HOVER_EVENTS,
   type LinkHoverTarget,
+  type VirtualAnchor,
 } from '@memomori-app/shade/markdown/lib/codemirror/link-hover'
 
 export const LINK_HOVER_OPEN_MS = 500
@@ -129,4 +130,58 @@ export function useSourceLinkHover<Target>(
   }, [containerRef, enabled, cardRef])
 
   return card
+}
+
+function lineAnchor(
+  link: Element,
+  { clientX, clientY }: React.PointerEvent,
+): VirtualAnchor {
+  const line = [...link.getClientRects()].findIndex(
+    ({ left, right, top, bottom }) =>
+      clientX >= left &&
+      clientX <= right &&
+      clientY >= top &&
+      clientY <= bottom,
+  )
+  return {
+    contextElement: link,
+    getBoundingClientRect: () =>
+      link.getClientRects()[line] ?? link.getBoundingClientRect(),
+  }
+}
+
+export function useRenderedLinkHover<Target extends object>(
+  enabled: boolean,
+  selector: string,
+  targetOf: (link: Element) => Target,
+) {
+  const { enter, leave, ...card } = useHoverTarget<Target>(enabled)
+
+  function linkOf(event: React.PointerEvent): Element | null {
+    if (event.pointerType === 'touch' || event.buttons !== 0) return null
+    return event.target instanceof Element
+      ? event.target.closest(selector)
+      : null
+  }
+
+  return {
+    ...card,
+    linkHandlers: {
+      onPointerOver(event: React.PointerEvent) {
+        const link = linkOf(event)
+        if (!link) return
+        enter({
+          ...targetOf(link),
+          key: link,
+          anchor: lineAnchor(link, event),
+          live: () => link.isConnected,
+        })
+      },
+      onPointerOut(event: React.PointerEvent) {
+        const link = linkOf(event)
+        if (link && !link.contains(event.relatedTarget as Node | null)) leave()
+      },
+      onPointerDown: card.close,
+    },
+  }
 }
