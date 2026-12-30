@@ -46,14 +46,19 @@ function readRow(text: string, from: number, delimiter: number): RowSource {
 
 const isBlank = ({ from, to }: RowSource) => from === to
 
+export const textStart = (text: string) => (text.charCodeAt(0) === BOM ? 1 : 0)
+
+export const nextLine = (text: string, lineEnd: number) =>
+  lineEnd + (text.startsWith('\r\n', lineEnd) ? 2 : 1)
+
 export function readRows(text: string, delimiter: Delimiter): RowSource[] {
   const rows: RowSource[] = []
   const code = delimiter.charCodeAt(0)
-  let at = text.charCodeAt(0) === BOM ? 1 : 0
+  let at = textStart(text)
   while (at < text.length) {
     const row = readRow(text, at, code)
     rows.push(row)
-    at = row.to + (text.startsWith('\r\n', row.to) ? 2 : 1)
+    at = nextLine(text, row.to)
   }
   while (rows.length > 0 && isBlank(rows.at(-1)!)) rows.pop()
   return rows.some(({ cells }) => cells.length > 1)

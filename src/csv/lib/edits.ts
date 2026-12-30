@@ -1,6 +1,8 @@
 import type { Delimiter } from '@memomori-app/charon/delimited'
 import {
+  nextLine,
   readRows,
+  textStart,
   type RowSource,
   type Span,
 } from '@memomori-app/shade/csv/lib/rows'
@@ -201,15 +203,31 @@ export const insertColumn =
     })
   }
 
+function dropBlankLines(
+  text: string,
+  previous: RowSource | undefined,
+  { from: to }: RowSource,
+): TextChange[] {
+  const from = previous ? nextLine(text, previous.to) : textStart(text)
+  return from < to ? [{ from, to, insert: '' }] : []
+}
+
 export const deleteColumns =
   (left: number, right: number): TableEdit =>
   (text, delimiter) => {
     const rows = readRows(text, delimiter)
     if (left === 0 && right >= widest(rows) - 1)
       return deleteRows(rows.map((_, index) => index))(text, delimiter)
-    return editRows(text, delimiter, rows, (cells) => {
+    const kept = rows.map((row) => {
+      const cells = sourceCells(text, row)
       cells.splice(left, right - left + 1)
+      return cells
     })
+    const isOneColumn = kept.every((cells) => cells.length <= 1)
+    return rows.flatMap((row, index) => [
+      ...(isOneColumn ? dropBlankLines(text, rows[index - 1], row) : []),
+      ...replaceRow(text, row, writeRow(kept[index]!, delimiter)),
+    ])
   }
 
 export const moveColumns =

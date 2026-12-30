@@ -118,4 +118,13 @@ describe('columns', () => {
     expect(run(text, deleteColumns(0, 0))).toBe('b,c\n"2,2",3\n""\n')
     expect(run(text, deleteColumns(0, 2))).toBe('\n')
   })
+
+  test('deleting down to one column drops the blank lines that would turn into rows', () => {
+    const remove = deleteColumns(1, 1)
+    expect(run('\ufeff\na,b\n\n1,x\r\n\r\n\n2,y\n\n', remove)).toBe(
+      '\ufeffa\n1\r\n2\n\n',
+    )
+    expect(run('a,b\n\n,x\n', remove)).toBe('a\n""\n')
+    expect(run('a,b,c\n\n1,x,2\n', remove)).toBe('a,c\n\n1,2\n')
+  })
 })
