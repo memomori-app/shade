@@ -230,14 +230,22 @@ function isPicked({ selection }: EditorState, { kind, from, to }: Block) {
 
 const wholeBlock = ({ from, to }: Span) => ({ anchor: from, head: to })
 
-function showsSource(state: EditorState, block: Block) {
-  return !isPicked(state, block) && isRevealed(state, block.from, block.to)
-}
+export type EmbedSource = 'caret' | 'editable'
+
+const keepsEmbedSource = (state: EditorState, embedSource: EmbedSource) =>
+  embedSource === 'editable' && state.facet(EditorView.editable)
 
 export function drawnBlockField(
   draw: DrawSource,
   fences: ReadonlySet<string>,
+  embedSource: EmbedSource,
 ): BlockField {
+  function showsSource(state: EditorState, block: Block) {
+    if (block.kind === 'image' && keepsEmbedSource(state, embedSource))
+      return true
+    return !isPicked(state, block) && isRevealed(state, block.from, block.to)
+  }
+
   function show(
     state: EditorState,
     { blocks, references }: NoteBlocks,
@@ -287,7 +295,10 @@ export function drawnBlockField(
         startState.field(drawingRound, false) !== state.field(drawingRound)
       const toggled =
         !redrawn &&
-        (tr.selection !== undefined || revealChanged(startState, state)) &&
+        (tr.selection !== undefined ||
+          revealChanged(startState, state) ||
+          keepsEmbedSource(startState, embedSource) !==
+            keepsEmbedSource(state, embedSource)) &&
         value.blocks.some(
           (block) =>
             showsSource(startState, block) !== showsSource(state, block),

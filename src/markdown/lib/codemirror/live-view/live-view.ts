@@ -7,6 +7,7 @@ import {
   drawnBlockField,
   embedControls,
   parseWhenIdle,
+  type EmbedSource,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/blocks'
 import {
   drawingRound,
@@ -69,6 +70,7 @@ export function liveView({
   openProperty,
   formatDate,
   fences = ['mermaid'],
+  embedSource = 'caret',
   focused = false,
 }: {
   draw: DrawSource
@@ -76,9 +78,10 @@ export function liveView({
   openProperty?: OpenProperty
   formatDate?: FormatDate
   fences?: readonly string[]
+  embedSource?: EmbedSource
   focused?: boolean
 }): Extension {
-  const blocks = drawnBlockField(draw, new Set(fences))
+  const blocks = drawnBlockField(draw, new Set(fences), embedSource)
   return [
     Prec.highest([
       linkOpener(openLink),

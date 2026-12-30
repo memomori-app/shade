@@ -3,7 +3,10 @@ import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
 import { Compartment, EditorState, StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import {
+  createExtensions,
+  createReadOnlyReconfigureEffects,
+} from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
@@ -24,11 +27,13 @@ function setup(
     readOnly = false,
     preferences = defaultEditorPreferences,
     formatDate,
+    embedSource,
     render: draws = async (source) => `<p>drawn ${source}</p>`,
   }: {
     readOnly?: boolean
     preferences?: typeof defaultEditorPreferences
     formatDate?: (written: string) => string
+    embedSource?: 'caret' | 'editable'
     render?: (source: string) => Promise<string>
   } = {},
 ) {
@@ -50,6 +55,7 @@ function setup(
             openLink,
             openProperty,
             formatDate,
+            embedSource,
           }),
         ],
       }),
@@ -363,6 +369,35 @@ test.each([
     expect(view.state.doc.toString()).toBe('Before\n![[clip.mp4]\nAfter')
   },
 )
+
+test('an embed can keep its source above it for as long as the note is editable', () => {
+  const { view } = setup('Before\n![[note]]\nAfter', {
+    embedSource: 'editable',
+  })
+  const parts = () =>
+    [...view.contentDOM.children].map((el) =>
+      el.matches('.cm-live-block') ? 'embed' : el.textContent,
+    )
+  const both = ['Before', '![[note]]', 'embed', 'After']
+  expect(parts()).toEqual(both)
+
+  click(view.dom.querySelector('.cm-live-block')!)
+  expect(view.state.selection.main.empty).toBe(false)
+  expect(parts()).toEqual(both)
+
+  view.dispatch({ effects: createReadOnlyReconfigureEffects(true) })
+  expect(parts()).toEqual(['Before', 'embed', 'After'])
+  view.dispatch({ effects: createReadOnlyReconfigureEffects(false) })
+  expect(parts()).toEqual(both)
+})
+
+test('an embed keeps its source in place while a format holds the note read-only', () => {
+  const { view } = setup('![[note]]\n\nAfter', { embedSource: 'editable' })
+  view.dispatch({
+    effects: StateEffect.appendConfig.of(EditorState.readOnly.of(true)),
+  })
+  expect(shown(view)).toContain('![[note]]')
+})
 
 test('a second click on an embed shows its source to edit', async () => {
   const { view } = setup('![[note]]\n\nAfter')
