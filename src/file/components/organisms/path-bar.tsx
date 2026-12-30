@@ -172,7 +172,7 @@ function CompactPageBar({ path = [], controls, menu = [], end }: PathBarProps) {
           </span>
         )
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1 empty:hidden">
         {controls}
         <CompactMenu
           actions={menu}
