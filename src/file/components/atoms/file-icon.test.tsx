@@ -16,6 +16,7 @@ describe('FileIcon', () => {
     ['.csv', 'lucide-table'],
     ['.tsv', 'lucide-table'],
     ['.geojson', 'lucide-map'],
+    ['.mp4', 'lucide-film'],
     ['.epub', 'lucide-book'],
     ['.azw3', 'lucide-book'],
     ['.cbz', 'lucide-book'],
