@@ -29,8 +29,8 @@ const sizeStyles = {
 }
 
 const edgeStyles = {
-  default: { start: 'sm:-ml-4', end: 'sm:-mr-4' },
-  sm: { start: 'sm:-ml-3', end: 'sm:-mr-3' },
+  default: { start: '-ml-4', end: '-mr-4' },
+  sm: { start: '-ml-3', end: '-mr-3' },
   icon: { start: '-ml-2', end: '-mr-2' },
   'icon-md': { start: '-ml-3', end: '-mr-3' },
   'icon-sm': { start: '-ml-1.5', end: '-mr-1.5' },

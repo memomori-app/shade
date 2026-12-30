@@ -39,7 +39,7 @@ export function ShortcutBindingRow({
 
   return (
     <Stack role="group" aria-labelledby={id} gap={1}>
-      <div className="flex min-h-10 items-center justify-between gap-4">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4">
         <span id={id} className="min-w-0">
           {label}
         </span>

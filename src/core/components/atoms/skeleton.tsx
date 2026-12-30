@@ -46,10 +46,7 @@ export function TableSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <Stack role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, row) => (
-        <div
-          key={row}
-          className="flex items-center gap-3 border-b border-line px-2 py-3 last:border-b-0"
-        >
+        <div key={row} className="flex items-center gap-3 py-3">
           <div className="flex-1">
             <Skeleton height={4} />
           </div>
