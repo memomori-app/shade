@@ -382,7 +382,6 @@ function selectBeside(field: BlockField, forward: boolean): Command {
   }
 }
 
-const PICKED_CLASS = 'cm-live-picked'
 const HELD_ATTR = 'data-embed-held'
 
 const TEXT_FIELD =
@@ -394,7 +393,6 @@ export function embedControls(field: BlockField) {
     const { ownerDocument } = contentDOM
     const controller = new AbortController()
     const options = { capture: true, signal: controller.signal }
-    let marked = false
 
     function hold(held: boolean) {
       view.dom.toggleAttribute(HELD_ATTR, held)
@@ -448,31 +446,7 @@ export function embedControls(field: BlockField) {
       options,
     )
 
-    const outline = {
-      key: PICKED_CLASS,
-      read: () =>
-        [...contentDOM.querySelectorAll<HTMLElement>(`.${BLOCK_CLASS}`)].map(
-          (el) => {
-            const block = blockAtElement(view, field, el)
-            return { el, picked: !!block && isPicked(view.state, block) }
-          },
-        ),
-      write(blocks: { el: HTMLElement; picked: boolean }[]) {
-        marked = blocks.some(({ picked }) => picked)
-        for (const { el, picked } of blocks)
-          el.classList.toggle(PICKED_CLASS, picked)
-      },
-    }
-
-    return {
-      update({ state, docChanged, selectionSet, viewportChanged }) {
-        if (!marked && state.selection.ranges.every(({ empty }) => empty))
-          return
-        if (docChanged || selectionSet || viewportChanged)
-          view.requestMeasure(outline)
-      },
-      destroy: () => controller.abort(),
-    }
+    return { destroy: () => controller.abort() }
   })
 }
 

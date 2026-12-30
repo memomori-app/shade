@@ -323,12 +323,9 @@ test('clicking an embed picks all of it, so one Backspace deletes it', async () 
   await vi.waitFor(() => expect(shown(view)).toContain('drawn'), {
     interval: 1,
   })
-  const embed = () => view.dom.querySelector('.cm-live-block')!
-  click(embed())
-  await vi.waitFor(
-    () => expect(embed().classList).toContain('cm-live-picked'),
-    { interval: 1 },
-  )
+  click(view.dom.querySelector('.cm-live-block')!)
+  const { from, to } = view.state.selection.main
+  expect(view.state.sliceDoc(from, to)).toBe('![[note]]')
 
   press(view, 'Backspace')
   expect(view.state.doc.toString()).toBe('Before\n\n\n\nAfter')
@@ -457,13 +454,8 @@ test('Backspace deletes a clicked player whose button went away, until a click e
     expect(document.activeElement).toBe(document.body)
   }
 
-  view.dom.style.setProperty('--theme-accent', 'red')
-  const outline = () => getComputedStyle(embed).outlineStyle
-
   playAndHide()
-  await vi.waitFor(() => expect(outline()).toBe('solid'), { interval: 1 })
   document.body.dispatchEvent(new PointerEvent('pointerdown'))
-  expect(outline()).toBe('none')
   backspace()
   expect(view.state.doc.toString()).toContain('![[clip.mp4]]')
 
