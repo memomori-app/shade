@@ -1,17 +1,15 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { ChevronLeft, Ellipsis, Search } from 'lucide-react'
-import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
+import { PAGE_TITLE } from '@memomori-app/shade/core/components/atoms/page-title'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import {
   BreadcrumbPage,
   Breadcrumbs,
-  CompactBreadcrumbs,
   type Crumb,
 } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 import { CrumbActionsMenu } from '@memomori-app/shade/file/components/molecules/crumb-actions-menu'
-import { TitleActionsMenu } from '@memomori-app/shade/file/components/molecules/title-actions-menu'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
@@ -66,6 +64,32 @@ function BackLink({ to }: { to: Crumb }) {
   )
 }
 
+function CompactMenu({
+  label,
+  ...menu
+}: {
+  actions: MenuAction[]
+  title?: string
+  description?: ReactNode
+  label: string
+}) {
+  if (menu.actions.length === 0) return null
+  return (
+    <ActionMenu
+      {...menu}
+      trigger={
+        <button
+          type="button"
+          aria-label={label}
+          aria-haspopup="menu"
+          className={clsx(BAR_ICON, '-mr-3 text-foreground')}
+        />
+      }
+      triggerContent={<Ellipsis size={20} />}
+    />
+  )
+}
+
 function CompactFileBar({
   path = [],
   file: { description, ...file },
@@ -88,22 +112,12 @@ function CompactFileBar({
       <div className="ml-auto flex shrink-0 items-center gap-1 *:empty:hidden">
         {controls}
         {compactActions}
-        {compactMenu.length > 0 && (
-          <ActionMenu
-            actions={compactMenu}
-            title={getBaseName(file.fileName) || 'Untitled'}
-            description={description}
-            trigger={
-              <button
-                type="button"
-                aria-label="File actions"
-                aria-haspopup="menu"
-                className={clsx(BAR_ICON, '-mr-3 text-foreground')}
-              />
-            }
-            triggerContent={<Ellipsis size={20} />}
-          />
-        )}
+        <CompactMenu
+          actions={compactMenu}
+          title={getBaseName(file.fileName) || 'Untitled'}
+          description={description}
+          label={file.menuLabel ?? 'File actions'}
+        />
       </div>
     </div>
   )
@@ -140,44 +154,34 @@ function FolderBar({
   )
 }
 
-function CompactPageBar({ path = [], controls, menu, end }: PathBarProps) {
+function CompactPageBar({ path = [], controls, menu = [], end }: PathBarProps) {
   const page = path.at(-1)
-  const parents = path.slice(0, -1)
-  const hasParents = parents.length > 0
-  const columns: ('auto' | 'fill')[] = ['fill']
-  if (controls) columns.push('auto')
-  if (end) columns.push('auto')
+  const parent = path.at(-2)
 
   return (
-    <Grid fill align="center" gap={2} rowGap={1} columns={columns}>
-      {hasParents && (
-        <div className={clsx('flex min-w-0', controls && 'col-span-2')}>
-          <CompactBreadcrumbs path={parents} />
-        </div>
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+      {parent ? (
+        <BackLink to={parent} />
+      ) : (
+        page && (
+          <span
+            aria-current="page"
+            className={clsx('min-w-0 truncate', PAGE_TITLE)}
+          >
+            {page.label}
+          </span>
+        )
       )}
-      <span className="flex min-w-0">
-        {page && (
-          <TitleActionsMenu
-            title={page.label}
-            actions={menu}
-            label="Directory actions"
-          />
-        )}
-      </span>
-      {controls && (
-        <div className="shrink-0 flex items-center gap-1">{controls}</div>
-      )}
-      {end && (
-        <div
-          className={clsx(
-            'col-end-[-1] row-start-1',
-            hasParents && 'row-end-3',
-          )}
-        >
-          {end}
-        </div>
-      )}
-    </Grid>
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        {controls}
+        <CompactMenu
+          actions={menu}
+          title={page?.label}
+          label="Directory actions"
+        />
+        {!parent && end}
+      </div>
+    </div>
   )
 }
 

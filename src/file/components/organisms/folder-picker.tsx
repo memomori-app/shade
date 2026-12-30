@@ -117,7 +117,7 @@ export function FolderPicker<Row extends FolderPickerRow>({
         aria-haspopup={tree ? 'tree' : 'listbox'}
         onKeyDown={handleKeyDown}
       />
-      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto p-2 border-t border-line">
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto px-2 pb-2">
         {rows.length > 0 && (
           <div
             {...listProps}

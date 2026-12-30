@@ -15,7 +15,7 @@ function DialogRoot(props: React.ComponentProps<typeof Dialog.Root>) {
 }
 
 const sheetClass =
-  'gap-4 p-6 lg:data-[starting-style]:scale-95 lg:data-[ending-style]:scale-95 max-lg:max-w-full max-lg:rounded-t-lg max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0 max-lg:pb-[max(env(safe-area-inset-bottom),1.5rem)] max-lg:data-[starting-style]:translate-y-full max-lg:data-[ending-style]:translate-y-full'
+  'grid-cols-[minmax(0,1fr)] gap-4 p-6 lg:data-[starting-style]:scale-95 lg:data-[ending-style]:scale-95 max-lg:max-w-full max-lg:rounded-t-2xl max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0 max-lg:pb-[max(env(safe-area-inset-bottom),1.5rem)] max-lg:data-[starting-style]:translate-y-full max-lg:data-[ending-style]:translate-y-full'
 
 const dialogContentSizeClass = {
   sm: `${sheetClass} lg:max-w-sm`,
@@ -86,7 +86,7 @@ function DialogHeader(props: Unstyled<'div'>) {
     <div
       data-slot="dialog-header"
       {...props}
-      className="flex flex-col gap-2 px-5 text-center sm:pl-0 sm:text-left"
+      className="flex flex-col gap-2 pr-6 text-left"
     />
   )
 }
@@ -123,9 +123,11 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       {...props}
-      className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pointer-coarse:[&_[data-slot=button]]:h-11"
+      className="flex flex-wrap justify-end gap-2 max-sm:[&>[data-slot=button]]:flex-1 pointer-coarse:[&_[data-slot=button]]:h-11"
     >
-      {start && <div className="flex flex-col sm:mr-auto">{start}</div>}
+      {start && (
+        <div className="mr-auto flex flex-col max-sm:basis-full">{start}</div>
+      )}
       {children}
     </div>
   )

@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { SortDirection } from '@memomori-app/shade/file/state/domain/columns'
 
 export const COLUMN_LABEL =
-  'flex items-center gap-1 text-xs font-semibold text-muted uppercase tracking-widest select-none'
+  'flex items-center gap-1 text-xs text-muted select-none'
 
 function SortIndicator<Field extends string>({
   field,
@@ -43,8 +43,8 @@ export function ColumnHeader<Field extends string>({
       type="button"
       className={clsx(
         COLUMN_LABEL,
-        'cursor-pointer hover:text-secondary',
-        sortBy === field && 'text-secondary',
+        'cursor-pointer hover:text-foreground',
+        sortBy === field && 'font-semibold text-foreground',
         className,
       )}
       onClick={() => onSort?.(field)}
