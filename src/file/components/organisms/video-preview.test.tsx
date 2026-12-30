@@ -89,4 +89,20 @@ describe('VideoPreview', () => {
       screen.queryByText('This browser can’t show this video’s picture.'),
     ).toBeNull()
   })
+
+  it('offers fullscreen but no picture-in-picture', async () => {
+    const { container } = render(
+      <VideoPreview failures={mediaFailures} url={videoClipUrl()} />,
+    )
+    await loadedVideo(container)
+
+    await waitFor(
+      () =>
+        expect(
+          container.querySelector('.media-fullscreen-button'),
+        ).toBeTruthy(),
+      { interval: 1 },
+    )
+    expect(container.querySelector('.media-pip-button')).toBeNull()
+  })
 })

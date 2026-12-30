@@ -1,6 +1,7 @@
 import '@videojs/react/video/skin.css'
 import { useState } from 'react'
-import { Video, VideoPlayer, VideoSkin } from '@videojs/react/video'
+import { createPlayer } from '@videojs/react'
+import { Video, VideoSkin, videoFeatures } from '@videojs/react/video'
 import {
   MediaFailure,
   type MediaFailureText,
@@ -9,6 +10,11 @@ import {
   useResigningSource,
   type SourceFailure,
 } from '@memomori-app/shade/file/hooks/use-resigning-source'
+
+const { Player } = createPlayer({
+  features: videoFeatures.filter((feature) => feature.name !== 'pip'),
+  displayName: 'VideoPlayer',
+})
 
 export type VideoPreviewProps = {
   url: string
@@ -48,7 +54,7 @@ export default function VideoPreview({
   }
 
   return (
-    <VideoPlayer>
+    <Player>
       <VideoSkin
         className="m-auto"
         style={{
@@ -76,6 +82,6 @@ export default function VideoPreview({
           onError={(event) => source.failed(event.currentTarget)}
         />
       </VideoSkin>
-    </VideoPlayer>
+    </Player>
   )
 }
