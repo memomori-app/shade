@@ -74,6 +74,9 @@
                 "group": [
                   "@memomori-app/shade/file/**",
                   "@memomori-app/shade/markdown/**",
+                  "@memomori-app/shade/editor-page/**",
+                  "!@memomori-app/shade/editor-page/html",
+                  "!@memomori-app/shade/editor-page/protocol",
                   "@base-ui/**",
                   "lucide-react",
                   "react-dom",

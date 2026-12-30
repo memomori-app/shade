@@ -9,6 +9,9 @@
 - `native/` holds the React Native components. It takes from `core/` only what runs
   without a browser, and `tsconfig.native.json` enforces that. Its colors copy
   `core/lib/theme/styles.css`, and a test keeps them equal.
+- `editor-page/` is the Markdown editor as one page for a web view. `pnpm build` packs
+  it into `dist/editor-page/html.js`; in the source `html.ts` is empty. `native/`
+  imports only `html` and `protocol` from it.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
   from the app through `FileListProvider` or `FileListing`.
 - Shade names none of the apps that use it, in stories and tests too. App data

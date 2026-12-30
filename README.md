@@ -274,6 +274,65 @@ const fonts = {
 }
 ```
 
+### Editor
+
+`MarkdownEditor` runs Shade's editor with its live preview in a web view. The page
+ships inside the package and works offline. It adds about 4 MB to the app's
+JavaScript, so only an app that imports it pays for it. It needs one more package:
+
+```sh
+npx expo install react-native-webview
+```
+
+```tsx
+import { useRef, useState } from 'react'
+import { KeyboardAvoidingView, Linking } from 'react-native'
+import { EditorToolbar } from '@memomori-app/shade/native/components/organisms/editor-toolbar'
+import {
+  MarkdownEditor,
+  type MarkdownEditorHandle,
+} from '@memomori-app/shade/native/components/organisms/markdown-editor'
+import { editorTools } from '@memomori-app/shade/native/lib/editor-tools'
+
+const groups = [
+  [editorTools.undo, editorTools.redo],
+  [editorTools.bold, editorTools.taskList],
+]
+
+function Note({ id, text, save, signImage }) {
+  const editorRef = useRef<MarkdownEditorHandle>(null)
+  const [doc, setDoc] = useState(text)
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <MarkdownEditor
+        ref={editorRef}
+        fileId={id}
+        doc={doc}
+        label="Note"
+        onChange={(next, fileId) => {
+          setDoc(next)
+          save(fileId, next)
+        }}
+        onOpenLink={({ href }) => href && Linking.openURL(href)}
+        resolveImage={signImage}
+      />
+      <EditorToolbar editorRef={editorRef} label="Formatting" groups={groups} />
+    </KeyboardAvoidingView>
+  )
+}
+```
+
+- `onChange` runs 200 ms after the last key, when the editor loses the focus and
+  before another file opens. Use the `fileId` it passes: after a switch it can still
+  report the file before.
+- A new `doc` for the same file is dropped when the person has typed since.
+- `onOpenLink` gets the link as written and its `href`.
+- `resolveImage` gets the path of an image in the note and returns a URL to show, or
+  `null`. The page loads images from `https:` and `data:` only.
+- `editorRef` can also `insert` text, `focus` and `blur`.
+
+Scripts inside a note never run, and the page never leaves the editor.
+
 ## Shortcuts
 
 `createShortcuts` from `core/lib/shortcuts` takes your actions and their keys. It
