@@ -2,10 +2,10 @@ import type { ComponentProps, ElementType } from 'react'
 import { clsx } from 'clsx'
 
 const variants = {
-  title: 'text-lg font-semibold text-emphasis',
-  heading: 'text-base font-semibold text-emphasis',
-  label: 'text-sm font-medium text-emphasis',
-  body: 'text-sm text-emphasis',
+  title: 'text-lg font-semibold text-foreground',
+  heading: 'text-base font-semibold text-foreground',
+  label: 'text-sm font-medium text-foreground',
+  body: 'text-sm text-foreground',
   description: 'text-sm text-muted',
   caption: 'text-xs text-muted',
   overline: 'text-xs font-semibold uppercase tracking-widest text-muted',

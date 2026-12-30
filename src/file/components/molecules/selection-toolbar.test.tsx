@@ -154,12 +154,12 @@ describe('SelectionToolbar destructive actions', () => {
     )
 
     const nuke = screen.getByRole('button', { name: 'Delete forever' })
-    expect(nuke.className).toContain('bg-destructive')
+    expect(nuke.className).toContain('bg-danger-solid')
     expect(
       within(nuke).queryByText('Delete forever', { selector: 'span' }),
     ).toBeNull()
     const download = screen.getByRole('button', { name: 'Download' })
-    expect(download.className).not.toContain('bg-destructive')
+    expect(download.className).not.toContain('bg-danger-solid')
   })
 })
 

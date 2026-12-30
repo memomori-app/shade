@@ -239,12 +239,12 @@ export function createBaseExtensions(
     Prec.highest(
       EditorView.theme({
         '.cm-fat-cursor': {
-          background: 'var(--theme-sync) !important',
-          color: 'var(--theme-on-sync) !important',
+          background: 'var(--theme-selected) !important',
+          color: 'var(--theme-on-primary) !important',
         },
         '&:not(.cm-focused) .cm-fat-cursor': {
           background: 'none !important',
-          outline: 'solid 1px var(--theme-sync) !important',
+          outline: 'solid 1px var(--theme-selected) !important',
           color: 'transparent !important',
         },
       }),

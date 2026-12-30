@@ -25,7 +25,7 @@ export function CellInput({
       className={clsx(
         'absolute top-0 left-0 z-1 min-h-full w-full px-2',
         open
-          ? 'bg-surface outline-2 -outline-offset-2 outline-accent'
+          ? 'bg-surface outline-2 -outline-offset-2 outline-selected'
           : 'pointer-events-none opacity-0',
       )}
     >

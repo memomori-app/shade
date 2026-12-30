@@ -11,7 +11,7 @@ export function SidePanelRow({
   const shared = {
     ...props,
     className: clsx(
-      'block w-full rounded-2xl px-3 text-sm text-left no-underline cursor-pointer text-secondary hover:bg-surface-active/60 aria-[current]:bg-surface-active/80 aria-[current]:text-foreground',
+      'block w-full rounded-lg px-3 text-sm text-left no-underline cursor-pointer text-secondary hover:bg-surface-active/60 aria-[current]:bg-surface-active/80 aria-[current]:text-foreground',
       dense ? 'py-1.5' : 'py-2',
     ),
   }
@@ -27,7 +27,7 @@ export function SidePanelMore(
     <button
       type="button"
       {...props}
-      className="flex w-full items-center gap-1.5 rounded-2xl px-3 py-1.5 text-left text-xs text-muted cursor-pointer hover:bg-surface-active/60 hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent"
+      className="flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-xs text-muted cursor-pointer hover:bg-surface-active/60 hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent"
     />
   )
 }

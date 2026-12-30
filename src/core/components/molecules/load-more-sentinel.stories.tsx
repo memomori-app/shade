@@ -25,7 +25,7 @@ export const EndlessList: Story = {
     const [fetching, setFetching] = useState(false)
     return (
       <>
-        <p className="sticky top-0 bg-background py-2 text-sm font-medium tabular-nums">
+        <p className="sticky top-0 bg-surface py-2 text-sm font-medium tabular-nums">
           {shown} of {TOTAL} rows
         </p>
         {Array.from({ length: shown }, (_, i) => (

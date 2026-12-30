@@ -84,7 +84,7 @@ export function CompactBreadcrumbs({ path }: { path: readonly Crumb[] }) {
   return (
     <nav
       aria-label="Path"
-      className="flex items-center gap-1 min-w-0 w-full text-[0.9375rem] leading-tight"
+      className="flex items-center gap-1 min-w-0 w-full text-sm leading-tight"
     >
       {path.length > COMPACT_VISIBLE && (
         <>

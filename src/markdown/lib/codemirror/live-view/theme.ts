@@ -168,7 +168,7 @@ export const liveTheme = EditorView.theme({
     letterSpacing: '1px',
   },
   '.cm-live-cell-picked': {
-    backgroundColor: 'color-mix(in srgb, var(--theme-accent) 18%, transparent)',
+    backgroundColor: 'var(--theme-selected-surface)',
   },
   '&.cm-live-selects-in-cells .cm-selectionLayer:not(.cm-live-cell-selection) > .cm-selectionBackground, &.cm-live-picks-cells .cm-selectionLayer, &.cm-live-picks-cells .cm-cursorLayer, &.cm-live-caret-clipped .cm-cursorLayer':
     { display: 'none' },
@@ -237,7 +237,7 @@ export const liveTheme = EditorView.theme({
     position: 'absolute',
     inset: '1px 0',
     borderRadius: '4px',
-    boxShadow: 'inset 0 0 0 1.5px var(--theme-accent)',
+    boxShadow: 'inset 0 0 0 1.5px var(--theme-selected)',
     pointerEvents: 'none',
   },
   '&.cm-focused .cm-live-cell-first.cm-live-cell-active::after': {

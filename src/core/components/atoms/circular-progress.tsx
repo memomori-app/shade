@@ -5,11 +5,11 @@ const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS
 
 const ringTrackClass: Record<ProgressStatus, string> = {
   'in-progress': 'stroke-on-primary/25',
-  failure: 'stroke-red-900/40',
+  failure: 'stroke-on-danger/25',
 }
 const ringFillClass: Record<ProgressStatus, string> = {
   'in-progress': 'stroke-on-primary',
-  failure: 'stroke-on-destructive',
+  failure: 'stroke-on-danger',
 }
 
 export function CircularProgress({
@@ -38,7 +38,7 @@ export function CircularProgress({
         cx="28"
         cy="28"
         r={CIRCLE_RADIUS}
-        className={`fill-none ${ringFillClass[status]} transition-[stroke-dashoffset] duration-300`}
+        className={`fill-none ${ringFillClass[status]} transition-[stroke-dashoffset] duration-200`}
         strokeWidth="3"
         strokeLinecap="round"
         strokeDasharray={CIRCLE_CIRCUMFERENCE}

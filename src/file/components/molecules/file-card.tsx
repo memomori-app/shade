@@ -47,7 +47,7 @@ export const FileCard = memo(function FileCard({
     'relative flex items-center justify-center aspect-square w-full overflow-hidden rounded-lg transition-colors',
     !editing && 'group-hover/card:bg-surface-hover',
     previewing && 'ring-2 ring-line-strong',
-    selected && 'ring-2 ring-line-muted',
+    selected && 'ring-2 ring-selected',
   )
 
   const thumbnail =

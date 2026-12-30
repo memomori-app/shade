@@ -189,7 +189,7 @@ function PickerRow({
       onMouseDown={(event) => event.preventDefault()}
       onClick={onPick}
       className={clsx(
-        'flex items-center gap-2 w-full shrink-0 pr-3 py-2 rounded-lg text-sm select-none transition-colors duration-100',
+        'flex items-center gap-2 w-full shrink-0 pr-3 py-2 rounded-lg text-sm select-none transition-colors duration-150',
         active && 'bg-surface-hover',
         disabled ? 'cursor-default text-muted' : 'cursor-pointer',
       )}

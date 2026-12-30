@@ -29,8 +29,8 @@ export function ProgressBar({
     >
       <div
         className={clsx(
-          'h-full transition-[width] duration-300',
-          danger ? 'bg-destructive' : 'bg-primary',
+          'h-full transition-[width] duration-200',
+          danger ? 'bg-danger-solid' : 'bg-primary',
         )}
         style={{ width: `${percent}%` }}
       />

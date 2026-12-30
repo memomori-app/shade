@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
             className={clsx(
               'relative flex h-7 cursor-pointer items-center rounded px-3 text-sm transition-colors has-[:focus-visible]:focus-ring',
               selected
-                ? 'bg-surface-active font-medium text-emphasis'
+                ? 'bg-surface-active font-medium text-foreground'
                 : 'text-secondary hover:bg-surface-subtle',
             )}
           >

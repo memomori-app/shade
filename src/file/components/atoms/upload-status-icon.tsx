@@ -13,6 +13,6 @@ export function UploadStatusIcon({ status }: { status: UploadStatus }) {
     case 'completed':
       return <CheckCircle2 size={16} className="shrink-0 text-success" />
     case 'failed':
-      return <XCircle size={16} className="shrink-0 text-danger-soft" />
+      return <XCircle size={16} className="shrink-0 text-danger" />
   }
 }

@@ -14,7 +14,7 @@ function formatKey(key: string): string {
   return key.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
-const CHIP_CLASS = 'rounded bg-surface-hover px-1.5 py-0.5 text-xs text-subdued'
+const CHIP_CLASS = 'rounded bg-surface-hover px-1.5 py-0.5 text-xs text-muted'
 
 type OpenTag = (tag: string) => void
 type PropertyValue = string | boolean
@@ -205,7 +205,7 @@ function Field({
   const path = prefix ? `${prefix}.${field.key}` : field.key
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[11px] uppercase tracking-wide text-faint">
+      <dt className="text-xs uppercase tracking-wide text-faint">
         <Searchable
           property={path}
           search={search}
@@ -214,7 +214,7 @@ function Field({
           {formatKey(field.key)}
         </Searchable>
       </dt>
-      <dd className="m-0 min-w-0 text-sm text-foreground-soft">
+      <dd className="m-0 min-w-0 text-sm text-foreground">
         <Value
           value={field.value}
           path={path}
