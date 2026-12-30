@@ -3,6 +3,10 @@ import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import {
+  codeThemeCompartment,
+  codeThemeExtension,
+} from '@memomori-app/shade/markdown/lib/codemirror/code-theme'
 import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { editCommands } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
 import {
@@ -867,3 +871,45 @@ test('a wikilink alias holding a pipe shows whole', () => {
   const { view } = setup('| A |\n| --- |\n| [[page\\|a\\|b]] |')
   expect(shown(view)[1]).toEqual(['a|b'])
 })
+
+test('a picture in a cell adds no space above or below itself', () => {
+  const { view, draw } = setup(
+    '| Hut | Photo |\n| --- | --- |\n| Berliner | ![Hut](hut.png) |',
+  )
+  const drawn = view.dom.querySelector<HTMLElement>(
+    '.cm-live-cell .cm-live-drawn',
+  )!
+  expect(draw).toHaveBeenCalled()
+  drawn.innerHTML =
+    '<div class="charon"><p><img alt="" style="display: block; width: 60px; height: 90px"></p></div>'
+  const style = document.createElement('style')
+  style.textContent = '.charon img { margin-block: 32px }'
+  view.dom.parentElement!.append(style)
+
+  const cell = cellEl(view, 1, 1)
+  const { paddingTop, paddingBottom } = getComputedStyle(cell)
+  expect(cell.getBoundingClientRect().height).toBeCloseTo(
+    90 + parseFloat(paddingTop) + parseFloat(paddingBottom),
+    0,
+  )
+})
+
+test.each(['light', 'dark'] as const)(
+  'table headers take the heading color in the %s code theme, and their links keep the link color',
+  (scheme) => {
+    const { view } = setup(
+      '| Hut | [[Beds]] |\n| --- | --- |\n| Berliner | 350 |',
+    )
+    view.dispatch({
+      effects: codeThemeCompartment.reconfigure(codeThemeExtension(scheme)),
+    })
+    view.dom.style.setProperty('--charon-headings', 'rgb(1, 2, 3)')
+    view.dom.style.setProperty('--charon-links', 'rgb(4, 5, 6)')
+
+    const text = cellEl(view, 0, 0).querySelector('span')!
+    expect(text.textContent).toBe('Hut')
+    expect(getComputedStyle(text).color).toBe('rgb(1, 2, 3)')
+    const link = cellEl(view, 0, 1).querySelector('.cm-live-link')!
+    expect(getComputedStyle(link).color).toBe('rgb(4, 5, 6)')
+  },
+)

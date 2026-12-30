@@ -22,6 +22,7 @@ export const liveTheme = EditorView.theme({
     paddingBottom: '0.3em',
   },
   '.cm-line.cm-live-heading *': { color: 'inherit', fontWeight: 'inherit' },
+  '.cm-live-row-head *': { color: 'inherit' },
   '.cm-live-h1': { fontSize: '2.25em', fontWeight: '800', lineHeight: '1.2' },
   '.cm-live-h2': { fontSize: '1.5em', fontWeight: '700' },
   '.cm-live-h3': { fontSize: '1.25em' },
@@ -143,13 +144,14 @@ export const liveTheme = EditorView.theme({
     wordBreak: 'normal',
     cursor: 'text',
   },
-  '.cm-live-cell .cm-live-drawn:has(.embed-container)': {
-    display: 'inline-block',
-    maxWidth: '100%',
-    verticalAlign: 'top',
-    whiteSpace: 'normal',
-  },
-  '.cm-live-cell .embed-container, .cm-live-cell .embed-container > img': {
+  '.cm-live-cell .cm-live-drawn:has(.embed-container), .cm-live-cell .cm-live-drawn:has(img)':
+    {
+      display: 'inline-block',
+      maxWidth: '100%',
+      verticalAlign: 'top',
+      whiteSpace: 'normal',
+    },
+  '.cm-live-cell .embed-container, .cm-live-cell .cm-live-drawn img': {
     marginBlock: '0',
   },
   '.cm-live-cell .embed-container > :first-child': { marginTop: '0' },
