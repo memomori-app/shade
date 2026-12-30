@@ -506,7 +506,8 @@ function decorate(
         found.push(PROPERTY_DASH_LINE.range(doc.lineAt(from).from))
       switch (part.kind) {
         case 'fence':
-          found.push(rule.range(from, to))
+          if (from === 0) hide(from, to)
+          else found.push(rule.range(from, to))
           break
         case 'key':
           mark(propertyKey, from, to)

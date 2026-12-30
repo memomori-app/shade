@@ -709,6 +709,15 @@ test('frontmatter reads as a sheet of keys and values', () => {
   expect(shown(view)).not.toContain('---')
 })
 
+test('drawn frontmatter has a line below it and none above', () => {
+  const { view } = setup(SHEET)
+  const ruled = sheetRows(view).map(
+    (row) => row.querySelector('.cm-live-rule') !== null,
+  )
+
+  expect(ruled.indexOf(true)).toBe(ruled.length - 1)
+})
+
 test('the caret anywhere in the frontmatter shows all its YAML, and nothing below moves', async () => {
   const { view } = setup(SHEET)
   const top = () => lineOf(view, 'Body').getBoundingClientRect().top
