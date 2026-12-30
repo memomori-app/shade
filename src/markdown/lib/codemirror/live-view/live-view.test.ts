@@ -420,8 +420,13 @@ test('Backspace deletes a clicked player whose button went away, until a click e
     expect(document.activeElement).toBe(document.body)
   }
 
+  view.dom.style.setProperty('--theme-accent', 'red')
+  const outline = () => getComputedStyle(embed).outlineStyle
+
   playAndHide()
+  await vi.waitFor(() => expect(outline()).toBe('solid'), { interval: 1 })
   document.body.dispatchEvent(new PointerEvent('pointerdown'))
+  expect(outline()).toBe('none')
   backspace()
   expect(view.state.doc.toString()).toContain('![[clip.mp4]]')
 

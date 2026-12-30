@@ -1,4 +1,5 @@
 import { stripFrontmatter } from '@memomori-app/charon/frontmatter'
+import { deleteCharBackward } from '@codemirror/commands'
 import {
   StateEffect,
   StateField,
@@ -226,9 +227,10 @@ function isPicked({ selection }: EditorState, { kind, from, to }: Block) {
   )
 }
 
-function look(state: EditorState, block: Block) {
-  if (isPicked(state, block)) return 'picked'
-  return isRevealed(state, block.from, block.to) ? 'source' : 'drawn'
+const wholeBlock = ({ from, to }: Span) => ({ anchor: from, head: to })
+
+function showsSource(state: EditorState, block: Block) {
+  return !isPicked(state, block) && isRevealed(state, block.from, block.to)
 }
 
 export function drawnBlockField(
@@ -248,9 +250,8 @@ export function drawnBlockField(
       decorations: Decoration.set(
         blocks.flatMap((block) => {
           const { from, to, kind, source, indent } = block
-          const shown = look(state, block)
           const widget = new DrawnWidget(source, kind, round, draw, indent)
-          if (shown !== 'source')
+          if (!showsSource(state, block))
             return [Decoration.replace({ widget, block: true }).range(from, to)]
           return kind === 'image'
             ? [Decoration.widget({ widget, block: true, side: 1 }).range(to)]
@@ -287,7 +288,8 @@ export function drawnBlockField(
         !redrawn &&
         (tr.selection !== undefined || revealChanged(startState, state)) &&
         value.blocks.some(
-          (block) => look(startState, block) !== look(state, block),
+          (block) =>
+            showsSource(startState, block) !== showsSource(state, block),
         )
       return redrawn || toggled ? show(state, value, value.stale) : value
     },
@@ -359,7 +361,7 @@ function selectBeside(field: BlockField, forward: boolean): Command {
     if (!block) return false
     dispatch(
       state.update({
-        selection: { anchor: block.from, head: block.to },
+        selection: wholeBlock(block),
         scrollIntoView: true,
         userEvent: 'select',
       }),
@@ -369,7 +371,7 @@ function selectBeside(field: BlockField, forward: boolean): Command {
 }
 
 const PICKED_CLASS = 'cm-live-picked'
-const HELD_CLASS = 'cm-live-held'
+const HELD_ATTR = 'data-embed-held'
 
 const TEXT_FIELD =
   'textarea, select, input:not([type="range"], [type="checkbox"], [type="button"])'
@@ -380,39 +382,38 @@ export function embedControls(field: BlockField) {
     const { ownerDocument } = contentDOM
     const controller = new AbortController()
     const options = { capture: true, signal: controller.signal }
-    let held: HTMLElement | null = null
+    let marked = false
 
-    function hold(el: HTMLElement | null) {
-      held?.classList.remove(HELD_CLASS)
-      held = el
-      held?.classList.add(HELD_CLASS)
+    function hold(held: boolean) {
+      view.dom.toggleAttribute(HELD_ATTR, held)
     }
 
     function embedAt(target: EventTarget | null) {
-      if (view.state.readOnly || !(target instanceof Element)) return null
-      const el = target.closest<HTMLElement>(`.${BLOCK_CLASS}`)
-      if (!el || !contentDOM.contains(el)) return null
-      const block = blockAtElement(view, field, el)
-      return block?.kind === 'image' ? { el, block } : null
+      const block = editableBlockAt(view, field, target)
+      return block?.kind === 'image' ? block : undefined
     }
 
-    function pick({ from, to }: Block) {
-      view.dispatch({
-        selection: { anchor: from, head: to },
-        userEvent: 'select',
-      })
+    function heldEmbed() {
+      if (view.state.readOnly || !view.dom.hasAttribute(HELD_ATTR)) return
+      return view.state
+        .field(field)
+        .blocks.find((block) => isPicked(view.state, block))
     }
 
-    ownerDocument.addEventListener('pointerdown', () => hold(null), options)
+    function pick(block: Block) {
+      view.dispatch({ selection: wholeBlock(block), userEvent: 'select' })
+    }
+
+    ownerDocument.addEventListener('pointerdown', () => hold(false), options)
     contentDOM.addEventListener(
       'click',
       ({ target }) => {
         if (!(target instanceof Element)) return
         if (!target.closest(INTERACTIVE) || target.closest('a')) return
-        const embed = embedAt(target)
-        if (!embed) return
-        hold(embed.el)
-        if (!isPicked(view.state, embed.block)) pick(embed.block)
+        const block = embedAt(target)
+        if (!block) return
+        hold(true)
+        if (!isPicked(view.state, block)) pick(block)
       },
       options,
     )
@@ -422,15 +423,14 @@ export function embedControls(field: BlockField) {
         if (event.key !== 'Backspace' && event.key !== 'Delete') return
         const { target } = event
         if (!(target instanceof Element) || target.closest(TEXT_FIELD)) return
-        const embed = embedAt(target === ownerDocument.body ? held : target)
-        if (!embed) return
+        const block =
+          target === ownerDocument.body ? heldEmbed() : embedAt(target)
+        if (!block) return
         event.preventDefault()
         event.stopPropagation()
-        if (!isPicked(view.state, embed.block)) return pick(embed.block)
-        hold(null)
-        view.dispatch(view.state.replaceSelection(''), {
-          userEvent: 'delete.selection',
-        })
+        if (!isPicked(view.state, block)) return pick(block)
+        hold(false)
+        deleteCharBackward(view)
         view.focus()
       },
       options,
@@ -446,13 +446,16 @@ export function embedControls(field: BlockField) {
           },
         ),
       write(blocks: { el: HTMLElement; picked: boolean }[]) {
+        marked = blocks.some(({ picked }) => picked)
         for (const { el, picked } of blocks)
           el.classList.toggle(PICKED_CLASS, picked)
       },
     }
 
     return {
-      update({ docChanged, selectionSet, viewportChanged }) {
+      update({ state, docChanged, selectionSet, viewportChanged }) {
+        if (!marked && state.selection.ranges.every(({ empty }) => empty))
+          return
         if (docChanged || selectionSet || viewportChanged)
           view.requestMeasure(outline)
       },
@@ -491,6 +494,17 @@ function blockAtElement(view: EditorView, field: BlockField, el: HTMLElement) {
     .blocks.find(({ from, to }) => from <= pos && pos <= to)
 }
 
+function editableBlockAt(
+  view: EditorView,
+  field: BlockField,
+  target: EventTarget | null,
+) {
+  if (view.state.readOnly || !(target instanceof Element)) return
+  const el = target.closest<HTMLElement>(`.${BLOCK_CLASS}`)
+  if (!el || !view.contentDOM.contains(el)) return
+  return blockAtElement(view, field, el)
+}
+
 function selectionFor(
   state: EditorState,
   block: Block,
@@ -498,9 +512,7 @@ function selectionFor(
 ): { anchor: number; head?: number } {
   const { doc } = state
   if (block.kind === 'image')
-    return isPicked(state, block)
-      ? { anchor: block.to }
-      : { anchor: block.from, head: block.to }
+    return isPicked(state, block) ? { anchor: block.to } : wholeBlock(block)
   const cell = target.closest('td, th')
   const row = cell?.closest('tr')
   if (block.kind !== 'table' || !cell || !row) return { anchor: block.from }
@@ -517,21 +529,15 @@ function selectionFor(
 }
 
 export function blockClicks(field: BlockField) {
-  const blockAt = (view: EditorView, event: MouseEvent) => {
-    if (event.button !== 0 || view.state.readOnly) return null
-    const { target } = event
-    const el =
-      target instanceof Element &&
-      target.closest<HTMLElement>(`.${BLOCK_CLASS}`)
-    if (!el) return null
-    const block = blockAtElement(view, field, el)
-    return block ? selectionFor(view.state, block, target) : null
+  const selectionAt = (view: EditorView, { button, target }: MouseEvent) => {
+    const block = button === 0 && editableBlockAt(view, field, target)
+    return block ? selectionFor(view.state, block, target as Element) : null
   }
 
   return EditorView.domEventHandlers({
-    mousedown: (event, view) => blockAt(view, event) !== null,
+    mousedown: (event, view) => selectionAt(view, event) !== null,
     click(event, view) {
-      const selection = blockAt(view, event)
+      const selection = selectionAt(view, event)
       if (selection === null) return false
       view.focus()
       view.dispatch({ selection, userEvent: 'select.pointer' })
