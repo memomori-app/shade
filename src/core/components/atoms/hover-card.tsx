@@ -2,6 +2,7 @@ import * as React from 'react'
 import { PreviewCard } from '@base-ui/react/preview-card'
 import { clsx } from 'clsx'
 import { useContainedSelection } from '@memomori-app/shade/core/hooks/use-contained-selection'
+import { useHeldWhileClosed } from '@memomori-app/shade/core/hooks/use-held-while-closed'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
 const ROOM_BELOW = 400
@@ -17,10 +18,10 @@ function roomierSide(anchor: Anchor): 'top' | 'bottom' {
 
 export function HoverCard({
   open,
-  anchor,
+  anchor: openAnchor,
   onClose,
   onPointerLeave,
-  children,
+  children: openChildren,
   ...props
 }: {
   open: boolean
@@ -30,6 +31,8 @@ export function HoverCard({
   React.ComponentProps<typeof PreviewCard.Popup>,
   'className' | 'style' | 'onPointerDown'
 >) {
+  const anchor = useHeldWhileClosed(open, openAnchor)
+  const children = useHeldWhileClosed(open, openChildren)
   const selection = useContainedSelection(onClose)
   const side = React.useMemo(() => roomierSide(anchor), [anchor, open])
 

@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react'
-import { clsx } from 'clsx'
+import { ListOptionButton } from '@memomori-app/shade/core/components/atoms/list-option-button'
 import type { ListOptionProps } from '@memomori-app/shade/core/hooks/use-list-navigation'
 import { FileIcon } from '@memomori-app/shade/file/components/atoms/file-icon'
 import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highlight-match'
@@ -47,18 +47,11 @@ export function FileMatchRow({
   option?: ListOptionProps
 }) {
   return (
-    <button
-      type="button"
-      {...option}
-      onMouseMove={() => {
-        if (!active) onActivate()
-      }}
-      onFocus={onActivate}
-      onClick={onOpen}
-      className={clsx(
-        'flex flex-col gap-1 w-full px-3 py-2 rounded-lg border-none text-left font-[inherit] cursor-pointer transition-colors duration-150',
-        active ? 'bg-surface-hover' : 'bg-transparent',
-      )}
+    <ListOptionButton
+      active={active}
+      onActivate={onActivate}
+      onPick={onOpen}
+      option={option}
     >
       <span className="flex items-center gap-2 w-full min-w-0">
         <span className="flex shrink-0 text-faint">
@@ -86,6 +79,6 @@ export function FileMatchRow({
           </span>
         </span>
       ))}
-    </button>
+    </ListOptionButton>
   )
 }

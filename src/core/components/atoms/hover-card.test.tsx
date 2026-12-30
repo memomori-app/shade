@@ -93,3 +93,24 @@ test('content that loads in keeps the card on the side where it opened', async (
 
   expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(top)
 })
+
+test('a closing card keeps its content and place, though the caller has already dropped them', () => {
+  const anchor = { getBoundingClientRect: () => new DOMRect(40, 40, 80, 20) }
+  const { rerender } = render(
+    <HoverCard open anchor={anchor} onClose={() => {}} data-testid="card">
+      <p>Hang the prints in order.</p>
+    </HoverCard>,
+  )
+  const popup = screen.getByTestId('card')
+
+  rerender(
+    <HoverCard
+      open={false}
+      anchor={undefined}
+      onClose={() => {}}
+      data-testid="card"
+    />,
+  )
+
+  expect(popup.textContent).toBe('Hang the prints in order.')
+})

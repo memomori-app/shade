@@ -47,6 +47,45 @@
   outline-offset: 2px;
 }
 
+@keyframes skeleton-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility skeleton-enter {
+  animation: skeleton-enter 240ms ease-out 120ms both;
+}
+
+@utility skeleton-bar {
+  border-radius: var(--radius-sm);
+  background-color: var(--theme-surface-hover);
+  background-image: linear-gradient(
+    100deg,
+    transparent 40%,
+    var(--theme-surface-active) 50%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 2.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
 html {
   background: var(--theme-surface);
   color: var(--theme-foreground);

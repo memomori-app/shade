@@ -1,0 +1,33 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { MenubarTitle } from '@memomori-app/shade/file/components/molecules/menubar-title'
+
+const meta = {
+  title: 'Molecules/MenubarTitle',
+  component: MenubarTitle,
+  args: { fileName: 'release-notes.md' },
+} satisfies Meta<typeof MenubarTitle>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {}
+
+export const Renaming: Story = {
+  args: { editing: true, onSubmitRename: () => {}, onCancelRename: () => {} },
+}
+
+export const Untitled: Story = { args: { fileName: '' } }
+
+const LONG_FILE_NAME =
+  'quarterly-planning-notes-and-retrospective-follow-up-items-2026.md'
+
+export const LongName: Story = { args: { fileName: LONG_FILE_NAME } }
+
+export const RenamingLongName: Story = {
+  args: {
+    fileName: LONG_FILE_NAME,
+    editing: true,
+    onSubmitRename: () => {},
+    onCancelRename: () => {},
+  },
+}
