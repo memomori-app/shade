@@ -1,22 +1,38 @@
 import * as React from 'react'
 import { PreviewCard } from '@base-ui/react/preview-card'
 import { clsx } from 'clsx'
+import { useContainedSelection } from '@memomori-app/shade/core/hooks/use-contained-selection'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
+
+const ROOM_BELOW = 400
+
+type Anchor = React.ComponentProps<typeof PreviewCard.Positioner>['anchor']
+
+function roomierSide(anchor: Anchor): 'top' | 'bottom' {
+  if (!anchor || !('getBoundingClientRect' in anchor)) return 'bottom'
+  const { top, bottom } = anchor.getBoundingClientRect()
+  const below = window.innerHeight - bottom
+  return below >= ROOM_BELOW || below >= top ? 'bottom' : 'top'
+}
 
 export function HoverCard({
   open,
   anchor,
   onClose,
+  onPointerLeave,
   children,
   ...props
 }: {
   open: boolean
-  anchor: React.ComponentProps<typeof PreviewCard.Positioner>['anchor']
+  anchor: Anchor
   onClose: () => void
 } & Omit<
   React.ComponentProps<typeof PreviewCard.Popup>,
-  'className' | 'style'
+  'className' | 'style' | 'onPointerDown'
 >) {
+  const selection = useContainedSelection(onClose)
+  const side = React.useMemo(() => roomierSide(anchor), [anchor, open])
+
   return (
     <PreviewCard.Root
       open={open}
@@ -27,18 +43,24 @@ export function HoverCard({
       <PreviewCard.Portal>
         <PreviewCard.Positioner
           anchor={anchor}
-          side="bottom"
+          side={side}
           align="start"
           sideOffset={6}
           collisionPadding={12}
+          collisionAvoidance={{ side: 'none', fallbackAxisSide: 'none' }}
           className="z-overlay data-[anchor-hidden]:invisible"
         >
           <PreviewCard.Popup
             className={clsx(
               surfaceClass(),
-              'flex w-[min(30rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
+              'flex max-h-(--available-height) w-[min(30rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
               'origin-(--transform-origin) transition-[opacity,scale] duration-100 data-[starting-style]:opacity-0 data-[starting-style]:scale-98 data-[ending-style]:opacity-0',
             )}
+            onPointerDown={selection.onPointerDown}
+            onPointerLeave={(event) => {
+              if (!selection.isSelecting(event.currentTarget))
+                onPointerLeave?.(event)
+            }}
             {...props}
           >
             {children}
