@@ -11,7 +11,7 @@ React components styled with Tailwind, in light and dark.
 npm install @memomori-app/shade tailwindcss
 ```
 
-Shade needs React 19, Tailwind 4 and Vite. Add its styles after Tailwind's:
+On the web, Shade needs React 19, Tailwind 4 and Vite. Add its styles after Tailwind's:
 
 ```css
 @import 'tailwindcss';
@@ -33,6 +33,7 @@ Shade has one folder per domain:
   `toc-section`. It builds on `core`.
 - `file`: the parts of a file browser, such as `file-listing` and
   `upload-progress`. It builds on `core`.
+- `native`: the building blocks for React Native. See [React Native](#react-native).
 
 Each sorts its components by size:
 
@@ -215,6 +216,63 @@ Put `ToastProvider` from `core/state/contexts/toast-context` around the app to s
 messages with `notifyToast`. Pass `{ message, description }` to put the reason and
 next step under the message. A toast without a set duration stays up longer the
 longer its text. F6 moves the focus into them.
+
+## React Native
+
+`native` holds the same building blocks for iOS and Android, without a browser or
+Tailwind. In an Expo app:
+
+```sh
+npx expo install @memomori-app/shade lucide-react-native react-native-svg react-native-safe-area-context react-dom
+```
+
+Nothing native uses `react-dom`. Installing it with Expo keeps npm from picking a
+version that does not match your React.
+
+Put the providers around the app, then import a component by its path:
+
+```tsx
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import Plus from 'lucide-react-native/icons/plus'
+import { Button } from '@memomori-app/shade/native/components/atoms/button'
+import { ThemeProvider } from '@memomori-app/shade/native/state/contexts/theme-context'
+import { ToastProvider } from '@memomori-app/shade/native/state/contexts/toast-context'
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <Button Icon={Plus} onPress={createNote}>
+            New note
+          </Button>
+        </ToastProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  )
+}
+```
+
+What differs from the web:
+
+- Handlers follow React Native, such as `onPress` and `onChangeText`.
+- Icons are passed as components: `Icon={Plus}`, not `icon={<Plus />}`. Import each
+  from `lucide-react-native/icons`, since Metro bundles all of the package root.
+- `ActionMenu` and `Select` open a sheet. `Dialog` is one too, and sits in the center
+  from 1024 points up.
+- `notifyToast` and `useToast` come from `core/state/contexts/toast-store`. A toast
+  shows below an open sheet or dialog.
+
+`ThemeProvider` follows the system's light or dark mode. Pass `colorScheme` to pick
+one, `colors` to replace some, and `fonts` to use your own:
+
+```tsx
+const fonts = {
+  regular: { fontFamily: 'JetBrainsMono_400Regular' },
+  medium: { fontFamily: 'JetBrainsMono_500Medium' },
+  semibold: { fontFamily: 'JetBrainsMono_600SemiBold' },
+}
+```
 
 ## Shortcuts
 

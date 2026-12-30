@@ -6,6 +6,9 @@
 - `markdown/` holds the Markdown editor and reader, and `file/` the file browser.
   Each builds on `core/` alone. Add a folder beside them when another kind of app
   needs parts of its own.
+- `native/` holds the React Native components. It takes from `core/` only what runs
+  without a browser, and `tsconfig.native.json` enforces that. Its colors copy
+  `core/lib/theme/styles.css`, and a test keeps them equal.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
   from the app through `FileListProvider` or `FileListing`.
 - Shade names none of the apps that use it, in stories and tests too. App data
