@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { skeletonStatus } from '@memomori-app/shade/core/lib/skeleton-status'
 
 type ProseBlock =
   | { kind: 'title' | 'heading'; width: number }
@@ -33,27 +34,6 @@ const CODE: ([indent: number, width: number] | null)[] = [
   [0, 1],
 ]
 
-const HANDOFF_MS = 100
-let shownSince = 0
-let hiddenAt = -Infinity
-
-function timelineNow() {
-  return Number(document.timeline.currentTime)
-}
-
-function joinTimeline(el: HTMLDivElement) {
-  const now = timelineNow()
-  if (now - hiddenAt > HANDOFF_MS) shownSince = now
-  for (const animation of el.getAnimations({ subtree: true })) {
-    if (!(animation instanceof CSSAnimation)) continue
-    animation.startTime =
-      animation.animationName === 'skeleton-shimmer' ? 0 : shownSince
-  }
-  return () => {
-    hiddenAt = timelineNow()
-  }
-}
-
 export function DocumentSkeleton({
   variant = 'prose',
   cover = false,
@@ -63,10 +43,7 @@ export function DocumentSkeleton({
 }) {
   return (
     <div
-      ref={joinTimeline}
-      role="status"
-      aria-busy="true"
-      aria-label="Loading"
+      {...skeletonStatus}
       className={clsx(
         'skeleton-enter pointer-events-none select-none px-[var(--preview-pad-x,1rem)] pt-[var(--preview-pad-top,1rem)] md:px-[var(--preview-pad-x,2rem)] md:pt-[var(--preview-pad-top,2rem)]',
         cover && 'absolute inset-0 z-10 overflow-hidden bg-surface',

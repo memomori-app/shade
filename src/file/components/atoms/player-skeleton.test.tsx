@@ -51,7 +51,7 @@ test.each([
   'the $name skeleton takes the room its player takes, so the page holds still when the player lands',
   ({ skeleton, player }) => {
     for (const width of [360, 511, 512, 575, 576, 800]) {
-      expect(drawnSize(skeleton, width, '.animate-pulse')).toEqual(
+      expect(drawnSize(skeleton, width, '.skeleton-bar')).toEqual(
         drawnSize(player, width, '.media-skin'),
       )
     }

@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { skeletonStatus } from '@memomori-app/shade/core/lib/skeleton-status'
 import {
   AUDIO_WIDTH,
   VIDEO_RATIO,
@@ -6,22 +7,25 @@ import {
   videoFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
 
-const BAR = 'animate-pulse rounded-sm bg-surface-active'
-
 export function VideoSkeleton() {
   return (
     <div
-      aria-hidden
-      className={clsx('m-auto', BAR)}
+      {...skeletonStatus}
+      className="skeleton-enter m-auto"
       style={videoFrame(VIDEO_RATIO)}
-    />
+    >
+      <div className="skeleton-bar size-full" />
+    </div>
   )
 }
 
 export function AudioSkeleton({ embedded = false }: { embedded?: boolean }) {
   return (
-    <div aria-hidden className={clsx('@container', audioFrame(embedded))}>
-      <div className={clsx('h-10 @lg:h-11', AUDIO_WIDTH, BAR)} />
+    <div
+      {...skeletonStatus}
+      className={clsx('skeleton-enter @container', audioFrame(embedded))}
+    >
+      <div className={clsx('skeleton-bar h-10 @lg:h-11', AUDIO_WIDTH)} />
     </div>
   )
 }
