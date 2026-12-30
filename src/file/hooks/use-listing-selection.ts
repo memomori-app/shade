@@ -17,6 +17,7 @@ export function useListingSelection<Entry extends ListEntry>({
   isPlaceholder,
   scopeTotal,
   hasNextPage = false,
+  takesKeys = true,
 }: {
   entries: Entry[]
   scopeKey: string
@@ -24,6 +25,7 @@ export function useListingSelection<Entry extends ListEntry>({
   isPlaceholder: boolean
   scopeTotal?: number
   hasNextPage?: boolean
+  takesKeys?: boolean
 }) {
   const {
     state,
@@ -63,7 +65,7 @@ export function useListingSelection<Entry extends ListEntry>({
     else selectAll(entries)
   }
 
-  usePageShortcut('selectAll', toggleSelectAll)
+  usePageShortcut('selectAll', takesKeys ? toggleSelectAll : undefined)
 
   return {
     state,

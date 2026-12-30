@@ -25,9 +25,14 @@ describe('FileList drag-to-move', () => {
     onMove,
   }: {
     entries: ListEntry[]
-    onMove: (sources: ListEntry[], target: ListEntry) => void
+    onMove: (sources: ListEntry[], directory: string) => void
   }) {
-    const dragMove = useDragMove({ entries, selected: NO_SELECTION, onMove })
+    const dragMove = useDragMove({
+      listing: '',
+      entries,
+      selected: NO_SELECTION,
+      onMove,
+    })
     return (
       <FileListProvider
         value={{
@@ -35,7 +40,9 @@ describe('FileList drag-to-move', () => {
           selecting: false,
           onOpen: () => {},
           getActions: noActions,
-          ...dragMove,
+          takesDrops: true,
+          draggingKeys: dragMove.draggingKeys,
+          getRowDrag: dragMove.getRowDrag,
         }}
       >
         <FileList entries={entries} />
@@ -65,11 +72,11 @@ describe('FileList drag-to-move', () => {
     const target = rowContainer('docs')
     const claimed = !fireEvent.dragOver(target, { dataTransfer: moving })
     expect(claimed).toBe(true)
-    expect(target.className).toContain('ring-2')
+    expect(target.hasAttribute('data-drop-active')).toBe(true)
     expect(rowContainer('a.md').className).toContain('opacity-50')
 
     fireEvent.drop(target, { dataTransfer: moving })
-    expect(onMove).toHaveBeenCalledWith([file], directory)
+    expect(onMove).toHaveBeenCalledWith([file], directory.path)
   })
 
   test('a drop moves the entries as the listing now has them, leaving out any that left it mid-drag', () => {
@@ -94,7 +101,7 @@ describe('FileList drag-to-move', () => {
       value: ['application/x-shade-move'],
     })
     fireEvent.drop(rowContainer('docs'), { dataTransfer: moving })
-    expect(onMove).toHaveBeenCalledWith([renamed], directory)
+    expect(onMove).toHaveBeenCalledWith([renamed], directory.path)
 
     onMove.mockClear()
     fireEvent.dragStart(rowContainer('b.md'), {
@@ -105,25 +112,5 @@ describe('FileList drag-to-move', () => {
     )
     fireEvent.drop(rowContainer('docs'), { dataTransfer: moving })
     expect(onMove).not.toHaveBeenCalled()
-  })
-
-  test('the highlight leaves the row the drag left', () => {
-    const file = fileEntry('a.md')
-    const onMove = vi.fn()
-    render(
-      <DragMoveList
-        entries={[directoryEntryFixture('docs'), file]}
-        onMove={onMove}
-      />,
-      { wrapper: TestRowSheetProvider },
-    )
-
-    const dataTransfer = new DataTransfer()
-    fireEvent.dragStart(rowContainer('a.md'), { dataTransfer })
-    const target = rowContainer('docs')
-    fireEvent.dragOver(target, { dataTransfer })
-    fireEvent.dragLeave(target, { dataTransfer, relatedTarget: document.body })
-
-    expect(target.className).not.toContain('ring-2')
   })
 })

@@ -19,6 +19,7 @@ import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 type ActionMenuProps = {
   actions: MenuAction[]
   title?: string
+  description?: ReactNode
   trigger: ReactElement<{ onClick?: () => void; children?: ReactNode }>
   triggerContent: ReactNode
   side?: 'bottom' | 'right'
@@ -35,6 +36,7 @@ export function ActionMenu(props: ActionMenuProps) {
 function ActionSheet({
   actions,
   title,
+  description,
   trigger,
   triggerContent,
 }: ActionMenuProps) {
@@ -43,7 +45,13 @@ function ActionSheet({
   return (
     <>
       {cloneElement(trigger, { onClick: () => setOpen(true) }, triggerContent)}
-      <Sheet side="bottom" open={open} onOpenChange={setOpen} title={title}>
+      <Sheet
+        side="bottom"
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={description}
+      >
         <SheetActions
           actions={actions}
           onSelect={(action) => {

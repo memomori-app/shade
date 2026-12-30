@@ -7,6 +7,7 @@ export type MenuAction = {
   onClick: () => void
   trailing?: ReactNode
   danger?: boolean
+  current?: boolean
   separatorBefore?: boolean
   pending?: boolean
   disabled?: boolean

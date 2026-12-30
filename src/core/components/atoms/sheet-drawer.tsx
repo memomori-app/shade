@@ -4,14 +4,14 @@ import type { SheetProps } from '@memomori-app/shade/core/components/atoms/sheet
 import { SCRIM_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 
 const contentClass = {
-  bottom: 'inset-x-0 bottom-0 rounded-t-lg border-t',
+  bottom: 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t',
   left: 'inset-y-0 left-0 w-72 max-w-[85vw] border-r pt-[env(safe-area-inset-top)] pb-[max(env(safe-area-inset-bottom),0.5rem)]',
   right:
     'inset-y-0 right-0 w-72 max-w-[85vw] border-l pt-[env(safe-area-inset-top)] pb-[max(env(safe-area-inset-bottom),0.5rem)]',
 }
 
 const bodyClass = {
-  bottom: 'pb-[max(env(safe-area-inset-bottom),0.5rem)]',
+  bottom: 'overflow-y-auto pb-[max(env(safe-area-inset-bottom),0.5rem)]',
   left: 'overflow-y-auto',
   right: 'overflow-y-auto',
 }
@@ -21,6 +21,7 @@ export function SheetDrawer({
   open,
   onOpenChange,
   title,
+  description,
   children,
 }: SheetProps) {
   const showsTitle = side === 'bottom' && title
@@ -45,12 +46,15 @@ export function SheetDrawer({
           <Drawer.Title
             className={
               showsTitle
-                ? 'px-4 pt-2 pb-1 text-sm font-semibold text-muted'
+                ? 'px-5 pt-3 pb-1 text-lg font-semibold text-foreground wrap-anywhere'
                 : 'sr-only'
             }
           >
             {title ?? 'Actions'}
           </Drawer.Title>
+          {showsTitle && description && (
+            <p className="px-5 pb-2 text-sm text-muted">{description}</p>
+          )}
           <div className={clsx('flex flex-col p-2', bodyClass[side])}>
             {children}
           </div>

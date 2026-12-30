@@ -6,10 +6,15 @@ import { SkeletonRows } from '@memomori-app/shade/core/components/atoms/skeleton
 import { LoadMoreSentinel } from '@memomori-app/shade/core/components/molecules/load-more-sentinel'
 import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
 import { FileGrid } from '@memomori-app/shade/file/components/organisms/file-grid'
+import { FileList } from '@memomori-app/shade/file/components/organisms/file-list'
 import {
-  ESTIMATED_ROW_HEIGHT,
-  FileList,
-} from '@memomori-app/shade/file/components/organisms/file-list'
+  ROW_HEIGHT,
+  useRowLayout,
+} from '@memomori-app/shade/file/hooks/use-row-layout'
+import {
+  UploadingRows,
+  type UploadingRow,
+} from '@memomori-app/shade/file/components/molecules/uploading-rows'
 import {
   FileListProvider,
   staleFileList,
@@ -71,6 +76,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   emptyState,
   viewMode = 'list',
   onGridColumns,
+  uploading = [],
   isLoading = false,
   isPlaceholder = false,
   isError = false,
@@ -93,17 +99,20 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   emptyState: ReactNode
   viewMode?: FileViewMode
   onGridColumns?: (columns: number) => void
+  uploading?: readonly UploadingRow[]
   isLoading?: boolean
   isPlaceholder?: boolean
   isError?: boolean
   onRetry?: () => void
 }) {
   const pending = isLoading || isPlaceholder
+  const layout = useRowLayout(list.narrow)
   const settled: FileListContextValue<Entry> = {
     ...list,
     selectionActions: selection.actions,
     columns,
   }
+  const uploadingRows = <UploadingRows rows={uploading} layout={layout} />
   const header = (
     <FileListHeader
       sortBy={sort?.field}
@@ -111,6 +120,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
       onSort={sort?.onSort}
       nameField={nameField}
       columns={columns}
+      collapsed={list.narrow}
       selecting={selection.count > 0}
       allSelected={selection.allSelected}
       onToggleSelectAll={selection.onToggleSelectAll}
@@ -126,12 +136,13 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
       {pending && entries.length === 0 && !isError && (
         <div aria-busy className="mt-2">
           {viewMode === 'list' && header}
-          <SkeletonRows rowHeight={ESTIMATED_ROW_HEIGHT} />
+          <SkeletonRows rowHeight={ROW_HEIGHT[layout]} />
         </div>
       )}
 
       {!pending &&
         entries.length === 0 &&
+        uploading.length === 0 &&
         (isError ? (
           <Message
             role="alert"
@@ -143,6 +154,8 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
         ) : (
           emptyState
         ))}
+
+      {entries.length === 0 && uploadingRows}
 
       {entries.length > 0 && (
         <FileListProvider value={ready ? settled : staleFileList(settled)}>
@@ -158,10 +171,14 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
             )}
           >
             {viewMode === 'grid' ? (
-              <FileGrid entries={entries} onColumnsChange={onGridColumns} />
+              <>
+                {uploadingRows}
+                <FileGrid entries={entries} onColumnsChange={onGridColumns} />
+              </>
             ) : (
               <>
                 {header}
+                {uploadingRows}
                 <FileList key={listing} entries={entries} />
               </>
             )}

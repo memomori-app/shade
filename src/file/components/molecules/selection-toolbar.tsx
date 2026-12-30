@@ -15,8 +15,28 @@ import {
 } from '@memomori-app/shade/file/state/domain/list-entry'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 
-function SelectionActionButton({ action }: { action: SelectionAction }) {
+function SelectionActionButton({
+  action,
+  narrow,
+}: {
+  action: SelectionAction
+  narrow: boolean
+}) {
   const glyph = action.pending ? <Spinner size={16} /> : action.icon
+
+  if (narrow)
+    return (
+      <IconButton
+        size="toolbar"
+        tone={action.danger ? 'danger' : 'muted'}
+        label={action.label}
+        title={action.label}
+        onClick={action.onClick}
+        disabled={action.disabled || action.pending}
+      >
+        {glyph}
+      </IconButton>
+    )
 
   if (action.danger) {
     return (
@@ -56,11 +76,13 @@ export function SelectionToolbar({
   onClear,
   actions,
   fill = false,
+  narrow = false,
 }: {
   count: number
   onClear: () => void
   actions: SelectionAction[]
   fill?: boolean
+  narrow?: boolean
 }) {
   usePageShortcut('delete', runnableAction(actions, 'delete'))
   usePageShortcut('dismiss', onClear, shortcutRank.selection)
@@ -75,10 +97,14 @@ export function SelectionToolbar({
       <IconButton label="Clear selection" edge="start" onClick={onClear}>
         <X />
       </IconButton>
-      <span className="font-normal">{count} selected</span>
+      <span className="min-w-0 truncate font-normal">{count} selected</span>
       <div className="flex items-center gap-1.5 ml-auto shrink-0">
         {actions.map((action) => (
-          <SelectionActionButton key={action.key} action={action} />
+          <SelectionActionButton
+            key={action.key}
+            action={action}
+            narrow={narrow}
+          />
         ))}
       </div>
     </div>

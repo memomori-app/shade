@@ -1,20 +1,21 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { clsx } from 'clsx'
 import { Check, Pencil } from 'lucide-react'
 import { Timestamp } from '@memomori-app/shade/core/components/atoms/timestamp'
 import {
+  getBaseName,
   parentDirectoryPath,
-  renamePath,
 } from '@memomori-app/shade/core/utils/path'
-import { FileName } from '@memomori-app/shade/file/components/atoms/file-name'
-import {
-  EntryIcon,
-  rowIconSize,
-} from '@memomori-app/shade/file/components/molecules/entry-icon'
+import { EntryIcon } from '@memomori-app/shade/file/components/molecules/entry-icon'
 import { SelectCheckboxOverlay } from '@memomori-app/shade/file/components/atoms/select-checkbox-overlay'
+import { UploadLine } from '@memomori-app/shade/file/components/atoms/upload-line'
 import { RenameInput } from '@memomori-app/shade/file/components/molecules/rename-input'
 import { RowHoverActions } from '@memomori-app/shade/file/components/molecules/row-hover-actions'
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
+import {
+  ROW_HEIGHT,
+  useRowLayout,
+} from '@memomori-app/shade/file/hooks/use-row-layout'
 import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/item-actions-menu'
 import {
   entryKey,
@@ -24,104 +25,19 @@ import {
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
 import { DEFAULT_COLUMNS } from '@memomori-app/shade/file/state/domain/columns'
-import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+import { uploadText } from '@memomori-app/shade/file/state/domain/upload'
 import {
   openEntryFromClick,
   useEntryState,
   useFileList,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
 
-const nameTextClass =
-  'lg:px-1.5 py-1 -my-px lg:border lg:border-transparent leading-none'
+const MOVE = 'duration-300 ease-out motion-reduce:transition-none'
 
-function CompactSelectedCheck() {
-  return (
-    <span className="lg:hidden flex items-center justify-center shrink-0 size-6 text-foreground">
-      <Check size={18} strokeWidth={2.5} />
-    </span>
-  )
-}
-
-function RowContextMenu({
-  actions,
-  children,
-  selected,
-  selecting,
-  editing,
-  previewing,
-  href,
-  tabIndex,
-  onSelect,
-  onOpen,
-}: {
-  actions: MenuAction[]
-  children: ReactNode
-  selected: boolean
-  selecting: boolean
-  editing?: boolean
-  previewing?: boolean
-  href?: string
-  tabIndex?: number
-  onSelect: (shiftKey: boolean) => void
-  onOpen: (e: React.MouseEvent) => void
-}) {
-  return (
-    <ItemActionsMenu
-      actions={actions}
-      href={href}
-      tabIndex={tabIndex}
-      className={clsx(
-        'relative flex items-center gap-2 lg:px-2 py-2 rounded -outline-offset-2',
-        !editing &&
-          'cursor-pointer hover:bg-surface-hover active:bg-surface-hover',
-        selected ? 'bg-tint/[0.08]' : previewing && 'bg-surface-hover',
-      )}
-      kebabClassName="flex items-center justify-center shrink-0 size-8 -my-1 rounded text-muted hover:text-foreground hover:bg-surface-active/60 cursor-pointer"
-      kebabIconSize={16}
-      selecting={selecting}
-      editing={editing}
-      onSelect={onSelect}
-      onOpen={onOpen}
-    >
-      {(kebab) => (
-        <>
-          {children}
-          {kebab}
-        </>
-      )}
-    </ItemActionsMenu>
-  )
-}
-
-const iconClassName = 'hidden lg:flex'
-
-function EntryName({ entry, name }: { entry: ListEntry; name?: string }) {
-  if (isDirectoryEntry(entry)) {
-    return (
-      <span className="inline-flex items-center gap-1.5 min-w-0 overflow-hidden">
-        <EntryIcon entry={entry} className={iconClassName} />
-        <span
-          className={clsx(
-            'overflow-hidden text-ellipsis whitespace-nowrap',
-            nameTextClass,
-          )}
-        >
-          {name ?? entryName(entry)}
-        </span>
-      </span>
-    )
-  }
-
-  return (
-    <FileName
-      fileName={
-        name === undefined ? entryName(entry) : renamePath(entry.path, name)
-      }
-      iconSize={rowIconSize}
-      iconClassName={iconClassName}
-      textClassName={nameTextClass}
-    />
-  )
+function displayName(entry: ListEntry, renamed?: string): string {
+  if (renamed !== undefined) return renamed
+  const name = entryName(entry)
+  return isDirectoryEntry(entry) ? name : getBaseName(name)
 }
 
 function FileRowInner({
@@ -143,20 +59,23 @@ function FileRowInner({
     renameName,
     previewing,
     previewOpen,
+    open,
+    upload,
     selectable,
     selected,
     selecting,
     dragging,
-    dropTarget,
     toggleSelect,
     shiftToggleSelect,
   } = useEntryState(entry, key)
 
+  const layout = useRowLayout(list.narrow)
+  const wide = layout === 'wide'
+  const directory = isDirectoryEntry(entry)
   const columns = list.columns ?? DEFAULT_COLUMNS
   const primaryTime = columns.findLast((column) => column.time)?.time
 
   const drag = editing ? undefined : list.getRowDrag?.(entry)
-  const drop = list.getRowDrop?.(entry)
   const canRename = !entry.deletedAt && list.onStartRename !== undefined
   const intent = usePrefetchIntent(
     list.onPrefetch && (() => list.onPrefetch?.(entry)),
@@ -173,15 +92,28 @@ function FileRowInner({
     }
   }, [editing])
 
+  const meta = upload ? (
+    uploadText(upload)
+  ) : (
+    <>
+      {primaryTime && (
+        <>
+          <Timestamp at={primaryTime(entry)} empty="—" /> ·{' '}
+        </>
+      )}
+      {entryMeta(entry)}
+    </>
+  )
+
   return (
     <div
       ref={rowRef}
       data-row-index={index}
-      className={clsx(
-        'relative group/row',
-        dragging && 'opacity-50',
-        dropTarget && 'rounded-md ring-2 ring-line-hover',
-      )}
+      data-drop-directory={
+        list.takesDrops && directory ? entry.path : undefined
+      }
+      data-drop-open=""
+      className={clsx('relative group/row', dragging && 'opacity-50')}
       onPointerDown={intent.onPointerDown}
       onPointerEnter={() => {
         setActive(true)
@@ -198,24 +130,35 @@ function FileRowInner({
       draggable={drag?.draggable}
       onDragStart={drag?.onDragStart}
       onDragEnd={drag?.onDragEnd}
-      onDragOver={drop?.onDragOver}
-      onDragLeave={drop?.onDragLeave}
-      onDrop={drop?.onDrop}
     >
-      <RowContextMenu
+      <ItemActionsMenu
         actions={menuActions}
-        selected={selected}
-        selecting={selecting}
-        editing={editing}
-        previewing={previewing}
+        title={displayName(entry, renameName)}
+        description={meta}
         href={href}
         tabIndex={tabIndex}
+        current={open}
+        className={clsx(
+          'relative flex items-center gap-3 rounded px-2 -outline-offset-2 transition-[height]',
+          MOVE,
+          !editing && 'cursor-pointer active:bg-surface-hover',
+          !editing && !open && 'hover:bg-surface-hover',
+          selected
+            ? 'bg-tint/[0.08]'
+            : open && layout !== 'phone'
+              ? 'bg-selected-surface'
+              : previewing && 'bg-surface-hover',
+        )}
+        height={ROW_HEIGHT[layout]}
+        selectable={selectable}
+        selecting={selecting}
+        editing={editing}
         onSelect={(shiftKey) =>
           shiftKey && shiftToggleSelect ? shiftToggleSelect() : toggleSelect?.()
         }
         onOpen={(e) => openEntryFromClick(e, entry, list)}
       >
-        {selectable && toggleSelect && (
+        {wide && selectable && toggleSelect && (
           <SelectCheckboxOverlay
             label={`Select ${entryName(entry)}`}
             selected={selected}
@@ -225,86 +168,103 @@ function FileRowInner({
             className="group-hover/row:opacity-100 group-focus-within/row:opacity-100"
           />
         )}
-        <div className="flex flex-1 min-w-0 items-start lg:items-center gap-2 lg:gap-0">
-          <EntryIcon
-            entry={entry}
-            className="lg:hidden mt-0.5 flex items-center justify-center size-5"
-          />
-          <div className="flex flex-col min-w-0 flex-1 lg:flex-row lg:items-center">
-            <span className="flex items-center gap-2 leading-none min-w-0 flex-1 lg:min-h-8 text-lg lg:text-base">
-              {editing ? (
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <EntryIcon entry={entry} className={iconClassName} />
-                  <RenameInput
-                    name={renameName ?? entryName(entry)}
-                    keepExtension={
-                      !isDirectoryEntry(entry) && !list.editsExtension
-                    }
-                    selectStem={!isDirectoryEntry(entry) && list.editsExtension}
-                    onSubmit={(name) => list.onSubmitRename?.(entry, name)}
-                    onCancel={() => list.onCancelRename?.()}
-                  />
-                </span>
-              ) : (
-                <EntryName entry={entry} name={renameName} />
-              )}
-              {location && !editing && (
-                <span className="min-w-0 shrink-[2] truncate text-sm text-muted">
-                  in {location}
-                </span>
-              )}
-              {!editing && list.renderMark?.(entry)}
-              {canRename && (
-                <button
-                  type="button"
-                  aria-label="Rename"
-                  className={clsx(
-                    'hidden lg:flex items-center justify-center shrink-0 size-6 rounded text-muted hover:text-foreground hover:bg-surface-active/60',
-                    editing
-                      ? 'invisible'
-                      : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 cursor-pointer',
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    list.onStartRename?.(entry)
-                  }}
-                >
-                  <Pencil size={14} />
-                </button>
-              )}
+        <EntryIcon entry={entry} />
+        <div
+          className={clsx(
+            'relative flex h-6 min-w-0 flex-1 items-center gap-2 transition-transform',
+            MOVE,
+            !wide && '-translate-y-2.5',
+          )}
+        >
+          {editing ? (
+            <RenameInput
+              name={renameName ?? entryName(entry)}
+              keepExtension={!directory && !list.editsExtension}
+              selectStem={!directory && list.editsExtension}
+              onSubmit={(name) => list.onSubmitRename?.(entry, name)}
+              onCancel={() => list.onCancelRename?.()}
+            />
+          ) : (
+            <span className="truncate text-lg lg:text-base">
+              {displayName(entry, renameName)}
             </span>
-            <span className="lg:hidden mt-1 text-sm text-muted truncate">
-              {primaryTime && (
-                <>
-                  <Timestamp at={primaryTime(entry)} empty="—" /> ·{' '}
-                </>
-              )}
-              {entryMeta(entry)}
+          )}
+          {location && !editing && (
+            <span className="min-w-0 shrink-[2] truncate text-sm text-muted">
+              in {location}
             </span>
-          </div>
-          <div className="relative hidden lg:flex shrink-0 items-center">
-            {active && !editing && !previewOpen && (
-              <RowHoverActions actions={actions} />
+          )}
+          {!editing && list.renderMark?.(entry)}
+          {canRename && wide && (
+            <button
+              type="button"
+              aria-label="Rename"
+              className={clsx(
+                'flex items-center justify-center shrink-0 size-6 rounded text-muted hover:text-foreground hover:bg-surface-active/60',
+                editing
+                  ? 'invisible'
+                  : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 cursor-pointer',
+              )}
+              onClick={(e) => {
+                e.stopPropagation()
+                list.onStartRename?.(entry)
+              }}
+            >
+              <Pencil size={14} />
+            </button>
+          )}
+          <span
+            aria-hidden={wide || undefined}
+            className={clsx(
+              'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums transition-opacity lg:text-xs lg:leading-4',
+              MOVE,
+              wide && 'opacity-0',
             )}
-            {columns.map(({ label, time }) => (
-              <span
-                key={label}
-                className={clsx(
-                  'shrink-0 text-xs text-muted text-right',
-                  time ? 'w-24' : 'w-20',
-                )}
-              >
-                {time ? (
-                  <Timestamp at={time(entry)} empty="—" />
-                ) : (
-                  entryMeta(entry)
-                )}
-              </span>
-            ))}
-          </div>
+          >
+            {meta}
+          </span>
         </div>
-        {selectable && selected && <CompactSelectedCheck />}
-      </RowContextMenu>
+        <div
+          aria-hidden={!wide || undefined}
+          className={clsx(
+            'relative flex shrink-0 items-center transition-opacity',
+            MOVE,
+            !wide && 'pointer-events-none -ml-3 opacity-0',
+          )}
+        >
+          {active && wide && !editing && !previewOpen && (
+            <RowHoverActions actions={actions} />
+          )}
+          {columns.map(({ label, time }) => (
+            <span
+              key={label}
+              className={clsx(
+                'shrink-0 truncate text-xs text-muted text-right transition-[width]',
+                MOVE,
+                !wide ? 'w-0' : time ? 'w-24' : 'w-20',
+              )}
+            >
+              {time ? (
+                upload && time === primaryTime ? (
+                  'Uploading'
+                ) : (
+                  <Timestamp at={time(entry)} empty="—" />
+                )
+              ) : upload ? (
+                `${Math.floor(upload.ratio * 100)}%`
+              ) : (
+                entryMeta(entry)
+              )}
+            </span>
+          ))}
+        </div>
+        {!wide && selectable && selected && (
+          <span className="flex size-6 shrink-0 items-center justify-center text-foreground">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
+        )}
+        {upload && <UploadLine ratio={upload.ratio} />}
+      </ItemActionsMenu>
     </div>
   )
 }

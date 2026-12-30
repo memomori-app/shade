@@ -34,18 +34,12 @@ const meta = {
     actions,
     className:
       'flex items-center gap-2 px-2 py-2 rounded hover:bg-surface-hover',
-    kebabClassName:
-      'flex items-center justify-center size-8 rounded text-muted cursor-pointer',
-    kebabIconSize: 16,
+    title: 'notes.md',
+    selectable: true,
     selecting: false,
     onSelect: fn(),
     onOpen: fn(),
-    children: (kebab) => (
-      <>
-        <span className="flex-1">notes.md</span>
-        {kebab}
-      </>
-    ),
+    children: <span className="flex-1">notes.md</span>,
   },
   globals: { viewport: { value: 'laptop', isRotated: false } },
 } satisfies Meta<typeof ItemActionsMenu>

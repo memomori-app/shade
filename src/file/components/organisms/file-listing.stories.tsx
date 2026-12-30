@@ -65,3 +65,30 @@ export const Failed: Story = {
 export const LoadingAnother: Story = {
   args: { isPlaceholder: true, ready: false },
 }
+
+const besideANote = {
+  ...meta.args.list,
+  narrow: true,
+  openPath: 'photos/captions.txt',
+}
+
+export const Narrow: Story = {
+  args: { list: besideANote },
+  decorators: [
+    (Story) => (
+      <div className="w-75">
+        <Story />
+      </div>
+    ),
+  ],
+}
+
+export const Uploading: Story = {
+  args: {
+    list: {
+      ...meta.args.list,
+      uploads: new Map([['photos/2024', { ratio: 0.36, count: 2 }]]),
+    },
+    uploading: [{ name: 'receipt.pdf', ratio: 0.6 }],
+  },
+}

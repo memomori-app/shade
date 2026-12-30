@@ -13,6 +13,7 @@ export type SheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title?: string
+  description?: ReactNode
   children: ReactNode
 }
 
@@ -90,6 +91,7 @@ export function SheetActions({
         trailing={action.trailing}
         danger={action.danger}
         disabled={action.disabled}
+        aria-current={action.current || undefined}
         onClick={() => onSelect(action)}
       />
     </Fragment>

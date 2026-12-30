@@ -5,7 +5,15 @@ import { useFileDrop } from '@memomori-app/shade/file/hooks/use-file-drop'
 afterEach(() => {
   cleanup()
   document.body.replaceChildren()
+  delete document.body.dataset.dropDirectory
 })
+
+function useBodyDrop(upload: (files: File[]) => void, directory = '') {
+  document.body.dataset.dropDirectory = directory
+  const { target, reading } = useFileDrop(upload)
+  if (reading) return 'reading'
+  return target ? 'dragging' : null
+}
 
 type DragInit = {
   files?: File[]
@@ -43,7 +51,7 @@ function fire(
 
 function setup(directoryPath?: string) {
   const upload = vi.fn()
-  const { result } = renderHook(() => useFileDrop(upload, directoryPath))
+  const { result } = renderHook(() => useBodyDrop(upload, directoryPath))
   return { result, upload }
 }
 
@@ -369,7 +377,7 @@ describe('useFileDrop upload target', () => {
       },
     }
     const { rerender } = renderHook(
-      ({ upload, path }) => useFileDrop(upload, path),
+      ({ upload, path }) => useBodyDrop(upload, path),
       { initialProps: { upload: firstUpload, path: 'first' } },
     )
     fire('drop', { items: [asItem(dirEntry('/folder', [[slowFile]]))] })
@@ -387,7 +395,7 @@ describe('useFileDrop upload target', () => {
     const upload = vi.fn()
     const { result, rerender } = renderHook(
       ({ directoryPath }: { directoryPath: string }) =>
-        useFileDrop(upload, directoryPath),
+        useBodyDrop(upload, directoryPath),
       { initialProps: { directoryPath: 'old' } },
     )
     const child = document.body.appendChild(document.createElement('div'))

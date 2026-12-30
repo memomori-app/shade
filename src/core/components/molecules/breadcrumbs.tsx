@@ -9,6 +9,7 @@ import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
 
 export type Crumb = {
   label: string
+  directory?: string
   href?: string
   onClick?: () => void
   onPrefetch?: () => void
