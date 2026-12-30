@@ -3,8 +3,8 @@
 - `core/` holds building blocks for any app. It never imports another
   domain, CodeMirror or Charon, and `.oxlintrc.json` enforces that. A component that
   knows nothing about Markdown goes here, even when only Markdown screens use it.
-- `markdown/` holds the Markdown editor and reader, and `file/` the file browser.
-  Each builds on `core/` alone. Add a folder beside them when another kind of app
+- `markdown/` holds the Markdown editor and reader, `file/` the file browser and
+  `csv/` the CSV table. Each builds on `core/` alone. Add a folder beside them when another kind of app
   needs parts of its own.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
   from the app through `FileListProvider` or `FileListing`.

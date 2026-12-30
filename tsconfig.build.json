@@ -4,6 +4,7 @@
   "exclude": [
     "src/test-setup.ts",
     "src/core/test-fixtures",
+    "src/csv/test-fixtures",
     "src/file/test-fixtures",
     "src/markdown/test-fixtures",
     "src/**/*.test.ts",

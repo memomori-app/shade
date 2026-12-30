@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://github.com/memomori-app/shade#readme",
@@ -55,6 +55,13 @@
     "./file/components/molecules/upload-progress-row": null,
     "./file/components/atoms/select-checkbox-overlay": null,
     "./file/hooks/use-reveal-preview": null,
+    "./csv/components/molecules/cell-input": null,
+    "./csv/components/molecules/cell-menu": null,
+    "./csv/hooks/use-cell-editing": null,
+    "./csv/lib/clipboard": null,
+    "./csv/lib/rows": null,
+    "./csv/lib/selection": null,
+    "./csv/lib/sort": null,
     "./oxlint-plugin": "./oxlint-plugin.js",
     "./*.css": "./dist/*.css",
     "./*": {

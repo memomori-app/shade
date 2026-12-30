@@ -33,6 +33,7 @@ Shade has one folder per domain:
   `toc-section`. It builds on `core`.
 - `file`: the parts of a file browser, such as `file-listing` and
   `upload-progress`. It builds on `core`.
+- `csv`: a table for CSV and TSV files, `csv-table`. It builds on `core`.
 
 Each sorts its components by size:
 
@@ -170,6 +171,46 @@ install yourself.
 
 The listing listens for the keys in `fileShortcuts` from `file/lib/shortcuts`. To
 set your own, see [Shortcuts](#shortcuts).
+
+## CSV
+
+An app that uses `csv` also needs its styles:
+
+```css
+@import '@memomori-app/shade/csv/styles.css';
+```
+
+`CsvTable` draws the text of a CSV or TSV file, and only the rows on screen. It
+fills a flex column, and a click on a header sorts the view:
+
+```tsx
+<CsvTable content={text} delimiter="," />
+```
+
+Pass an `editor` to let people edit it cell by cell. The table turns each edit into
+text changes, so the rest of the file stays as it was written. Your app applies the
+changes, returns the new text and passes it back as `content`:
+
+```tsx
+import { changeText } from '@memomori-app/shade/csv/lib/edits'
+import type { CsvEditor } from '@memomori-app/shade/csv/lib/editor'
+
+const editor: CsvEditor = {
+  write: (base, changes) => save(changeText(base, changes)),
+  undo,
+  redo,
+  matchesShortcut,
+  menus,
+}
+```
+
+- `base` is the text the table showed, which can be older than yours when someone
+  else edits the file. `changes` are positions in `base`.
+- `typing` is true for a keystroke, and `newStep` when undo should stop before it.
+- `undo` and `redo` return the new text, or `undefined` when nothing is left.
+- `matchesShortcut` comes from `createShortcuts`, with an `undo` and a `redo`.
+- `menus` fill the right-click menu. You pick the tools, their order and words, and
+  each names a `command`, such as `insertRowAbove`.
 
 ## Layout
 
