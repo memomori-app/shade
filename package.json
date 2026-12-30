@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://github.com/memomori-app/shade#readme",
