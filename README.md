@@ -288,7 +288,7 @@ keep the light or dark value of its `colorScheme`:
 
 ```css
 :root[data-theme='sepia'] {
-  --theme-background: #f6efe0;
+  --theme-surface: #f6efe0;
   --theme-surface: #f6efe0;
   --theme-foreground: #3b2f20;
 }

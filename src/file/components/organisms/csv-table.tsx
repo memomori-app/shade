@@ -38,8 +38,7 @@ const SORT_BUTTON_CH = 3
 const BLANK_COLUMN_CH = 12
 const MIN_COLUMN_WIDTH = 48
 const MAX_COLUMN_WIDTH = 1200
-const PICKED_CLASS =
-  'bg-[color-mix(in_srgb,var(--theme-accent)_18%,transparent)]'
+const PICKED_CLASS = 'bg-selected-surface'
 
 type Fit = {
   rows: string[][]
@@ -379,7 +378,7 @@ const Row = memo(function Row({
 }) {
   return (
     <tr aria-rowindex={shownAt + 1} style={{ height: ROW_HEIGHT }}>
-      <td className="cursor-default border-b border-line px-2 text-right text-subdued tabular-nums">
+      <td className="cursor-default border-b border-line px-2 text-right text-muted tabular-nums">
         {number}
       </td>
       {Array.from({ length: columnCount }, (_, column) => {

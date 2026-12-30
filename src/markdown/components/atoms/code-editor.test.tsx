@@ -5,7 +5,7 @@ import { EditorView } from '@codemirror/view'
 import { undo } from '@codemirror/commands'
 import { history } from '@codemirror/commands'
 import { act } from 'react'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
 import { historyCompartment } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import {
@@ -787,6 +787,13 @@ test('switching the app theme keeps the editor, selection, scroll and undo histo
     await import('@memomori-app/shade/markdown/lib/codemirror/base-extensions')
   const { defaultEditorPreferences } =
     await import('@memomori-app/shade/markdown/state/domain/editor-preferences')
+  document.documentElement.style.setProperty(
+    '--theme-foreground',
+    'light-dark(rgb(1, 2, 3), rgb(4, 5, 6))',
+  )
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty('--theme-foreground')
+  })
   const viewRef = { current: null as EditorView | null }
   const themedExtensions = [
     ...createBaseExtensions(defaultEditorPreferences),
@@ -819,7 +826,7 @@ test('switching the app theme keeps the editor, selection, scroll and undo histo
     expect(view.dom.querySelector('.cm-cursor')).not.toBeNull()
     expect(
       getComputedStyle(view.dom.querySelector('.cm-cursor')!).borderLeftColor,
-    ).toBe('rgb(201, 209, 217)')
+    ).toBe('rgb(4, 5, 6)')
   })
   act(() => {
     expect(undo(view)).toBe(true)

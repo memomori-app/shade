@@ -6,11 +6,11 @@ import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 const variantStyles = {
   default: 'border-0 bg-primary text-on-primary hover:bg-primary-hover',
   destructive:
-    'border-0 bg-destructive text-on-destructive hover:bg-destructive-hover',
+    'border-0 bg-danger-solid text-on-danger hover:bg-danger-solid-hover',
   outline:
-    'border border-line-strong bg-surface shadow-xs hover:bg-surface-hover data-[active]:bg-shade/[0.08]',
+    'border border-line-strong bg-surface shadow-raised hover:bg-surface-hover data-[active]:bg-tint/[0.08]',
   ghost:
-    'border-0 bg-transparent hover:bg-shade/[0.08] data-[active]:bg-shade/[0.08]',
+    'border-0 bg-transparent hover:bg-tint/[0.08] data-[active]:bg-tint/[0.08]',
 }
 
 const iconStyles = {

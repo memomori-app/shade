@@ -56,7 +56,7 @@ export function ShortcutRecorder({
             !recording && 'invisible',
           )}
         >
-          <span aria-hidden className="size-2 rounded-full bg-destructive" />
+          <span aria-hidden className="size-2 rounded-full bg-danger-solid" />
           Recording
         </span>
         <span className={clsx(recording && 'invisible')}>

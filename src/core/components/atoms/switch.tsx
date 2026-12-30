@@ -26,11 +26,11 @@ export function Switch({
       aria-labelledby={ariaLabelledby}
       className={clsx(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-line-strong bg-surface-active p-px transition-colors duration-150 cursor-pointer',
-        'hover:bg-surface-strong data-[checked]:border-line-selected data-[checked]:bg-primary data-[checked]:hover:bg-primary-hover',
+        'hover:bg-line-hover data-[checked]:border-selected data-[checked]:bg-primary data-[checked]:hover:bg-primary-hover',
         'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
       )}
     >
-      <BaseSwitch.Thumb className="size-4 rounded-full bg-surface shadow-sm data-[checked]:bg-on-primary transition-transform duration-150 data-[checked]:translate-x-4" />
+      <BaseSwitch.Thumb className="size-4 rounded-full bg-surface shadow-raised data-[checked]:bg-on-primary transition-transform duration-150 data-[checked]:translate-x-4" />
     </BaseSwitch.Root>
   )
 }

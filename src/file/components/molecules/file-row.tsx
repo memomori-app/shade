@@ -74,7 +74,7 @@ function RowContextMenu({
         'relative flex items-center gap-2 lg:px-2 py-2 rounded -outline-offset-2',
         !editing &&
           'cursor-pointer hover:bg-surface-hover active:bg-surface-hover',
-        selected ? 'bg-shade/[0.08]' : previewing && 'bg-surface-hover',
+        selected ? 'bg-tint/[0.08]' : previewing && 'bg-surface-hover',
       )}
       kebabClassName="flex items-center justify-center shrink-0 size-8 -my-1 rounded text-muted hover:text-foreground hover:bg-surface-active/60 cursor-pointer"
       kebabIconSize={16}

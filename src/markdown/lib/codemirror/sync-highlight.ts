@@ -36,7 +36,8 @@ export const syncHighlight: Extension = [
   syncHighlightField,
   EditorView.theme({
     '.cm-line.cm-sync-highlight': {
-      backgroundColor: 'color-mix(in oklch, var(--theme-sync) 5%, transparent)',
+      backgroundColor:
+        'color-mix(in oklch, var(--theme-selected) 5%, transparent)',
     },
   }),
 ]

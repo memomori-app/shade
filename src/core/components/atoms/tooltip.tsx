@@ -39,7 +39,7 @@ function TooltipContent({
       >
         <Tooltip.Popup
           className={clsx(
-            'bg-primary text-on-primary rounded-md px-2 py-1 text-[0.75rem] leading-snug shadow-sm border border-primary-hover',
+            'bg-primary text-on-primary rounded-md px-2 py-1 text-xs leading-snug shadow-raised border border-primary-hover',
             until === 'lg' && 'lg:hidden',
           )}
           {...props}

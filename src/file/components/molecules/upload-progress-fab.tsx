@@ -4,11 +4,11 @@ import {
 } from '@memomori-app/shade/core/components/atoms/circular-progress'
 
 const fabButtonClass =
-  'pointer-events-auto flex items-center justify-center size-14 rounded-full text-on-primary cursor-pointer border-none shadow-lg'
+  'pointer-events-auto flex items-center justify-center size-14 rounded-full text-on-primary cursor-pointer border-none shadow-floating'
 
 const fabBgClass: Record<ProgressStatus, string> = {
   'in-progress': 'bg-primary',
-  failure: 'bg-destructive text-on-destructive',
+  failure: 'bg-danger-solid text-on-danger',
 }
 
 export function UploadProgressFab({

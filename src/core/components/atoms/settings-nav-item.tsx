@@ -14,7 +14,7 @@ export function SettingsNavItem({
       {
         'aria-current': active ? 'page' : undefined,
         className:
-          'flex h-10 w-full cursor-pointer items-center justify-start gap-3 rounded-lg border-0 bg-transparent px-4 text-sm font-medium text-subdued transition-colors hover:bg-surface-hover hover:text-emphasis aria-[current]:bg-surface-hover aria-[current]:text-emphasis [&_svg]:size-4 [&_svg]:shrink-0',
+          'flex h-10 w-full cursor-pointer items-center justify-start gap-3 rounded-lg border-0 bg-transparent px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground aria-[current]:bg-surface-hover aria-[current]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0',
       },
       props,
     ),

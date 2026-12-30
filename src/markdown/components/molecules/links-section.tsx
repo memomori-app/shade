@@ -28,8 +28,8 @@ export function LinksSection<Link extends SectionLink>({
             <span
               className={clsx(
                 'block truncate font-medium',
-                link.problem === 'broken' && 'text-wiki-broken',
-                link.problem === 'ambiguous' && 'text-wiki-ambiguous',
+                link.problem === 'broken' && 'text-danger',
+                link.problem === 'ambiguous' && 'text-warning',
               )}
             >
               {link.label}

@@ -25,10 +25,8 @@ describe('LinksSection', () => {
 
     const clear = screen.getByRole('button', { name: 'clear' })
     expect(clear.innerHTML).not.toContain('text-wiki')
-    expect(screen.getByText('someday').className).toContain('text-wiki-broken')
-    expect(screen.getByText('reading').className).toContain(
-      'text-wiki-ambiguous',
-    )
+    expect(screen.getByText('someday').className).toContain('text-danger')
+    expect(screen.getByText('reading').className).toContain('text-warning')
     expect(screen.queryByRole('link')).toBeNull()
   })
 

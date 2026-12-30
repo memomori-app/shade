@@ -14,7 +14,7 @@ export function DropOverlay({
       role={reading ? 'status' : undefined}
       className={`pointer-events-none fixed inset-0 z-overlay flex items-center justify-center ${SCRIM_CLASS}`}
     >
-      <div className="flex flex-col items-center gap-3 px-12 py-8 border-2 border-dashed border-on-overlay rounded-2xl text-on-overlay text-lg">
+      <div className="flex flex-col items-center gap-3 px-12 py-8 border-2 border-dashed border-on-overlay rounded-lg text-on-overlay text-lg">
         {reading ? <Spinner size={32} /> : <Upload size={32} />}
         <span>{reading ? 'Reading files…' : label}</span>
       </div>
