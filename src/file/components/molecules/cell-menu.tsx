@@ -8,7 +8,7 @@ import {
 import type {
   CellCommand,
   CellToolMenu,
-} from '@memomori-app/shade/csv/lib/editor'
+} from '@memomori-app/shade/file/lib/csv/editor'
 
 const ICON_SIZE = 16
 

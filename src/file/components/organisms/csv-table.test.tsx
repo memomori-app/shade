@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import '../../../../.storybook/styles.css'
-import { CsvTable } from '@memomori-app/shade/csv/components/organisms/csv-table'
+import { CsvTable } from '@memomori-app/shade/file/components/organisms/csv-table'
 
 function firstColumn() {
   return screen

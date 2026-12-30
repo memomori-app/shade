@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { CellInput } from '@memomori-app/shade/csv/components/molecules/cell-input'
+import { CellInput } from '@memomori-app/shade/file/components/molecules/cell-input'
 
 const meta = {
   title: 'Molecules/CellInput',

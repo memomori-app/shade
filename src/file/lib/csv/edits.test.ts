@@ -10,8 +10,8 @@ import {
   moveRows,
   setCells,
   type TableEdit,
-} from '@memomori-app/shade/csv/lib/edits'
-import { readRows } from '@memomori-app/shade/csv/lib/rows'
+} from '@memomori-app/shade/file/lib/csv/edits'
+import { readRows } from '@memomori-app/shade/file/lib/csv/rows'
 
 const run = (text: string, edit: TableEdit, delimiter: ',' | '\t' = ',') =>
   changeText(text, edit(text, delimiter))

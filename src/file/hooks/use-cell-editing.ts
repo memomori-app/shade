@@ -7,7 +7,10 @@ import {
   type MouseEvent,
 } from 'react'
 import type { Delimiter } from '@memomori-app/charon/delimited'
-import { copyCells, pastedCells } from '@memomori-app/shade/csv/lib/clipboard'
+import {
+  copyCells,
+  pastedCells,
+} from '@memomori-app/shade/file/lib/csv/clipboard'
 import {
   changeText,
   deleteColumns,
@@ -21,9 +24,12 @@ import {
   setCellIn,
   setCells,
   type TableEdit,
-} from '@memomori-app/shade/csv/lib/edits'
-import type { Span } from '@memomori-app/shade/csv/lib/rows'
-import type { CellCommand, CsvEditor } from '@memomori-app/shade/csv/lib/editor'
+} from '@memomori-app/shade/file/lib/csv/edits'
+import type { Span } from '@memomori-app/shade/file/lib/csv/rows'
+import type {
+  CellCommand,
+  CsvEditor,
+} from '@memomori-app/shade/file/lib/csv/editor'
 import {
   blockOf,
   clampSelection,
@@ -31,7 +37,7 @@ import {
   range,
   type CellPlace,
   type CellSelection,
-} from '@memomori-app/shade/csv/lib/selection'
+} from '@memomori-app/shade/file/lib/csv/selection'
 
 export type Draft = { value: string; base: string; row: Span; shown: string }
 

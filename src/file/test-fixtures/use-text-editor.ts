@@ -10,11 +10,11 @@ import {
   Trash2,
 } from 'lucide-react'
 import { createShortcuts } from '@memomori-app/shade/core/lib/shortcuts'
-import { changeText } from '@memomori-app/shade/csv/lib/edits'
+import { changeText } from '@memomori-app/shade/file/lib/csv/edits'
 import type {
   CellToolMenu,
   CsvEditor,
-} from '@memomori-app/shade/csv/lib/editor'
+} from '@memomori-app/shade/file/lib/csv/editor'
 
 const { matchesShortcut } = createShortcuts({
   groups: ['Editing'],
