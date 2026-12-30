@@ -4,18 +4,16 @@ import {
   entryMeta,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
+import { Flex } from '@memomori-app/shade/native/components/atoms/flex'
 import { Text } from '@memomori-app/shade/native/components/atoms/text'
 import { EntryIcon } from '@memomori-app/shade/native/components/molecules/entry-icon'
 import { EntryTrailing } from '@memomori-app/shade/native/components/molecules/entry-trailing'
-import {
-  displayName,
-  type EntryItemProps,
-} from '@memomori-app/shade/native/lib/entry'
+import type { EntryItemProps } from '@memomori-app/shade/native/lib/entry'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
 function FileCardInner<Entry extends ListEntry>({
   entry,
-  name = displayName(entry),
+  name,
   width,
   selected,
   selecting,
@@ -60,12 +58,12 @@ function FileCardInner<Entry extends ListEntry>({
         style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 4 }}
       >
         <View style={{ flex: 1, minWidth: 0, paddingLeft: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Flex align="center" gap={1}>
             <Text variant="body" color="foreground" truncate>
               {name}
             </Text>
             {renderMark?.(entry)}
-          </View>
+          </Flex>
           <Text variant="caption" truncate>
             {entryMeta(entry)}
           </Text>

@@ -3,8 +3,8 @@ import { EditorView } from '@codemirror/view'
 import { EditorState, type Extension } from '@codemirror/state'
 import { history } from '@codemirror/commands'
 import {
-  externalWriteAnnotations,
   freshDocument,
+  syncEditorDoc,
 } from '@memomori-app/shade/markdown/lib/codemirror/sync-annotation'
 import {
   codeThemeCompartment,
@@ -12,20 +12,6 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/code-theme'
 import { historyCompartment } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 import { useColorScheme } from '@memomori-app/shade/core/hooks/use-color-scheme'
-
-function syncEditorDoc(
-  view: EditorView,
-  doc: string,
-  selection?: { anchor: number; head?: number },
-) {
-  const current = view.state.doc.toString()
-  if (current === doc) return
-  view.dispatch({
-    changes: { from: 0, to: current.length, insert: doc },
-    selection,
-    annotations: externalWriteAnnotations,
-  })
-}
 
 function showFreshDoc(view: EditorView, doc: string) {
   syncEditorDoc(view, doc, { anchor: 0 })

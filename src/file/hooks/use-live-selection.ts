@@ -7,9 +7,10 @@ export function useLiveSelection<Selection extends Lockable>(
   { pending, listing }: { pending: boolean; listing: string },
 ): { ready: boolean; selection: Selection & Lockable } {
   const ready = useListingPhase(pending, listing) === 'ready'
-  const lock = () => ({
-    ...selection,
-    actions: selection.actions.map((action) => ({ ...action, disabled: true })),
-  })
-  return { ready, selection: ready ? selection : lock() }
+  if (ready) return { ready, selection }
+  const actions = selection.actions.map((action) => ({
+    ...action,
+    disabled: true,
+  }))
+  return { ready, selection: { ...selection, actions } }
 }

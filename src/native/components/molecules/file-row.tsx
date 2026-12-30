@@ -5,22 +5,20 @@ import {
   entryMeta,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
+import { Flex } from '@memomori-app/shade/native/components/atoms/flex'
 import { Text } from '@memomori-app/shade/native/components/atoms/text'
 import { Timestamp } from '@memomori-app/shade/native/components/atoms/timestamp'
 import { EntryIcon } from '@memomori-app/shade/native/components/molecules/entry-icon'
 import { EntryTrailing } from '@memomori-app/shade/native/components/molecules/entry-trailing'
 import { alpha } from '@memomori-app/shade/native/lib/colors'
-import {
-  displayName,
-  type EntryItemProps,
-} from '@memomori-app/shade/native/lib/entry'
+import type { EntryItemProps } from '@memomori-app/shade/native/lib/entry'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
 export const ROW_HEIGHT = 60
 
 function FileRowInner<Entry extends ListEntry>({
   entry,
-  name = displayName(entry),
+  name,
   time,
   showLocation = false,
   selected,
@@ -68,12 +66,12 @@ function FileRowInner<Entry extends ListEntry>({
       >
         <EntryIcon entry={entry} renderIcon={renderIcon} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Flex align="center" gap={1.5}>
             <Text variant="item" truncate>
               {name}
             </Text>
             {renderMark?.(entry)}
-          </View>
+          </Flex>
           <Text variant="caption" truncate>
             {time && <Timestamp at={time(entry)} empty="—" />}
             {time && meta && ' · '}

@@ -33,8 +33,6 @@ const variants = {
   ghost: { content: 'foreground' },
 } satisfies Record<string, Variant>
 
-const tones = { danger: 'danger', muted: 'muted' } as const
-
 const TOUCH_TARGET = 44
 
 const sizes = {
@@ -51,7 +49,7 @@ export type ButtonBaseProps = Omit<
 > & {
   variant?: keyof typeof variants
   size?: keyof typeof sizes
-  tone?: keyof typeof tones
+  tone?: 'danger' | 'muted'
   pill?: boolean
   active?: boolean
   pending?: boolean
@@ -75,7 +73,7 @@ export function ButtonBase({
 }: ButtonBaseProps) {
   const { colors } = useTheme()
   const { content, background, pressed, border }: Variant = variants[variant]
-  const color = tone ? tones[tone] : content
+  const color = tone ?? content
   const blocked = pending || Boolean(disabled)
 
   return (

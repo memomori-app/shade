@@ -1,6 +1,6 @@
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import type {
   UploadEntry,
@@ -32,13 +32,8 @@ export function UploadProgress({
   onRemove: (id: number) => void
   onRetryFailed: () => void
 }) {
-  const [minimized, setMinimized] = useState(false)
-  const [batch, setBatch] = useState(summary.startedAt)
-  if (batch !== summary.startedAt) {
-    setBatch(summary.startedAt)
-    setMinimized(false)
-  }
-  const { ordered, ratio, failed, totals } = useUploadStatus(entries, summary)
+  const { ordered, ratio, failed, totals, minimized, setMinimized } =
+    useUploadStatus(entries, summary)
   const status: ProgressStatus = failed ? 'failure' : 'in-progress'
 
   if (minimized) {

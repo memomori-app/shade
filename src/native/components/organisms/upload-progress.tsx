@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { FlatList, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
@@ -6,6 +6,7 @@ import CircleCheck from 'lucide-react-native/icons/circle-check'
 import CircleX from 'lucide-react-native/icons/circle-x'
 import Upload from 'lucide-react-native/icons/upload'
 import X from 'lucide-react-native/icons/x'
+import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import {
   getBaseName,
   parentDirectoryPath,
@@ -42,13 +43,10 @@ export function UploadProgress({
 }) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
-  const { ordered, ratio, failed, totals } = useUploadStatus(entries, summary)
-  const [minimized, setMinimized] = useState(false)
-  const [batch, setBatch] = useState(summary.startedAt)
-  if (batch !== summary.startedAt) {
-    setBatch(summary.startedAt)
-    setMinimized(false)
-  }
+  const latest = useLatest(onRemove)
+  const [remove] = useState(() => (id: number) => latest.current(id))
+  const { ordered, ratio, failed, totals, minimized, setMinimized } =
+    useUploadStatus(entries, summary)
 
   return (
     <>
@@ -121,7 +119,7 @@ export function UploadProgress({
           data={ordered}
           keyExtractor={(entry) => String(entry.id)}
           renderItem={({ item }) => (
-            <UploadRow entry={item} onRemove={onRemove} />
+            <UploadRow entry={item} onRemove={remove} />
           )}
           style={{ flexGrow: 0, flexShrink: 1 }}
         />
@@ -224,7 +222,7 @@ function StatusIcon({ status }: { status: UploadStatus }) {
   )
 }
 
-function UploadRow({
+const UploadRow = memo(function UploadRow({
   entry,
   onRemove,
 }: {
@@ -279,4 +277,4 @@ function UploadRow({
       />
     </View>
   )
-}
+})

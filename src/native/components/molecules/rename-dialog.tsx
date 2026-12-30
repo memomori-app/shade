@@ -1,8 +1,4 @@
-import {
-  getBaseName,
-  getExtension,
-  stripExtension,
-} from '@memomori-app/shade/core/utils/path'
+import { splitName } from '@memomori-app/shade/core/utils/path'
 import { NameDialog } from '@memomori-app/shade/native/components/molecules/name-dialog'
 
 export function RenameDialog({
@@ -26,21 +22,19 @@ export function RenameDialog({
   onSubmit: (name: string) => void
   onClose: () => void
 }) {
-  const base = keepExtension ? getBaseName(name) : name
-  const extension = keepExtension ? getExtension(base) : ''
-  const original = keepExtension ? stripExtension(base) : base
+  const { stem, extension } = splitName(name, keepExtension)
 
   return (
     <NameDialog
       open={open}
       title={title}
-      defaultValue={original}
+      defaultValue={stem}
       suffix={extension || undefined}
       submitLabel={submitLabel}
       pending={pending}
       fieldError={fieldError}
       onSubmit={(next) => {
-        if (next === original) onClose()
+        if (next === stem) onClose()
         else onSubmit(next + extension)
       }}
       onClose={onClose}

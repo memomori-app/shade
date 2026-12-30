@@ -1,11 +1,7 @@
 import { useRef } from 'react'
 import { clsx } from 'clsx'
 import { InlineEdit } from '@memomori-app/shade/core/components/atoms/inline-edit'
-import {
-  getBaseName,
-  getExtension,
-  stripExtension,
-} from '@memomori-app/shade/core/utils/path'
+import { splitName, stripExtension } from '@memomori-app/shade/core/utils/path'
 
 export function RenameInput({
   name,
@@ -23,16 +19,14 @@ export function RenameInput({
   onCancel: () => void
 }) {
   const settled = useRef(false)
-  const base = keepExtension ? getBaseName(name) : name
-  const extension = keepExtension ? getExtension(base) : ''
-  const original = keepExtension ? stripExtension(base) : base
+  const { stem, extension } = splitName(name, keepExtension)
 
   function handleFocus({ target }: React.FocusEvent) {
     if (!selectStem || settled.current) return
     if (!(target instanceof HTMLInputElement)) return
     settled.current = true
     requestAnimationFrame(() =>
-      target.setSelectionRange(0, stripExtension(base).length),
+      target.setSelectionRange(0, stripExtension(stem + extension).length),
     )
   }
 
@@ -43,11 +37,11 @@ export function RenameInput({
       onFocus={handleFocus}
     >
       <InlineEdit
-        defaultValue={original}
+        defaultValue={stem}
         selectOnFocus
         onCommit={(value) => {
           const trimmed = value.trim()
-          if (!trimmed || trimmed === original) onCancel()
+          if (!trimmed || trimmed === stem) onCancel()
           else onSubmit(trimmed + extension)
         }}
         onCancel={onCancel}

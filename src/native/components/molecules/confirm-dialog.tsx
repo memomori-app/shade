@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useHeldWhileClosed } from '@memomori-app/shade/core/hooks/use-held-while-closed'
+import { useResetOn } from '@memomori-app/shade/core/hooks/use-reset-on'
 import { Button } from '@memomori-app/shade/native/components/atoms/button'
 import { Dialog } from '@memomori-app/shade/native/components/atoms/dialog'
 import { Stack } from '@memomori-app/shade/native/components/atoms/stack'
@@ -8,11 +8,11 @@ import { Field } from '@memomori-app/shade/native/components/molecules/field'
 
 export function ConfirmDialog({
   open,
-  title: titleProp,
-  description: descriptionProp,
-  confirmLabel: confirmLabelProp = 'Continue',
-  destructive: destructiveProp = false,
-  requireText: requireTextProp,
+  title,
+  description,
+  confirmLabel = 'Continue',
+  destructive = false,
+  requireText,
   alternative,
   pending = false,
   onClose,
@@ -29,18 +29,10 @@ export function ConfirmDialog({
   onClose: () => void
   onConfirm: () => void
 }) {
-  const title = useHeldWhileClosed(open, titleProp)
-  const description = useHeldWhileClosed(open, descriptionProp)
-  const confirmLabel = useHeldWhileClosed(open, confirmLabelProp)
-  const destructive = useHeldWhileClosed(open, destructiveProp)
-  const requireText = useHeldWhileClosed(open, requireTextProp)
   const [typed, setTyped] = useState('')
-
-  const [sync, setSync] = useState({ open, requireText })
-  if (sync.open !== open || sync.requireText !== requireText) {
-    setSync({ open, requireText })
+  useResetOn(`${open}:${requireText}`, () => {
     if (open) setTyped('')
-  }
+  })
 
   const matches = !requireText || typed.trim() === requireText
 

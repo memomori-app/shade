@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { FlatList, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
@@ -6,6 +6,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Folder from 'lucide-react-native/icons/folder'
 import FolderOpen from 'lucide-react-native/icons/folder-open'
 import X from 'lucide-react-native/icons/x'
+import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { IconButton } from '@memomori-app/shade/native/components/atoms/icon-button'
 import { Overlay } from '@memomori-app/shade/native/components/atoms/overlay'
 import { Spinner } from '@memomori-app/shade/native/components/atoms/spinner'
@@ -61,6 +62,11 @@ export function FolderPicker<Row extends FolderPickerRow>({
 }) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
+  const latest = useLatest({ onPick, onToggle })
+  const [handlers] = useState(() => ({
+    pick: (row: Row) => latest.current.onPick(row),
+    toggle: (row: Row) => latest.current.onToggle(row),
+  }))
 
   return (
     <Overlay
@@ -80,11 +86,9 @@ export function FolderPicker<Row extends FolderPickerRow>({
           paddingTop: 12,
         }}
       >
-        <View style={{ flex: 1 }}>
-          <Text variant="heading" truncate>
-            {title}
-          </Text>
-        </View>
+        <Text variant="heading" truncate fill>
+          {title}
+        </Text>
         <IconButton label="Close" Icon={X} onPress={onClose} />
       </View>
       <SearchInput
@@ -102,8 +106,8 @@ export function FolderPicker<Row extends FolderPickerRow>({
           <PickerRow
             row={item}
             tree={tree}
-            onPick={() => onPick(item)}
-            onToggle={() => onToggle(item)}
+            onPick={handlers.pick}
+            onToggle={handlers.toggle}
           />
         )}
         ListFooterComponent={<>{children}</>}
@@ -119,16 +123,16 @@ export function FolderPicker<Row extends FolderPickerRow>({
   )
 }
 
-function PickerRow({
+function PickerRowInner<Row extends FolderPickerRow>({
   row,
   tree,
   onPick,
   onToggle,
 }: {
-  row: FolderPickerRow
+  row: Row
   tree: boolean
-  onPick: () => void
-  onToggle: () => void
+  onPick: (row: Row) => void
+  onToggle: (row: Row) => void
 }) {
   const { colors } = useTheme()
   const { label, detail, tag, expanded, busy = false, disabled = false } = row
@@ -151,7 +155,7 @@ function PickerRow({
             label={`${expanded ? 'Collapse' : 'Expand'} ${label}`}
             tone="muted"
             Icon={Chevron}
-            onPress={onToggle}
+            onPress={() => onToggle(row)}
           />
         ))}
       <Pressable
@@ -159,7 +163,7 @@ function PickerRow({
         aria-disabled={disabled}
         aria-busy={busy}
         disabled={disabled}
-        onPress={onPick}
+        onPress={() => onPick(row)}
         style={({ pressed }) => ({
           flex: 1,
           flexDirection: 'row',
@@ -189,3 +193,5 @@ function PickerRow({
     </View>
   )
 }
+
+const PickerRow = memo(PickerRowInner) as typeof PickerRowInner

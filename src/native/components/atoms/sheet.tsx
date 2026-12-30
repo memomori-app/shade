@@ -8,7 +8,6 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
-import type { Icon as IconType } from '@memomori-app/shade/native/lib/icon'
 import type { MenuAction } from '@memomori-app/shade/native/lib/menu-action'
 import { Divider } from '@memomori-app/shade/native/components/atoms/divider'
 import {
@@ -117,7 +116,6 @@ export function SheetItem({
   disabled = false,
   onPress,
 }: Omit<MenuAction, 'key' | 'separatorBefore'> & {
-  Icon?: IconType
   selected?: boolean
 }) {
   const { colors } = useTheme()

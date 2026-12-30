@@ -48,3 +48,23 @@ test('stays open while the action runs', () => {
   expect(onClose).not.toHaveBeenCalled()
   expect(onConfirm).not.toHaveBeenCalled()
 })
+
+test('the words stay as they were while the dialog leaves', () => {
+  const dialog = (open: boolean, title: string) => (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <ConfirmDialog
+          open={open}
+          title={title}
+          description=""
+          onClose={() => {}}
+          onConfirm={() => {}}
+        />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  )
+  const { rerender } = render(dialog(true, 'Delete ferns.md?'))
+  rerender(dialog(false, 'Delete ?'))
+
+  expect(screen.queryByText('Delete ?')).toBeNull()
+})

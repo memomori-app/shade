@@ -88,6 +88,14 @@
                 "message": "Shade's native domain runs without a browser."
               },
               {
+                "group": [
+                  "@memomori-app/shade/core/components/**",
+                  "@memomori-app/shade/core/state/contexts/toast-context"
+                ],
+                "allowTypeImports": true,
+                "message": "Use the native component."
+              },
+              {
                 "group": ["lucide-react-native"],
                 "message": "Metro bundles every icon from the package root. Import from lucide-react-native/icons."
               }

@@ -5,6 +5,8 @@ import {
   formatSize,
 } from '@memomori-app/shade/core/utils/format'
 
+import { getBaseName } from '@memomori-app/shade/core/utils/path'
+
 export type ListEntry = {
   kind: string
   id: string
@@ -35,6 +37,11 @@ export function entryKey(entry: Pick<ListEntry, 'kind' | 'id'>): string {
 
 export function entryName(entry: ListEntry): string {
   return entry.name ?? entry.path
+}
+
+export function entryDisplayName(entry: ListEntry): string {
+  const name = entryName(entry)
+  return isDirectoryEntry(entry) ? name : getBaseName(name)
 }
 
 export function entryMeta(entry: ListEntry): string {

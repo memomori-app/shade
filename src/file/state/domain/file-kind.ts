@@ -1,28 +1,6 @@
 import { IMAGE_EXTENSIONS } from '@memomori-app/shade/core/utils/path'
 
-export type FileKind =
-  | 'note'
-  | 'drawing'
-  | 'image'
-  | 'book'
-  | 'document'
-  | 'code'
-  | 'data'
-  | 'config'
-  | 'script'
-  | 'table'
-  | 'map'
-  | 'spreadsheet'
-  | 'audio'
-  | 'video'
-  | 'archive'
-  | 'font'
-  | 'diff'
-  | 'key'
-  | 'lock'
-  | 'other'
-
-const EXTENSIONS: Record<Exclude<FileKind, 'other'>, readonly string[]> = {
+const EXTENSIONS = {
   note: ['.md'],
   drawing: ['.excalidraw'],
   image: [...IMAGE_EXTENSIONS],
@@ -69,7 +47,9 @@ const EXTENSIONS: Record<Exclude<FileKind, 'other'>, readonly string[]> = {
   diff: ['.diff', '.patch'],
   key: ['.pem', '.key', '.crt', '.cer', '.p12'],
   lock: ['.lock'],
-}
+} satisfies Record<string, readonly string[]>
+
+export type FileKind = keyof typeof EXTENSIONS | 'other'
 
 const KINDS = new Map(
   Object.entries(EXTENSIONS).flatMap(([kind, extensions]) =>

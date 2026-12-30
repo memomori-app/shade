@@ -1,27 +1,24 @@
-export const editorCommands = [
-  'undo',
-  'redo',
-  'bold',
-  'italic',
-  'strikethrough',
-  'highlight',
-  'inlineCode',
-  'heading1',
-  'heading2',
-  'heading3',
-  'bulletList',
-  'numberedList',
-  'taskList',
-  'quote',
-  'codeBlock',
-  'divider',
-  'link',
-  'image',
-  'wikilink',
-  'embed',
-] as const
-
-export type EditorCommand = (typeof editorCommands)[number]
+export type EditorCommand =
+  | 'undo'
+  | 'redo'
+  | 'bold'
+  | 'italic'
+  | 'strikethrough'
+  | 'highlight'
+  | 'inlineCode'
+  | 'heading1'
+  | 'heading2'
+  | 'heading3'
+  | 'bulletList'
+  | 'numberedList'
+  | 'taskList'
+  | 'quote'
+  | 'codeBlock'
+  | 'divider'
+  | 'link'
+  | 'image'
+  | 'wikilink'
+  | 'embed'
 
 export type PageSettings = {
   colorScheme: 'light' | 'dark'

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useResetOn } from '@memomori-app/shade/core/hooks/use-reset-on'
 import { Button } from '@memomori-app/shade/native/components/atoms/button'
 import { Dialog } from '@memomori-app/shade/native/components/atoms/dialog'
 import { Stack } from '@memomori-app/shade/native/components/atoms/stack'
@@ -33,12 +34,9 @@ export function NameDialog({
   onClose: () => void
 }) {
   const [name, setName] = useState(defaultValue)
-
-  const [sync, setSync] = useState({ open, defaultValue })
-  if (sync.open !== open || sync.defaultValue !== defaultValue) {
-    setSync({ open, defaultValue })
+  useResetOn(`${open}:${defaultValue}`, () => {
     if (open) setName(defaultValue)
-  }
+  })
 
   const trimmed = name.trim()
   const submit = () => {

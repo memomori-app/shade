@@ -28,7 +28,7 @@ import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import {
   editorSyncAnnotation,
-  externalWriteAnnotations,
+  syncEditorDoc,
 } from '@memomori-app/shade/markdown/lib/codemirror/sync-annotation'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
@@ -136,10 +136,7 @@ export function Editor() {
             fileId.current = message.fileId
             setFile({ fileId: message.fileId, doc })
           } else if (view.state.doc.toString() === replaces) {
-            view.dispatch({
-              changes: { from: 0, to: view.state.doc.length, insert: doc },
-              annotations: externalWriteAnnotations,
-            })
+            syncEditorDoc(view, doc)
           }
           return
         }

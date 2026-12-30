@@ -14,6 +14,7 @@ import {
 } from '@memomori-app/shade/file/state/domain/columns'
 import type { FileViewMode } from '@memomori-app/shade/file/state/domain/file-view-mode'
 import {
+  entryDisplayName,
   entryKey,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
@@ -27,10 +28,7 @@ import {
   FileRow,
   ROW_HEIGHT,
 } from '@memomori-app/shade/native/components/molecules/file-row'
-import {
-  displayName,
-  type EntryRenderers,
-} from '@memomori-app/shade/native/lib/entry'
+import { type EntryRenderers } from '@memomori-app/shade/native/lib/entry'
 import type { MenuAction } from '@memomori-app/shade/native/lib/menu-action'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
@@ -104,8 +102,8 @@ export function FileListing<Entry extends ListEntry>({
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
-  const [measured, setMeasured] = useState<number | null>(null)
-  const [menu, setMenu] = useState<{ entry: Entry; open: boolean } | null>(null)
+  const [measured, setMeasured] = useState(window.width)
+  const [menu, setMenu] = useState<Entry | null>(null)
 
   const latest = useLatest({ ready, selecting, onOpen, onToggleSelect })
   const [handlers] = useState(() => ({
@@ -120,19 +118,22 @@ export function FileListing<Entry extends ListEntry>({
       if (now.ready) now.onToggleSelect?.(entry)
     },
     openMenu: (entry: Entry) => {
-      if (latest.current.ready) setMenu({ entry, open: true })
+      if (latest.current.ready) setMenu(entry)
     },
   }))
 
   const grid = viewMode === 'grid'
-  const { columns, cardWidth } = gridTrack(measured ?? window.width)
+  const { columns, cardWidth } = gridTrack(measured)
   const pending = isLoading || isPlaceholder
+
+  const nameOf = (entry: Entry) =>
+    renameNames?.get(entry.id) ?? entryDisplayName(entry)
 
   function renderItem({ item }: { item: Entry }) {
     const hasMenu = getActions !== undefined && getActions(item).length > 0
     const props = {
       entry: item,
-      name: renameNames?.get(item.id),
+      name: nameOf(item),
       selected: selected.has(entryKey(item)),
       selecting,
       renderIcon,
@@ -222,14 +223,10 @@ export function FileListing<Entry extends ListEntry>({
         }
       />
       <ActionSheet
-        open={menu?.open ?? false}
-        title={
-          menu
-            ? (renameNames?.get(menu.entry.id) ?? displayName(menu.entry))
-            : undefined
-        }
-        actions={menu && getActions ? getActions(menu.entry) : []}
-        onClose={() => setMenu(menu && { ...menu, open: false })}
+        open={menu !== null}
+        title={menu ? nameOf(menu) : undefined}
+        actions={menu && getActions ? getActions(menu) : []}
+        onClose={() => setMenu(null)}
       />
     </View>
   )

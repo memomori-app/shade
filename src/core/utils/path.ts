@@ -33,6 +33,12 @@ export function stripExtension(fileName: string): string {
   return lastDot > 0 ? fileName.slice(0, lastDot) : fileName
 }
 
+export function splitName(name: string, keepExtension: boolean) {
+  if (!keepExtension) return { stem: name, extension: '' }
+  const base = getBaseName(name)
+  return { stem: stripExtension(base), extension: getExtension(base) }
+}
+
 export function getLinkDisplayName(path: string): string {
   return stripExtension(getBaseName(path))
 }

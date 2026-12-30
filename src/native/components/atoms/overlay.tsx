@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Animated,
   KeyboardAvoidingView,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native'
+import { useHeldWhileClosed } from '@memomori-app/shade/core/hooks/use-held-while-closed'
 import { alpha } from '@memomori-app/shade/native/lib/colors'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
@@ -19,31 +20,22 @@ export type OverlayProps = {
   children: ReactNode
 }
 
+const fromBottom = {
+  axis: 'translateY',
+  from: 1,
+  frame: { justifyContent: 'flex-end' },
+} as const
+
+const bottomPanel = {
+  width: '100%',
+  borderTopWidth: 1,
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
+} as const
+
 const placements = {
-  bottom: {
-    axis: 'translateY',
-    from: 1,
-    frame: { justifyContent: 'flex-end' },
-    panel: {
-      width: '100%',
-      maxHeight: '90%',
-      borderTopWidth: 1,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-    },
-  },
-  page: {
-    axis: 'translateY',
-    from: 1,
-    frame: { justifyContent: 'flex-end' },
-    panel: {
-      width: '100%',
-      height: '90%',
-      borderTopWidth: 1,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-    },
-  },
+  bottom: { ...fromBottom, panel: { ...bottomPanel, maxHeight: '90%' } },
+  page: { ...fromBottom, panel: { ...bottomPanel, height: '90%' } },
   center: {
     axis: 'translateY',
     from: 0,
@@ -74,7 +66,7 @@ export function Overlay({
   open,
   onClose,
   onClosed,
-  label,
+  label: labelProp,
   placement,
   drag,
   children,
@@ -85,7 +77,8 @@ export function Overlay({
   const { colors } = useTheme()
   const { width, height } = useWindowDimensions()
   const [progress] = useState(() => new Animated.Value(0))
-  const [still] = useState(() => new Animated.Value(0))
+  const label = useHeldWhileClosed(open, labelProp)
+  const content = useHeldWhileClosed(open, children)
   const [visible, setVisible] = useState(open)
   const wasVisible = useRef(visible)
   if (open && !visible) setVisible(true)
@@ -110,9 +103,16 @@ export function Overlay({
 
   const { axis, from, frame, panel } = placements[placement]
   const distance = from * (axis === 'translateX' ? width : height)
-  const offset = Animated.add(
-    progress.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }),
-    drag ?? still,
+  const offset = useMemo(
+    () =>
+      Animated.add(
+        progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [distance, 0],
+        }),
+        drag ?? 0,
+      ),
+    [progress, distance, drag],
   )
 
   return (
@@ -159,7 +159,7 @@ export function Overlay({
             panel,
           ]}
         >
-          {children}
+          {content}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

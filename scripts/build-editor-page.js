@@ -32,7 +32,10 @@ const { output } = await build({
     cssCodeSplit: false,
     modulePreload: false,
     chunkSizeWarningLimit: Infinity,
-    rollupOptions: { output: { inlineDynamicImports: true } },
+    rollupOptions: {
+      input: `${root}/main.tsx`,
+      output: { inlineDynamicImports: true },
+    },
   },
 })
 
@@ -79,16 +82,21 @@ const policy = [
   'frame-src https:',
 ].join('; ')
 
-const page = String(only(/\.html$/).source)
-  .replace(/<script type="module"[^>]*><\/script>/, '')
-  .replace(/<link rel="stylesheet"[^>]*>/, '')
-  .replace(
-    '<meta charset="utf-8" />',
-    (charset) =>
-      `${charset}<meta http-equiv="Content-Security-Policy" content="${policy}" />`,
-  )
-  .replace('</head>', () => `<style>${styles}</style></head>`)
-  .replace('</body>', () => `<script type="module">${script}</script></body>`)
+const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Editor</title>
+<style>${styles}</style>
+</head>
+<body>
+<div id="editor"></div>
+<script type="module">${script}</script>
+</body>
+</html>
+`
 
 // Hermes stores a string with any other character at two bytes each.
 if (/[^\0-\x7f]/.test(page)) throw new Error('The page is not plain ASCII')

@@ -9,8 +9,10 @@ import {
   lightTheme,
 } from '@memomori-app/shade/core/lib/theme'
 import { ThemeProvider } from '@memomori-app/shade/native/state/contexts/theme-context'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import './styles.css'
+
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 }
 
 const themes = [lightTheme, darkTheme]
 const { isThemePreference, setThemePreference } = createThemes({
@@ -56,9 +58,9 @@ const preview: Preview = {
         <ToastProvider>
           <RowSheetProvider scope="story">
             <ThemeProvider colorScheme={theme}>
-              <SafeAreaProvider style={{ flex: undefined }}>
+              <SafeAreaInsetsContext.Provider value={NO_INSETS}>
                 <Story />
-              </SafeAreaProvider>
+              </SafeAreaInsetsContext.Provider>
             </ThemeProvider>
           </RowSheetProvider>
         </ToastProvider>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useResetOn } from '@memomori-app/shade/core/hooks/use-reset-on'
 import {
   formatDuration,
   formatSize,
@@ -49,6 +50,8 @@ export function useUploadStatus(
   entries: UploadEntry[],
   summary: UploadSummary,
 ) {
+  const [minimized, setMinimized] = useState(false)
+  useResetOn(String(summary.startedAt), () => setMinimized(false))
   const now = useClock(!summary.allDone)
   const ordered = useMemo(() => failuresFirst(entries), [entries])
   const count = `${summary.finished.toLocaleString()}/${summary.total.toLocaleString()}`
@@ -56,6 +59,8 @@ export function useUploadStatus(
   const throughput = describeThroughput(summary, now)
 
   return {
+    minimized,
+    setMinimized,
     ordered,
     ratio: progressRatio(summary),
     failed: summary.allDone && summary.failed > 0,
