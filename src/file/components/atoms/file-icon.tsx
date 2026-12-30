@@ -21,14 +21,14 @@ import {
   Table,
   type LucideIcon,
 } from 'lucide-react'
-import { IMAGE_EXTENSIONS } from '@memomori-app/shade/core/utils/path'
+import { EXTENSIONS } from '@memomori-app/shade/file/utils/file-kind'
 
 const ICON_GROUPS: [LucideIcon, string[]][] = [
-  [NotepadText, ['.md']],
-  [Component, ['.excalidraw']],
-  [Image, [...IMAGE_EXTENSIONS]],
-  [Book, ['.epub', '.mobi', '.azw', '.azw3', '.fb2', '.fbz', '.cbz']],
-  [FileText, ['.txt', '.pdf', '.doc', '.docx', '.rtf', '.odt']],
+  [NotepadText, EXTENSIONS.markdown],
+  [Component, EXTENSIONS.drawing],
+  [Image, EXTENSIONS.image],
+  [Book, EXTENSIONS.ebook],
+  [FileText, ['.txt', ...EXTENSIONS.pdf, '.doc', '.docx', '.rtf', '.odt']],
   [
     FileCode,
     [
@@ -63,11 +63,11 @@ const ICON_GROUPS: [LucideIcon, string[]][] = [
   [FileBraces, ['.json', '.jsonc', '.xml']],
   [FileCog, ['.yaml', '.yml', '.toml', '.ini', '.conf', '.cfg']],
   [FileTerminal, ['.sh', '.bash', '.zsh', '.fish', '.ps1', '.bat']],
-  [Table, ['.csv', '.tsv']],
-  [MapIcon, ['.geojson']],
+  [Table, EXTENSIONS.table],
+  [MapIcon, EXTENSIONS.map],
   [FileSpreadsheet, ['.xls', '.xlsx', '.ods']],
-  [FileMusic, ['.mp3', '.wav', '.flac', '.ogg', '.m4a', '.aac', '.opus']],
-  [Film, ['.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v']],
+  [FileMusic, EXTENSIONS.audio],
+  [Film, EXTENSIONS.video],
   [FileArchive, ['.zip', '.tar', '.gz', '.tgz', '.rar', '.7z', '.bz2', '.xz']],
   [FileType, ['.ttf', '.otf', '.woff', '.woff2']],
   [FileDiff, ['.diff', '.patch']],
