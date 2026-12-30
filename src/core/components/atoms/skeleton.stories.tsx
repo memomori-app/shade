@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
+  ListingSkeleton,
   Skeleton,
   SkeletonRows,
 } from '@memomori-app/shade/core/components/atoms/skeleton'
@@ -21,3 +22,4 @@ export const Rows: Story = { render: () => <SkeletonRows rowHeight={44} /> }
 export const LargeRows: Story = {
   render: () => <SkeletonRows count={4} rowHeight={68} />,
 }
+export const Listing: Story = { render: () => <ListingSkeleton rows={4} /> }

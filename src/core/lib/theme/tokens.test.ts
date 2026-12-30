@@ -1,8 +1,6 @@
 import { expect, test } from 'vitest'
 import css from './styles.css?raw'
 
-const usedByAppsAlone = ['warning-line', 'warning-surface']
-
 const sources = Object.entries(
   import.meta.glob<string>(['/src/**/*.{ts,tsx,css}', '!/src/**/*.test.*'], {
     query: '?raw',
@@ -22,7 +20,7 @@ test.each(tokens)('something draws with the %s color', (token) => {
   const used = new RegExp(
     `(--theme-|[\\s'":\`](bg|text|border|border-[trblxy]|ring|fill|stroke|outline|divide|decoration)-)${token}(?![\\w-])`,
   ).test(sources)
-  expect(used).toBe(!usedByAppsAlone.includes(token))
+  expect(used).toBe(true)
 })
 
 test('every color has a utility class of the same name', () => {
