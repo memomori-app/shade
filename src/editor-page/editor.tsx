@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Compartment } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import {
   createThemes,
@@ -10,6 +10,7 @@ import { send } from '@memomori-app/shade/editor-page/bridge'
 import type {
   EditorCommand,
   PageSettings,
+  TableCommand,
   ToPage,
 } from '@memomori-app/shade/editor-page/protocol'
 import {
@@ -24,13 +25,18 @@ import {
   createReadOnlyReconfigureEffects,
   labelEditor,
 } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
-import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import {
+  drawHtml,
+  redrawLiveView,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import {
   editorSyncAnnotation,
+  freshDocument,
   syncEditorDoc,
 } from '@memomori-app/shade/markdown/lib/codemirror/sync-annotation'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
+import { tableTools } from '@memomori-app/shade/markdown/lib/table-tools'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const CHANGE_DELAY_MS = 200
@@ -40,17 +46,35 @@ const { setThemePreference } = createThemes({
   storageKey: 'shade-editor-theme',
 })
 
-const commands = editorTools satisfies Record<
-  EditorCommand,
+const commands = { ...editorTools, ...tableTools } satisfies Record<
+  EditorCommand | TableCommand,
   { run: (view: EditorView) => void }
 >
 
-const live = liveView({
-  draw: drawHtml(render),
-  openLink: async (source) =>
-    send({ type: 'link', source, href: await linkHref(source) }),
-  openProperty: (path, value) => send({ type: 'property', path, value }),
-})
+const createLive = (tableMenu: boolean) =>
+  liveView({
+    draw: drawHtml(render),
+    openLink: async (source) =>
+      send({ type: 'link', source, href: await linkHref(source) }),
+    openProperty: (path, value) => send({ type: 'property', path, value }),
+    openTableMenu: tableMenu
+      ? ({ axis }) => send({ type: 'tableMenu', axis })
+      : undefined,
+  })
+
+const live = createLive(false)
+const liveWithTableMenu = createLive(true)
+
+const redrawFreshDocument = EditorState.transactionExtender.of(({ effects }) =>
+  effects.some((effect) => effect.is(freshDocument))
+    ? { effects: redrawLiveView.of(null) }
+    : null,
+)
+
+function liveFor({ live: shown, tableMenu }: PageSettings) {
+  if (!shown) return []
+  return tableMenu ? liveWithTableMenu : live
+}
 
 function applyColors({ colorScheme, colors }: PageSettings) {
   for (const [name, color] of Object.entries(colors)) {
@@ -94,6 +118,7 @@ export function Editor() {
       contentPaddingBottom: '6rem',
       extensions: [
         liveCompartment.of(live),
+        redrawFreshDocument,
         EditorView.lineWrapping,
         EditorView.updateListener.of((update) => {
           if (update.focusChanged) {
@@ -123,7 +148,7 @@ export function Editor() {
             effects: [
               ...createReadOnlyReconfigureEffects(settings.readOnly),
               labelEditor(settings.label),
-              liveCompartment.reconfigure(settings.live ? live : []),
+              liveCompartment.reconfigure(liveFor(settings)),
             ],
           })
           return

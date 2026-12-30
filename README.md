@@ -395,6 +395,9 @@ function Note({ id, text, save, signImage }) {
 - `onOpenLink` gets the link as written and its `href`.
 - `resolveImage` gets the path of an image in the note and returns a URL to show, or
   `null`. The page loads images from `https:` and `data:` only.
+- `onOpenTableMenu` gets `'row'` or `'column'` when the person presses a table's
+  handle. Without it, tables show no handles. Keep the value in state and pass it to
+  `TableMenu` as `axis`, with the tools you pick from `native/lib/table-tools`.
 - `editorRef` can also `insert` text, `focus` and `blur`.
 
 Scripts inside a note never run, and the page never leaves the editor.

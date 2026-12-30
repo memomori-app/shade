@@ -3,7 +3,20 @@ import { userEvent } from 'vitest/browser'
 import { beforeEach, expect, test, vi } from 'vitest'
 import '../../.storybook/styles.css'
 import { Editor } from '@memomori-app/shade/editor-page/editor'
-import type { FromPage, ToPage } from '@memomori-app/shade/editor-page/protocol'
+import type {
+  FromPage,
+  PageSettings,
+  ToPage,
+} from '@memomori-app/shade/editor-page/protocol'
+
+const settings: PageSettings = {
+  colorScheme: 'dark',
+  colors: { surfaceHover: '#123456' },
+  label: 'Note',
+  live: true,
+  readOnly: false,
+  tableMenu: false,
+}
 
 let sent: FromPage[] = []
 
@@ -18,16 +31,7 @@ beforeEach(async () => {
     postMessage: (message) => sent.push(JSON.parse(message)),
   }
   render(<Editor />)
-  await receive({
-    type: 'settings',
-    settings: {
-      colorScheme: 'dark',
-      colors: { surfaceHover: '#123456' },
-      label: 'Note',
-      live: true,
-      readOnly: false,
-    },
-  })
+  await receive({ type: 'settings', settings })
 })
 
 const show = (doc: string, fileId = 'ferns') =>
@@ -116,4 +120,54 @@ test('an image is asked for by its path and shows the answer', async () => {
   await vi.waitFor(() =>
     expect(content().querySelector('img')?.getAttribute('src')).toBe(url),
   )
+})
+
+test('another file with the same image path asks for its own image', async () => {
+  const fern = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
+  const moss = 'data:image/gif;base64,R0lGODlhAgACAAAAACw='
+  const image = () => content().querySelector('img')?.getAttribute('src')
+  await show('Intro\n\n![Fern](fern.png)\n')
+  await receive({ type: 'image', path: 'fern.png', url: fern })
+  await vi.waitFor(() => expect(image()).toBe(fern))
+
+  await show('Intro\n\n![Fern](fern.png)\n', 'moss')
+  await vi.waitFor(() =>
+    expect(sent.filter(({ type }) => type === 'image')).toHaveLength(2),
+  )
+  await receive({ type: 'image', path: 'fern.png', url: moss })
+  await vi.waitFor(() => expect(image()).toBe(moss))
+})
+
+const TABLE = '| Plant | Pots |\n| --- | --- |\n| Fern | 2 |\n'
+
+const handle = (label: string) =>
+  document.querySelector<HTMLElement>(`[aria-label="${label}"]`)
+
+test('a table handle opens the menu in the app, and its command edits the table', async () => {
+  await receive({
+    type: 'settings',
+    settings: { ...settings, tableMenu: true },
+  })
+  await show(TABLE)
+  await userEvent.click(document.querySelectorAll('.cm-live-cell')[2]!)
+  await vi.waitFor(() => expect(handle('Row options')).not.toBeNull())
+  handle('Row options')!.click()
+  expect(sent).toContainEqual({ type: 'tableMenu', axis: 'row' })
+
+  await receive({ type: 'command', command: 'deleteRow' })
+  await vi.waitFor(() =>
+    expect(sent).toContainEqual({
+      type: 'change',
+      fileId: 'ferns',
+      doc: '| Plant | Pots |\n| --- | --- |\n',
+    }),
+  )
+})
+
+test('an app without a table menu gets no handles', async () => {
+  await show(TABLE)
+  await userEvent.click(document.querySelectorAll('.cm-live-cell')[2]!)
+  await vi.waitFor(() => expect(handle('Add row')).not.toBeNull())
+
+  expect(handle('Row options')).toBeNull()
 })

@@ -12,12 +12,14 @@ import { editorHtml } from '@memomori-app/shade/editor-page/html'
 import type {
   EditorCommand,
   FromPage,
+  TableAxis,
+  TableCommand,
   ToPage,
 } from '@memomori-app/shade/editor-page/protocol'
 import { useTheme } from '@memomori-app/shade/native/state/contexts/theme-context'
 
 export type MarkdownEditorHandle = {
-  run: (command: EditorCommand) => void
+  run: (command: EditorCommand | TableCommand) => void
   insert: (text: string) => void
   focus: () => void
   blur: () => void
@@ -35,6 +37,7 @@ export function MarkdownEditor({
   onChange,
   onOpenLink,
   onOpenProperty,
+  onOpenTableMenu,
   onFocusChange,
   resolveImage,
 }: {
@@ -47,6 +50,7 @@ export function MarkdownEditor({
   onChange?: (doc: string, fileId: string) => void
   onOpenLink?: (link: { source: string; href: string | null }) => void
   onOpenProperty?: (path: string, value: string) => void
+  onOpenTableMenu?: (axis: TableAxis) => void
   onFocusChange?: (focused: boolean) => void
   resolveImage?: (path: string) => Promise<string | null>
 }) {
@@ -58,6 +62,7 @@ export function MarkdownEditor({
     onChange,
     onOpenLink,
     onOpenProperty,
+    onOpenTableMenu,
     onFocusChange,
     resolveImage,
   })
@@ -83,13 +88,14 @@ export function MarkdownEditor({
     [post],
   )
 
+  const tableMenu = onOpenTableMenu !== undefined
   useEffect(() => {
     if (loads === 0) return
     post({
       type: 'settings',
-      settings: { colorScheme, colors, label, live, readOnly },
+      settings: { colorScheme, colors, label, live, readOnly, tableMenu },
     })
-  }, [loads, post, colorScheme, colors, label, live, readOnly])
+  }, [loads, post, colorScheme, colors, label, live, readOnly, tableMenu])
 
   useEffect(() => {
     if (loads === 0) return
@@ -128,6 +134,9 @@ export function MarkdownEditor({
         return
       case 'property':
         handlers.current.onOpenProperty?.(message.path, message.value)
+        return
+      case 'tableMenu':
+        handlers.current.onOpenTableMenu?.(message.axis)
         return
       case 'focus':
         handlers.current.onFocusChange?.(message.focused)
