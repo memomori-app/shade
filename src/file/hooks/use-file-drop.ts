@@ -75,8 +75,8 @@ export function useFileDrop(
     let ownDrag = false
     let source: EventTarget | null = null
 
-    function isForeign(e: DragEvent) {
-      return !ownDrag && e.dataTransfer != null
+    function carriesFiles(e: DragEvent) {
+      return !ownDrag && e.dataTransfer?.types.includes('Files') === true
     }
 
     function start(e: DragEvent) {
@@ -101,7 +101,7 @@ export function useFileDrop(
     }
 
     function handleDragEnter(e: DragEvent) {
-      if (isForeign(e)) enter(e)
+      if (carriesFiles(e)) enter(e)
     }
 
     function handleDragLeave(e: DragEvent) {
@@ -109,16 +109,16 @@ export function useFileDrop(
     }
 
     function handleDragOver(e: DragEvent) {
-      if (!isForeign(e)) return
+      if (!carriesFiles(e)) return
       enter(e)
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
     }
 
     async function handleDrop(e: DragEvent) {
-      const foreign = isForeign(e)
+      const accepted = carriesFiles(e)
       const dataTransfer = e.dataTransfer
       stop()
-      if (!foreign || !dataTransfer) return
+      if (!accepted || !dataTransfer) return
       e.preventDefault()
       const { upload, directoryPath } = target.current
       let files = Array.from(dataTransfer.files)

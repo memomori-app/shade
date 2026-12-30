@@ -99,17 +99,28 @@ describe('useFileDrop', () => {
     expect(result.current).toBeNull()
   })
 
-  test.each([
-    ['a GNOME file manager', ['x-special/gnome-icon-list', 'text/uri-list']],
-    ['a browser that names the flavour', ['Files']],
-    ['a source whose flavours never resolved', []],
-  ])('shows the overlay for a drag from %s', (_label, types) => {
+  test('claims a file drag that names other flavours beside the files', () => {
     const { result } = setup()
 
-    const event = fire('dragenter', { types })
+    const event = fire('dragenter', { types: ['text/uri-list', 'Files'] })
 
     expect(result.current).toBe('dragging')
     expect(event.defaultPrevented).toBe(true)
+  })
+
+  test.each([
+    ['a source that lists nothing', []],
+    ['a link from another window', ['text/uri-list', 'text/plain']],
+    ['text from another app', ['text/plain']],
+  ])('refuses a drag that carries no files: %s', (_label, types) => {
+    const { result, upload } = setup()
+
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      const event = fire(type, { types })
+      expect(event.defaultPrevented).toBe(false)
+      expect(result.current).toBeNull()
+    }
+    expect(upload).not.toHaveBeenCalled()
   })
 
   test('ignores a drag that started inside the page', () => {
