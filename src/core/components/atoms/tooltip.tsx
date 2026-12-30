@@ -11,7 +11,7 @@ function TooltipProvider(props: React.ComponentProps<typeof Tooltip.Provider>) {
 }
 
 function TooltipRoot(props: React.ComponentProps<typeof Tooltip.Root>) {
-  return <Tooltip.Root {...props} />
+  return <Tooltip.Root disableHoverablePopup {...props} />
 }
 
 // Repeated on the trigger so a tooltip outside the provider (a story, a test) opens at the same pace.
