@@ -947,3 +947,24 @@ test('editing a link definition wrapped onto its own line redraws the table that
     { interval: 1 },
   )
 })
+
+test('an image in a sentence is drawn with its attributes, and shows its source with the caret in them', async () => {
+  const image = '![Hut](hut.png){width=80}'
+  const { view, render } = setup(`See ${image} here\n\nend`)
+  putCaret(view, 'end')
+  await vi.waitFor(() => expect(shown(view)).toContain(`drawn ${image} here`), {
+    interval: 1,
+  })
+  expect(drawnSources(render)).toEqual([image])
+  putCaret(view, 'width')
+  expect(shown(view)).toContain(`See ${image} here`)
+})
+
+test('braces apart from an image stay text', async () => {
+  const { view, render } = setup('See ![Hut](hut.png) {width=80} here\n\nend')
+  putCaret(view, 'end')
+  await vi.waitFor(() => expect(shown(view)).toContain('{width=80} here'), {
+    interval: 1,
+  })
+  expect(drawnSources(render)).toEqual(['![Hut](hut.png)'])
+})

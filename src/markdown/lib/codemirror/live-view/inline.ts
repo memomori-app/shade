@@ -230,6 +230,7 @@ function propertyItem(path: string, value: string) {
 }
 
 const HTML_RE = /<(?!br\s*\/?>)[a-z][\w-]*(\s[^>]*)?>/i
+const ATTRIBUTES_RE = /^\{[^{}\n]+\}/
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
 
 function decorate(
@@ -613,13 +614,12 @@ function decorate(
           return false
         case 'Image': {
           const definition = node.getChild('URL') ? '' : definitionFor(node)
-          if (
-            definition !== null &&
-            !inMath(node.from) &&
-            doc.lineAt(node.from).to >= node.to &&
-            !revealed(node.from, node.to)
-          )
-            draw(node.from, node.to, definition)
+          const line = doc.lineAt(node.from)
+          if (definition === null || inMath(node.from) || line.to < node.to)
+            return false
+          const rest = line.text.slice(node.to - line.from)
+          const to = node.to + (ATTRIBUTES_RE.exec(rest)?.[0].length ?? 0)
+          if (!revealed(node.from, to)) draw(node.from, to, definition)
           return false
         }
         case 'Frontmatter':

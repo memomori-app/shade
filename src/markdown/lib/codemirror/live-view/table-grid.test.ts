@@ -757,3 +757,12 @@ test('selected text in a wrapped cell is highlighted inside that cell only', asy
   view.dispatch({ selection: { anchor: 0, head: 5 } })
   await vi.waitFor(() => expect(highlights()).toHaveLength(1), { interval: 1 })
 })
+
+test.each([
+  '![Hut](hut.png){width=280}',
+  '![Hut](hut.png){width=160 style="border-radius:8px"}',
+])('%s in a cell is drawn with its attributes', (source) => {
+  const { view, draw } = setup(`| A | B |\n| --- | --- |\n| ${source} | b |`)
+  expect(draw.mock.calls.map(([, drawn]) => drawn)).toEqual([source])
+  expect(shown(view)[1]).toEqual([`drawn ${source}`, 'b'])
+})
