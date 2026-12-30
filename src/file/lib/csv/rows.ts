@@ -51,6 +51,26 @@ export const textStart = (text: string) => (text.charCodeAt(0) === BOM ? 1 : 0)
 export const nextLine = (text: string, lineEnd: number) =>
   lineEnd + (text.startsWith('\r\n', lineEnd) ? 2 : 1)
 
+export function followRow(
+  before: string,
+  after: string,
+  delimiter: Delimiter,
+  row: number,
+): number {
+  const read = (text: string) =>
+    readRows(text, delimiter).map(({ from, to }) => text.slice(from, to))
+  const old = read(before)
+  const now = read(after)
+  let same = 0
+  while (same <= row && same < now.length && old[same] === now[same]) same++
+  if (same > row) return row
+  let last = old.length - 1
+  const shift = now.length - old.length
+  while (last >= row && last + shift >= 0 && old[last] === now[last + shift])
+    last--
+  return last < row ? row + shift : row
+}
+
 export function readRows(text: string, delimiter: Delimiter): RowSource[] {
   const rows: RowSource[] = []
   const code = delimiter.charCodeAt(0)

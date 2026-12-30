@@ -1,5 +1,6 @@
 import { Prec, type EditorState, type Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { readHtmlTable } from '@memomori-app/shade/core/utils/html-table'
 import { fillCells } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
 import {
   blockCells,
@@ -32,17 +33,11 @@ function copyCells(text: string, state: EditorState): string {
 }
 
 function readHtml(html: string): string[][] | null {
-  if (!/<table[\s>]/i.test(html)) return null
-  const { body } = new DOMParser().parseFromString(html, 'text/html')
-  for (const style of body.querySelectorAll('style')) style.remove()
-  const table = body.querySelector('table')
-  if (!table || body.textContent.trim() !== table.textContent.trim())
-    return null
-  for (const br of table.querySelectorAll('br')) br.replaceWith('<br>')
-  return [...table.rows].map((row) =>
-    [...row.cells].map((cell) =>
-      escapePipes(cell.textContent.replace(/\s+/g, ' ').trim()),
-    ),
+  const cells = readHtmlTable(html, '<br>')
+  return (
+    cells?.map((row) =>
+      row.map((cell) => escapePipes(cell.replace(/\s+/g, ' '))),
+    ) ?? null
   )
 }
 

@@ -25,7 +25,11 @@ import {
   setCells,
   type TableEdit,
 } from '@memomori-app/shade/file/lib/csv/edits'
-import type { Span } from '@memomori-app/shade/file/lib/csv/rows'
+import {
+  followRow,
+  readRows,
+  type Span,
+} from '@memomori-app/shade/file/lib/csv/rows'
 import type {
   CellCommand,
   CsvEditor,
@@ -104,15 +108,51 @@ export function useCellEditing({
   onColumnsChanged,
 }: CellEditingOptions) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const own = useRef(text)
+  const quiet = useRef(false)
   const dragFrom = useRef<CellPlace | null>(null)
   const [stored, setSelection] = useState<CellSelection | null>(null)
   const selection =
     stored && editor ? clampSelection(stored, rows.count, rows.columns) : null
   const block = selection && blockOf(selection)
+  const placed = useRef<CellSelection | null>(null)
+  const heldCaret =
+    own.current !== text && document.activeElement === inputRef.current
+      ? inputRef.current?.selectionStart
+      : undefined
 
   useLayoutEffect(() => {
+    const before = own.current
+    own.current = text
+    if (!stored || before === text) return
+    if (rows.sorted) {
+      const count = (of: string) => readRows(of, delimiter).length
+      if (count(before) !== count(text)) setSelection(null)
+      return
+    }
+    const follow = (place: CellPlace) => ({
+      ...place,
+      row: followRow(before, text, delimiter, place.row),
+    })
+    const anchor = follow(stored.anchor)
+    const head = follow(stored.head)
+    if (same(anchor, stored.anchor) && same(head, stored.head)) return
+    const isIdle = placed.current === stored
+    quiet.current = isIdle && heldCaret === undefined
+    setSelection({
+      ...stored,
+      anchor,
+      head,
+      caret: isIdle ? heldCaret : stored.caret,
+    })
+  }, [text])
+
+  useLayoutEffect(() => {
+    placed.current = stored
     const input = inputRef.current
-    if (!stored || !input) return
+    const stays = quiet.current
+    quiet.current = false
+    if (!stored || !input || stays) return
     if (document.activeElement !== input) input.focus({ preventScroll: true })
     if (stored.caret !== undefined)
       input.setSelectionRange(stored.caret, stored.caret)
@@ -131,7 +171,9 @@ export function useCellEditing({
   const edit = (change: TableEdit) => {
     if (!editor) return
     const base = draft?.base ?? text
-    onWritten(editor.write(base, change(base, delimiter)))
+    const changes = change(base, delimiter)
+    own.current = changeText(base, changes)
+    onWritten(editor.write(base, changes))
     setDraft(null)
   }
 
@@ -186,6 +228,7 @@ export function useCellEditing({
       : setCells([{ row, column, value }])(before, delimiter)
     onWritten(editor.write(before, changes, { typing: true, newStep: !draft }))
     const base = changeText(before, changes)
+    own.current = base
     setDraft({
       value,
       base,
@@ -325,7 +368,9 @@ export function useCellEditing({
       handle(() => {
         setDraft(null)
         const next = run()
-        if (next !== undefined) onWritten(next)
+        if (next === undefined) return
+        own.current = next
+        onWritten(next)
       })
 
     if (editor.matchesShortcut(event.nativeEvent, 'undo'))

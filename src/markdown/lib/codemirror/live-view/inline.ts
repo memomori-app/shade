@@ -34,6 +34,7 @@ import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-v
 import {
   definitionOf,
   FOOTNOTE_ATTR,
+  referenceLabel,
   type References,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import {
@@ -416,16 +417,9 @@ function decorate(
     hide(lastChild.from, lastChild.to)
   }
 
-  function referenceLabel(node: SyntaxNode) {
-    const [open, close] = node.getChildren('LinkMark')
-    const label = node.getChild('LinkLabel')
-    const named = label && state.sliceDoc(label.from + 1, label.to - 1)
-    return named || (open && close ? state.sliceDoc(open.to, close.from) : '')
-  }
-
   function definitionFor(node: SyntaxNode) {
     if (doc.sliceString(node.from - 1, node.from) === '[') return null
-    const definition = definitionOf(referenceLabel(node), references)
+    const definition = definitionOf(referenceLabel(state, node), references)
     return definition && `\n\n${definition}`
   }
 

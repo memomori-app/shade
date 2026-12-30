@@ -1,6 +1,9 @@
+import type { syntaxTree } from '@codemirror/language'
 import type { EditorState } from '@codemirror/state'
 import { EditorView, ViewPlugin } from '@codemirror/view'
 import { BLOCK_CLASS } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+
+type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>['resolveInner']>
 
 export type References = {
   links: ReadonlyMap<string, string>
@@ -22,8 +25,15 @@ const CODE_OR_FOOTNOTE_RE = /(`+)[\s\S]*?\1|\[\^([^\]\s]+)\](?!:)/g
 
 export const FOOTNOTE_ATTR = 'data-live-footnote'
 
-const normalizeLabel = (label: string) =>
+export const normalizeLabel = (label: string) =>
   label.trim().replace(/\s+/g, ' ').toLowerCase().toUpperCase()
+
+export function referenceLabel(state: EditorState, node: SyntaxNode): string {
+  const [open, close] = node.getChildren('LinkMark')
+  const label = node.getChild('LinkLabel')
+  const named = label && state.sliceDoc(label.from + 1, label.to - 1)
+  return named || (open && close ? state.sliceDoc(open.to, close.from) : '')
+}
 
 export function referencesFrom({
   references,

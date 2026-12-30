@@ -9,9 +9,11 @@ const PEAKS = 'peak,height\nFuji,3776\nKita,3193\n'
 
 function setup(doc: string) {
   let shown = doc
+  let change: (next: (text: string) => string) => void
   function Host() {
-    const { text, editor } = useTextEditor(doc)
+    const { text, editor, setText } = useTextEditor(doc)
     shown = text
+    change = (next) => act(() => setText(next))
     return (
       <div style={{ height: 300, display: 'flex', flexDirection: 'column' }}>
         <CsvTable content={text} delimiter="," editor={editor} />
@@ -19,7 +21,10 @@ function setup(doc: string) {
     )
   }
   render(<Host />)
-  return { text: () => shown }
+  return {
+    text: () => shown,
+    changeElsewhere: (next: (text: string) => string) => change(next),
+  }
 }
 
 const cell = (row: number, column: number) =>
@@ -52,6 +57,40 @@ function clipboard(type: 'copy' | 'cut' | 'paste', data = new DataTransfer()) {
 }
 
 describe('editing a CSV table', () => {
+  const addOku = (text: string) => text.replace('Fuji', 'Oku,3190\nFuji')
+
+  test('Tab stays in its row when a row is added above it elsewhere', async () => {
+    const { text, changeElsewhere } = setup(PEAKS)
+    await click(2, 0)
+    await userEvent.keyboard('{End}!')
+    changeElsewhere(addOku)
+    await userEvent.keyboard('{Tab}{End}9')
+    expect(place()).toBe('height, row 3')
+    expect(text()).toBe('peak,height\nOku,3190\nFuji,3776\nKita!,31939\n')
+  })
+
+  test('an idle cell keeps its row and caret when rows above it change elsewhere', async () => {
+    const { changeElsewhere } = setup(PEAKS)
+    await click(2, 0)
+    await userEvent.keyboard('{Home}{ArrowRight}')
+    changeElsewhere(addOku)
+    expect(place()).toBe('peak, row 3')
+    expect(focused().selectionStart).toBe(1)
+    changeElsewhere((text) => text.replace('Oku,3190\n', ''))
+    expect(place()).toBe('peak, row 2')
+    focused().blur()
+    changeElsewhere(addOku)
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  test('a sorted table drops its selection when rows are added elsewhere', async () => {
+    const { changeElsewhere } = setup(PEAKS)
+    await userEvent.click(page.getByRole('button', { name: 'Sort by height' }))
+    await click(2, 0)
+    changeElsewhere(addOku)
+    expect(document.querySelector('td textarea')).toBeNull()
+  })
+
   test('typing writes only that cell, and undo and redo follow each cell', async () => {
     const { text } = setup(PEAKS)
     await click(1, 1)

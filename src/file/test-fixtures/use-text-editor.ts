@@ -109,5 +109,5 @@ export function useTextEditor(initial: string) {
     }
   }, [])
 
-  return { text, editor }
+  return { text, editor, setText }
 }

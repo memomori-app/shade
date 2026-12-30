@@ -76,6 +76,15 @@ test('every kind of link in read-only source opens with a click', async () => {
   expect(openLink.mock.calls.map(([source]) => source)).toEqual(expected)
 })
 
+test('a reference link finds its definition whatever the spacing and case', async () => {
+  const { links } = setup('[a][Foo  Bar]\n\n[foo bar]: https://example.com/a')
+  await vi.waitFor(() =>
+    expect(links()[0]).toBe(
+      '[a][Foo  Bar]\n\n[foo bar]: https://example.com/a',
+    ),
+  )
+})
+
 test('code, escaped links, embeds and pictures are not links', () => {
   const { links } = setup(
     '`https://example.com` `[[plan]]` \\[[plan]] ![[plan]] ![alt](a.png)',

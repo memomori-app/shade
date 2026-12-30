@@ -306,9 +306,10 @@ function leavesCaretBehind(tr: Transaction) {
 }
 
 function afterCaret(tr: Transaction, text: string, toB: number) {
-  if (!tr.selection || tr.isUserEvent('input.type')) return ''
+  if (!tr.selection || tr.isUserEvent('input.type.compose')) return ''
   const back = toB - tr.newSelection.main.head
-  return back > 0 && back <= text.length ? text.slice(-back) : ''
+  const most = tr.isUserEvent('input.type') ? text.length - 1 : text.length
+  return back > 0 && back <= most ? text.slice(-back) : ''
 }
 
 function guardEdit(

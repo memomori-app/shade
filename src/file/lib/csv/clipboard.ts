@@ -1,4 +1,5 @@
 import { parseDelimited } from '@memomori-app/charon/delimited'
+import { readHtmlTable } from '@memomori-app/shade/core/utils/html-table'
 import { writeCell } from '@memomori-app/shade/file/lib/csv/edits'
 
 const escapeHtml = (text: string) =>
@@ -21,23 +22,10 @@ export function copyCells(data: DataTransfer, cells: string[][]) {
   if (!isOne) data.setData('text/html', writeHtml(cells))
 }
 
-function readHtml(html: string): string[][] | null {
-  if (!/<table[\s>]/i.test(html)) return null
-  const { body } = new DOMParser().parseFromString(html, 'text/html')
-  for (const style of body.querySelectorAll('style')) style.remove()
-  const table = body.querySelector('table')
-  if (!table || body.textContent.trim() !== table.textContent.trim())
-    return null
-  for (const br of table.querySelectorAll('br')) br.replaceWith('\n')
-  return [...table.rows].map((row) =>
-    [...row.cells].map((cell) => cell.textContent.trim()),
-  )
-}
-
 export function pastedCells(data: DataTransfer): string[][] | null {
   const text = data.getData('text/plain')
   const cells = text.includes('\t')
     ? parseDelimited(text, '\t')
-    : readHtml(data.getData('text/html'))
+    : readHtmlTable(data.getData('text/html'), '\n')
   return cells && cells.flat().length > 1 ? cells : null
 }

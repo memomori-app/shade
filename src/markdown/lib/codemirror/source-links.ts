@@ -18,6 +18,10 @@ import {
   type OpenLink,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { readFrontmatter } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
+import {
+  normalizeLabel,
+  referenceLabel,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { unescapePipes } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>['resolveInner']>
@@ -31,7 +35,7 @@ function readDefinitions(state: EditorState): ReadonlyMap<string, string> {
       if (name !== 'LinkReference') return name !== 'Paragraph'
       const text = state.sliceDoc(from, to)
       const end = text.indexOf(']:')
-      const label = text.slice(1, end).toLowerCase()
+      const label = normalizeLabel(text.slice(1, end))
       if (end > 0 && !definitions.has(label)) definitions.set(label, text)
       return false
     },
@@ -44,12 +48,9 @@ function referenceDefinition(
   node: SyntaxNode,
   definitions: ReadonlyMap<string, string>,
 ): string {
-  const [open, close] = node.getChildren('LinkMark')
-  const named = node.getChild('LinkLabel')
-  const written = named && state.sliceDoc(named.from + 1, named.to - 1)
-  const label =
-    written || (open && close ? state.sliceDoc(open.to, close.from) : '')
-  const definition = definitions.get(label.toLowerCase())
+  const definition = definitions.get(
+    normalizeLabel(referenceLabel(state, node)),
+  )
   return definition ? `\n\n${definition}` : ''
 }
 
