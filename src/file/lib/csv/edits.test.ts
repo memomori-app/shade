@@ -85,6 +85,11 @@ describe('setCells', () => {
     expect(set('', 0, 0, 'name')).toBe('name')
   })
 
+  test('starts a table where a file holds only blank lines', () => {
+    expect(set('\n', 0, 0, 'n')).toBe('n')
+    expect(set('\ufeff\n\n', 0, 0, 'n')).toBe('\ufeffn')
+  })
+
   test('closes an unfinished quote before adding rows after it', () => {
     expect(run('a,b\n1,"x', insertRow(2))).toBe('a,b\n1,"x"\n,')
     expect(set('a,b\n1,"x', 2, 0, 'y')).toBe('a,b\n1,"x"\ny,')
@@ -102,6 +107,15 @@ describe('rows', () => {
     expect(run(text, deleteRows([2]))).toBe('a,b\n1,"x\ny"\n')
     expect(run('a\nb\nc\nd\ne', deleteRows([1, 3, 4]))).toBe('a\nc')
     expect(run('a\nb', deleteRows([0, 1]))).toBe('')
+  })
+
+  test('a moved row leaves the rows it does not pass alone', () => {
+    const text = 'a,b\n1,\n\n2,\n3,\n4,"x'
+    expect(run(text, moveRows(1, 1, 1))).toBe('a,b\n2,\n\n1,\n3,\n4,"x')
+    expect(run(text, moveRows(1, 2, 1))).toBe('a,b\n3,\n1,\n\n2,\n4,"x')
+    expect(run(text, moveRows(3, 3, -1))).toBe('a,b\n1,\n\n3,\n2,\n4,"x')
+    expect(run(text, moveRows(4, 4, -1))).toBe('a,b\n1,\n\n2,\n4,"x"\n3,')
+    expect(run(text, moveRows(3, 3, 1))).toBe('a,b\n1,\n\n2,\n4,"x"\n3,')
   })
 
   test('a new row in a single column shows', () => {

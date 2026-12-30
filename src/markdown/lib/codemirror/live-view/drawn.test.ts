@@ -16,3 +16,18 @@ test('a slow drawing from before a redraw does not replace the newer one', async
   draw(again, 'x', 'math', 1)
   expect(again.textContent).toBe('new')
 })
+
+test('a drawing from an editor that was redrawn is replaced once in an editor that was not', async () => {
+  const render = vi.fn(async () => `drawn ${render.mock.calls.length}`)
+  const draw = drawHtml(render)
+  const show = async (round: number) => {
+    const el = document.createElement('div')
+    draw(el, 'x', 'math', round)
+    await new Promise((resolve) => setTimeout(resolve))
+    return el.textContent
+  }
+  expect(await show(2)).toBe('drawn 1')
+  expect(await show(0)).toBe('drawn 2')
+  expect(await show(0)).toBe('drawn 2')
+  expect(render).toHaveBeenCalledTimes(2)
+})

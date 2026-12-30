@@ -851,6 +851,18 @@ test('bold in an empty cell with one space puts the caret between the marks', ()
   expect(marked(view)).toContain('**^**')
 })
 
+test('a bracket closed in an empty cell with one space keeps the caret inside', () => {
+  const { view } = setup('| Hut | Beds |\n| --- | --- |\n| Greizer | |')
+  caretAt(view, 'Greizer', 10)
+  const { head } = view.state.selection.main
+  view.dispatch({
+    changes: { from: head, insert: '()' },
+    selection: { anchor: head + 1 },
+    userEvent: 'input.type',
+  })
+  expect(marked(view)).toContain('(^)')
+})
+
 test('a wikilink alias holding a pipe shows whole', () => {
   const { view } = setup('| A |\n| --- |\n| [[page\\|a\\|b]] |')
   expect(shown(view)[1]).toEqual(['a|b'])

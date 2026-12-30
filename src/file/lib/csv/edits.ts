@@ -1,4 +1,5 @@
 import type { Delimiter } from '@memomori-app/charon/delimited'
+import { trimmedChange } from '@memomori-app/shade/core/utils/trimmed-change'
 import {
   nextLine,
   readRows,
@@ -44,19 +45,7 @@ function replaceRow(
 ): TextChange[] {
   const before = text.slice(from, to)
   if (before === written) return []
-  const shorter = Math.min(before.length, written.length)
-  let start = 0
-  while (start < shorter && before[start] === written[start]) start++
-  let end = 0
-  while (end < shorter - start && before.at(-1 - end) === written.at(-1 - end))
-    end++
-  return [
-    {
-      from: from + start,
-      to: to - end,
-      insert: written.slice(start, written.length - end),
-    },
-  ]
+  return [trimmedChange(before, written, from)]
 }
 
 function appendRows(
@@ -65,10 +54,11 @@ function appendRows(
   written: readonly string[],
 ): TextChange[] {
   if (written.length === 0) return []
+  const added = written.join('\n')
   const last = rows.at(-1)
-  const at = last?.to ?? text.length
-  const insert = `${last?.open ? '"' : ''}${last ? '\n' : ''}${written.join('\n')}`
-  return [{ from: at, to: at, insert }]
+  if (!last) return [{ from: textStart(text), to: text.length, insert: added }]
+  const insert = `${last.open ? '"' : ''}\n${added}`
+  return [{ from: last.to, to: last.to, insert }]
 }
 
 function editRows(
@@ -188,9 +178,32 @@ export const moveRows =
   (top: number, bottom: number, by: number): TableEdit =>
   (text, delimiter) => {
     const rows = readRows(text, delimiter)
-    const written = rows.map((row) => sourceCells(text, row).join(delimiter))
-    moveSlice(written, top, bottom, by)
-    return rows.flatMap((row, index) => replaceRow(text, row, written[index]!))
+    const at = by < 0 ? top : bottom + 1
+    const { to: gapFrom } = rows[at - 1]!
+    const { from: gapTo } = rows[at]!
+    const gap = text.slice(gapFrom, gapTo)
+    const { from } = rows[top]!
+    const { to, open } = rows[bottom]!
+    const moved = text.slice(from, to) + (open ? '"' : '')
+    if (by < 0) {
+      const next = rows[bottom + 1]
+      const place = rows[top + by]!.from
+      return [
+        { from: place, to: place, insert: moved + gap },
+        next
+          ? { from, to: next.from, insert: '' }
+          : { from: gapFrom, to, insert: '' },
+      ]
+    }
+    const last = rows[bottom + by]!
+    return [
+      { from, to: gapTo, insert: '' },
+      {
+        from: last.to,
+        to: last.to,
+        insert: `${last.open ? '"' : ''}${gap}${moved}`,
+      },
+    ]
   }
 
 export const insertColumn =

@@ -1,3 +1,4 @@
+import { trimmedChange } from '@memomori-app/shade/core/utils/trimmed-change'
 import {
   Annotation,
   type EditorState,
@@ -77,18 +78,8 @@ function rewrite(
   const head = cellOf(to).textTo
   const before = view.state.sliceDoc(table.from, table.to)
   const after = lines.join('\n')
-  const shorter = Math.min(before.length, after.length)
-  let same = 0
-  while (same < shorter && before[same] === after[same]) same++
-  let tail = 0
-  while (tail < shorter - same && before.at(-1 - tail) === after.at(-1 - tail))
-    tail++
   editTable(view, {
-    changes: {
-      from: table.from + same,
-      to: table.to - tail,
-      insert: after.slice(same, after.length - tail),
-    },
+    changes: trimmedChange(before, after, table.from),
     selection: { anchor: from ? cellOf(from).textFrom : head, head },
     scrollIntoView: true,
     userEvent,

@@ -34,13 +34,15 @@ export const drawingRound = StateField.define<number>({
     effects.some((effect) => effect.is(redrawLiveView)) ? round + 1 : round,
 })
 
-type CachedHtml = { html: string; round: number }
+type CachedHtml = { html: string; round: number; started: number }
+type Render = { started: number; html: Promise<string> }
 
 export function drawHtml(
   render: (source: string) => Promise<string>,
 ): DrawSource {
   const drawn = boundedCache<CachedHtml>(MAX_DRAWN)
-  const inflight = new Map<string, Promise<string>>()
+  const inflight = new Map<string, Render>()
+  let renders = 0
 
   function show(el: HTMLElement, html: string, kind: DrawnKind) {
     const template = document.createElement('template')
@@ -56,13 +58,14 @@ export function drawHtml(
     el.replaceChildren(content)
   }
 
-  function renderOnce(source: string, round: number): Promise<string> {
+  function renderOnce(source: string, round: number): Render {
     const key = `${round}\0${source}`
     const pending = inflight.get(key)
     if (pending) return pending
-    const promise = render(source).finally(() => inflight.delete(key))
-    inflight.set(key, promise)
-    return promise
+    const html = render(source).finally(() => inflight.delete(key))
+    const begun = { started: ++renders, html }
+    inflight.set(key, begun)
+    return begun
   }
 
   return (el, source, kind, round) => {
@@ -75,10 +78,11 @@ export function drawHtml(
       el.style.visibility = 'hidden'
     }
     let active = true
-    void renderOnce(source, round)
+    const { started, html: rendering } = renderOnce(source, round)
+    void rendering
       .then((html) => {
-        if (round >= (drawn.get(source)?.round ?? 0))
-          drawn.set(source, { html, round })
+        if (started >= (drawn.get(source)?.started ?? 0))
+          drawn.set(source, { html, round, started })
         if (active && html !== cached?.html) show(el, html, kind)
       })
       .catch((error) => {
