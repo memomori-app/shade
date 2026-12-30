@@ -381,7 +381,7 @@ function decorate(
         const className = extra ? `${LINK_CLASS} ${extra}` : LINK_CLASS
         if (revealed(from, to)) {
           mark(linkMark(null, className), from, to)
-        } else if (label && target.endsWith(label)) {
+        } else if (label && match[1]!.endsWith(label)) {
           const start = to - 2 - label.length
           hide(from, start)
           mark(linkMark(source, className), start, to - 2)

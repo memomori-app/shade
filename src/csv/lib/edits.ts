@@ -99,9 +99,9 @@ export const setCells =
       needed = Math.max(needed, edit.column + 1)
       last = Math.max(last, edit.row)
     }
+    const widens = (row: number) => needed > width && (row === 0 || width <= 1)
     const write = (cells: string[], row: number) => {
-      const wider = needed > width && (row === 0 || width <= 1)
-      if (wider || row >= rows.length) pad(cells, needed)
+      if (widens(row) || row >= rows.length) pad(cells, needed)
       for (const { column, value } of byRow.get(row) ?? []) {
         if (column >= cells.length && value === '') continue
         pad(cells, column + 1)
@@ -116,7 +116,7 @@ export const setCells =
     }
     const grows = last >= rows.length
     const changes = rows.flatMap((row, index) =>
-      byRow.has(index) || needed > width || (grows && row.open)
+      byRow.has(index) || widens(index) || (grows && row.open)
         ? replaceRow(text, row, write(sourceCells(text, row), index))
         : [],
     )

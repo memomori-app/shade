@@ -23,6 +23,7 @@ import {
   hidden,
   TextWidget,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
+import { opensMenu } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { tableClipboard } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-clipboard'
 import {
   fillRow,
@@ -60,6 +61,7 @@ export const SCROLL_CLASS = 'cm-live-table-scroll'
 export const TABLE_CLASS = 'cm-live-table'
 export const ROW_CLASS = 'cm-live-row'
 export const CELL_CLASS = 'cm-live-cell'
+const CLIPPED_CLASS = 'cm-live-caret-clipped'
 const FIRST_CELL_CLASS = 'cm-live-cell-first'
 
 class LineBreak extends WidgetType {
@@ -291,7 +293,7 @@ function cellMouseSelection(
   view: EditorView,
   event: MouseEvent,
 ): MouseSelectionStyle | null {
-  if (event.button !== 0 || event.altKey) return null
+  if (event.button !== 0 || event.altKey || opensMenu(event)) return null
   const place = placeOf(view, event.target)
   const cell = place && cellAt(place)
   if (!cell) return null
@@ -356,7 +358,7 @@ const tablePointer = [
   EditorView.mouseSelectionStyle.of(cellMouseSelection),
   EditorView.domEventHandlers({
     mousedown(event, view) {
-      if (event.button === 2) return pressForMenu(event, view)
+      if (opensMenu(event)) return pressForMenu(event, view)
       if (event.button !== 0) return false
       const place = placeOf(view, event.target)
       const cell = place && cellAt(place)
@@ -413,6 +415,8 @@ const scrollToCell = EditorView.scrollHandler.of((view, range) => {
 
 const caretFollowsScroll = ViewPlugin.define((view) => {
   let frame = 0
+  const setClipped = (clipped: boolean) =>
+    view.dom.classList.toggle(CLIPPED_CLASS, clipped)
   const follow = () => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
@@ -421,8 +425,7 @@ const caretFollowsScroll = ViewPlugin.define((view) => {
       const { head, assoc } = view.state.selection.main
       const caret = view.coordsAtPos(head, assoc < 0 ? -1 : 1)
       const clip = closestAt(view, head, SCROLL_CLASS)?.getBoundingClientRect()
-      view.dom.classList.toggle(
-        'cm-live-caret-clipped',
+      setClipped(
         !!caret &&
           !!clip &&
           (caret.left < clip.left || caret.left > clip.right),
@@ -434,8 +437,12 @@ const caretFollowsScroll = ViewPlugin.define((view) => {
     passive: true,
   })
   return {
+    update({ selectionSet, state }) {
+      if (selectionSet || !inOneTable(state)) setClipped(false)
+    },
     destroy() {
       cancelAnimationFrame(frame)
+      setClipped(false)
       view.contentDOM.removeEventListener('scroll', follow, { capture: true })
     },
   }
@@ -591,7 +598,7 @@ const cellEdge = (forward: boolean, extend: boolean) =>
     const cell = cellAt(place)!
     const { main } = view.state.selection
     const pos = forward ? cell.textTo : cell.textFrom
-    if (main.head === pos && (main.empty || extend)) return !forward || extend
+    if (main.head === pos && (main.empty || extend)) return true
     view.dispatch({
       selection: { anchor: extend ? main.anchor : pos, head: pos },
       scrollIntoView: true,

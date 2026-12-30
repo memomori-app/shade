@@ -766,3 +766,92 @@ test.each([
   expect(draw.mock.calls.map(([, drawn]) => drawn)).toEqual([source])
   expect(shown(view)[1]).toEqual([`drawn ${source}`, 'b'])
 })
+
+const WIDE_ROW = Array.from({ length: 12 }, (_, i) => `column${i}`)
+const WIDE = `| ${WIDE_ROW.join(' | ')} |\n|${' --- |'.repeat(12)}\n| ${WIDE_ROW.join(' | ')} |`
+
+test('a caret scrolled out of a wide table comes back once it leaves the table', async () => {
+  const { view } = setup(`${WIDE}\n\nbelow`, { width: 300 })
+  caretAt(view, 'column0', 1)
+  const cursors = view.dom.querySelector('.cm-cursorLayer')!
+  const scroller = view.dom.querySelector('.cm-live-table-scroll')!
+  scroller.scrollLeft = scroller.scrollWidth
+  await vi.waitFor(() => expect(cursors.checkVisibility()).toBe(false), {
+    interval: 1,
+  })
+  caretAt(view, 'below')
+  expect(cursors.checkVisibility()).toBe(true)
+})
+
+test('deleting from one table into the next clears cells and keeps both tables', () => {
+  const second = '| C | D |\n| --- | --- |\n| 77 | 6 |'
+  const { view } = setup(`${HUTS}\n\nbetween\n\n${second}`)
+  pick(view, '350', '77')
+  view.dispatch(view.state.replaceSelection(''), { userEvent: 'delete' })
+  expect(doc(view)).toBe(
+    `${HUTS.replace('350', '').replace('Greizer', '')}\n\n|  |  |\n| --- | --- |\n|  | 6 |`,
+  )
+})
+
+test('deleting up to the start of the next table leaves that table alone', () => {
+  const second = '| C | D |\n| --- | --- |\n| 5 | 6 |'
+  const { view } = setup(`${HUTS}\n\nbetween\n\n${second}`)
+  const from = doc(view).indexOf('Greizer')
+  view.dispatch({
+    changes: { from, to: doc(view).indexOf(second) },
+    userEvent: 'delete',
+  })
+  expect(doc(view).endsWith(`\n\n${second}`)).toBe(true)
+})
+
+test('Control-click on a Mac picks the cell for its menu and does not start a drag', async () => {
+  const platform = vi
+    .spyOn(navigator, 'platform', 'get')
+    .mockReturnValue('MacIntel')
+  const { view } = setup(`${FULL}\n\n**bold** after`)
+  caretAt(view, 'Hut')
+  const press = (target: Element) => {
+    const { left, top, height } = target.getBoundingClientRect()
+    target.dispatchEvent(
+      new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+        clientX: left + 2,
+        clientY: top + height / 2,
+      }),
+    )
+  }
+  press(cellEl(view, 2, 0))
+  expect(marked(view)).toContain('| Greizer^ |')
+  caretAt(view, 'bold', 1)
+  await vi.waitFor(
+    () => expect(view.contentDOM.textContent).toContain('**bold**'),
+    { interval: 1 },
+  )
+  platform.mockRestore()
+})
+
+test.each(['Home', 'End'])(
+  '%s pressed twice stays in its cell',
+  async (key) => {
+    const { view } = setup(FULL)
+    caretAt(view, 'Berliner', 3)
+    await press(`{${key}}{${key}}`)
+    expect(marked(view)).toContain(
+      key === 'Home' ? '| ^Berliner' : 'Berliner^ |',
+    )
+  },
+)
+
+test('bold in an empty cell with one space puts the caret between the marks', () => {
+  const { view } = setup('| Hut | Beds |\n| --- | --- |\n| Greizer | |')
+  caretAt(view, 'Greizer', 10)
+  editCommands.bold(view)
+  expect(marked(view)).toContain('**^**')
+})
+
+test('a wikilink alias holding a pipe shows whole', () => {
+  const { view } = setup('| A |\n| --- |\n| [[page\\|a\\|b]] |')
+  expect(shown(view)[1]).toEqual(['a|b'])
+})

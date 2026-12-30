@@ -185,6 +185,22 @@ function editWithin(
   }
 }
 
+function clearAfter(state: EditorState, table: Table, to: number): Edit[] {
+  const from = table.to + 1
+  const last = state
+    .facet(gridTables)
+    .find((other) => other.from > from && other.from <= to && to < other.to)
+  if (!last) return [{ from, to, insert: '' }]
+  const between = { from, to: last.from - 1, insert: '' }
+  const inside = { from: last.from, to, insert: '' }
+  return [
+    ...(between.from < between.to ? [between] : []),
+    ...(inside.from < to
+      ? editWithin(state, last, inside, null, false).edits
+      : []),
+  ]
+}
+
 function fit(tr: Transaction, edit: Edit): Fitted {
   const state = tr.startState
   const { from, to, insert } = edit
@@ -247,11 +263,12 @@ function fit(tr: Transaction, edit: Edit): Fitted {
     head !== null && head >= table.from && head <= table.to ? head : null,
     tr.isUserEvent('input.type.compose'),
   )
+  const rest = to > table.to + 1 ? clearAfter(state, table, to) : []
   const before = from < table.from - 1 || (from < table.from && insert)
   const edits = [
     ...(before ? [{ from, to: table.from - 1, insert }] : []),
     ...inside.edits,
-    ...(to > table.to + 1 ? [{ from: table.to + 1, to, insert: '' }] : []),
+    ...rest,
   ]
   return { edits, caret: before ? from + insert.length : inside.caret }
 }
@@ -288,12 +305,18 @@ function leavesCaretBehind(tr: Transaction) {
   )
 }
 
+function afterCaret(tr: Transaction, text: string, toB: number) {
+  if (!tr.selection || tr.isUserEvent('input.type')) return ''
+  const back = toB - tr.newSelection.main.head
+  return back > 0 && back <= text.length ? text.slice(-back) : ''
+}
+
 function guardEdit(
   tr: Transaction,
 ): Transaction | TransactionSpec | readonly TransactionSpec[] {
   const fitted: Fitted[] = []
   let altered = false
-  tr.changes.iterChanges((from, to, _fromB, _toB, text) => {
+  tr.changes.iterChanges((from, to, _fromB, toB, text) => {
     const edit = { from, to, insert: text.toString() }
     const next = fit(tr, edit)
     const [only] = next.edits
@@ -303,7 +326,9 @@ function guardEdit(
       only!.to !== to ||
       only!.insert !== edit.insert ||
       next.caret !== from + edit.insert.length
-    fitted.push(next)
+    const after = afterCaret(tr, edit.insert, toB)
+    const kept = after !== '' && next.edits[0]?.insert.endsWith(after)
+    fitted.push(kept ? { ...next, caret: next.caret - after.length } : next)
   }, true)
   altered ||= leavesCaretBehind(tr)
   if (!altered) return tr

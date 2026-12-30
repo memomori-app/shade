@@ -77,7 +77,8 @@ export function drawHtml(
     let active = true
     void renderOnce(source, round)
       .then((html) => {
-        drawn.set(source, { html, round })
+        if (round >= (drawn.get(source)?.round ?? 0))
+          drawn.set(source, { html, round })
         if (active && html !== cached?.html) show(el, html, kind)
       })
       .catch((error) => {
