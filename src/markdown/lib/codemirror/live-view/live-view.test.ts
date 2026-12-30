@@ -197,6 +197,17 @@ test('clicking a link opens it and leaves the caret where it was', () => {
   expect(view.state.selection.main.head).toBe(0)
 })
 
+test('a middle click opens a link too, and a right click does not', () => {
+  const { view, openLink } = setup('See [the site](https://example.com)')
+  const link = view.dom.querySelector('.cm-live-link')!
+  for (const button of [2, 1])
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button }))
+  expect(openLink).toHaveBeenCalledExactlyOnceWith(
+    '[the site](https://example.com)',
+    expect.objectContaining({ button: 1 }),
+  )
+})
+
 test('math is drawn, while prices, code and emphasis across formulas are left alone', async () => {
   const { view } = setup('$a*b$ and $c*d$ cost $5 or $6, `$x$`')
   await vi.waitFor(

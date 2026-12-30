@@ -16,7 +16,6 @@ import {
 import {
   inlineDecorations,
   LINK_ATTR,
-  LINK_CLASS,
   PROPERTY_ATTR,
   PROPERTY_VALUE_ATTR,
   type FormatDate,
@@ -35,29 +34,40 @@ export type { TableMenuRequest } from '@memomori-app/shade/markdown/lib/codemirr
 export type OpenLink = (source: string, event: MouseEvent) => void
 export type OpenProperty = (path: string, value: string) => void
 
+const MAIN_BUTTON = 0
+const MIDDLE_BUTTON = 1
+
 function clickOpener(
   selector: string,
   open: (el: Element, event: MouseEvent) => void,
+  buttons = [MAIN_BUTTON],
 ) {
   const targetOf = (event: MouseEvent) =>
-    event.button === 0 && !event.altKey && event.target instanceof Element
+    buttons.includes(event.button) &&
+    !event.altKey &&
+    event.target instanceof Element
       ? event.target.closest(selector)
       : null
 
+  const onClick = (event: MouseEvent) => {
+    const el = targetOf(event)
+    if (!el) return false
+    open(el, event)
+    return true
+  }
+
   return EditorView.domEventHandlers({
     mousedown: (event) => targetOf(event) !== null,
-    click(event) {
-      const el = targetOf(event)
-      if (!el) return false
-      open(el, event)
-      return true
-    },
+    click: onClick,
+    auxclick: onClick,
   })
 }
 
-const linkOpener = (openLink: OpenLink) =>
-  clickOpener(`.${LINK_CLASS}[${LINK_ATTR}]`, (el, event) =>
-    openLink(el.getAttribute(LINK_ATTR)!, event),
+export const linkOpener = (openLink: OpenLink) =>
+  clickOpener(
+    `[${LINK_ATTR}]`,
+    (el, event) => openLink(el.getAttribute(LINK_ATTR)!, event),
+    [MAIN_BUTTON, MIDDLE_BUTTON],
   )
 
 const propertyOpener = (openProperty: OpenProperty) => [
