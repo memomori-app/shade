@@ -10,7 +10,11 @@
   }
 
   :hover {
-    scrollbar-color: color-mix(in srgb, currentColor 40%, transparent)
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--theme-foreground) 40%,
+        transparent
+      )
       transparent;
   }
 }
