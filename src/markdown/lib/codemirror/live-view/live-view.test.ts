@@ -310,6 +310,143 @@ test('an image stays in view while its source is edited', async () => {
   expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
 })
 
+test('clicking an embed picks all of it, so one Backspace deletes it', async () => {
+  const { view } = setup('Before\n\n![[note]]\n\nAfter')
+  await vi.waitFor(() => expect(shown(view)).toContain('drawn'), {
+    interval: 1,
+  })
+  const embed = () => view.dom.querySelector('.cm-live-block')!
+  click(embed())
+  await vi.waitFor(
+    () => expect(embed().classList).toContain('cm-live-picked'),
+    { interval: 1 },
+  )
+
+  press(view, 'Backspace')
+  expect(view.state.doc.toString()).toBe('Before\n\n\n\nAfter')
+})
+
+test.each([
+  ['Backspace', 'After'],
+  ['Delete', '\n![[note]]'],
+])('%s beside an embed picks it before deleting it', (key, caret) => {
+  const { view } = setup('Before\n![[note]]\nAfter')
+  putCaret(view, caret)
+
+  press(view, key)
+  expect(view.state.doc.toString()).toBe('Before\n![[note]]\nAfter')
+  press(view, key)
+  expect(view.state.doc.toString()).toBe('Before\n\nAfter')
+})
+
+test.each([
+  ['ArrowDown', 'Before'],
+  ['ArrowUp', 'After'],
+])(
+  '%s onto a video shows its source, which can be deleted as text',
+  async (key, beside) => {
+    const { view } = setup('Before\n![[clip.mp4]]\nAfter')
+    putCaret(view, beside)
+
+    press(view, key)
+    const source = () =>
+      [...view.dom.querySelectorAll('.cm-line')].map((line) => line.textContent)
+    await vi.waitFor(() => expect(source()).toContain('![[clip.mp4]]'), {
+      interval: 1,
+    })
+    expect(view.dom.querySelector('.cm-live-block')).not.toBeNull()
+
+    press(view, 'End')
+    press(view, 'Backspace')
+    expect(view.state.doc.toString()).toBe('Before\n![[clip.mp4]\nAfter')
+  },
+)
+
+test('a second click on an embed shows its source to edit', async () => {
+  const { view } = setup('![[note]]\n\nAfter')
+  const embed = () => view.dom.querySelector('.cm-live-block')!
+  click(embed())
+  expect(shown(view)).not.toContain('![[note]]')
+  click(embed())
+  await vi.waitFor(() => expect(shown(view)).toContain('![[note]]'), {
+    interval: 1,
+  })
+})
+
+test.each(['Backspace', 'Delete'])(
+  'a click on a player keeps it playing, and %s then deletes it',
+  async (key) => {
+    const { view } = setup('Before\n\n![[clip.mp4]]\n\nAfter')
+    await vi.waitFor(() => expect(shown(view)).toContain('drawn'), {
+      interval: 1,
+    })
+    const embed = view.dom.querySelector('.cm-live-block')!
+    const play = document.createElement('button')
+    const onPlay = vi.fn()
+    play.addEventListener('click', onPlay)
+    embed.append(play)
+
+    play.focus()
+    click(play)
+    expect(onPlay).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(play)
+    expect(play.isConnected).toBe(true)
+
+    play.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    expect(view.state.doc.toString()).toBe('Before\n\n\n\nAfter')
+    undo(view)
+    expect(view.state.doc.toString()).toContain('![[clip.mp4]]')
+  },
+)
+
+test('Backspace deletes a clicked player whose button went away, until a click elsewhere', async () => {
+  const { view } = setup('![[clip.mp4]]\n\nAfter')
+  await vi.waitFor(() => expect(shown(view)).toContain('drawn'), {
+    interval: 1,
+  })
+  const embed = view.dom.querySelector('.cm-live-block')!
+  const backspace = () =>
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }),
+    )
+  function playAndHide() {
+    const play = document.createElement('button')
+    embed.append(play)
+    play.focus()
+    click(play)
+    play.remove()
+    expect(document.activeElement).toBe(document.body)
+  }
+
+  playAndHide()
+  document.body.dispatchEvent(new PointerEvent('pointerdown'))
+  backspace()
+  expect(view.state.doc.toString()).toContain('![[clip.mp4]]')
+
+  playAndHide()
+  backspace()
+  expect(view.state.doc.toString()).toBe('\n\nAfter')
+})
+
+test('Backspace in a search field inside an embed edits the field', () => {
+  const { view } = setup('![[book.pdf]]')
+  const field = document.createElement('input')
+  view.dom.querySelector('.cm-live-block')!.append(field)
+  click(field)
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }),
+  )
+  expect(view.state.doc.toString()).toBe('![[book.pdf]]')
+})
+
+test('a read-only note does not let an embed be picked', () => {
+  const { view } = setup('![[note]]', { readOnly: true })
+  click(view.dom.querySelector('.cm-live-block')!)
+  expect(view.state.selection.main.empty).toBe(true)
+})
+
 test('an HTML element that spans blank lines is drawn as one block', async () => {
   const html =
     '<details>\n<summary>More</summary>\n\nHidden **text**\n\n</details>'

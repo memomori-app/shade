@@ -5,6 +5,7 @@ import {
   blockClicks,
   blockKeys,
   drawnBlockField,
+  embedControls,
   parseWhenIdle,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/blocks'
 import {
@@ -86,6 +87,7 @@ export function liveView({
     revealTracking(focused),
     drawingRound,
     blocks,
+    embedControls(blocks),
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),
     Prec.high([blockKeys(blocks), blockPairs(blocks)]),

@@ -5,7 +5,7 @@ import { boundedCache } from '@memomori-app/shade/core/utils/bounded-cache'
 
 export const BLOCK_CLASS = 'cm-live-block'
 
-const INTERACTIVE =
+export const INTERACTIVE =
   'a, button, input, select, textarea, summary, video, audio, iframe, canvas, [role="button"], [role="slider"], .media-skin, [data-embedded-reader]'
 
 const MAX_DRAWN = 500

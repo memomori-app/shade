@@ -104,6 +104,11 @@ export const liveTheme = EditorView.theme({
       marginTop: '0',
       marginBottom: '0',
     },
+  '.cm-content:focus-within .cm-live-picked, .cm-live-picked.cm-live-held': {
+    outline: '2px solid var(--theme-accent)',
+    outlineOffset: '4px',
+    borderRadius: '2px',
+  },
   '.cm-live-block a': { cursor: 'pointer' },
   '.cm-line.cm-live-frontmatter': {
     '--live-ink': 'var(--charon-counters)',
