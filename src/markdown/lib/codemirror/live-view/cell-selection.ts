@@ -1,8 +1,13 @@
 import type { EditorState, SelectionRange } from '@codemirror/state'
 import { EditorView, layer, RectangleMarker } from '@codemirror/view'
-import { SCROLL_CLASS } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
+import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import {
+  CELL_CLASS,
+  SCROLL_CLASS,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import {
   cellBlock,
+  cellSpans,
   gridTables,
   tableAt,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
@@ -20,56 +25,70 @@ const selectsInCells = (state: EditorState) =>
   !cellBlock(state) &&
   state.selection.ranges.every((range) => inTable(state, range))
 
-function* textRects(view: EditorView, { from, to }: SelectionRange) {
-  const start = view.domAtPos(from, 1)
-  const end = view.domAtPos(to, -1)
-  const selected = document.createRange()
-  selected.setStart(start.node, start.offset)
-  selected.setEnd(end.node, end.offset)
-  const { commonAncestorContainer: root } = selected
-  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  const text = document.createRange()
-  for (
-    let node: Node | null =
-      root.nodeType === Node.TEXT_NODE ? root : texts.nextNode();
-    node;
-    node = texts.nextNode()
-  ) {
-    if (!selected.intersectsNode(node)) continue
-    text.selectNodeContents(node)
-    if (node === start.node) text.setStart(node, start.offset)
-    if (node === end.node) text.setEnd(node, end.offset)
-    const clip = node.parentElement
-      ?.closest(`.${SCROLL_CLASS}`)
-      ?.getBoundingClientRect()
-    for (const { left, right, top, bottom } of text.getClientRects()) {
-      const visibleLeft = clip ? Math.max(left, clip.left) : left
-      const visibleRight = clip ? Math.min(right, clip.right) : right
-      if (visibleLeft < visibleRight)
-        yield { left: visibleLeft, right: visibleRight, top, bottom }
-    }
-  }
+type Rect = { left: number; right: number; top: number; bottom: number }
+
+function clip(rect: Rect, box: Rect): Rect | null {
+  const left = Math.max(rect.left, box.left)
+  const right = Math.min(rect.right, box.right)
+  return left < right && rect.top < rect.bottom
+    ? { ...rect, left, right }
+    : null
+}
+
+function highlightIn(view: EditorView, { from, to }: Span): Rect[] {
+  const start = view.coordsAtPos(from, 1)
+  const end = view.coordsAtPos(to, -1)
+  const { node } = view.domAtPos(from, 1)
+  const cell = (node instanceof Element ? node : node.parentElement)?.closest(
+    `.${CELL_CLASS}`,
+  )
+  const scroller = cell?.closest(`.${SCROLL_CLASS}`)
+  if (!start || !end || !cell || !scroller) return []
+  const { left: cellLeft, right: cellRight } = cell.getBoundingClientRect()
+  const { paddingLeft, paddingRight } = getComputedStyle(cell)
+  const left = cellLeft + parseFloat(paddingLeft)
+  const right = cellRight - parseFloat(paddingRight)
+  const oneLine = end.top < (start.top + start.bottom) / 2
+  const adjacent = end.top - start.bottom < (start.bottom - start.top) / 2
+  const seam = adjacent ? (start.bottom + end.top) / 2 : null
+  const upper = seam ?? start.bottom
+  const lower = seam ?? end.top
+  const lines = oneLine
+    ? [
+        {
+          left: start.left,
+          right: end.left,
+          top: start.top,
+          bottom: start.bottom,
+        },
+      ]
+    : [
+        { left: start.left, right, top: start.top, bottom: upper },
+        { left, right, top: upper, bottom: lower },
+        { left, right: end.left, top: lower, bottom: end.bottom },
+      ]
+  const box = scroller.getBoundingClientRect()
+  return lines.flatMap((line) => clip(line, box) ?? [])
 }
 
 function markers(view: EditorView) {
-  if (!selectsInCells(view.state)) return []
-  const { scrollDOM } = view
+  const { state, scrollDOM } = view
+  if (!selectsInCells(state)) return []
   const origin = scrollDOM.getBoundingClientRect()
-  const left = origin.left - scrollDOM.scrollLeft
-  const top = origin.top - scrollDOM.scrollTop
-  return view.state.selection.ranges
-    .filter((range) => !range.empty)
-    .flatMap((range) =>
-      [...textRects(view, range)].map(
-        (rect) =>
-          new RectangleMarker(
-            'cm-selectionBackground',
-            rect.left - left,
-            rect.top - top,
-            rect.right - rect.left,
-            rect.bottom - rect.top,
-          ),
-      ),
+  const x = origin.left - scrollDOM.scrollLeft
+  const y = origin.top - scrollDOM.scrollTop
+  return state.selection.ranges
+    .flatMap((range) => cellSpans(state, range) ?? [])
+    .flatMap((span) => highlightIn(view, span))
+    .map(
+      ({ left, right, top, bottom }) =>
+        new RectangleMarker(
+          'cm-selectionBackground',
+          left - x,
+          top - y,
+          right - left,
+          bottom - top,
+        ),
     )
 }
 

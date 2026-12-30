@@ -751,6 +751,11 @@ test('selected text in a wrapped cell is highlighted inside that cell only', asy
       expect(top).toBeGreaterThanOrEqual(cell.top)
       expect(bottom).toBeLessThanOrEqual(cell.bottom)
     }
+    const lines = highlights().map((el) => el.getBoundingClientRect())
+    for (const [index, line] of lines.slice(1).entries()) {
+      expect(line.top).toBeCloseTo(lines[index]!.bottom, 0)
+    }
+    expect(new Set(lines.slice(0, -1).map((line) => line.right)).size).toBe(1)
   }
   view.dispatch({ selection: { anchor: 0, head: 5 } })
   await vi.waitFor(() => expect(highlights()).toHaveLength(1), { interval: 1 })
