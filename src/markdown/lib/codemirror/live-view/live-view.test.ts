@@ -10,7 +10,10 @@ import {
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
-import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import {
+  drawHtml,
+  redrawLiveView,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 
 const views: EditorView[] = []
 
@@ -976,4 +979,48 @@ test('moving the caret from code to a table out of sight does not scroll there',
   putCaret(view, 'row8')
   for (let i = 0; i < 4; i++) await frame()
   expect(scrolls.scrollTop).toBe(0)
+})
+
+test('drawHtml reuses cached output across toggles until redrawLiveView bumps the round', async () => {
+  const { view, render } = setup('above\n\n$$\nx\n$$\n\nbelow')
+  await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(1), {
+    interval: 1,
+  })
+
+  putCaret(view, 'x')
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).toBeNull(),
+    { interval: 1 },
+  )
+  putCaret(view, 'below')
+  await vi.waitFor(
+    () => expect(view.dom.querySelector('.cm-live-block')).not.toBeNull(),
+    { interval: 1 },
+  )
+  expect(render).toHaveBeenCalledTimes(1)
+
+  view.dispatch({ effects: redrawLiveView.of(null) })
+  await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2), {
+    interval: 1,
+  })
+})
+
+test('drawHtml deduplicates concurrent renders of identical math', async () => {
+  const { render } = setup('$a + b$ and $a + b$')
+  await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(1), {
+    interval: 1,
+  })
+})
+
+test('typing plain prose shifts blocks below without dropping or re-rendering them', async () => {
+  const { view, render } = setup('hello world\n\n$$\nx\n$$\n\nafter')
+  await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(1), {
+    interval: 1,
+  })
+  const blockEl = view.dom.querySelector('.cm-live-block')
+  expect(blockEl).not.toBeNull()
+
+  view.dispatch({ changes: { from: 5, insert: ' there' } })
+  expect(view.dom.querySelector('.cm-live-block')).toBe(blockEl)
+  expect(render).toHaveBeenCalledTimes(1)
 })

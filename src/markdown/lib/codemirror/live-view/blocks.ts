@@ -26,6 +26,7 @@ import {
 import {
   isRevealed,
   revealChanged,
+  revealSpans,
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import {
@@ -99,16 +100,43 @@ function blockKind(
   }
 }
 
-const quotePrefix = (line: string, quotes: number) =>
-  new RegExp(`^(?:[ \\t]*> ?){0,${quotes}}`).exec(line)![0].length
+function quotePrefix(line: string, quotes: number): number {
+  let i = 0
+  for (let q = 0; q < quotes; q++) {
+    let j = i
+    while (j < line.length && (line[j] === ' ' || line[j] === '\t')) j++
+    if (line[j] !== '>') break
+    i = j + 1
+    if (line[i] === ' ') i++
+  }
+  return i
+}
+
+function leadingIndent(line: string): number {
+  let i = 0
+  while (i < line.length && (line[i] === ' ' || line[i] === '\t')) i++
+  return i
+}
 
 function unwrap(raw: string, quotes: number) {
   const lines = raw
     .split('\n')
     .map((line) => line.slice(quotePrefix(line, quotes)))
-  const indent = /^[ \t]*/.exec(lines[0]!)![0].length
-  const outdent = new RegExp(`^[ \\t]{0,${indent}}`)
-  return { indent, lines: lines.map((line) => line.replace(outdent, '')) }
+  const indent = leadingIndent(lines[0]!)
+  if (indent === 0) return { indent: 0, lines }
+  return {
+    indent,
+    lines: lines.map((line) => {
+      let i = 0
+      while (
+        i < indent &&
+        i < line.length &&
+        (line[i] === ' ' || line[i] === '\t')
+      )
+        i++
+      return line.slice(i)
+    }),
+  }
 }
 
 function drawnSource(
@@ -195,6 +223,98 @@ const PARSE_WHILE_TYPING = 20_000
 const PARSE_AFTER_MS = 150
 const PAUSE_PER_PARSE = 3
 const parseBlocks = StateEffect.define<null>()
+const BLOCK_SYNTAX_CHAR_RE = /[$\\`~|\-=:![\]><]/
+const LIST_MARKER_RE = /^[ \t]*(?:[-*+]|\d+[.)])(?:[ \t]|$)/
+
+function firstBlockEndingAtOrAfter(
+  blocks: readonly Block[],
+  pos: number,
+): number {
+  let lo = 0
+  let hi = blocks.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (blocks[mid]!.to < pos) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+function blockOverlaps(
+  blocks: readonly Block[],
+  from: number,
+  to: number,
+): boolean {
+  const i = firstBlockEndingAtOrAfter(blocks, from)
+  return i < blocks.length && blocks[i]!.from <= to
+}
+
+function findBlockAt(blocks: readonly Block[], pos: number): Block | undefined {
+  const i = firstBlockEndingAtOrAfter(blocks, pos)
+  const block = blocks[i]
+  return block && block.from <= pos ? block : undefined
+}
+
+function isPlainProseLine(text: string): boolean {
+  return (
+    text.trim().length > 0 &&
+    !BLOCK_SYNTAX_CHAR_RE.test(text) &&
+    !LIST_MARKER_RE.test(text)
+  )
+}
+
+function canShiftPlainEdit(
+  startState: EditorState,
+  state: EditorState,
+  changes: ChangeDesc,
+  blocks: readonly Block[],
+): boolean {
+  if (startState.doc.lines !== state.doc.lines) return false
+  let rangeCount = 0
+  let fromA = 0
+  let toA = 0
+  let fromB = 0
+  changes.iterChangedRanges((a0, a1, b0) => {
+    rangeCount++
+    fromA = a0
+    toA = a1
+    fromB = b0
+  })
+  if (rangeCount !== 1) return false
+  const oldLine = startState.doc.lineAt(fromA)
+  if (toA > oldLine.to) return false
+  const newLine = state.doc.lineAt(fromB)
+  if (!isPlainProseLine(oldLine.text) || !isPlainProseLine(newLine.text))
+    return false
+  return !blockOverlaps(
+    blocks,
+    Math.max(0, oldLine.from - 1),
+    Math.min(startState.doc.length, oldLine.to + 1),
+  )
+}
+
+function shiftBlocks(
+  blocks: readonly Block[],
+  changes: ChangeDesc,
+): readonly Block[] {
+  if (blocks.length === 0) return blocks
+  let firstChanged = blocks.length
+  changes.iterChangedRanges((fromA) => {
+    const i = firstBlockEndingAtOrAfter(blocks, fromA)
+    if (i < firstChanged) firstChanged = i
+  })
+  if (firstChanged >= blocks.length) return blocks
+  const next = blocks.slice(0, firstChanged)
+  for (let i = firstChanged; i < blocks.length; i++) {
+    const block = blocks[i]!
+    next.push({
+      ...block,
+      from: changes.mapPos(block.from, -1),
+      to: changes.mapPos(block.to, 1),
+    })
+  }
+  return next
+}
 
 function moveBlocks(
   { blocks, references }: NoteBlocks,
@@ -234,6 +354,33 @@ export type EmbedSource = 'caret' | 'editable'
 
 const keepsEmbedSource = (state: EditorState, embedSource: EmbedSource) =>
   embedSource === 'editable' && state.facet(EditorView.editable)
+
+function anyShownBlockChanged(
+  blocks: readonly Block[],
+  startState: EditorState,
+  state: EditorState,
+  showsSource: (s: EditorState, block: Block) => boolean,
+): boolean {
+  const ranges: Span[] = [
+    ...revealSpans(startState),
+    ...revealSpans(state),
+    ...startState.selection.ranges,
+    ...state.selection.ranges,
+  ]
+  for (let r = 0; r < ranges.length; r++) {
+    const range = ranges[r]!
+    for (
+      let i = firstBlockEndingAtOrAfter(blocks, range.from);
+      i < blocks.length && blocks[i]!.from <= range.to;
+      i++
+    ) {
+      const block = blocks[i]!
+      if (showsSource(startState, block) !== showsSource(state, block))
+        return true
+    }
+  }
+  return false
+}
 
 export function drawnBlockField(
   draw: DrawSource,
@@ -275,14 +422,30 @@ export function drawnBlockField(
     update(value, tr) {
       const { state, startState, docChanged } = tr
       const parses = tr.effects.some((effect) => effect.is(parseBlocks))
-      if (
-        parses ||
-        (docChanged &&
-          (state.doc.length < PARSE_WHILE_TYPING ||
-            startState.doc.length < PARSE_WHILE_TYPING))
-      )
-        return show(state, noteBlocks(state.doc, fences))
-      if (docChanged)
+      if (parses) return show(state, noteBlocks(state.doc, fences))
+      if (docChanged) {
+        if (
+          !value.stale &&
+          canShiftPlainEdit(startState, state, tr.changes, value.blocks)
+        ) {
+          const blocks = shiftBlocks(value.blocks, tr.changes)
+          const redrawn =
+            startState.field(drawingRound, false) !== state.field(drawingRound)
+          if (!redrawn) {
+            return {
+              blocks,
+              references: value.references,
+              stale: false,
+              decorations: value.decorations.map(tr.changes),
+            }
+          }
+          return show(state, { blocks, references: value.references })
+        }
+        if (
+          state.doc.length < PARSE_WHILE_TYPING ||
+          startState.doc.length < PARSE_WHILE_TYPING
+        )
+          return show(state, noteBlocks(state.doc, fences))
         return show(
           state,
           {
@@ -291,19 +454,25 @@ export function drawnBlockField(
           },
           true,
         )
+      }
       const redrawn =
         startState.field(drawingRound, false) !== state.field(drawingRound)
-      const toggled =
-        !redrawn &&
-        (tr.selection !== undefined ||
-          revealChanged(startState, state) ||
-          keepsEmbedSource(startState, embedSource) !==
-            keepsEmbedSource(state, embedSource)) &&
-        value.blocks.some(
+      if (redrawn) return show(state, value, value.stale)
+      const embedModeChanged =
+        keepsEmbedSource(startState, embedSource) !==
+        keepsEmbedSource(state, embedSource)
+      if (embedModeChanged) {
+        return value.blocks.some(
           (block) =>
             showsSource(startState, block) !== showsSource(state, block),
         )
-      return redrawn || toggled ? show(state, value, value.stale) : value
+          ? show(state, value, value.stale)
+          : value
+      }
+      const toggled =
+        (tr.selection !== undefined || revealChanged(startState, state)) &&
+        anyShownBlockChanged(value.blocks, startState, state, showsSource)
+      return toggled ? show(state, value, value.stale) : value
     },
     provide: (field) =>
       EditorView.decorations.from(field, ({ decorations }) => decorations),
@@ -382,8 +551,6 @@ function selectBeside(field: BlockField, forward: boolean): Command {
   }
 }
 
-const HELD_ATTR = 'data-embed-held'
-
 const TEXT_FIELD =
   'textarea, select, input:not([type="range"], [type="checkbox"], [type="button"])'
 
@@ -393,10 +560,7 @@ export function embedControls(field: BlockField) {
     const { ownerDocument } = contentDOM
     const controller = new AbortController()
     const options = { capture: true, signal: controller.signal }
-
-    function hold(held: boolean) {
-      view.dom.toggleAttribute(HELD_ATTR, held)
-    }
+    let held = false
 
     function embedAt(target: EventTarget | null) {
       const block = editableBlockAt(view, field, target)
@@ -404,7 +568,7 @@ export function embedControls(field: BlockField) {
     }
 
     function heldEmbed() {
-      if (view.state.readOnly || !view.dom.hasAttribute(HELD_ATTR)) return
+      if (view.state.readOnly || !held) return
       return view.state
         .field(field)
         .blocks.find((block) => isPicked(view.state, block))
@@ -414,7 +578,13 @@ export function embedControls(field: BlockField) {
       view.dispatch({ selection: wholeBlock(block), userEvent: 'select' })
     }
 
-    ownerDocument.addEventListener('pointerdown', () => hold(false), options)
+    ownerDocument.addEventListener(
+      'pointerdown',
+      () => {
+        held = false
+      },
+      options,
+    )
     contentDOM.addEventListener(
       'click',
       ({ target }) => {
@@ -422,7 +592,7 @@ export function embedControls(field: BlockField) {
         if (!target.closest(INTERACTIVE) || target.closest('a')) return
         const block = embedAt(target)
         if (!block) return
-        hold(true)
+        held = true
         if (!isPicked(view.state, block)) pick(block)
       },
       options,
@@ -439,7 +609,7 @@ export function embedControls(field: BlockField) {
         event.preventDefault()
         event.stopPropagation()
         if (!isPicked(view.state, block)) return pick(block)
-        hold(false)
+        held = false
         deleteCharBackward(view)
         view.focus()
       },
@@ -474,10 +644,7 @@ export function cellEnd(row: string, column: number): number {
 }
 
 function blockAtElement(view: EditorView, field: BlockField, el: HTMLElement) {
-  const pos = view.posAtDOM(el)
-  return view.state
-    .field(field)
-    .blocks.find(({ from, to }) => from <= pos && pos <= to)
+  return findBlockAt(view.state.field(field).blocks, view.posAtDOM(el))
 }
 
 function editableBlockAt(

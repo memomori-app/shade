@@ -34,21 +34,19 @@ export default function VideoPreview({
   refreshUrl,
 }: VideoPreviewProps) {
   const source = useResigningSource(url, refreshUrl)
-  const [noPicture, setNoPicture] = useState(false)
-  const [soundOnly, setSoundOnly] = useState(false)
+  const [picture, setPicture] = useState<'auto' | 'missing' | 'sound-only'>(
+    'auto',
+  )
   const [ratio, setRatio] = useState(VIDEO_RATIO)
 
-  if (noPicture) {
+  if (picture === 'missing') {
     const { playSoundOnly, ...text } = failures['no-picture']
     return (
       <MediaFailure
         {...text}
         action={{
           label: playSoundOnly,
-          onClick: () => {
-            setSoundOnly(true)
-            setNoPicture(false)
-          },
+          onClick: () => setPicture('sound-only'),
         }}
       />
     )
@@ -67,8 +65,8 @@ export default function VideoPreview({
           fallback={null}
           onLoadedMetadata={(event) => {
             const video = event.currentTarget
-            if (video.videoWidth === 0 && !soundOnly) {
-              setNoPicture(true)
+            if (video.videoWidth === 0 && picture === 'auto') {
+              setPicture('missing')
               return
             }
             if (video.videoHeight > 0) {

@@ -105,4 +105,32 @@ describe('VideoPreview', () => {
     )
     expect(container.querySelector('.media-pip-button')).toBeNull()
   })
+
+  it('ignores a second error while a re-sign is already in flight', async () => {
+    const fresh = videoClipUrl()
+    let resolve!: (url: string) => void
+    const refreshUrl = vi.fn(
+      () =>
+        new Promise<string>((r) => {
+          resolve = r
+        }),
+    )
+    const { container } = render(
+      <VideoPreview
+        failures={mediaFailures}
+        url={videoClipUrl()}
+        refreshUrl={refreshUrl}
+      />,
+    )
+    const video = await loadedVideo(container)
+
+    fireEvent.error(video)
+    fireEvent.error(video)
+    expect(refreshUrl).toHaveBeenCalledTimes(1)
+
+    resolve(fresh)
+    await waitFor(() => expect(video.getAttribute('src')).toBe(fresh), {
+      interval: 1,
+    })
+  })
 })

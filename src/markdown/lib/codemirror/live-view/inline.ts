@@ -60,13 +60,80 @@ const OPAQUE_NODES = new Set([
   'CommentBlock',
 ])
 
-const STYLED_NODES: Record<string, string> = {
-  StrongEmphasis: 'cm-live-strong',
-  Emphasis: 'cm-live-em',
-  Strikethrough: 'cm-live-strike',
-  Subscript: 'cm-live-sub',
-  Superscript: 'cm-live-sup',
-  InlineCode: 'cm-live-inline-code',
+const STYLED_DECOS: Record<string, Decoration> = {
+  StrongEmphasis: Decoration.mark({ class: 'cm-live-strong' }),
+  Emphasis: Decoration.mark({ class: 'cm-live-em' }),
+  Strikethrough: Decoration.mark({ class: 'cm-live-strike' }),
+  Subscript: Decoration.mark({ class: 'cm-live-sub' }),
+  Superscript: Decoration.mark({ class: 'cm-live-sup' }),
+  InlineCode: Decoration.mark({ class: 'cm-live-inline-code' }),
+}
+
+const MARK_DECO = Decoration.mark({ class: 'cm-live-mark' })
+const INS_DECO = Decoration.mark({ class: 'cm-live-ins' })
+const QUOTE_LINE = Decoration.line({ class: 'cm-live-quote' })
+const CODE_LINE = Decoration.line({ class: 'cm-live-code' })
+const FRONTMATTER_LINE = Decoration.line({ class: 'cm-live-frontmatter' })
+const FRONTMATTER_BROKEN_LINE = Decoration.line({
+  class: 'cm-live-frontmatter-broken',
+})
+const PROPERTY_KEY_LINE = Decoration.line({
+  class: 'cm-live-property-key-line',
+})
+const PROPERTY_DASH_LINE = Decoration.line({
+  class: 'cm-live-property-dash-line',
+})
+const PROPERTY_VALUE_DECO = Decoration.mark({ class: 'cm-live-property-value' })
+const HEADING_LINES: Record<string, Decoration> = {
+  '1': Decoration.line({ class: 'cm-live-heading cm-live-h1' }),
+  '2': Decoration.line({ class: 'cm-live-heading cm-live-h2' }),
+  '3': Decoration.line({ class: 'cm-live-heading cm-live-h3' }),
+  '4': Decoration.line({ class: 'cm-live-heading cm-live-h4' }),
+  '5': Decoration.line({ class: 'cm-live-heading cm-live-h5' }),
+  '6': Decoration.line({ class: 'cm-live-heading cm-live-h6' }),
+}
+
+type CheckedReveal = Span & { open: boolean }
+
+function spanContainsPos(spans: readonly Span[], pos: number): boolean {
+  let lo = 0
+  let hi = spans.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (spans[mid]!.to <= pos) lo = mid + 1
+    else hi = mid
+  }
+  return lo < spans.length && spans[lo]!.from <= pos
+}
+
+function spanCoversRange(
+  spans: readonly Span[],
+  from: number,
+  to: number,
+): boolean {
+  let lo = 0
+  let hi = spans.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (spans[mid]!.to < to) lo = mid + 1
+    else hi = mid
+  }
+  return lo < spans.length && spans[lo]!.from <= from
+}
+
+function findViewportBlockRange(
+  allBlocks: readonly Block[],
+  from: number,
+  to: number,
+): number {
+  let lo = 0
+  let hi = allBlocks.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (allBlocks[mid]!.to < from) lo = mid + 1
+    else hi = mid
+  }
+  return lo < allBlocks.length && allBlocks[lo]!.from <= to ? lo : -1
 }
 
 const hidden = Decoration.replace({})
@@ -193,21 +260,36 @@ function decorate(
   }: { blocks: readonly Block[]; references: References },
   drawSource: DrawSource,
   formatDate: FormatDate | undefined,
-): DecorationSet {
+): { decorations: DecorationSet; checked: CheckedReveal[] } {
   const { state } = view
   const { doc } = state
   const { viewport } = view
   const found: Range<Decoration>[] = []
-  const blocks = allBlocks.filter(
-    ({ from, to, kind }) =>
-      from <= viewport.to &&
-      to >= viewport.from &&
-      (kind !== 'callout' || !isRevealed(state, from, to)),
+  const checked: CheckedReveal[] = []
+  const revealed = (from: number, to: number) => {
+    const open = isRevealed(state, from, to)
+    checked.push({ from, to, open })
+    return open
+  }
+
+  const blocks: Block[] = []
+  const firstBlock = findViewportBlockRange(
+    allBlocks,
+    viewport.from,
+    viewport.to,
   )
-  const math: Span[] = [...blocks]
+  if (firstBlock >= 0) {
+    for (let i = firstBlock; i < allBlocks.length; i++) {
+      const block = allBlocks[i]!
+      if (block.from > viewport.to) break
+      if (block.kind !== 'callout' || !revealed(block.from, block.to))
+        blocks.push(block)
+    }
+  }
+  const inlineMath: Span[] = []
 
   const inMath = (pos: number) =>
-    math.some(({ from, to }) => from <= pos && pos < to)
+    spanContainsPos(blocks, pos) || spanContainsPos(inlineMath, pos)
   const hide = (from: number, to: number) => {
     if (from < to && doc.lineAt(from).to >= to)
       found.push(hidden.range(from, to))
@@ -232,13 +314,21 @@ function decorate(
       pos = line.to + 1
     }
   }
-  const styleLines = (span: Span, className: string) => {
-    const decoration = Decoration.line({ class: className })
+  const styleLines = (span: Span, decoration: Decoration) => {
     for (const line of linesOf(span)) {
-      const drawn = blocks.some(
-        ({ from, to }) =>
-          from <= line.from && line.to <= to && !isRevealed(state, from, to),
-      )
+      let drawn = false
+      let lo = 0
+      let hi = blocks.length
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1
+        if (blocks[mid]!.to < line.to) lo = mid + 1
+        else hi = mid
+      }
+      if (lo < blocks.length) {
+        const block = blocks[lo]!
+        if (block.from <= line.from && !revealed(block.from, block.to))
+          drawn = true
+      }
       if (!drawn) found.push(decoration.range(line.from))
     }
   }
@@ -251,13 +341,13 @@ function decorate(
     for (const token of inlineTokens(line.text, inCode)) {
       const from = line.from + token.from
       const to = line.from + token.to
-      const revealed = isRevealed(state, from, to)
+      const open = revealed(from, to)
       if (token.kind === 'tag') {
-        mark(linkMark(revealed ? null : token.text, TAG_CLASS), from, to)
+        mark(linkMark(open ? null : token.text, TAG_CLASS), from, to)
         continue
       }
-      if (token.kind === 'math') math.push({ from, to })
-      if (revealed) continue
+      if (token.kind === 'math') inlineMath.push({ from, to })
+      if (open) continue
       if (token.kind === 'math') {
         draw(from, to)
       } else {
@@ -273,40 +363,45 @@ function decorate(
       }
     }
 
-    for (const { match, from, to } of matchesOf(MARKED_RE)) {
-      const className = match[1] === '==' ? 'cm-live-mark' : 'cm-live-ins'
-      mark(Decoration.mark({ class: className }), from, to)
-      if (isRevealed(state, from, to)) continue
-      hide(from, from + 2)
-      hide(to - 2, to)
+    if (line.text.includes('==') || line.text.includes('++')) {
+      for (const { match, from, to } of matchesOf(MARKED_RE)) {
+        mark(match[1] === '==' ? MARK_DECO : INS_DECO, from, to)
+        if (revealed(from, to)) continue
+        hide(from, from + 2)
+        hide(to - 2, to)
+      }
     }
 
-    for (const { match, from, to } of matchesOf(EMBED_INLINE_RE))
-      if (!isEscaped(line.text, match.index) && !isRevealed(state, from, to))
-        draw(from, to)
+    if (line.text.includes('![[')) {
+      for (const { match, from, to } of matchesOf(EMBED_INLINE_RE))
+        if (!isEscaped(line.text, match.index) && !revealed(from, to))
+          draw(from, to)
+    }
 
-    for (const { match, from, to } of matchesOf(WIKILINK_RE)) {
-      if (isEscaped(line.text, match.index)) continue
-      const label = refLabel(match[1]!)
-      const extra = classOf(match[1]!)
-      const className = extra ? `${LINK_CLASS} ${extra}` : LINK_CLASS
-      if (isRevealed(state, from, to)) {
-        mark(linkMark(null, className), from, to)
-      } else if (label && match[1]!.endsWith(label)) {
-        const start = to - 2 - label.length
-        hide(from, start)
-        mark(linkMark(match[0], className), start, to - 2)
-        hide(to - 2, to)
-      } else {
-        replace(new TextWidget(label, className, match[0]), from, to)
+    if (line.text.includes('[[')) {
+      for (const { match, from, to } of matchesOf(WIKILINK_RE)) {
+        if (isEscaped(line.text, match.index)) continue
+        const label = refLabel(match[1]!)
+        const extra = classOf(match[1]!)
+        const className = extra ? `${LINK_CLASS} ${extra}` : LINK_CLASS
+        if (revealed(from, to)) {
+          mark(linkMark(null, className), from, to)
+        } else if (label && match[1]!.endsWith(label)) {
+          const start = to - 2 - label.length
+          hide(from, start)
+          mark(linkMark(match[0], className), start, to - 2)
+          hide(to - 2, to)
+        } else {
+          replace(new TextWidget(label, className, match[0]), from, to)
+        }
       }
     }
   }
 
   function heading(node: SyntaxNode, level: string) {
-    styleLines(node, `cm-live-heading cm-live-h${level}`)
+    styleLines(node, HEADING_LINES[level]!)
     const last = doc.lineAt(node.to)
-    if (isRevealed(state, doc.lineAt(node.from).from, last.to)) return
+    if (revealed(doc.lineAt(node.from).from, last.to)) return
     for (const { from, to } of node.getChildren('HeaderMark')) {
       const closing = from > node.from && doc.lineAt(from).from !== from
       hide(
@@ -318,12 +413,8 @@ function decorate(
 
   function styled(node: SyntaxNode) {
     if (inMath(node.from)) return
-    mark(
-      Decoration.mark({ class: STYLED_NODES[node.name]! }),
-      node.from,
-      node.to,
-    )
-    if (isRevealed(state, node.from, node.to)) return
+    mark(STYLED_DECOS[node.name]!, node.from, node.to)
+    if (revealed(node.from, node.to)) return
     const { firstChild, lastChild } = node
     if (!firstChild || !lastChild || firstChild.from === lastChild.from) return
     hide(firstChild.from, firstChild.to)
@@ -353,7 +444,7 @@ function decorate(
       number !== undefined &&
       !inMath(node.from) &&
       doc.sliceString(node.to, node.to + 1) !== ':' &&
-      !isRevealed(state, node.from, node.to)
+      !revealed(node.from, node.to)
     )
       replace(
         new TextWidget(`[${number}]`, 'cm-live-footnote', label, FOOTNOTE_ATTR),
@@ -368,7 +459,7 @@ function decorate(
     if (!open || !close || inMath(node.from)) return
     const definition = node.getChild('URL') ? '' : definitionFor(node)
     if (definition === null) return
-    if (isRevealed(state, node.from, node.to)) {
+    if (revealed(node.from, node.to)) {
       mark(linkMark(null), node.from, node.to)
       return
     }
@@ -385,11 +476,11 @@ function decorate(
     const item = node.parent
     const task = item?.getChild('Task')?.getChild('TaskMarker')
     if (task) {
-      if (isRevealed(state, node.from, task.to)) return
+      if (revealed(node.from, task.to)) return
       hide(node.from, task.from)
-      const checked = /x/i.test(state.sliceDoc(task.from, task.to))
+      const checkedTask = /x/i.test(state.sliceDoc(task.from, task.to))
       replace(
-        new CheckboxWidget(checked, state.readOnly, 'Done', TASK_STATES),
+        new CheckboxWidget(checkedTask, state.readOnly, 'Done', TASK_STATES),
         task.from,
         task.to,
       )
@@ -399,27 +490,25 @@ function decorate(
       mark(counter, node.from, node.to)
       return
     }
-    if (isRevealed(state, node.from, node.to)) return
+    if (revealed(node.from, node.to)) return
     found.push(bullet.range(node.from, node.to))
   }
 
   function frontmatter(node: SyntaxNode) {
     const end = doc.lineAt(node.to - 1).to
-    styleLines({ from: node.from, to: end }, 'cm-live-frontmatter')
+    styleLines({ from: node.from, to: end }, FRONTMATTER_LINE)
     if (node.from !== 0) return
     const { parts, brokenTo } = readFrontmatter(state.sliceDoc(0, node.to))
     if (brokenTo !== null)
-      styleLines({ from: 0, to: brokenTo }, 'cm-live-frontmatter-broken')
-    if (isRevealed(state, 0, end)) return
+      styleLines({ from: 0, to: brokenTo }, FRONTMATTER_BROKEN_LINE)
+    if (revealed(0, end)) return
     for (const part of parts) {
       const { from, to } = part
       if (to < viewport.from || from > viewport.to) continue
-      if (part.kind === 'key' || part.kind === 'dash')
-        found.push(
-          Decoration.line({
-            class: `cm-live-property-${part.kind}-line`,
-          }).range(doc.lineAt(from).from),
-        )
+      if (part.kind === 'key')
+        found.push(PROPERTY_KEY_LINE.range(doc.lineAt(from).from))
+      else if (part.kind === 'dash')
+        found.push(PROPERTY_DASH_LINE.range(doc.lineAt(from).from))
       switch (part.kind) {
         case 'fence':
           found.push(rule.range(from, to))
@@ -447,7 +536,6 @@ function decorate(
     from: number,
     to: number,
   ) {
-    const className = 'cm-live-property-value'
     switch (value.kind) {
       case 'flag':
         replace(
@@ -458,7 +546,10 @@ function decorate(
         break
       case 'date':
         replace(
-          new TextWidget(formatDate?.(value.source) ?? value.text, className),
+          new TextWidget(
+            formatDate?.(value.source) ?? value.text,
+            'cm-live-property-value',
+          ),
           from,
           to,
         )
@@ -467,7 +558,7 @@ function decorate(
         replace(new TextWidget(value.label, LINK_CLASS, value.href), from, to)
         break
       default:
-        mark(Decoration.mark({ class: className }), from, to)
+        mark(PROPERTY_VALUE_DECO, from, to)
     }
   }
 
@@ -475,14 +566,13 @@ function decorate(
     from: viewport.from,
     to: viewport.to,
     enter({ node }) {
-      if (blocks.some(({ from, to }) => from <= node.from && node.to <= to))
-        return false
+      if (spanCoversRange(blocks, node.from, node.to)) return false
       const level = /^(?:ATX|Setext)Heading(\d)$/.exec(node.name)?.[1]
       if (level) {
         heading(node, level)
         return true
       }
-      if (node.name in STYLED_NODES) {
+      if (node.name in STYLED_DECOS) {
         styled(node)
         return node.name !== 'InlineCode'
       }
@@ -494,7 +584,7 @@ function decorate(
         case 'LinkReference':
           return doc.sliceString(node.from, node.from + 2) !== '[^'
         case 'Autolink':
-          if (!inMath(node.from) && !isRevealed(state, node.from, node.to))
+          if (!inMath(node.from) && !revealed(node.from, node.to))
             for (const { from, to } of node.getChildren('LinkMark'))
               hide(from, to)
           return true
@@ -510,22 +600,21 @@ function decorate(
           listMark(node)
           return false
         case 'Blockquote':
-          styleLines(node, 'cm-live-quote')
+          styleLines(node, QUOTE_LINE)
           return true
         case 'QuoteMark': {
           const line = doc.lineAt(node.from)
-          if (!isRevealed(state, line.from, line.to))
-            hide(node.from, pastSpace(node.to))
+          if (!revealed(line.from, line.to)) hide(node.from, pastSpace(node.to))
           return false
         }
         case 'FencedCode':
-          styleLines(node, 'cm-live-code')
-          if (!isRevealed(state, node.from, node.to))
+          styleLines(node, CODE_LINE)
+          if (!revealed(node.from, node.to))
             for (const { from, to } of node.getChildren('CodeMark'))
               hide(from, to)
           return false
         case 'HorizontalRule':
-          if (!isRevealed(state, node.from, node.to))
+          if (!revealed(node.from, node.to))
             found.push(rule.range(node.from, node.to))
           return false
         case 'Image': {
@@ -534,7 +623,7 @@ function decorate(
             definition !== null &&
             !inMath(node.from) &&
             doc.lineAt(node.from).to >= node.to &&
-            !isRevealed(state, node.from, node.to)
+            !revealed(node.from, node.to)
           )
             draw(node.from, node.to, definition)
           return false
@@ -551,7 +640,18 @@ function decorate(
     },
   })
 
-  return Decoration.set(found, true)
+  return { decorations: Decoration.set(found, true), checked }
+}
+
+function anyRevealFlipped(
+  checked: readonly CheckedReveal[],
+  state: EditorView['state'],
+): boolean {
+  for (let i = 0; i < checked.length; i++) {
+    const item = checked[i]!
+    if (isRevealed(state, item.from, item.to) !== item.open) return true
+  }
+  return false
 }
 
 export function inlineDecorations(
@@ -565,14 +665,17 @@ export function inlineDecorations(
   return ViewPlugin.fromClass(
     class {
       decorations: DecorationSet
+      checked: CheckedReveal[]
 
       constructor(view: EditorView) {
         const { state, viewport } = view
-        this.decorations = build(
+        const built = build(
           view,
           ensureSyntaxTree(state, viewport.to, FIRST_PARSE_MS) ??
             syntaxTree(state),
         )
+        this.decorations = built.decorations
+        this.checked = built.checked
       }
 
       update({
@@ -583,23 +686,38 @@ export function inlineDecorations(
         state,
         view,
       }: ViewUpdate) {
-        if (
+        const mustRebuild =
           docChanged ||
           viewportChanged ||
-          revealChanged(startState, state) ||
           startState.readOnly !== state.readOnly ||
           startState.field(drawingRound) !== state.field(drawingRound) ||
           startState.facet(wikilinkClass) !== state.facet(wikilinkClass) ||
           startState.field(blocksField).blocks !==
             state.field(blocksField).blocks ||
           syntaxTree(startState) !== syntaxTree(state)
-        ) {
-          const tree =
-            ensureSyntaxTree(state, view.viewport.to, TYPING_PARSE_MS) ??
-            (docChanged ? null : syntaxTree(state))
-          this.decorations = tree
-            ? build(view, tree)
-            : this.decorations.map(changes)
+
+        if (!mustRebuild) {
+          if (
+            !revealChanged(startState, state) ||
+            !anyRevealFlipped(this.checked, state)
+          )
+            return
+        }
+
+        const tree =
+          ensureSyntaxTree(state, view.viewport.to, TYPING_PARSE_MS) ??
+          (docChanged ? null : syntaxTree(state))
+        if (tree) {
+          const built = build(view, tree)
+          this.decorations = built.decorations
+          this.checked = built.checked
+        } else {
+          this.decorations = this.decorations.map(changes)
+          this.checked = this.checked.map(({ from, to, open }) => ({
+            from: changes.mapPos(from),
+            to: changes.mapPos(to),
+            open,
+          }))
         }
       }
     },

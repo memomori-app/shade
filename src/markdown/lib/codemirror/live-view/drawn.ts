@@ -23,6 +23,7 @@ export type DrawSource = (
   el: HTMLElement,
   source: string,
   kind: DrawnKind,
+  round?: number,
 ) => (() => void) | void
 
 export const redrawLiveView = StateEffect.define<null>()
@@ -33,10 +34,13 @@ export const drawingRound = StateField.define<number>({
     effects.some((effect) => effect.is(redrawLiveView)) ? round + 1 : round,
 })
 
+type CachedHtml = { html: string; round: number }
+
 export function drawHtml(
   render: (source: string) => Promise<string>,
 ): DrawSource {
-  const drawn = boundedCache<string>(MAX_DRAWN)
+  const drawn = boundedCache<CachedHtml>(MAX_DRAWN)
+  const inflight = new Map<string, Promise<string>>()
 
   function show(el: HTMLElement, html: string, kind: DrawnKind) {
     const template = document.createElement('template')
@@ -52,32 +56,62 @@ export function drawHtml(
     el.replaceChildren(content)
   }
 
-  async function fill(el: HTMLElement, source: string, kind: DrawnKind) {
-    try {
-      const html = await render(source)
-      if (html === drawn.get(source) && !el.style.visibility) return
-      drawn.set(source, html)
-      show(el, html, kind)
-    } catch (error) {
-      console.warn('Failed to draw Markdown', error)
-    } finally {
-      el.style.visibility = ''
-    }
+  function renderOnce(source: string, round: number): Promise<string> {
+    const key = `${round}\0${source}`
+    const pending = inflight.get(key)
+    if (pending) return pending
+    const promise = render(source).finally(() => {
+      if (inflight.get(key) === promise) inflight.delete(key)
+    })
+    inflight.set(key, promise)
+    return promise
   }
 
-  return (el, source, kind) => {
-    const html = drawn.get(source)
-    if (html === undefined) {
+  return (el, source, kind, round = 0) => {
+    const cached = drawn.get(source)
+    if (cached !== undefined) {
+      show(el, cached.html, kind)
+      if (cached.round === round) return
+    } else {
       el.textContent = source
       el.style.visibility = 'hidden'
-    } else {
-      show(el, html, kind)
     }
-    void fill(el, source, kind)
+    let active = true
+    void renderOnce(source, round)
+      .then((html) => {
+        drawn.set(source, { html, round })
+        if (!active) return
+        if (
+          cached !== undefined &&
+          html === cached.html &&
+          !el.style.visibility
+        )
+          return
+        show(el, html, kind)
+      })
+      .catch((error) => {
+        console.warn('Failed to draw Markdown', error)
+      })
+      .finally(() => {
+        if (active) el.style.visibility = ''
+      })
+    return () => {
+      active = false
+    }
   }
 }
 
 const cleanups = new WeakMap<HTMLElement, () => void>()
+const observers = new WeakMap<EditorView, ResizeObserver>()
+
+function observerFor(view: EditorView): ResizeObserver {
+  let observer = observers.get(view)
+  if (!observer) {
+    observer = new ResizeObserver(() => view.requestMeasure())
+    observers.set(view, observer)
+  }
+  return observer
+}
 
 export class DrawnWidget extends WidgetType {
   constructor(
@@ -104,11 +138,11 @@ export class DrawnWidget extends WidgetType {
     const el = document.createElement(inline ? 'span' : 'div')
     el.className = inline ? 'cm-live-drawn' : BLOCK_CLASS
     if (this.indent > 0) el.style.paddingInlineStart = `${this.indent}ch`
-    const erase = this.draw(el, this.source, this.kind)
-    const resized = new ResizeObserver(() => view.requestMeasure())
-    resized.observe(el)
+    const erase = this.draw(el, this.source, this.kind, this.round)
+    const observer = observerFor(view)
+    observer.observe(el)
     cleanups.set(el, () => {
-      resized.disconnect()
+      observer.unobserve(el)
       erase?.()
     })
     return el

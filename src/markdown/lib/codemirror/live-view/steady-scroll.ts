@@ -66,37 +66,34 @@ function heldPlace(state: EditorState, before: EditorState, field: BlockField) {
 
 export function steadyScroll(field: BlockField) {
   return ViewPlugin.define((view) => {
-    let hold: Hold | null = null
-    let held: AbortController | null = null
+    let active: (Hold & { stop: () => void }) | null = null
 
     function release() {
-      held?.abort()
-      hold = null
+      if (!active) return
+      const current = active
+      active = null
+      current.stop()
     }
 
     function settle() {
-      for (let i = 0; hold && i < 3; i++) {
+      if (!active || !view.dom.isConnected) return
+      for (let i = 0; active && i < 3; i++) {
         view.requestMeasure()
         view.coordsAtPos(view.state.selection.main.head)
         const y =
-          hold.read() ?? view.lineBlockAt(hold.pos).top + view.documentTop
-        if (Math.abs(y - hold.y) <= 0.5) return
-        scrollerOf(view).scrollTop += y - hold.y
+          active.read() ?? view.lineBlockAt(active.pos).top + view.documentTop
+        if (Math.abs(y - active.y) <= 0.5) return
+        scrollerOf(view).scrollTop += y - active.y
       }
     }
 
     function start(next: Hold) {
       release()
-      hold = next
-      held = new AbortController()
-      const { signal } = held
+      const controller = new AbortController()
+      const { signal } = controller
       const resized = new ResizeObserver(settle)
       resized.observe(view.contentDOM)
       const timer = setTimeout(release, HOLD_MS)
-      signal.addEventListener('abort', () => {
-        resized.disconnect()
-        clearTimeout(timer)
-      })
       for (const type of READER_EVENTS)
         document.addEventListener(type, release, {
           capture: true,
@@ -104,6 +101,14 @@ export function steadyScroll(field: BlockField) {
           signal,
         })
       window.addEventListener('resize', release, { signal })
+      active = {
+        ...next,
+        stop() {
+          controller.abort()
+          resized.disconnect()
+          clearTimeout(timer)
+        },
+      }
     }
 
     function inView(y: number, edge: Edge) {
@@ -151,8 +156,8 @@ export function steadyScroll(field: BlockField) {
           (update.selectionSet || revealChanged(startState, state)) &&
           startState.field(field).decorations !== state.field(field).decorations
         if (clicked !== undefined) holdClick(clicked, head)
-        else if (swapped && (update.selectionSet || !hold)) holdCaret(update)
-        if (swapped && hold) queueMicrotask(settle)
+        else if (swapped && (update.selectionSet || !active)) holdCaret(update)
+        if (swapped && active) queueMicrotask(settle)
       },
       destroy: release,
     }
