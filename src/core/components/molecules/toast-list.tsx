@@ -14,6 +14,7 @@ import {
   rememberFocusBeforeToast,
   returnFocusFromToast,
 } from '@memomori-app/shade/core/lib/toast-focus'
+import type { ToastListProps } from '@memomori-app/shade/core/state/contexts/toast-store'
 
 const MAX_SHOWN = 5
 
@@ -28,29 +29,13 @@ const positions = {
   },
 }
 
-export type ToastAction = {
-  label: string
-  onClick: () => void
-  pending?: boolean
-}
-
-type ToastListProps = {
-  toasts: readonly {
-    id: number
-    message: string
-    description?: string
-    duration?: number
-    action?: ToastAction
-  }[]
-  position?: keyof typeof positions
-  onDismiss: (id: number) => void
-}
+export type { ToastAction } from '@memomori-app/shade/core/state/contexts/toast-store'
 
 export function ToastList({
   toasts,
   position = 'top',
   onDismiss,
-}: ToastListProps) {
+}: ToastListProps & { position?: keyof typeof positions }) {
   const { list, card } = positions[position]
 
   return (

@@ -22,6 +22,7 @@ const variants = {
   heading: { size: 'base', color: 'emphasis', weight: 'semibold' },
   label: { size: 'sm', color: 'emphasis', weight: 'medium' },
   body: { size: 'sm', color: 'emphasis' },
+  item: { size: 'base', color: 'foreground' },
   description: { size: 'sm', color: 'muted' },
   caption: { size: 'xs', color: 'muted' },
   overline: {

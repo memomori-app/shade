@@ -4,11 +4,26 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 import { shade } from './src/markdown/vite.ts'
 
+const extensions = [
+  '.web.js',
+  '.mjs',
+  '.js',
+  '.mts',
+  '.ts',
+  '.jsx',
+  '.tsx',
+  '.json',
+]
+
 export default defineConfig({
   plugins: [tailwindcss(), shade()],
   // Finds every dependency up front: one found mid-run reloads the page.
-  optimizeDeps: { entries: ['src/**/*.{ts,tsx}', '.storybook/preview.tsx'] },
+  optimizeDeps: {
+    entries: ['src/**/*.{ts,tsx}', '.storybook/preview.tsx'],
+    esbuildOptions: { resolveExtensions: extensions },
+  },
   resolve: {
+    extensions,
     alias: {
       'lucide-react-native': 'lucide-react',
       'react-native': 'react-native-web',
