@@ -17,10 +17,10 @@ function roomierSide(anchor: Anchor): 'top' | 'bottom' {
 
 export function HoverCard({
   open,
-  anchor,
+  anchor: openAnchor,
   onClose,
   onPointerLeave,
-  children,
+  children: openChildren,
   ...props
 }: {
   open: boolean
@@ -30,6 +30,9 @@ export function HoverCard({
   React.ComponentProps<typeof PreviewCard.Popup>,
   'className' | 'style' | 'onPointerDown'
 >) {
+  const shown = React.useRef({ anchor: openAnchor, children: openChildren })
+  if (open) shown.current = { anchor: openAnchor, children: openChildren }
+  const { anchor, children } = shown.current
   const selection = useContainedSelection(onClose)
   const side = React.useMemo(() => roomierSide(anchor), [anchor, open])
 
