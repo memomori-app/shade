@@ -1,23 +1,31 @@
 import { useCallback, useState } from 'react'
 import { clsx } from 'clsx'
+import {
+  ImageSkeleton,
+  type ImageSize,
+} from '@memomori-app/shade/file/components/atoms/image-skeleton'
 
 export function ImagePreview({
   url,
   fileName,
+  size,
 }: {
   url?: string
   fileName: string
+  size?: ImageSize
 }) {
   const [actualSize, setActualSize] = useState(false)
   const [shrunk, setShrunk] = useState(false)
+  const [measured, setMeasured] = useState<ImageSize>()
+  const [settled, setSettled] = useState(!url)
 
   const observeFit = useCallback((image: HTMLImageElement | null) => {
     if (!image) return
-    const measure = () =>
-      setShrunk(
-        image.naturalWidth > image.clientWidth ||
-          image.naturalHeight > image.clientHeight,
-      )
+    const measure = () => {
+      const { naturalWidth: width, naturalHeight: height } = image
+      setShrunk(width > image.clientWidth || height > image.clientHeight)
+      if (width > 0 && height > 0) setMeasured({ width, height })
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(image)
     return () => observer.disconnect()
@@ -35,6 +43,11 @@ export function ImagePreview({
         !actualSize && 'min-h-0',
       )}
     >
+      {!settled && !actualSize && (
+        <div className="absolute inset-0 flex">
+          <ImageSkeleton size={measured ?? size} />
+        </div>
+      )}
       <div
         className={clsx('flex p-8', actualSize ? 'flex-1' : 'absolute inset-0')}
       >
@@ -45,6 +58,8 @@ export function ImagePreview({
           role={zoomable ? 'button' : undefined}
           tabIndex={zoomable ? 0 : undefined}
           aria-pressed={zoomable ? actualSize : undefined}
+          onLoad={() => setSettled(true)}
+          onError={() => setSettled(true)}
           onClick={toggleSize}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return

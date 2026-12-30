@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import '../../../../.storybook/styles.css'
 import { ImagePreview } from '@memomori-app/shade/file/components/organisms/image-preview'
@@ -34,4 +34,47 @@ test('an image that already fits is not a button', async () => {
 
   expect(image.tabIndex).toBe(-1)
   expect(screen.queryByRole('button')).toBeNull()
+})
+
+test.each([
+  { width: 4000, height: 1000 },
+  { width: 1000, height: 4000 },
+  { width: 64, height: 40 },
+])(
+  'the skeleton of a $width by $height image takes the room the image takes, so nothing moves when it lands',
+  async (size) => {
+    const { container, rerender } = render(<div />)
+    const frame = (url: string) => (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: 500,
+          height: 256,
+        }}
+      >
+        <ImagePreview key={url} url={url} fileName="photo.png" size={size} />
+      </div>
+    )
+    const box = (selector: string) => {
+      const { x, y, width, height } = container
+        .querySelector(selector)!
+        .getBoundingClientRect()
+      return [x, y, width, height].map(Math.round)
+    }
+
+    rerender(frame('/never-answers.png'))
+    const loading = box('.skeleton-bar')
+
+    rerender(frame(imageOf(size.width, size.height)))
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
+    expect(box('img')).toEqual(loading)
+  },
+)
+
+test('an image that fails to load ends its skeleton', async () => {
+  render(<ImagePreview url="data:image/png,broken" fileName="photo.png" />)
+
+  expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
 })
