@@ -61,7 +61,6 @@
     "./file/hooks/use-row-layout": null,
     "./core/lib/file-drag": null,
     "./file/components/molecules/menubar-title": null,
-    "./file/components/molecules/title-actions-menu": null,
     "./file/components/molecules/file-card": null,
     "./file/components/molecules/file-row": null,
     "./file/components/molecules/item-actions-menu": null,

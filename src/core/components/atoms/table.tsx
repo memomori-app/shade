@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { rem } from '@memomori-app/shade/core/utils/rem'
 
 const shownFrom = {
@@ -45,11 +44,11 @@ export function Table<Row>({
   headerFrom?: 'lg'
 }) {
   return (
-    <Stack role="table" aria-label={label}>
+    <div role="table" aria-label={label} className="-mx-2 flex flex-col">
       <div
         role="row"
         className={clsx(
-          'items-center gap-2 px-2 pb-2 text-xs font-semibold text-muted uppercase tracking-widest',
+          'items-center gap-2 px-2 pb-2 text-xs text-muted',
           headerFrom === 'lg' ? 'hidden lg:flex' : 'flex',
         )}
       >
@@ -63,7 +62,7 @@ export function Table<Row>({
         <div
           key={rowKey(row)}
           role="row"
-          className="flex items-center gap-2 border-b border-line p-2 last:border-b-0"
+          className="flex min-h-12 items-center gap-2 rounded px-2 py-1 hover:bg-surface-hover"
         >
           {columns.map((column, index) => (
             <div key={index} role="cell" {...columnProps(column)}>
@@ -72,6 +71,6 @@ export function Table<Row>({
           ))}
         </div>
       ))}
-    </Stack>
+    </div>
   )
 }

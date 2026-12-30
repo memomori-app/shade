@@ -17,7 +17,7 @@ export const Tones: Story = {
   render: () => (
     <Flex gap={2}>
       <StatusTag>Draft</StatusTag>
-      <StatusTag tone="success">Ready</StatusTag>
+      <StatusTag>Ready</StatusTag>
       <StatusTag tone="danger">Failed</StatusTag>
     </Flex>
   ),

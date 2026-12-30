@@ -8,7 +8,7 @@ const variants = {
   body: 'text-sm text-foreground',
   description: 'text-sm text-muted',
   caption: 'text-xs text-muted',
-  overline: 'text-xs font-semibold uppercase tracking-widest text-muted',
+  overline: 'text-sm font-semibold text-muted',
   error: 'text-sm text-danger',
 }
 

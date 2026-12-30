@@ -11,6 +11,7 @@ import {
   SheetActions,
   SHEET_ICON_SIZE,
 } from '@memomori-app/shade/core/components/atoms/sheet'
+import { PAGE_TITLE } from '@memomori-app/shade/core/components/atoms/page-title'
 import type { Crumb } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
@@ -21,8 +22,10 @@ type FolderSelectProps = {
   takesDrops?: boolean
 }
 
-const TITLE =
-  'flex min-w-0 items-center gap-1.5 text-left font-semibold text-foreground max-lg:gap-2 max-lg:text-[1.625rem] max-lg:font-bold max-lg:leading-tight max-lg:tracking-tight'
+const TITLE = clsx(
+  'flex min-w-0 items-center gap-1.5 text-left max-lg:gap-2',
+  PAGE_TITLE,
+)
 
 const TRIGGER = clsx(
   TITLE,

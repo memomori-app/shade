@@ -4,7 +4,6 @@ import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { ShortcutKeys } from '@memomori-app/shade/core/components/molecules/shortcut-keys'
 import { ShortcutRecorder } from '@memomori-app/shade/core/components/molecules/shortcut-recorder'
 import { shortcutKeys } from '@memomori-app/shade/core/lib/shortcuts'
-import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { TextLink } from '@memomori-app/shade/core/components/atoms/text-link'
 
@@ -40,11 +39,11 @@ export function ShortcutBindingRow({
 
   return (
     <Stack role="group" aria-labelledby={id} gap={1}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <span id={id} className="font-medium">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4">
+        <span id={id} className="min-w-0">
           {label}
         </span>
-        <Flex align="center" gap={2} wrap>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:max-w-3/5">
           {customized && (
             <Button
               variant="ghost"
@@ -67,7 +66,7 @@ export function ShortcutBindingRow({
             onRecordingChange={onRecordingChange}
             onRecord={onRecord}
           />
-        </Flex>
+        </div>
       </div>
       {message && (
         <p

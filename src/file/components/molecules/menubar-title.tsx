@@ -9,12 +9,14 @@ const TITLE = 'min-w-0 truncate font-semibold text-foreground'
 export function MenubarTitle({
   fileName,
   menu = [],
+  menuLabel = 'File actions',
   editing,
   onSubmitRename,
   onCancelRename,
 }: {
   fileName: string
   menu?: MenuAction[]
+  menuLabel?: string
   editing?: boolean
   onSubmitRename?: (fileName: string) => void
   onCancelRename?: () => void
@@ -57,7 +59,7 @@ export function MenubarTitle({
           <span aria-current="page" className={TITLE}>
             {name}
           </span>
-          <span className="sr-only">, File actions</span>
+          <span className="sr-only">{`, ${menuLabel}`}</span>
           <ChevronDown size={14} className="shrink-0 text-muted" />
         </>
       }

@@ -10,7 +10,7 @@ export function PageSection({
 }) {
   return (
     <Stack as="section" gap={1}>
-      <h3 className="m-0 pb-1 text-sm font-semibold">{title}</h3>
+      <h3 className="m-0 pb-1 text-sm font-semibold text-muted">{title}</h3>
       {children}
     </Stack>
   )

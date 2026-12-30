@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import {
   PathBar,
   type PathBarProps,
 } from '@memomori-app/shade/file/components/organisms/path-bar'
+
+afterEach(() => page.viewport(1280, 900))
 
 const action = (label: string) => ({
   key: label,
@@ -100,4 +103,41 @@ test('the sort menu marks the current column and reports the picked one', async 
   fireEvent.click(updated)
 
   expect(sort.onSort).toHaveBeenCalledWith('updated_at')
+})
+
+test('on a phone a page names only the way back, and its menu stays', async () => {
+  await page.viewport(390, 844)
+  render(<PathBar {...directory} end={<button type="button">Menu</button>} />)
+
+  expect(screen.getByRole('link', { name: 'Back to Files' })).toBeTruthy()
+  expect(screen.queryByText('Work')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Directory actions' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
+})
+
+test('on a phone a page with nothing above it shows its name and the end slot', async () => {
+  await page.viewport(390, 844)
+  render(
+    <PathBar
+      path={[{ label: 'Publish' }]}
+      end={<button type="button">Menu</button>}
+    />,
+  )
+
+  expect(screen.getByText('Publish').getAttribute('aria-current')).toBe('page')
+  expect(screen.getByRole('button', { name: 'Menu' })).toBeTruthy()
+})
+
+test('a menu that is not about a file says what it is about', () => {
+  render(
+    <PathBar
+      path={[{ label: 'Publish', href: '#publish' }]}
+      file={{ fileName: 'notes.example.com', menuLabel: 'Site actions' }}
+      menu={[action('Edit')]}
+    />,
+  )
+
+  expect(
+    screen.getByRole('button', { name: 'notes.example.com, Site actions' }),
+  ).toBeTruthy()
 })
