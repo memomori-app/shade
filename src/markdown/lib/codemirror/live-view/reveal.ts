@@ -70,6 +70,10 @@ const revealField = StateField.define<Reveal>({
 
 const TOUCH_MOUSE_MS = 1000
 
+export const opensMenu = ({ button, ctrlKey }: MouseEvent) =>
+  button === 2 ||
+  (button === 0 && ctrlKey && /Mac|iP(hone|ad)/.test(navigator.platform))
+
 const pointerHold = ViewPlugin.fromClass(
   class {
     held: AbortController | null = null
@@ -107,7 +111,7 @@ const pointerHold = ViewPlugin.fromClass(
       },
       mousedown(event) {
         const fromTouch = event.timeStamp - this.touchedAt < TOUCH_MOUSE_MS
-        if (event.button === 0 && !fromTouch) this.hold()
+        if (event.button === 0 && !fromTouch && !opensMenu(event)) this.hold()
       },
     },
   },

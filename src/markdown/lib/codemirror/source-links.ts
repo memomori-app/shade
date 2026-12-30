@@ -24,23 +24,32 @@ type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>['resolveInner']>
 
 const SOURCE_LINK_CLASS = 'cm-source-link'
 
-function referenceDefinition(state: EditorState, node: SyntaxNode): string {
+function readDefinitions(state: EditorState): ReadonlyMap<string, string> {
+  const definitions = new Map<string, string>()
+  syntaxTree(state).iterate({
+    enter({ name, from, to }) {
+      if (name !== 'LinkReference') return name !== 'Paragraph'
+      const text = state.sliceDoc(from, to)
+      const end = text.indexOf(']:')
+      const label = text.slice(1, end).toLowerCase()
+      if (end > 0 && !definitions.has(label)) definitions.set(label, text)
+      return false
+    },
+  })
+  return definitions
+}
+
+function referenceDefinition(
+  state: EditorState,
+  node: SyntaxNode,
+  definitions: ReadonlyMap<string, string>,
+): string {
   const [open, close] = node.getChildren('LinkMark')
   const named = node.getChild('LinkLabel')
   const written = named && state.sliceDoc(named.from + 1, named.to - 1)
   const label =
     written || (open && close ? state.sliceDoc(open.to, close.from) : '')
-  const start = `[${label.toLowerCase()}]:`
-  let definition = ''
-  syntaxTree(state).iterate({
-    enter({ name, from, to }) {
-      if (definition) return false
-      if (name !== 'LinkReference') return name !== 'Paragraph'
-      const text = state.sliceDoc(from, to)
-      if (text.toLowerCase().startsWith(start)) definition = text
-      return false
-    },
-  })
+  const definition = definitions.get(label.toLowerCase())
   return definition ? `\n\n${definition}` : ''
 }
 
@@ -49,6 +58,7 @@ function linksIn(view: EditorView): DecorationSet {
   if (!state.readOnly) return Decoration.none
   const tree = syntaxTree(state)
   const found: Range<Decoration>[] = []
+  let definitions: ReadonlyMap<string, string> | undefined
   const add = (from: number, to: number, source: string) =>
     found.push(
       Decoration.mark({
@@ -76,7 +86,8 @@ function linksIn(view: EditorView): DecorationSet {
             const source = state.sliceDoc(node.from, node.to)
             if (node.getChild('URL')) add(node.from, node.to, source)
             else {
-              const definition = referenceDefinition(state, node)
+              definitions ??= readDefinitions(state)
+              const definition = referenceDefinition(state, node, definitions)
               if (definition) add(node.from, node.to, source + definition)
             }
             return false
