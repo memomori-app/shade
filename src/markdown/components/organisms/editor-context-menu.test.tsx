@@ -122,7 +122,6 @@ describe('EditorContextMenu insertions', () => {
   })
 })
 
-// The picker grid is plain divs, so the cells are addressed by shape.
 function tableCells() {
   return Array.from(document.querySelectorAll<HTMLElement>('div.size-4'))
 }

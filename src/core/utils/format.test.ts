@@ -10,8 +10,6 @@ const MINUTE = 60_000
 const HOUR = 3_600_000
 const DAY = 86_400_000
 
-// 2026-06-15T12:00:00Z — mid-year so "same year" and "last year" both have
-// room on either side of the boundary.
 const NOW = Date.UTC(2026, 5, 15, 12, 0, 0)
 
 function at(now: number) {
@@ -83,7 +81,6 @@ describe('formatDate', () => {
     at(NOW)
     const out = formatDate(NOW - 7 * DAY)
     expect(out).not.toMatch(/ago|Just now/)
-    // same calendar year, so the year is left off
     expect(out).not.toContain('2026')
   })
 

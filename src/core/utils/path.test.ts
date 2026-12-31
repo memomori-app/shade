@@ -20,7 +20,6 @@ describe('prefixFileName', () => {
 
   test('returns the bare name at the root', () => {
     expect(prefixFileName('a.md')).toBe('a.md')
-    // the empty string is root, not a directory named ""
     expect(prefixFileName('a.md', '')).toBe('a.md')
   })
 })
@@ -80,8 +79,6 @@ describe('resolveDocumentPath', () => {
     expect(resolveDocumentPath('trips', '../../../tux.png')).toBe('tux.png')
   })
 
-  // Both resolvers walk the same segments now, so neither can hand the index a
-  // decomposed name the folded paths in it will never match.
   test('normalises the path it returns to NFC', () => {
     expect(resolveDocumentPath(null, 'cafe\u0301/tux.png')).toBe(
       'caf\u00e9/tux.png'.normalize('NFC'),
@@ -128,7 +125,6 @@ describe('relativeDocumentPath', () => {
     expect(relativeDocumentPath('trips/kyoto', 'inbox/tux.png')).toBe(
       '/inbox/tux.png',
     )
-    // a sibling directory is not a prefix match, even where the name is
     expect(relativeDocumentPath('trips/kyo', 'trips/kyoto/tux.png')).toBe(
       '/trips/kyoto/tux.png',
     )

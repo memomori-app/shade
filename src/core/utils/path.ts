@@ -55,9 +55,6 @@ export function renamePath(path: string, name: string): string {
   return prefixFileName(name, parentDirectoryPath(path) ?? undefined)
 }
 
-// The one `..` walker. Both vocabularies climb the same way; they differ only
-// in what an escape means, and both spell the result in NFC so a decomposed
-// name still matches the index.
 function resolveSegments(
   directoryPath: string | null,
   ref: string,
@@ -75,8 +72,6 @@ function resolveSegments(
   return { path: base.join('/').normalize('NFC'), escaped }
 }
 
-// A markdown link or image src is URL-shaped: a leading slash is the root
-// and a climb past it stops there, which is how the server reads one.
 export function resolveDocumentPath(
   directoryPath: string | null,
   ref: string,

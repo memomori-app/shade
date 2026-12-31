@@ -4,7 +4,6 @@ import type { EditorView } from '@codemirror/view'
 import { useActiveTocEntry } from '@memomori-app/shade/markdown/hooks/use-active-toc-entry'
 import type { TocEntry } from '@memomori-app/charon/toc'
 
-// The hook batches its measurements into a frame; run it inline.
 beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
     cb(0)
@@ -25,7 +24,6 @@ const entries: TocEntry[] = [
   { level: 2, text: 'Deploy', id: 'deploy', line: 60 },
 ]
 
-// jsdom has no layout, so every rect the hook reads is supplied by hand.
 function stubTop(el: Element, top: number) {
   el.getBoundingClientRect = () => ({ top, left: 0 }) as DOMRect
 }

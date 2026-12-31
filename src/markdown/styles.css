@@ -2,7 +2,6 @@
 @import '@memomori-app/charon/typography.css' layer(components);
 @import '@memomori-app/charon/charon.css';
 
-/* What a synced pane was scrolled to. */
 .sync-highlight {
   outline: 2px solid var(--theme-selected);
 }

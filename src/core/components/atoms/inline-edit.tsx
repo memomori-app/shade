@@ -45,8 +45,6 @@ export function InlineEdit({
     onCommit(value)
   }
 
-  // Blur is not intent: a stray click, or the click that dismisses the dialog
-  // this field sits in, would otherwise rename a file or create a directory.
   function abandon() {
     if (committed) return
     setCommitted(true)
