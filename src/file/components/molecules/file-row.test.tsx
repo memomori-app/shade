@@ -14,7 +14,6 @@ import {
   fileEntry,
 } from '@memomori-app/shade/file/test-fixtures/list-entry'
 import '../../../../.storybook/styles.css'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 const entry = fileEntry('notes.md')
 
@@ -53,7 +52,6 @@ function renderRow(
     <FileListProvider value={value}>
       <FileRow entry={rowEntry} />
     </FileListProvider>,
-    { wrapper: TestRowSheetProvider },
   )
   return { ...result, row: result.container.firstElementChild as HTMLElement }
 }
@@ -210,7 +208,6 @@ describe('FileRow prefetch', () => {
       <FileListProvider value={value}>
         <FileRow entry={docs} />
       </FileListProvider>,
-      { wrapper: TestRowSheetProvider },
     )
   }
 

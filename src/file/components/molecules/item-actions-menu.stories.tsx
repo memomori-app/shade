@@ -34,7 +34,6 @@ const meta = {
     actions,
     className:
       'flex items-center gap-2 px-2 py-2 rounded hover:bg-surface-hover',
-    title: 'notes.md',
     selectable: true,
     selecting: false,
     onSelect: fn(),

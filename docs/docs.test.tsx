@@ -7,7 +7,6 @@ import {
 } from '@tanstack/react-router'
 import { describe, expect, test } from 'vitest'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
-import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import manifest from '../package.json'
 import themeCss from '../src/core/lib/theme/styles.css?raw'
 import { Page } from './components/page.tsx'
@@ -33,9 +32,7 @@ describe('examples', () => {
     )
     const { container } = render(
       <ToastProvider>
-        <RowSheetProvider scope="docs">
-          <Component />
-        </RowSheetProvider>
+        <Component />
       </ToastProvider>,
     )
     await act(async () => {})

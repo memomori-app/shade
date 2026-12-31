@@ -9,7 +9,6 @@ import {
   directoryEntryFixture,
   fileEntry,
 } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 function rowFor(fileName: string) {
   return screen.getByText(getBaseName(fileName))
@@ -58,9 +57,7 @@ describe('FileList drag-to-move', () => {
     const file = fileEntry('a.md')
     const directory = directoryEntryFixture('docs')
     const onMove = vi.fn()
-    render(<DragMoveList entries={[directory, file]} onMove={onMove} />, {
-      wrapper: TestRowSheetProvider,
-    })
+    render(<DragMoveList entries={[directory, file]} onMove={onMove} />)
 
     const dataTransfer = new DataTransfer()
     fireEvent.dragStart(rowContainer('a.md'), { dataTransfer })
@@ -85,7 +82,6 @@ describe('FileList drag-to-move', () => {
     const onMove = vi.fn()
     const view = render(
       <DragMoveList entries={[directory, a, b]} onMove={onMove} />,
-      { wrapper: TestRowSheetProvider },
     )
     fireEvent.dragStart(rowContainer('a.md'), {
       dataTransfer: new DataTransfer(),

@@ -1,15 +1,12 @@
-import { useState } from 'react'
-import { ChevronDown, Ellipsis, Folder, House } from 'lucide-react'
+import { ChevronDown, Folder, House } from 'lucide-react'
 import { clsx } from 'clsx'
 import { Menu } from '@base-ui/react/menu'
 import {
+  MenuActions,
   MenuItem,
   MenuPopup,
+  MenuSeparator,
 } from '@memomori-app/shade/core/components/atoms/menu'
-import {
-  Sheet,
-  SheetActions,
-} from '@memomori-app/shade/core/components/atoms/sheet'
 import { PAGE_TITLE } from '@memomori-app/shade/core/components/atoms/page-title'
 import {
   crumbKey,
@@ -53,7 +50,7 @@ export function PathMenu(props: PathMenuProps) {
         <span className="truncate">{page.label}</span>
       </span>
     )
-  return isCompact ? <FolderSheet {...props} /> : <FolderMenu {...props} />
+  return <FolderMenu {...props} />
 }
 
 function openCrumb({ href, onClick }: Crumb) {
@@ -77,14 +74,15 @@ function folderActions(path: readonly Crumb[]): MenuAction[] {
   })
 }
 
-function FolderMenu({ path }: PathMenuProps) {
+function FolderMenu({ path, menu = [] }: PathMenuProps) {
+  const isCompact = useIsCompact()
   const takesDrops = path.some((crumb) => crumb.directory !== undefined)
 
   return (
-    <Menu.Root modal={false}>
+    <Menu.Root modal={isCompact}>
       <Menu.Trigger
         className={TRIGGER}
-        title="Folders above"
+        title={isCompact ? undefined : 'Folders above'}
         data-drop-menu={takesDrops ? '' : undefined}
       >
         <FolderTitle name={path[path.length - 1].label} />
@@ -95,6 +93,7 @@ function FolderMenu({ path }: PathMenuProps) {
           side="bottom"
           sideOffset={6}
           align="start"
+          collisionPadding={8}
         >
           <MenuPopup>
             {folderActions(path).map((folder, index) => (
@@ -108,56 +107,15 @@ function FolderMenu({ path }: PathMenuProps) {
                 {folder.label}
               </MenuItem>
             ))}
+            {isCompact && menu.length > 0 && (
+              <>
+                <MenuSeparator />
+                <MenuActions actions={menu} />
+              </>
+            )}
           </MenuPopup>
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
-  )
-}
-
-function FolderSheet({ path, menu = [] }: PathMenuProps) {
-  const [shown, setShown] = useState<'folders' | 'actions' | null>(null)
-  const folders = folderActions(path)
-  const run = (action: MenuAction) => {
-    setShown(null)
-    action.onClick()
-  }
-  const actions: MenuAction = {
-    key: 'actions',
-    label: 'Directory actions',
-    icon: <Ellipsis size={16} />,
-    separatorBefore: true,
-    onClick: () => setShown('actions'),
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        className={TRIGGER}
-        onClick={() => setShown('folders')}
-      >
-        <FolderTitle name={path[path.length - 1].label} />
-      </button>
-      <Sheet
-        side="bottom"
-        open={shown === 'folders'}
-        onOpenChange={(open) => !open && setShown(null)}
-      >
-        <SheetActions
-          actions={menu.length > 0 ? [...folders, actions] : folders}
-          onSelect={run}
-        />
-      </Sheet>
-      <Sheet
-        side="bottom"
-        title={path[path.length - 1].label}
-        open={shown === 'actions'}
-        onOpenChange={(open) => !open && setShown(null)}
-      >
-        <SheetActions actions={menu} onSelect={run} />
-      </Sheet>
-    </>
   )
 }

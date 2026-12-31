@@ -13,7 +13,6 @@ import {
   notifyToast,
   ToastProvider,
 } from '@memomori-app/shade/core/state/contexts/toast-context'
-import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { useSearchShortcut } from '@memomori-app/shade/core/hooks/use-search-shortcut'
 import { sections } from '../lib/site-map.ts'
 import { useInBrowser } from '../lib/in-browser.ts'
@@ -46,44 +45,42 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <ToastProvider>
-      <RowSheetProvider scope={path}>
-        <div className="mx-auto flex max-w-[90rem]">
-          <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col gap-6 overflow-y-auto px-3 py-6 lg:flex">
-            <div className="flex items-center justify-between pl-3">
-              <HomeLink />
-              <Tools />
-            </div>
-            <SearchButton onClick={() => setSearching(true)} />
-            <Navigation />
-          </aside>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-floating flex h-14 items-center gap-1 bg-surface px-3 lg:hidden">
-              <IconButton label="Pages" onClick={() => setNavigating(true)}>
-                <Menu />
-              </IconButton>
-              <div className="flex-1">
-                <HomeLink />
-              </div>
-              <IconButton label="Search" onClick={() => setSearching(true)}>
-                <Search />
-              </IconButton>
-              <Tools />
-            </header>
-            <main className="flex w-full justify-center gap-12 px-4 pt-6 pb-24 sm:px-8 lg:pt-16">
-              {children}
-            </main>
+      <div className="mx-auto flex max-w-[90rem]">
+        <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col gap-6 overflow-y-auto px-3 py-6 lg:flex">
+          <div className="flex items-center justify-between pl-3">
+            <HomeLink />
+            <Tools />
           </div>
-          <Sheet
-            side="left"
-            open={navigating}
-            onOpenChange={setNavigating}
-            title="Pages"
-          >
-            <Navigation />
-          </Sheet>
-          <SearchDialog open={searching} onClose={() => setSearching(false)} />
+          <SearchButton onClick={() => setSearching(true)} />
+          <Navigation />
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-floating flex h-14 items-center gap-1 bg-surface px-3 lg:hidden">
+            <IconButton label="Pages" onClick={() => setNavigating(true)}>
+              <Menu />
+            </IconButton>
+            <div className="flex-1">
+              <HomeLink />
+            </div>
+            <IconButton label="Search" onClick={() => setSearching(true)}>
+              <Search />
+            </IconButton>
+            <Tools />
+          </header>
+          <main className="flex w-full justify-center gap-12 px-4 pt-6 pb-24 sm:px-8 lg:pt-16">
+            {children}
+          </main>
         </div>
-      </RowSheetProvider>
+        <Sheet
+          side="left"
+          open={navigating}
+          onOpenChange={setNavigating}
+          title="Pages"
+        >
+          <Navigation />
+        </Sheet>
+        <SearchDialog open={searching} onClose={() => setSearching(false)} />
+      </div>
     </ToastProvider>
   )
 }

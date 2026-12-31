@@ -10,7 +10,6 @@ import {
 } from '@memomori-app/shade/file/state/domain/columns'
 import type { ListEntry } from '@memomori-app/shade/file/state/domain/list-entry'
 import { fileEntry } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 const entry = fileEntry('photos/beach.jpg')
 
@@ -43,7 +42,6 @@ function renderListing({
       emptyState="Nothing here"
       {...overrides}
     />,
-    { wrapper: TestRowSheetProvider },
   )
 }
 

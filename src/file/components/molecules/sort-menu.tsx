@@ -21,7 +21,6 @@ export function SortMenu<Field extends string>({
 
   return (
     <ActionMenu
-      title="Sort by"
       actions={options.map((option) => ({
         key: option.field,
         label: option.label,

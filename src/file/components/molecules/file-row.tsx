@@ -122,13 +122,11 @@ function FileRowInner({
     >
       <ItemActionsMenu
         actions={menuActions}
-        title={entryLabel(entry, renameName)}
-        description={meta}
         href={href}
         tabIndex={tabIndex}
         current={open}
         className={clsx(
-          'relative flex items-center gap-3 rounded px-2 -outline-offset-2',
+          'relative flex items-center gap-3 rounded px-2 -outline-offset-2 data-[popup-open]:bg-surface-hover',
           !editing && 'cursor-pointer active:bg-surface-hover',
           !editing && !open && !selected && 'hover:bg-surface-hover',
           selected || (open && layout !== 'phone')

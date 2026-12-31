@@ -15,7 +15,6 @@ import {
   fileEntry,
   directoryEntryFixture,
 } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 const { virtualRowsOptions } = vi.hoisted(() => ({
   virtualRowsOptions: {
@@ -58,7 +57,6 @@ function renderList(
     <FileListProvider value={value}>
       <FileList entries={entries} />
     </FileListProvider>,
-    { wrapper: TestRowSheetProvider },
   )
 }
 
@@ -439,9 +437,7 @@ describe('FileList windowing', () => {
         <FileList entries={entries} />
       </FileListProvider>
     )
-    const { rerender } = render(list(entries), {
-      wrapper: TestRowSheetProvider,
-    })
+    const { rerender } = render(list(entries))
     const before = virtualRowsOptions.current?.getItemKey
 
     rerender(list(entries))
@@ -477,9 +473,7 @@ describe('FileList preview', () => {
         <FileList entries={entries} />
       </FileListProvider>
     )
-    const { container, rerender } = render(list(entries[0].id), {
-      wrapper: TestRowSheetProvider,
-    })
+    const { container, rerender } = render(list(entries[0].id))
     await vi.waitFor(
       () => expect(container.querySelector('[data-index]')).not.toBeNull(),
       { interval: 1 },
@@ -700,7 +694,6 @@ describe('FileList focus restoration', () => {
       <FileListProvider value={{ ...editing, editingKey: entryKey(entry) }}>
         <FileList entries={[entry]} />
       </FileListProvider>,
-      { wrapper: TestRowSheetProvider },
     )
 
     screen.getByRole('textbox').focus()

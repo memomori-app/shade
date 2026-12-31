@@ -1,18 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { beforeAll, describe, expect, test, vi } from 'vitest'
-import { loadSheet } from '@memomori-app/shade/core/components/atoms/sheet'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Trash2 } from 'lucide-react'
 import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/item-actions-menu'
-import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
-beforeAll(async () => {
-  await loadSheet()
+let compact = true
+let touch = true
+
+beforeEach(() => {
+  compact = true
+  touch = true
 })
 
 vi.mock('@memomori-app/shade/core/hooks/use-is-compact', () => ({
-  useIsCompact: () => true,
-  useIsTouchDevice: () => true,
+  useIsCompact: () => compact,
+  useIsTouchDevice: () => touch,
 }))
 
 function Row({
@@ -52,104 +54,75 @@ function deleteAction(onClick: () => void): MenuAction {
   }
 }
 
-describe('ItemActionsMenu action sheet', () => {
-  test('runs the tapped action and closes the sheet', () => {
-    const onClick = vi.fn()
-    render(
-      <RowSheetProvider scope="/">
-        <Row actions={[deleteAction(onClick)]} />
-      </RowSheetProvider>,
-    )
+function hold(element: Element) {
+  vi.useFakeTimers()
+  const touches = [
+    new Touch({ identifier: 1, target: element, clientX: 5, clientY: 5 }),
+  ]
+  fireEvent.pointerDown(element, { pointerType: 'touch' })
+  fireEvent.touchStart(element, { touches })
+  act(() => void vi.advanceTimersByTime(600))
+  vi.useRealTimers()
+  fireEvent.pointerUp(element, { pointerType: 'touch' })
+  fireEvent.touchEnd(element)
+  fireEvent.click(element)
+}
 
-    fireEvent.contextMenu(screen.getByText('row content'))
-    fireEvent.click(screen.getByRole('button', { name: /Delete/ }))
-
-    expect(onClick).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull()
-  })
-
-  test('runs the handler the row has now, not the one captured when it opened', () => {
-    const stale = vi.fn()
-    const fresh = vi.fn()
-
-    function Harness({ onDelete }: { onDelete: () => void }) {
-      return (
-        <RowSheetProvider scope="/">
-          <Row actions={[deleteAction(onDelete)]} />
-        </RowSheetProvider>
-      )
-    }
-    const { rerender } = render(<Harness onDelete={stale} />)
-
-    fireEvent.contextMenu(screen.getByText('row content'))
-
-    rerender(<Harness onDelete={fresh} />)
-    fireEvent.click(screen.getByRole('button', { name: /Delete/ }))
-
-    expect(stale).not.toHaveBeenCalled()
-    expect(fresh).toHaveBeenCalledTimes(1)
-  })
-
-  test('holding a row opens its sheet, where Select starts a selection', () => {
-    vi.useFakeTimers()
+describe('ItemActionsMenu on a phone', () => {
+  test('holding a row opens its menu, not the file, and Select starts a selection', async () => {
     const onSelect = vi.fn()
     const onOpen = vi.fn()
     render(
-      <RowSheetProvider scope="/">
-        <Row
-          selectable
-          actions={[deleteAction(() => {})]}
-          onSelect={onSelect}
-          onOpen={onOpen}
-        />
-      </RowSheetProvider>,
+      <Row
+        selectable
+        actions={[deleteAction(() => {})]}
+        onSelect={onSelect}
+        onOpen={onOpen}
+      />,
     )
-    const row = screen.getByText('row content')
 
-    fireEvent.pointerDown(row, { pointerType: 'touch' })
-    act(() => void vi.advanceTimersByTime(600))
-    vi.useRealTimers()
-    fireEvent.pointerUp(row, { pointerType: 'touch' })
-    fireEvent.click(row)
+    hold(screen.getByText('row content'))
     expect(onOpen).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Select' }))
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
-  test('holding a row while selecting toggles it and opens nothing', () => {
-    vi.useFakeTimers()
+  test('holding a row while selecting toggles it once and opens nothing', () => {
     const onSelect = vi.fn()
     render(
-      <RowSheetProvider scope="/">
-        <Row
-          selectable
-          selecting
-          actions={[deleteAction(() => {})]}
-          onSelect={onSelect}
-        />
-      </RowSheetProvider>,
+      <Row
+        selectable
+        selecting
+        actions={[deleteAction(() => {})]}
+        onSelect={onSelect}
+      />,
     )
 
-    fireEvent.pointerDown(screen.getByText('row content'), {
-      pointerType: 'touch',
-    })
-    act(() => void vi.advanceTimersByTime(600))
-    vi.useRealTimers()
+    hold(screen.getByText('row content'))
 
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+})
+
+describe('ItemActionsMenu on a wide screen', () => {
+  function openMenu() {
+    compact = false
+    render(<Row selectable actions={[deleteAction(() => {})]} />)
+    fireEvent.contextMenu(screen.getByText('row content'))
+    return screen.findByRole('menuitem', { name: 'Delete' })
+  }
+
+  test('a touch screen, which never shows the hover checkbox, selects from the menu', async () => {
+    await openMenu()
+    expect(screen.getByRole('menuitem', { name: 'Select' })).toBeTruthy()
   })
 
-  test('has no button for an entry without actions', () => {
-    render(
-      <RowSheetProvider scope="/">
-        <Row actions={[]} />
-      </RowSheetProvider>,
-    )
-
-    expect(screen.queryByRole('button')).toBeNull()
-    expect(screen.getByText('row content')).toBeDefined()
+  test('the menu leaves Select out with a mouse', async () => {
+    touch = false
+    await openMenu()
+    expect(screen.queryByRole('menuitem', { name: 'Select' })).toBeNull()
   })
 })
 
@@ -166,18 +139,16 @@ describe('ItemActionsMenu row keys', () => {
     onOpen?: () => void
   }) {
     const { container } = render(
-      <RowSheetProvider scope="/">
-        <ItemActionsMenu
-          actions={actions}
-          className="row"
-          tabIndex={0}
-          selecting={selecting}
-          onSelect={onSelect}
-          onOpen={onOpen}
-        >
-          <span>row content</span>
-        </ItemActionsMenu>
-      </RowSheetProvider>,
+      <ItemActionsMenu
+        actions={actions}
+        className="row"
+        tabIndex={0}
+        selecting={selecting}
+        onSelect={onSelect}
+        onOpen={onOpen}
+      >
+        <span>row content</span>
+      </ItemActionsMenu>,
     )
     return container.querySelector<HTMLElement>('[data-row-body]')!
   }

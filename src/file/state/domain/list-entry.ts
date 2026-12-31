@@ -71,9 +71,3 @@ export function runnableAction(
     ? action.onClick
     : undefined
 }
-
-export function withSeparatorBefore(actions: MenuAction[]): MenuAction[] {
-  return actions.map((action, index) =>
-    index === 0 ? { ...action, separatorBefore: true } : action,
-  )
-}

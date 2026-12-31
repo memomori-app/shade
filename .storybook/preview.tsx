@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import type { Preview } from '@storybook/react-vite'
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport'
-import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import {
   createThemes,
@@ -52,9 +51,7 @@ const preview: Preview = {
       }, [theme])
       return (
         <ToastProvider>
-          <RowSheetProvider scope="story">
-            <Story />
-          </RowSheetProvider>
+          <Story />
         </ToastProvider>
       )
     },

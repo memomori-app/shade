@@ -14,7 +14,6 @@ import {
   fileEntry,
   directoryEntryFixture,
 } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 const { virtualRowsOptions } = vi.hoisted(() => ({
   virtualRowsOptions: {
@@ -58,7 +57,6 @@ function renderGrid(
     <FileListProvider value={value}>
       <FileGrid entries={entries} onColumnsChange={onColumnsChange} />
     </FileListProvider>,
-    { wrapper: TestRowSheetProvider },
   )
 }
 
@@ -78,7 +76,7 @@ describe('FileGrid cards', () => {
         <FileGrid entries={entries} />
       </FileListProvider>
     )
-    const { rerender } = render(grid(), { wrapper: TestRowSheetProvider })
+    const { rerender } = render(grid())
     getEntryHref.mockClear()
 
     rerender(grid())
@@ -333,9 +331,7 @@ describe('FileGrid resizing', () => {
         <FileGrid entries={entries} />
       </FileListProvider>
     )
-    const { rerender } = render(grid(), {
-      wrapper: TestRowSheetProvider,
-    })
+    const { rerender } = render(grid())
     const before = virtualRowsOptions.current?.getItemKey
 
     rerender(grid())
@@ -366,9 +362,7 @@ describe('FileGrid preview', () => {
         <FileGrid entries={entries} />
       </FileListProvider>
     )
-    const { container, rerender } = render(grid(entries[0].id), {
-      wrapper: TestRowSheetProvider,
-    })
+    const { container, rerender } = render(grid(entries[0].id))
     await vi.waitFor(
       () => expect(container.querySelector('[data-index]')).not.toBeNull(),
       { interval: 1 },

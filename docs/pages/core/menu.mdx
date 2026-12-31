@@ -1,7 +1,7 @@
 <Example name="menu/actions" height={160} />
 
-`ActionMenu` opens as a menu on a computer and as a sheet on a phone. Each action
-needs a `key`, a `label` and an `onClick`.
+Each action needs a `key`, a `label` and an `onClick`. `joinMenuGroups` from
+`core/lib/menu-action` puts groups of actions in one menu, with a line between them.
 
 ## On a right-click
 
@@ -24,7 +24,7 @@ menu from [Base UI](https://base-ui.com/react/components/menu).
       'The actions. Danger, disabled, pending and separatorBefore change how one looks.',
     trigger: 'The button that opens it.',
     triggerContent: 'What the button shows.',
-    title: 'Goes at the top of the sheet on a phone.',
+    title: 'Goes at the top of the menu on a phone.',
     description: 'Goes under the title on a phone.',
     side: 'Where the menu opens.',
   }}

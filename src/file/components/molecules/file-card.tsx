@@ -10,8 +10,6 @@ import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/i
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
 import {
   entryKey,
-  entryLabel,
-  entryMeta,
   entryName,
   isDirectoryEntry,
   type ListEntry,
@@ -48,7 +46,7 @@ export const FileCard = memo(function FileCard({
   )
 
   const cardClass = clsx(
-    'relative flex items-center justify-center aspect-square w-full overflow-hidden rounded-lg transition-colors',
+    'relative flex items-center justify-center aspect-square w-full overflow-hidden rounded-lg transition-colors group-data-[popup-open]/card:bg-surface-hover',
     !editing && 'group-hover/card:bg-surface-hover',
     previewing && 'ring-2 ring-line-strong',
     selected && 'ring-2 ring-selected',
@@ -89,8 +87,6 @@ export const FileCard = memo(function FileCard({
           'group/card flex flex-col gap-2 rounded-lg',
           !editing && 'cursor-pointer',
         )}
-        title={entryLabel(entry, renameName)}
-        description={entryMeta(entry)}
         selectable={selectable}
         selecting={selecting}
         editing={editing}

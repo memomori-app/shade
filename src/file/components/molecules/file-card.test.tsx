@@ -6,7 +6,6 @@ import {
   type FileListContextValue,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
 import { directoryEntryFixture } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import { TestRowSheetProvider } from '@memomori-app/shade/file/test-fixtures/row-sheet'
 
 const docs = directoryEntryFixture('docs')
 
@@ -22,7 +21,6 @@ function renderCard(overrides: Partial<FileListContextValue> = {}) {
     <FileListProvider value={value}>
       <FileCard entry={docs} />
     </FileListProvider>,
-    { wrapper: TestRowSheetProvider },
   )
 }
 
