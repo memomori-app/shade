@@ -69,6 +69,6 @@ export const PendingAction: Story = {
 
 export const SideRight: Story = { args: { side: 'right' } }
 
-export const SheetOnAPhone: Story = {
+export const OnAPhone: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 }

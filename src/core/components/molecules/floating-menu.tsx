@@ -5,6 +5,7 @@ import {
   FloatingAnchor,
   FloatingButton,
 } from '@memomori-app/shade/core/components/molecules/floating-button'
+import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 
 const actionButtonClass =
@@ -53,6 +54,8 @@ export function FloatingMenu({
   onOpenChange: (open: boolean) => void
   pending?: boolean
 }) {
+  useCloseOnBack(open, () => onOpenChange(false))
+
   return (
     <>
       {open && (

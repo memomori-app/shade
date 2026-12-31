@@ -40,7 +40,7 @@ const actions: MenuAction[] = [
 const meta = {
   title: 'Atoms/Sheet',
   component: Sheet,
-  args: { side: 'bottom', open: true, onOpenChange: fn(), children: null },
+  args: { side: 'left', open: true, onOpenChange: fn(), children: null },
   argTypes: { children: { control: false } },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   render: function Render(args) {
@@ -73,11 +73,9 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Bottom: Story = {}
-export const BottomWithTitle: Story = { args: { title: 'watering.md' } }
+export const Actions: Story = {}
 export const Left: Story = {
   args: {
-    side: 'left',
     title: 'Menu',
     children: (
       <>

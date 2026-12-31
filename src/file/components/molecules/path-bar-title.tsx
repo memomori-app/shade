@@ -41,7 +41,7 @@ export function PathBarTitle({
       >
         {name}
       </span>
-      <CrumbActionsMenu actions={menu} title={name} label={menuLabel} />
+      <CrumbActionsMenu actions={menu} label={menuLabel} />
     </span>
   )
 }

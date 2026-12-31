@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { CircleCheck } from 'lucide-react'
@@ -10,15 +10,13 @@ import {
   useIsCompact,
   useIsTouchDevice,
 } from '@memomori-app/shade/core/hooks/use-is-compact'
-import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { useLongPress } from '@memomori-app/shade/core/hooks/use-long-press'
 import { matchesShortcut } from '@memomori-app/shade/file/lib/shortcuts'
-import {
-  useRowSheet,
-  type ActionSource,
-} from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 import { runnableAction } from '@memomori-app/shade/file/state/domain/list-entry'
-import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+import {
+  joinMenuGroups,
+  type MenuAction,
+} from '@memomori-app/shade/core/lib/menu-action'
 
 function ownsItsDefaultAction(target: EventTarget | null): boolean {
   return (
@@ -31,8 +29,6 @@ export function ItemActionsMenu({
   actions,
   className,
   height,
-  title,
-  description,
   selectable = false,
   selecting,
   editing,
@@ -46,8 +42,6 @@ export function ItemActionsMenu({
   actions: MenuAction[]
   className: string
   height?: number
-  title?: string
-  description?: ReactNode
   selectable?: boolean
   selecting: boolean
   editing?: boolean
@@ -60,24 +54,14 @@ export function ItemActionsMenu({
 }) {
   const isCompact = useIsCompact()
   const isTouch = useIsTouchDevice()
-  const sheet = useRowSheet()
-  const actionsRef = useLatest(actions)
-  const selectAction: MenuAction = {
-    key: 'select',
-    label: 'Select',
-    icon: <CircleCheck size={16} />,
-    onClick: () => onSelect(false),
-  }
-  const getActions: ActionSource = () =>
-    selectable ? [selectAction, ...actionsRef.current] : actionsRef.current
-  const openSheet = () => {
-    if (selecting) onSelect(false)
-    else sheet.open(getActions, { title, description })
-  }
-  const longPress = useLongPress(openSheet, { enabled: !editing })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const togglesOnHold = isCompact && selecting && !editing
+  const longPress = useLongPress(() => onSelect(false), {
+    enabled: togglesOnHold,
+  })
 
   const handleClick = (e: React.MouseEvent) => {
-    if (editing) return
+    if (editing || menuOpen || longPress.triggered) return
     if (selecting) onSelect(e.shiftKey)
     else onOpen(e)
   }
@@ -137,40 +121,44 @@ export function ItemActionsMenu({
     })
   }
 
-  if (isCompact) {
-    return rowBody({
-      ...longPress.handlers,
-      onClick: (e) => {
-        if (longPress.triggered) return
-        handleClick(e)
-      },
-      onContextMenu: (e) => {
-        e.preventDefault()
-        if (!editing && !selecting) openSheet()
-      },
-      className: clsx(className, 'select-none [-webkit-touch-callout:none]'),
-      children,
-    })
-  }
+  const menuActions =
+    isTouch && selectable && !selecting
+      ? joinMenuGroups(
+          [
+            {
+              key: 'select',
+              label: 'Select',
+              icon: <CircleCheck size={16} />,
+              onClick: () => onSelect(false),
+            },
+          ],
+          actions,
+        )
+      : actions
 
   return (
-    <ContextMenu.Root>
+    <ContextMenu.Root
+      open={menuOpen}
+      onOpenChange={setMenuOpen}
+      disabled={isCompact && (selecting || editing)}
+    >
       <ContextMenu.Trigger
         render={rowBody({
-          className,
+          ...(isCompact && {
+            ...longPress.handlers,
+            onContextMenu: (e) => e.preventDefault(),
+          }),
+          className: clsx(
+            className,
+            isCompact && 'select-none [-webkit-touch-callout:none]',
+          ),
           onClick: handleClick,
         })}
       >
         {children}
       </ContextMenu.Trigger>
       <ContextMenuPopup>
-        <MenuActions
-          actions={
-            isTouch && selectable && !selecting
-              ? [selectAction, ...actions]
-              : actions
-          }
-        />
+        <MenuActions actions={menuActions} />
       </ContextMenuPopup>
     </ContextMenu.Root>
   )

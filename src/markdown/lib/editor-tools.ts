@@ -4,12 +4,14 @@ import {
   Bold,
   Code,
   ExternalLink,
+  Heading,
   Heading1,
   Heading2,
   Heading3,
   Highlighter,
   Image,
   Italic,
+  IndentIncrease,
   Layers2,
   Link,
   List,
@@ -25,6 +27,10 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react'
+import {
+  cycleHeading,
+  indentLines,
+} from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
 import { insertEmbed } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 import {
   editCommands,
@@ -65,12 +71,14 @@ export const editorTools = {
   strikethrough: edit('Strikethrough', Strikethrough, 'strikethrough'),
   highlight: edit('Highlight', Highlighter, 'highlight'),
   inlineCode: edit('Inline code', Code, 'inlineCode'),
+  heading: { label: 'Heading', Icon: Heading, run: cycleHeading },
   heading1: edit('Heading 1', Heading1, 'heading1'),
   heading2: edit('Heading 2', Heading2, 'heading2'),
   heading3: edit('Heading 3', Heading3, 'heading3'),
   bulletList: edit('Bullet list', List, 'bulletList'),
   numberedList: edit('Numbered list', ListOrdered, 'numberedList'),
   taskList: edit('Task list', ListTodo, 'taskList'),
+  indent: { label: 'Indent', Icon: IndentIncrease, run: indentLines },
   quote: edit('Quote', TextQuote, 'quote'),
   codeBlock: edit('Code block', SquareCode, 'codeBlock'),
   divider: edit('Divider', Minus, 'divider'),

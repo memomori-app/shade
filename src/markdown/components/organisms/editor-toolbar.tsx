@@ -1,4 +1,10 @@
-import { Fragment, useState, type MouseEvent, type RefObject } from 'react'
+import {
+  Fragment,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import type { EditorView } from '@codemirror/view'
 import { Menu } from '@base-ui/react/menu'
 import { Toolbar } from '@base-ui/react/toolbar'
@@ -16,6 +22,7 @@ import {
 } from '@memomori-app/shade/core/components/atoms/tooltip'
 import { ShortcutKeys } from '@memomori-app/shade/core/components/molecules/shortcut-keys'
 import { useKeybindings } from '@memomori-app/shade/core/hooks/use-keybindings'
+import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 import { withKeys } from '@memomori-app/shade/core/lib/shortcuts'
 import {
   InsertPicker,
@@ -133,16 +140,52 @@ function Separator() {
   return <Toolbar.Separator className="mx-1 h-5 w-px shrink-0 bg-line" />
 }
 
+const TOOLS_CLASS =
+  'scroll-fade-x flex items-center overflow-x-auto overscroll-x-contain [scrollbar-width:none] pointer-coarse:[&_[data-slot=button]]:min-w-7.5 pointer-coarse:[&_[data-slot=button]]:shrink pointer-coarse:[&_[data-slot=button]]:w-10 pointer-coarse:[&_[data-slot=button]]:after:inset-x-0'
+
+function DockedBar({
+  label,
+  end,
+  children,
+}: {
+  label: string
+  end?: ReactNode
+  children: ReactNode
+}) {
+  const keyboardOpen = useKeyboardViewportHeight() !== null
+  return (
+    <div
+      {...{ [TOOLBAR_ATTR]: '' }}
+      onMouseDown={(event) => event.preventDefault()}
+      className={clsx(
+        'sticky bottom-0 z-floating flex shrink-0 items-center border-t border-line bg-surface px-1',
+        !keyboardOpen && 'pb-[env(safe-area-inset-bottom)]',
+      )}
+    >
+      <Toolbar.Root aria-label={label} className="min-w-0 flex-1">
+        <div className={clsx(TOOLS_CLASS, 'justify-between py-1.5')}>
+          {children}
+        </div>
+      </Toolbar.Root>
+      {end}
+    </div>
+  )
+}
+
 export function EditorToolbar({
   viewRef,
   label,
   groups,
   besideButton = false,
+  docked = false,
+  end,
 }: {
   viewRef: RefObject<EditorView | null>
   label: string
   groups: readonly (readonly (Tool | PickerTool | ToolMenu)[])[]
   besideButton?: boolean
+  docked?: boolean
+  end?: ReactNode
 }) {
   const [picker, setPicker] = useState<OpenPicker | null>(null)
 
@@ -175,37 +218,50 @@ export function EditorToolbar({
     )
   }
 
+  const tools = groups.map((group, index) => (
+    <Fragment key={index}>
+      {index > 0 && <Separator />}
+      {group.map(button)}
+    </Fragment>
+  ))
+
   return (
     <>
-      <div
-        {...{ [TOOLBAR_ATTR]: '' }}
-        className="pointer-events-none sticky bottom-0 z-floating -mt-1 shrink-0 pb-[env(safe-area-inset-bottom)] lg:pb-0"
-      >
+      {docked ? (
+        <DockedBar label={label} end={end}>
+          {tools}
+        </DockedBar>
+      ) : (
         <div
-          className={clsx(
-            'flex items-center justify-center p-4 lg:px-0 lg:py-6',
-            besideButton && 'min-h-22 pr-22',
-          )}
+          {...{ [TOOLBAR_ATTR]: '' }}
+          className="pointer-events-none sticky bottom-0 z-floating -mt-1 shrink-0 pb-[env(safe-area-inset-bottom)] lg:pb-0"
         >
-          <Toolbar.Root
-            aria-label={label}
-            onMouseDown={(event) => event.preventDefault()}
+          <div
             className={clsx(
-              surfaceClass(),
-              'pointer-events-auto max-w-full overflow-hidden',
+              'flex items-center justify-center p-4 lg:px-0 lg:py-6',
+              besideButton && 'min-h-22 pr-22',
             )}
           >
-            <div className="scroll-fade-x flex items-center overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] pointer-coarse:px-2.5 pointer-coarse:py-1.5 pointer-coarse:[&_[data-slot=button]]:min-w-7.5 pointer-coarse:[&_[data-slot=button]]:shrink pointer-coarse:[&_[data-slot=button]]:w-10 pointer-coarse:[&_[data-slot=button]]:after:inset-x-0">
-              {groups.map((tools, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <Separator />}
-                  {tools.map(button)}
-                </Fragment>
-              ))}
-            </div>
-          </Toolbar.Root>
+            <Toolbar.Root
+              aria-label={label}
+              onMouseDown={(event) => event.preventDefault()}
+              className={clsx(
+                surfaceClass(),
+                'pointer-events-auto max-w-full overflow-hidden',
+              )}
+            >
+              <div
+                className={clsx(
+                  TOOLS_CLASS,
+                  'p-1 pointer-coarse:px-2.5 pointer-coarse:py-1.5',
+                )}
+              >
+                {tools}
+              </div>
+            </Toolbar.Root>
+          </div>
         </div>
-      </div>
+      )}
       <InsertPicker
         picker={picker}
         viewRef={viewRef}

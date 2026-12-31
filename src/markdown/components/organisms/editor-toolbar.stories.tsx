@@ -1,11 +1,14 @@
-import { useRef } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { Lock } from 'lucide-react'
+import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 import {
+  dockedGroups,
   formatTool,
   toolbarGroups,
 } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
@@ -25,14 +28,9 @@ const LINES = Array.from(
 const doc = ['# Watering plan', ...LINES].join('\n\n')
 
 function EditorWithToolbar({
-  besideButton,
   isLive,
-  onFormat,
-}: {
-  besideButton?: boolean
-  isLive?: boolean
-  onFormat?: () => void
-}) {
+  ...toolbar
+}: { isLive?: boolean } & Partial<ComponentProps<typeof EditorToolbar>>) {
   const view = useRef<EditorView>(null)
   return (
     <div className="h-96 overflow-y-auto border border-line">
@@ -48,10 +46,8 @@ function EditorWithToolbar({
       <EditorToolbar
         label="Formatting"
         viewRef={view}
-        groups={
-          onFormat ? [...toolbarGroups, [formatTool(onFormat)]] : toolbarGroups
-        }
-        besideButton={besideButton}
+        groups={toolbarGroups}
+        {...toolbar}
       />
     </div>
   )
@@ -67,9 +63,24 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-export const WithFormat: Story = { args: { onFormat: fn() } }
+export const WithFormat: Story = {
+  args: { groups: [...toolbarGroups, [formatTool(fn())]] },
+}
 
 export const BesideButton: Story = { args: { besideButton: true } }
+
+export const Docked: Story = {
+  args: {
+    docked: true,
+    groups: dockedGroups,
+    end: (
+      <IconButton label="Lock editing">
+        <Lock />
+      </IconButton>
+    ),
+  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 
 export const Live: Story = { args: { isLive: true } }
 

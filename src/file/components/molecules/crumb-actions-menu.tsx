@@ -5,11 +5,9 @@ import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
 export function CrumbActionsMenu({
   actions,
-  title,
   label,
 }: {
   actions: MenuAction[]
-  title: string
   label: string
 }) {
   if (actions.length === 0) return null
@@ -17,7 +15,6 @@ export function CrumbActionsMenu({
   return (
     <ActionMenu
       actions={actions}
-      title={title}
       trigger={
         <IconButton size="toolbar" tone="muted" label={label} title={label} />
       }

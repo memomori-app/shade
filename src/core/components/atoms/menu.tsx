@@ -3,21 +3,29 @@ import { ContextMenu } from '@base-ui/react/context-menu'
 import { Menu } from '@base-ui/react/menu'
 import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
+import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
 const ITEM_CLASS =
-  'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none select-none data-[highlighted]:bg-surface-hover'
+  'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none select-none pointer-coarse:gap-3 pointer-coarse:px-2.5 pointer-coarse:py-2.5 data-[highlighted]:bg-surface-hover'
 
-export function MenuPopup(
-  props: Omit<ComponentProps<typeof Menu.Popup>, 'className'>,
-) {
+export function MenuPopup({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Menu.Popup>, 'className'>) {
   return (
     <Menu.Popup
-      className={clsx(surfaceClass(), 'min-w-44 p-1 text-sm')}
+      className={clsx(
+        surfaceClass(),
+        'max-h-(--available-height) min-w-44 overflow-y-auto overscroll-contain p-1 text-sm pointer-coarse:min-w-52',
+      )}
       {...props}
-    />
+    >
+      <CloseOnBack />
+      {children}
+    </Menu.Popup>
   )
 }
 

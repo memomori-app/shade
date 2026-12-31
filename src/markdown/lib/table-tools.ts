@@ -12,7 +12,10 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
-import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+import {
+  joinMenuGroups,
+  type MenuAction,
+} from '@memomori-app/shade/core/lib/menu-action'
 import type { Tool } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { tableCommands } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
 
@@ -54,17 +57,18 @@ export const toolActions = (
   iconSize: number,
   viewRef: RefObject<EditorView | null>,
 ) =>
-  groups.flatMap((tools, group) =>
-    tools.map(
-      ({ label, Icon, danger, run }, index): MenuAction => ({
-        key: label,
-        label,
-        icon: createElement(Icon, { size: iconSize }),
-        danger,
-        separatorBefore: group > 0 && index === 0,
-        onClick: () => {
-          if (viewRef.current) run(viewRef.current)
-        },
-      }),
+  joinMenuGroups(
+    ...groups.map((tools) =>
+      tools.map(
+        ({ label, Icon, danger, run }): MenuAction => ({
+          key: label,
+          label,
+          icon: createElement(Icon, { size: iconSize }),
+          danger,
+          onClick: () => {
+            if (viewRef.current) run(viewRef.current)
+          },
+        }),
+      ),
     ),
   )

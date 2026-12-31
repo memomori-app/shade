@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Popover as BasePopover } from '@base-ui/react/popover'
+import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
 export function Popover({
@@ -34,6 +35,7 @@ export function Popover({
           className="z-overlay"
         >
           <BasePopover.Popup aria-label={label} className={surfaceClass()}>
+            <CloseOnBack />
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

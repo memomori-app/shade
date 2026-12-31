@@ -41,6 +41,19 @@ export const toolbarGroups = [
   insertGroup,
 ]
 
+export const dockedGroups = [
+  [
+    tools.undo,
+    tools.bold,
+    tools.heading,
+    tools.bulletList,
+    tools.taskList,
+    tools.indent,
+    tools.link,
+    tools.image,
+  ],
+]
+
 export const tableMenus = [
   {
     label: 'Row',

@@ -51,7 +51,6 @@ export function deleteAction(
     icon: <Trash2 size={ICON_SIZE} />,
     onClick: onDelete,
     danger: true,
-    separatorBefore: true,
     disabled,
   }
 }

@@ -84,6 +84,28 @@ test('the narrow bar names the folder, and its menu goes to any folder above', a
   expect(openFiles).toHaveBeenCalledTimes(1)
 })
 
+test('on a phone the folder menu also holds the actions of the folder', async () => {
+  await page.viewport(390, 844)
+  const rename = vi.fn()
+  render(
+    <PathBar
+      path={[{ label: 'Files', href: '#files' }, { label: 'Work' }]}
+      menu={[{ ...action('Rename'), onClick: rename }]}
+      sort={sort}
+    />,
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Work' }))
+  const items = await screen.findAllByRole('menuitem')
+  expect(items.map((item) => item.textContent)).toEqual([
+    'Files',
+    'Work',
+    'Rename',
+  ])
+  fireEvent.click(items[2])
+  expect(rename).toHaveBeenCalledOnce()
+})
+
 test('at the root the narrow bar has nothing to open', () => {
   render(<PathBar path={[{ label: 'Files' }]} narrow sort={sort} />)
 
