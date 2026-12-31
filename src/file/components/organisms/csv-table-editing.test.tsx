@@ -374,7 +374,12 @@ describe('editing a CSV table', () => {
     })
     expect(document.querySelector('td textarea')).toBeNull()
     expect(text()).toBe('peak,height\nFujisan,3776\nKita,3193\n')
+  })
+
+  test('a click elsewhere on the page drops the picked row', async () => {
+    setup(PEAKS)
     await click(1, -1)
+    expect(picked()).toEqual(['Fuji', '3776'])
     await userEvent.click(document.documentElement, {
       position: { x: 5, y: 500 },
     })
