@@ -92,7 +92,7 @@ function KindSkeleton({
           className="skeleton-enter pointer-events-none mx-auto flex min-h-0 w-full flex-1"
           style={{ maxWidth }}
         >
-          <div className="skeleton-bar flex-1" />
+          <div className="skeleton-bar skeleton-sweep flex-1" />
         </div>
       )
     case 'unknown':

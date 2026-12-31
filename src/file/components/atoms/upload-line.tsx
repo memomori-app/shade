@@ -2,8 +2,12 @@ export function UploadLine({ percent }: { percent: number }) {
   return (
     <span
       aria-hidden
-      className="absolute bottom-0 left-2 h-0.5 rounded-full bg-selected transition-[width] duration-150"
-      style={{ width: `calc((100% - 1rem) * ${percent / 100})` }}
-    />
+      className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full"
+    >
+      <span
+        className="block h-full rounded-full bg-selected transition-transform duration-150"
+        style={{ transform: `translateX(${percent - 100}%)` }}
+      />
+    </span>
   )
 }
