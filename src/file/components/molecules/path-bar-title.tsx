@@ -3,11 +3,14 @@ import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { CrumbActionsMenu } from '@memomori-app/shade/file/components/molecules/crumb-actions-menu'
 import { RenameInput } from '@memomori-app/shade/file/components/molecules/rename-input'
 
+const nameClass = 'min-w-0 truncate font-semibold text-foreground'
+
 export function PathBarTitle({
   fileName,
   menu = [],
   menuLabel = 'File actions',
   editing,
+  heading = false,
   onSubmitRename,
   onCancelRename,
 }: {
@@ -15,6 +18,7 @@ export function PathBarTitle({
   menu?: MenuAction[]
   menuLabel?: string
   editing?: boolean
+  heading?: boolean
   onSubmitRename?: (fileName: string) => void
   onCancelRename?: () => void
 }) {
@@ -35,12 +39,13 @@ export function PathBarTitle({
 
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <span
-        aria-current="page"
-        className="min-w-0 truncate font-semibold text-foreground"
-      >
-        {name}
-      </span>
+      {heading ? (
+        <h2 className={nameClass}>{name}</h2>
+      ) : (
+        <span aria-current="page" className={nameClass}>
+          {name}
+        </span>
+      )}
       <CrumbActionsMenu actions={menu} label={menuLabel} />
     </span>
   )

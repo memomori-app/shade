@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.58.0",
+  "version": "0.60.0",
   "description": "The design system of MemoMori: React components for notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://shade.zerousers.com",
