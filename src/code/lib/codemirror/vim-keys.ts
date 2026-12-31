@@ -1,6 +1,39 @@
 import { Compartment, Prec, type Extension } from '@codemirror/state'
-import { EditorView } from '@codemirror/view'
-import { vim } from '@replit/codemirror-vim'
+import { EditorView, ViewPlugin } from '@codemirror/view'
+import { getCM, vim, Vim } from '@replit/codemirror-vim'
+import { formatDocumentCommand } from '@memomori-app/shade/code/lib/codemirror/format'
+
+Vim.defineAction('visualPaste', (cm: any) => {
+  if (cm.cm6.state.readOnly) return
+  const register = Vim.getRegisterController().getRegister(
+    cm.state.vim.inputState.registerName,
+  )
+  cm.replaceSelection(register.toString())
+  Vim.exitVisualMode(cm)
+})
+Vim.mapCommand('p', 'action', 'visualPaste', {}, { context: 'visual' })
+
+function caseVariants(word: string): string[] {
+  return [...word].reduce<string[]>(
+    (variants, char) =>
+      variants.flatMap((variant) => [
+        variant + char.toLowerCase(),
+        variant + char.toUpperCase(),
+      ]),
+    [''],
+  )
+}
+
+export function defineVimCommand(
+  name: string,
+  run: (view: EditorView) => void,
+) {
+  for (const variant of caseVariants(name))
+    Vim.defineEx(variant, variant, (cm) => run(cm.cm6))
+}
+
+defineVimCommand('f', formatDocumentCommand)
+defineVimCommand('format', formatDocumentCommand)
 
 const CARET = EditorView.theme({
   '.cm-fat-cursor': {
@@ -14,7 +47,26 @@ const CARET = EditorView.theme({
   },
 })
 
-const VIM = Prec.highest([vim(), CARET])
+const VISUAL_PASTE = ViewPlugin.define((view) => {
+  const paste = (event: ClipboardEvent) => {
+    const cm = getCM(view)
+    if (!cm?.state.vim?.visualMode || !event.clipboardData) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (view.state.readOnly) return
+    view.dispatch(
+      view.state.replaceSelection(event.clipboardData.getData('text/plain')),
+      { userEvent: 'input.paste', scrollIntoView: true },
+    )
+    Vim.exitVisualMode(cm as Parameters<typeof Vim.exitVisualMode>[0])
+  }
+  view.contentDOM.addEventListener('paste', paste, true)
+  return {
+    destroy: () => view.contentDOM.removeEventListener('paste', paste, true),
+  }
+})
+
+const VIM = Prec.highest([VISUAL_PASTE, vim(), CARET])
 
 export const vimCompartment = new Compartment()
 

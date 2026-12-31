@@ -8,11 +8,14 @@ import {
   formatDocumentCommand,
   formatEditorDocument,
   formatFailureMessage,
-  formatTarget,
+  formatKind,
   formatting,
 } from '@memomori-app/shade/code/lib/codemirror/format'
 import type { EditorView } from '@codemirror/view'
-import { createEditorSetup } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
+import {
+  createEditorSetup,
+  editorFile,
+} from '@memomori-app/shade/code/lib/codemirror/editor-setup'
 
 const notifyToast = vi.hoisted(() => vi.fn())
 vi.mock('@memomori-app/shade/core/state/contexts/toast-context', () => ({
@@ -26,10 +29,7 @@ function createView(
 ) {
   let state = EditorState.create({
     doc,
-    extensions: [
-      extensions,
-      formatTarget.of({ kind: 'markdown', fileName: 'note.md' }),
-    ],
+    extensions: [extensions, formatKind.of('markdown')],
     selection: selection
       ? EditorSelection.single(selection.anchor, selection.head)
       : undefined,
@@ -92,7 +92,8 @@ describe('formatEditorDocument', () => {
 
   test('leaves a file with no formatter alone', async () => {
     const editor = createView('x  =  1', [
-      formatTarget.of({ kind: 'text', fileName: 'script.py' }),
+      formatKind.of('text'),
+      editorFile.of({ fileName: 'script.py' }),
     ])
     expect(await formatEditorDocument(editor.view)).toBe('skipped')
     expect(editor.getState().doc.toString()).toBe('x  =  1')
@@ -100,7 +101,8 @@ describe('formatEditorDocument', () => {
 
   test('formats code by the file name the editor carries', async () => {
     const editor = createView('{"a":1}', [
-      formatTarget.of({ kind: 'text', fileName: 'data.json' }),
+      formatKind.of('text'),
+      editorFile.of({ fileName: 'data.json' }),
     ])
     expect(await formatEditorDocument(editor.view)).toBe('formatted')
     expect(editor.getState().doc.toString()).toBe('{ "a": 1 }\n')
@@ -138,7 +140,8 @@ describe('formatDocumentCommand', () => {
 
   test('a file that fails to parse tells the reader instead of the console', async () => {
     const editor = createView('{"a":', [
-      formatTarget.of({ kind: 'text', fileName: 'data.json' }),
+      formatKind.of('text'),
+      editorFile.of({ fileName: 'data.json' }),
     ])
     expect(formatDocumentCommand(editor.view)).toBe(true)
     await vi.waitFor(() =>
