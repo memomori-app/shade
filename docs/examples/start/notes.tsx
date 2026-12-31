@@ -130,18 +130,22 @@ export default function Notes() {
       <div className="flex min-h-0 flex-col">
         {open && (
           <ScrollRegion>
-            <CodeEditor
-              fileId={String(open.id)}
-              doc={open.text}
-              viewRef={viewRef}
-              extensions={extensions}
-              className="pt-4"
-            />
-            <EditorToolbar
-              label="Formatting"
-              viewRef={viewRef}
-              groups={tools}
-            />
+            <div className="flex min-h-full flex-col">
+              <div className="flex-1">
+                <CodeEditor
+                  fileId={String(open.id)}
+                  doc={open.text}
+                  viewRef={viewRef}
+                  extensions={extensions}
+                  className="pt-4"
+                />
+              </div>
+              <EditorToolbar
+                label="Formatting"
+                viewRef={viewRef}
+                groups={tools}
+              />
+            </div>
           </ScrollRegion>
         )}
       </div>

@@ -27,13 +27,17 @@ export default function NoteWithToolbar() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <CodeEditor
-        doc="Select some words, then press Bold."
-        viewRef={viewRef}
-        extensions={extensions}
-        className="pt-4"
-      />
-      <EditorToolbar label="Formatting" viewRef={viewRef} groups={groups} />
+      <div className="flex min-h-full flex-col">
+        <div className="flex-1">
+          <CodeEditor
+            doc="Select some words, then press Bold."
+            viewRef={viewRef}
+            extensions={extensions}
+            className="pt-4"
+          />
+        </div>
+        <EditorToolbar label="Formatting" viewRef={viewRef} groups={groups} />
+      </div>
     </div>
   )
 }
