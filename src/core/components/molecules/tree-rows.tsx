@@ -34,7 +34,7 @@ export function TreeRow({
       className={clsx(
         'flex cursor-pointer items-center gap-1 pr-2 py-1.5 text-sm select-none -outline-offset-2',
         selected
-          ? 'bg-surface-active/80 text-foreground'
+          ? 'bg-selected-surface text-foreground'
           : 'hover:bg-surface-active/60',
       )}
       style={{ paddingLeft: rowPaddingLeft(depth) }}

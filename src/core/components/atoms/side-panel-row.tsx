@@ -11,7 +11,7 @@ export function SidePanelRow({
   const shared = {
     ...props,
     className: clsx(
-      'block w-full rounded-lg px-3 text-sm text-left no-underline cursor-pointer text-secondary hover:bg-surface-active/60 aria-[current]:bg-surface-active/80 aria-[current]:text-foreground',
+      'block w-full rounded-lg px-3 text-sm text-left no-underline cursor-pointer text-secondary hover:bg-surface-active/60 aria-[current]:bg-selected-surface aria-[current]:text-foreground',
       dense ? 'py-1.5' : 'py-2',
     ),
   }
