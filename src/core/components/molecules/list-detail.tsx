@@ -1,12 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { useEdgeSwipe } from '@memomori-app/shade/core/hooks/use-edge-swipe'
-import {
-  SLIDE_CLASS,
-  SLIDE_MS,
-} from '@memomori-app/shade/core/components/atoms/slide'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
+
+const SLIDE_MS = 300
 
 function slideOut(node: HTMLElement) {
   const parent = node.parentElement
@@ -59,12 +57,12 @@ function DetailPane({
       ref={ref}
       data-detail=""
       className={clsx(
-        'absolute inset-y-0 right-0 flex min-h-0 min-w-0 flex-col bg-surface transition-[left]',
-        SLIDE_CLASS,
+        'absolute inset-y-0 right-0 flex min-h-0 min-w-0 flex-col bg-surface',
         beside ? 'left-75' : 'left-0',
         isCompact && 'z-floating',
         animated &&
-          'animate-in ease-out motion-reduce:animate-none max-lg:slide-in-from-right lg:fade-in lg:slide-in-from-right-14',
+          isCompact &&
+          'animate-in duration-300 ease-out motion-reduce:animate-none slide-in-from-right',
       )}
     >
       {children}
@@ -98,10 +96,9 @@ export function ListDetail({
         data-list=""
         inert={covered}
         className={clsx(
-          'relative z-1 flex min-h-0 min-w-0 flex-none flex-col overflow-hidden bg-surface transition-[width,translate,visibility]',
-          SLIDE_CLASS,
+          'relative z-1 flex min-h-0 min-w-0 flex-none flex-col overflow-hidden bg-surface',
           open && !isCompact ? 'w-75 border-r border-line' : 'w-full',
-          hidden && 'invisible -translate-x-full',
+          hidden && 'invisible',
         )}
       >
         {listed && list}

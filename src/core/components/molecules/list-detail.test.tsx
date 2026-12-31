@@ -42,6 +42,29 @@ test('a hidden list is inert, and is not mounted until it is first shown', () =>
   expect(pane().hasAttribute('inert')).toBe(true)
 })
 
+test('beside a detail the list changes size at once, and a phone still slides', () => {
+  const moving = () =>
+    document.getAnimations().filter((animation) => {
+      const { target } = animation.effect as KeyframeEffect
+      return target?.matches('[data-list], [data-detail]')
+    })
+  const { rerender } = render(<ListDetail list={list} />)
+  const full = pane().getBoundingClientRect().width
+
+  rerender(<ListDetail list={list} detail={detail} />)
+  expect(pane().getBoundingClientRect().width).toBeLessThan(full)
+  expect(moving()).toHaveLength(0)
+
+  rerender(<ListDetail list={list} detail={detail} listHidden />)
+  expect(moving()).toHaveLength(0)
+
+  rerender(<ListDetail list={list} />)
+  compact = true
+  rerender(<ListDetail list={list} detail={detail} />)
+  expect(moving()).toHaveLength(1)
+  expect(moving()[0].effect?.getTiming().duration).toBe(300)
+})
+
 test('listHidden has no say when there is no detail', () => {
   render(<ListDetail list={list} listHidden />)
 

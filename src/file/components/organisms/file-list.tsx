@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { clsx } from 'clsx'
-import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { FileRow } from '@memomori-app/shade/file/components/molecules/file-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
 import {
@@ -148,10 +146,7 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
         <div
           key={item.key}
           data-index={item.index}
-          className={clsx(
-            'absolute top-0 left-0 w-full transition-transform',
-            SLIDE_CLASS,
-          )}
+          className="absolute top-0 left-0 w-full"
           style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
         >
           <FileRow
