@@ -8,9 +8,10 @@
   kind of app needs parts of its own.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
   from the app through `FileListProvider` or `FileListing`.
-- Shade names none of the apps that use it, in stories and tests too. App data
-  comes in as arguments: `createShortcuts` takes the actions, `createThemes` the
-  themes and `createExtensions` the editor extensions.
+- Shade is the design system of MemoMori, and its docs and README say so. Its source,
+  stories and tests name none of the apps that use it. App data comes in as
+  arguments: `createShortcuts` takes the actions, `createThemes` the themes and
+  `createExtensions` the editor extensions.
 - Shade draws a component and reports its events. The app picks what appears, its
   order, words, defaults and keys, and passes them in.
 - Add a component when two apps use it, or when it is a basic building block.

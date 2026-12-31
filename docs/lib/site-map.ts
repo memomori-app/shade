@@ -19,7 +19,7 @@ export const sections: { title: string; pages: Page[] }[] = [
       page(
         'introduction',
         'Shade',
-        'A design system for notes, files and editors. Try its React components here and copy the code you need.',
+        'The design system of MemoMori. Try its React components here and copy the code you need.',
       ),
       page('installation', 'Installation', 'Add Shade to a React app.'),
       page(
@@ -63,6 +63,31 @@ export const sections: { title: string; pages: Page[] }[] = [
         'foundations/accessibility',
         'Accessibility',
         'What Shade does for people who use a keyboard, a screen reader or a phone.',
+      ),
+    ],
+  },
+  {
+    title: 'Patterns',
+    pages: [
+      page(
+        'patterns/forms',
+        'Forms',
+        'Ask people for something, and help them get it right.',
+      ),
+      page(
+        'patterns/deleting',
+        'Deleting',
+        'When to ask first, and when to offer an undo.',
+      ),
+      page(
+        'patterns/states',
+        'Waiting and failing',
+        'What to show before, instead of and after the content.',
+      ),
+      page(
+        'patterns/writing',
+        'Words',
+        'How to write buttons, titles and errors.',
       ),
     ],
   },
