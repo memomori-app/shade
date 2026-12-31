@@ -5,15 +5,17 @@ import {
   type ImageSize,
 } from '@memomori-app/shade/file/components/atoms/image-skeleton'
 
-export function ImagePreview({
-  url,
-  fileName,
-  size,
-}: {
+type ImagePreviewProps = {
   url?: string
   fileName: string
   size?: ImageSize
-}) {
+}
+
+export function ImagePreview(props: ImagePreviewProps) {
+  return <Picture key={props.url} {...props} />
+}
+
+function Picture({ url, fileName, size }: ImagePreviewProps) {
   const [actualSize, setActualSize] = useState(false)
   const [shrunk, setShrunk] = useState(false)
   const [measured, setMeasured] = useState<ImageSize>()

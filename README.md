@@ -60,6 +60,9 @@ import { shade } from '@memomori-app/shade/markdown/vite'
 export default defineConfig({ plugins: [tailwindcss(), shade()] })
 ```
 
+Vite 8 needs one more setting for themes to switch, which
+[Installation](https://shade.zerousers.com/installation#set-up-vite) shows.
+
 `liveView` turns the editor into an editable preview. It hides Markdown marks away
 from the caret and draws tables, math, images, callouts and diagrams in place:
 
@@ -165,8 +168,8 @@ Declare them outside your component, since a new function redraws every row.
 Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
 and it closes when `scope` changes, so pass the current path.
 
-`DirectoryTree` and `MoveDialog` pick a directory: pass
-`useDirectories`, a hook that fetches the directories in one, and declare it
+`DirectoryTree` lets people pick a directory. Pass it
+`useDirectories`, a hook that fetches the directories in one, and declare the hook
 outside your component. `VideoPreview` and `AudioPreview` play a file, and show the
 text you pass in `failures` when they can't. They need `@videojs/react`, which you
 install yourself.
@@ -322,7 +325,7 @@ pnpm sb     # Storybook on port 6007
 pnpm test
 pnpm build
 pnpm check:package  # build an app from the package
-pnpm verify         # all of the above, with types, lint and format
+pnpm verify         # types, lint, format, tests and the package
 ```
 
 The tests run in Chromium: `pnpm exec playwright install chromium`.
@@ -332,8 +335,8 @@ uses. `scripts/build.js` turns those into relative paths.
 
 ### Docs
 
-The docs site is in [`docs/`](docs), a TanStack Start app. To add a page, write `docs/pages/<path>.mdx` and
-list it in `docs/lib/site-map.ts`. An example is a file in `docs/examples/` with one
+The docs site is in [`docs/`](docs), a TanStack Start app. To add a page, write
+`docs/pages/<path>.mdx` and list it in `docs/lib/site-map.ts`. An example is a file in `docs/examples/` with one
 default export, and `<Example name="button/icon" />` shows it with its code. `<Props>`
 reads names, types and defaults from the component.
 

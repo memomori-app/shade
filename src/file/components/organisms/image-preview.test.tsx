@@ -72,6 +72,18 @@ test.each([
   },
 )
 
+test('the next image starts out loading and fitted', async () => {
+  const { rerender } = render(
+    <ImagePreview url={imageOf(4000, 2500)} fileName="a.png" />,
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'a.png' }))
+
+  rerender(<ImagePreview url="/never-answers.png" fileName="b.png" />)
+
+  expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
+  expect(screen.queryByRole('button')).toBeNull()
+})
+
 test('an image that fails to load ends its skeleton', async () => {
   render(<ImagePreview url="data:image/png,broken" fileName="photo.png" />)
 

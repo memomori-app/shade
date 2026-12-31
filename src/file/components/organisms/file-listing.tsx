@@ -150,7 +150,6 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
 
       {!pending &&
         entries.length === 0 &&
-        uploading.length === 0 &&
         (isError ? (
           <Message
             role="alert"
@@ -160,7 +159,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
             onRetry={onRetry}
           />
         ) : (
-          emptyState
+          uploading.length === 0 && emptyState
         ))}
 
       {entries.length === 0 && uploadingRows}

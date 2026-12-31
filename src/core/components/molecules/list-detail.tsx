@@ -16,7 +16,7 @@ function slideOut(node: HTMLElement) {
       element.scrollTop > 0 ? [[index, element.scrollTop] as const] : [],
   )
   queueMicrotask(() => {
-    if (!parent.isConnected) return
+    if (!parent.isConnected || node.isConnected) return
     const ghost = node.cloneNode(true) as HTMLElement
     ghost.inert = true
     ghost.removeAttribute('data-detail')

@@ -9,6 +9,7 @@ import {
   getBaseName,
   parentDirectoryPath,
 } from '@memomori-app/shade/core/utils/path'
+
 const PROGRESS_DETAIL_BYTES = 1024 * 1024
 
 export function UploadProgressRow({

@@ -19,7 +19,7 @@ function Separator() {
 }
 
 function CrumbLink({
-  crumb: { href, onClick, onPrefetch },
+  crumb: { directory, href, onClick, onPrefetch },
   children,
 }: {
   crumb: Crumb
@@ -27,6 +27,8 @@ function CrumbLink({
 }) {
   const props = {
     ...usePrefetchIntent(onPrefetch),
+    'data-drop-directory': directory,
+    'data-drop-open': directory === undefined ? undefined : '',
     className:
       'shrink-0 whitespace-nowrap no-underline cursor-pointer text-muted hover:text-foreground',
     children,

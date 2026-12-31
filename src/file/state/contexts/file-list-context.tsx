@@ -293,6 +293,7 @@ export function useEntryState(entry: ListEntry, key: string) {
         : undefined,
   }
 }
+
 export function staleFileList<Entry extends ListEntry>(
   list: FileListContextValue<Entry>,
 ): FileListContextValue<Entry> {

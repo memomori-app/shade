@@ -37,7 +37,12 @@ function Page() {
           data-testid="name"
           type="button"
           aria-expanded="false"
-          onClick={onMenu}
+          onClick={(event) => {
+            onMenu()
+            const menu = event.currentTarget
+            const open = menu.getAttribute('aria-expanded') === 'true'
+            menu.setAttribute('aria-expanded', String(!open))
+          }}
         />
         <div
           data-drop-directory="house/rooms"
@@ -54,6 +59,9 @@ function Page() {
         />
       </div>
       <div data-testid="rail" />
+      <div role="menu" data-testid="menu">
+        <div role="menuitem" data-drop-directory="" data-testid="above" />
+      </div>
     </>
   )
 }
@@ -125,6 +133,26 @@ test('holding over the folder name opens its menu', () => {
   wait(400)
 
   expect(onMenu).toHaveBeenCalledTimes(1)
+})
+
+test('the menu stays open on the way to its folders, and closes when the pointer goes elsewhere', () => {
+  const fire = setup()
+  const isOpen = () =>
+    document.querySelector('[data-drop-menu]')?.ariaExpanded === 'true'
+
+  fire('dragover', 'name')
+  wait(400)
+  fire('dragover', 'list')
+  wait(200)
+  fire('dragover', 'menu')
+  wait(1000)
+  fire('dragover', 'above')
+  expect(isOpen()).toBe(true)
+  expect(target?.directory).toBe('')
+
+  fire('dragover', 'list')
+  wait(400)
+  expect(isOpen()).toBe(false)
 })
 
 test('a blocked target says why and takes nothing', () => {

@@ -68,6 +68,29 @@ describe('FileListing states', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  test('a failed listing still says so while files upload into it', () => {
+    renderListing({
+      entries: [],
+      isError: true,
+      list: { uploads: new Map([['photos/sea.jpg', { percent: 40 }]]) },
+    })
+
+    expect(screen.getByRole('alert')).toBeDefined()
+    expect(screen.getByText('sea.jpg')).toBeDefined()
+  })
+
+  test.each(['list', 'grid'] as const)(
+    'a file that is being replaced shows its progress in a %s',
+    (viewMode) => {
+      renderListing({
+        viewMode,
+        list: { uploads: new Map([[entry.path, { percent: 40 }]]) },
+      })
+
+      expect(screen.getByText('Uploading · 40%')).toBeDefined()
+    },
+  )
+
   test('a click meant for the last listing does not open a row of this one', () => {
     const onOpen = vi.fn()
     renderListing({ ready: false, list: { onOpen } })

@@ -85,6 +85,14 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer],
+  [data-vaul-overlay] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 html {
   background: var(--theme-surface);
   color: var(--theme-foreground);
