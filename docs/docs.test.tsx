@@ -60,6 +60,11 @@ describe('pages', () => {
     )
   })
 
+  test.each(pages)('$path names each heading once', (page) => {
+    const ids = headingsOf(page).map(({ id }) => id)
+    expect(ids).toEqual([...new Set(ids)])
+  })
+
   test.each(pages)('$path renders', async ({ path, title }) => {
     await loadPage(path)
     const page = pages.find((candidate) => candidate.path === path)!
