@@ -234,7 +234,7 @@ export function EditorToolbar({
       ) : (
         <div
           {...{ [TOOLBAR_ATTR]: '' }}
-          className="pointer-events-none sticky bottom-0 z-floating -mt-1 shrink-0 pb-[env(safe-area-inset-bottom)] lg:pb-0"
+          className="pointer-events-none sticky bottom-0 z-floating -mt-1 shrink-0 pb-(--safe-bottom) lg:pb-0"
         >
           <div
             className={clsx(

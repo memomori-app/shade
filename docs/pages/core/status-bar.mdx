@@ -1,0 +1,27 @@
+<Example name="status-bar/counts" wide />
+
+Put it after the part that scrolls, in a column, so it stays in place. What scrolls fades
+out above it.
+
+It keeps clear of the bar at the bottom of a phone. Set `--safe-bottom: 0px` on the part
+that scrolls, so a floating button or a toolbar inside doesn't add that space again.
+
+## Counts
+
+`useTextCounts` counts the words and sentences of the note in an editor. With text
+selected, `selected` holds the counts of that text. Metadata, code, embeds and the marks
+of Markdown don't count, and a heading, a list item or a table row counts as a sentence.
+Japanese, Chinese and Thai count by word.
+
+Pass it the view that `onMount` gives you, as in the example.
+
+## Props
+
+<Props
+  of="StatusBar"
+  from="core/components/molecules/status-bar"
+  about={{
+    start: 'Goes on the left. An icon takes the size of the text.',
+    end: 'Goes on the right.',
+  }}
+/>

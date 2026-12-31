@@ -47,7 +47,7 @@ export function ToastList({ toasts, onDismiss }: ToastListProps) {
 
   return (
     <div
-      className="fixed inset-x-4 top-0 z-toast flex h-dvh flex-col items-end justify-end pb-[calc(5.25rem+env(safe-area-inset-bottom))] pointer-events-none lg:justify-start lg:pt-15 lg:pb-0"
+      className="fixed inset-x-4 top-0 z-toast flex h-dvh flex-col items-end justify-end pb-[calc(5.25rem+var(--status-bar,0px)+env(safe-area-inset-bottom))] pointer-events-none lg:justify-start lg:pt-15 lg:pb-0"
       style={keyboardTop ? { height: keyboardTop } : undefined}
       role="status"
       aria-live="polite"

@@ -276,6 +276,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'The rows and groups of a settings page.',
       ),
       page(
+        'core/status-bar',
+        'Status bar',
+        'Says one or two small things about the open page, in a line under it.',
+      ),
+      page(
         'core/toast',
         'Toast',
         'Shows a short message that goes away by itself.',
