@@ -66,6 +66,6 @@
     var(--color-yellow-600)
   );
   --theme-selected: light-dark(var(--color-neutral-900), #ededed);
-  --theme-selected-surface: light-dark(#e6e6e6, #333333);
+  --theme-selected-surface: light-dark(#eaeaea, #353535);
   --theme-focus: light-dark(var(--color-neutral-900), #ededed);
 }
