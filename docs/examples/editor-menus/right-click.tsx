@@ -1,14 +1,11 @@
 import { useRef } from 'react'
 import { Columns3, Rows3 } from 'lucide-react'
 import type { EditorView } from '@codemirror/view'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { tableTools } from '@memomori-app/shade/markdown/lib/table-tools'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
-
-const extensions = createExtensions(defaultEditorPreferences)
 
 const note = `Right-click here, or in the table.
 
@@ -41,10 +38,10 @@ export default function NoteWithMenu() {
       groups={groups}
       tableMenus={tableMenus}
     >
-      <CodeEditor
+      <MarkdownEditor
         doc={note}
+        label="Note"
         viewRef={viewRef}
-        extensions={extensions}
         className="h-full py-4"
       />
     </EditorContextMenu>

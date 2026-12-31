@@ -2,16 +2,15 @@ import { useMemo, useRef, useState } from 'react'
 import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { TableMenu } from '@memomori-app/shade/markdown/components/organisms/table-menu'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import {
   liveView,
   type TableMenuRequest,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { tableMenus } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const note = `Point at a table, or click a cell, to see its handles.
 
@@ -27,26 +26,22 @@ Water in the morning.
 function NoteWithTable({ doc }: { doc: string }) {
   const viewRef = useRef<EditorView>(null)
   const [request, setRequest] = useState<TableMenuRequest | null>(null)
-  const extensions = useMemo(
+  const live = useMemo(
     () =>
-      createExtensions(defaultEditorPreferences, {
-        extensions: [
-          liveView({
-            draw: drawHtml(renderToHtml),
-            openLink: (source) => console.info('Open', source),
-            openTableMenu: setRequest,
-          }),
-        ],
+      liveView({
+        draw: drawHtml(renderToHtml),
+        openLink: (source) => console.info('Open', source),
+        openTableMenu: setRequest,
       }),
     [],
   )
 
   return (
     <>
-      <CodeEditor
+      <MarkdownEditor
         doc={doc}
         viewRef={viewRef}
-        extensions={extensions}
+        extensions={live}
         className="h-96"
       />
       <TableMenu

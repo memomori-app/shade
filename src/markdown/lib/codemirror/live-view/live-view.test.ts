@@ -4,12 +4,12 @@ import { undo } from '@codemirror/commands'
 import { Compartment, EditorState, StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import {
-  createExtensions,
-  createReadOnlyReconfigureEffects,
-} from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+  settingEffects,
+  type EditorSettings,
+} from '@memomori-app/shade/code/lib/codemirror/editor-setup'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 import {
   drawHtml,
   redrawLiveView,
@@ -28,12 +28,12 @@ function setup(
   doc: string,
   {
     readOnly = false,
-    preferences = defaultEditorPreferences,
+    settings,
     formatDate,
     embedSource,
   }: {
     readOnly?: boolean
-    preferences?: typeof defaultEditorPreferences
+    settings?: EditorSettings
     formatDate?: (written: string) => string
     embedSource?: 'caret' | 'editable'
   } = {},
@@ -48,8 +48,7 @@ function setup(
     parent,
     state: EditorState.create({
       doc,
-      extensions: createExtensions(preferences, {
-        readOnly,
+      extensions: createMarkdownSetup({ readOnly, ...settings }, {
         extensions: [
           liveView({
             draw: drawHtml(render),
@@ -382,9 +381,9 @@ test('an embed can keep its source above it for as long as the note is editable'
   expect(view.state.selection.main.empty).toBe(false)
   expect(parts()).toEqual(both)
 
-  view.dispatch({ effects: createReadOnlyReconfigureEffects(true) })
+  view.dispatch({ effects: settingEffects(view.state, { readOnly: true }) })
   expect(parts()).toEqual(['Before', 'embed', 'After'])
-  view.dispatch({ effects: createReadOnlyReconfigureEffects(false) })
+  view.dispatch({ effects: settingEffects(view.state, { readOnly: false }) })
   expect(parts()).toEqual(both)
 })
 
@@ -684,12 +683,10 @@ test('a footnote shows its number and scrolls to its note, which is not a link',
   expect(view.state.selection.main.head).toBe(0)
 })
 
-test.each(['lineNumber', 'gutter'] as const)(
-  'the cursor on a blank line is not clipped when Source has a %s',
-  (preference) => {
-    const { view } = setup('one\n\ntwo', {
-      preferences: { ...defaultEditorPreferences, [preference]: true },
-    })
+test.each<EditorSettings>([{ lineNumbers: 'on' }, { folding: true }])(
+  'the cursor on a blank line is not clipped with %o',
+  (settings) => {
+    const { view } = setup('one\n\ntwo', { settings })
     const cursor = view.coordsAtPos(4)!
     const scroller = view.scrollDOM.getBoundingClientRect()
     expect(cursor.left - scroller.left).toBe(16)

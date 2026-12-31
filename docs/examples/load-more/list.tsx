@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
-import { LoadMoreSentinel } from '@memomori-app/shade/core/components/molecules/load-more-sentinel'
+import { LoadMore } from '@memomori-app/shade/core/components/molecules/load-more'
 
 export default function EndlessList() {
   const [shown, setShown] = useState(20)
@@ -22,7 +22,7 @@ export default function EndlessList() {
           <Text key={index}>Note {index + 1}</Text>
         ))}
       </Stack>
-      <LoadMoreSentinel
+      <LoadMore
         hasNextPage={shown < 100}
         isFetchingNextPage={loading}
         onLoadMore={loadMore}

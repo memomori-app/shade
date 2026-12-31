@@ -3,16 +3,13 @@ import { useRef, type ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { EditorView } from '@codemirror/view'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 import { toolbarGroups } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
-import '../../../../.storybook/styles.css'
 
-const extensions = createExtensions(defaultEditorPreferences, { grow: true })
+import '../../../../.storybook/styles.css'
 
 function setup(
   doc = 'milk',
@@ -23,10 +20,10 @@ function setup(
     const viewRef = useRef<EditorView>(null)
     return (
       <div data-testid="port" style={{ height: 200, overflowY: 'auto' }}>
-        <CodeEditor
+        <MarkdownEditor
           fileId="list.md"
           doc={doc}
-          extensions={extensions}
+          grow
           viewRef={viewRef}
           onMount={() => {
             view = viewRef.current

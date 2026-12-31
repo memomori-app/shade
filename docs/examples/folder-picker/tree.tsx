@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import {
-  DirectoryTree,
+  FolderTree,
   type UseDirectories,
-} from '@memomori-app/shade/file/components/organisms/directory-tree'
+} from '@memomori-app/shade/file/components/organisms/folder-tree'
 import { createTreeStore } from '@memomori-app/shade/file/state/contexts/tree-store'
 
 const folders: Record<string, string[]> = {
@@ -28,7 +28,7 @@ export default function Folders() {
 
   return (
     <div className="w-full max-w-sm">
-      <DirectoryTree tree={{ store }} useDirectories={useDirectories} />
+      <FolderTree tree={{ store }} useDirectories={useDirectories} />
     </div>
   )
 }

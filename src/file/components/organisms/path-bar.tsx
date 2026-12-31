@@ -15,16 +15,16 @@ import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-i
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
-import { FolderSelect } from '@memomori-app/shade/file/components/molecules/folder-select'
+import { PathMenu } from '@memomori-app/shade/file/components/molecules/path-menu'
 import {
   SortMenu,
   type ListSort,
 } from '@memomori-app/shade/file/components/molecules/sort-menu'
-import { MenubarTitle } from '@memomori-app/shade/file/components/molecules/menubar-title'
+import { PathBarTitle } from '@memomori-app/shade/file/components/molecules/path-bar-title'
 import { SelectionToolbar } from '@memomori-app/shade/file/components/molecules/selection-toolbar'
 import type { ListingSelection } from '@memomori-app/shade/file/state/domain/listing'
 
-export type PathBarFile = Omit<ComponentProps<typeof MenubarTitle>, 'menu'> & {
+export type PathBarFile = Omit<ComponentProps<typeof PathBarTitle>, 'menu'> & {
   description?: ReactNode
 }
 
@@ -102,7 +102,7 @@ function CompactFileBar({
       {back && !file.editing ? (
         <BackLink to={back} />
       ) : (
-        <MenubarTitle {...file} />
+        <PathBarTitle {...file} />
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1 *:empty:hidden">
         {controls}
@@ -128,7 +128,7 @@ function FolderBar({
 }: PathBarProps) {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-      <FolderSelect path={path} menu={menu} />
+      <PathMenu path={path} menu={menu} />
       <div className="flex shrink-0 items-center gap-1 text-muted max-lg:gap-2.5">
         {onSearch && (
           <IconButton
@@ -214,7 +214,7 @@ export function PathBar(bar: PathBarProps) {
     )
 
   const page = file ? undefined : path.at(-1)
-  const title = file && <MenubarTitle {...file} menu={menu} />
+  const title = file && <PathBarTitle {...file} menu={menu} />
 
   return (
     <div className="flex items-center gap-x-4 gap-y-2 flex-1 min-w-0 text-base">

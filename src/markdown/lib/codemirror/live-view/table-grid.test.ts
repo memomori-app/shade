@@ -3,7 +3,8 @@ import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { vimKeys } from '@memomori-app/shade/code/lib/codemirror/vim-keys'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { editCommands } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
 import {
   insertBlock,
@@ -14,7 +15,6 @@ import {
   type TableMenuRequest,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { tableTools } from '@memomori-app/shade/markdown/lib/table-tools'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const views: EditorView[] = []
 
@@ -29,7 +29,7 @@ const HUTS = '| Hut | Beds |\n| --- | --- |\n| Berliner | 350 |\n| Greizer |  |'
 
 function setup(
   doc: string,
-  { readOnly = false, vimMode = false, width = 600 } = {},
+  { readOnly = false, vim = false, width = 600 } = {},
 ) {
   const parent = document.createElement('div')
   parent.style.width = `${width}px`
@@ -43,13 +43,13 @@ function setup(
     parent,
     state: EditorState.create({
       doc,
-      extensions: createExtensions(
-        { ...defaultEditorPreferences, vimMode },
-        {
-          readOnly,
-          extensions: [liveView({ draw, openLink, openTableMenu })],
-        },
-      ),
+      extensions: [
+        vimKeys(vim),
+        createMarkdownSetup(
+          { readOnly },
+          { extensions: liveView({ draw, openLink, openTableMenu }) },
+        ),
+      ],
     }),
   })
   views.push(view)
@@ -359,7 +359,7 @@ test('a locked note shows the table without controls and takes no edits', async 
 })
 
 test('Vim deletes and opens rows, and moves over the hidden rule both ways', async () => {
-  const { view } = setup(HUTS, { vimMode: true })
+  const { view } = setup(HUTS, { vim: true })
   caretAt(view, 'Hut')
   await press('j')
   expect(marked(view)).toMatch(/\| \^?Berliner/)

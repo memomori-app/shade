@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   PositionField,
   ReaderToolbar,
-} from '@memomori-app/shade/file/components/molecules/reader-toolbar'
+} from '@memomori-app/shade/file/components/organisms/reader-toolbar'
 
 const PAGES = 240
 

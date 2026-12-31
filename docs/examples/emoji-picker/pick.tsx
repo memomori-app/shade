@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { EmojiPickerPanel } from '@memomori-app/shade/core/components/molecules/emoji-picker-panel'
+import { EmojiPicker } from '@memomori-app/shade/core/components/molecules/emoji-picker'
 
 export default function PickEmoji() {
   const [emoji, setEmoji] = useState('🌿')
@@ -20,7 +20,7 @@ export default function PickEmoji() {
         {emoji} Change the icon
       </Button>
       {position && (
-        <EmojiPickerPanel
+        <EmojiPicker
           position={position}
           onSelect={setEmoji}
           onClose={() => setPosition(null)}

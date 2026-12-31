@@ -1,4 +1,4 @@
-import AudioPreview from '@memomori-app/shade/file/components/organisms/audio-preview'
+import { AudioPreview } from '@memomori-app/shade/file/components/organisms/audio-preview'
 
 const failures = {
   unplayable: {

@@ -8,8 +8,8 @@ import {
   scrollPreviewToLine,
 } from '@memomori-app/shade/markdown/lib/scroll-sync'
 
-vi.mock('@memomori-app/shade/markdown/lib/codemirror/base-extensions', () => ({
-  liveUpdateCompartment: { reconfigure: (ext: unknown) => ({ ext }) },
+vi.mock('@memomori-app/shade/code/lib/codemirror/attach', () => ({
+  attach: vi.fn(),
 }))
 
 vi.mock('@memomori-app/shade/markdown/lib/codemirror/sync-highlight', () => ({

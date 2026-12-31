@@ -34,7 +34,7 @@ Shade has one folder per domain:
   `table`. It never imports another domain.
 - `markdown`: the parts of a Markdown editor and reader, such as `code-editor` and
   `toc-section`. It builds on `core`.
-- `file`: the parts of a file browser, such as `file-listing` and
+- `file`: the parts of a file browser, such as `file-browser` and
   `upload-progress`, and `csv-table` for CSV and TSV files. It builds on `core`.
 
 Each sorts its components by size:
@@ -119,7 +119,7 @@ Shade's to change part of it: `{ ...editorTools.embed, run: pickFile }`.
 `EditorContextMenu` takes the same `groups`, without menus inside them.
 `besideButton` leaves room at the right for a floating button.
 
-The side panel sections, such as `TocSection` and `BacklinksSection`, take their
+The side panel sections, such as `OutlineSection` and `BacklinksSection`, take their
 `title` from you.
 
 The formatting tools have keys of their own, such as Mod-B for bold and Mod-K for a
@@ -127,7 +127,7 @@ link, and `createExtensions` turns them on. The toolbar shows them in its toolti
 and menus. `divider`, `image` and `wikilink` start without a key. To set your own
 keys, see [Shortcuts](#shortcuts).
 
-`EmojiPickerPanel` is in `core`, and an app that uses it without `markdown` needs
+`EmojiPicker` is in `core`, and an app that uses it without `markdown` needs
 the `emojiAssets` plugin from `core/vite`.
 
 ## Files
@@ -138,7 +138,7 @@ An app that uses `file` also needs its styles:
 @import '@memomori-app/shade/file/styles.css';
 ```
 
-`FileListing` from `file/components/organisms/file-listing` shows entries as a
+`FileBrowser` from `file/components/organisms/file-browser` shows entries as a
 list or a grid, with selection, renaming, drag and drop, menus and keys. An entry
 is any object that has the fields of `ListEntry`, and one whose `kind` is
 `directory` is a directory. Your app fetches the entries and carries out the
@@ -147,7 +147,7 @@ actions:
 ```tsx
 const { ready, selection } = useLiveSelection(selected, { pending, listing })
 
-<FileListing
+<FileBrowser
   listing={listing}
   labels={{
     loading: 'Loading plants',
@@ -168,7 +168,7 @@ Declare them outside your component, since a new function redraws every row.
 Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
 and it closes when `scope` changes, so pass the current path.
 
-`DirectoryTree` lets people pick a directory. Pass it
+`FolderTree` lets people pick a directory. Pass it
 `useDirectories`, a hook that fetches the directories in one, and declare the hook
 outside your component. `VideoPreview` and `AudioPreview` play a file, and show the
 text you pass in `failures` when they can't. They need `@videojs/react`, which you
@@ -262,7 +262,7 @@ longer its text. F6 moves the focus into them.
 returns a registry that `ShortcutsDialog` and `ShortcutsPreferencesPanel` read.
 `createPageShortcut` from `core/hooks/use-page-shortcut` makes a hook from it.
 
-The editor and the file listing have keys of their own. Hand them your shortcuts
+The editor and the file browser have keys of their own. Hand them your shortcuts
 before the first render, and they use your keys for every action you define under
 the same id, such as `bold` or `format`:
 

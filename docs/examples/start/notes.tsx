@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { renderToHtml } from '@memomori-app/charon/parser'
 import { Bold, Heading, Italic, List, Plus, Trash2 } from 'lucide-react'
@@ -6,13 +6,12 @@ import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-butto
 import { ScrollRegion } from '@memomori-app/shade/core/components/atoms/scroll-region'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const garden = `# Garden
 
@@ -50,6 +49,8 @@ const tools = [
   ],
 ]
 
+const live = liveView({ draw: drawHtml(renderToHtml), openLink: () => {} })
+
 const titleOf = (text: string) => text.split('\n')[0]?.replace(/^#+ /, '')
 
 export default function Notes() {
@@ -57,23 +58,6 @@ export default function Notes() {
   const [openId, setOpenId] = useState(1)
   const viewRef = useRef<EditorView>(null)
   const open = notes.find((note) => note.id === openId)
-
-  const extensions = useMemo(
-    () =>
-      createExtensions(
-        { ...defaultEditorPreferences, lineWrapping: true },
-        {
-          grow: true,
-          extensions: [
-            liveView({
-              draw: drawHtml(renderToHtml),
-              openLink: () => {},
-            }),
-          ],
-        },
-      ),
-    [],
-  )
 
   function keep() {
     const text = viewRef.current?.state.doc.toString()
@@ -132,11 +116,14 @@ export default function Notes() {
           <ScrollRegion>
             <div className="flex min-h-full flex-col">
               <div className="flex-1">
-                <CodeEditor
+                <MarkdownEditor
                   fileId={String(open.id)}
                   doc={open.text}
+                  label="Note"
                   viewRef={viewRef}
-                  extensions={extensions}
+                  lineWrapping
+                  grow
+                  extensions={live}
                   className="pt-4"
                 />
               </div>

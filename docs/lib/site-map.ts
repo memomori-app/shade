@@ -161,8 +161,8 @@ export const sections: { title: string; pages: Page[] }[] = [
       ),
       page('core/switch', 'Switch', 'Turns something on or off at once.'),
       page(
-        'core/choice-group',
-        'Choice group',
+        'core/radio-group',
+        'Radio group',
         'Picks one answer from a few, all in sight.',
       ),
       page(
@@ -302,8 +302,8 @@ export const sections: { title: string; pages: Page[] }[] = [
       ),
       page('file/file-icon', 'File icon', 'An icon for each kind of file.'),
       page(
-        'file/file-listing',
-        'File listing',
+        'file/file-browser',
+        'File browser',
         'A list or a grid of files and folders, with a menu on each and a way to pick many.',
       ),
       page(

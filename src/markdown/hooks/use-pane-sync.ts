@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { Compartment } from '@codemirror/state'
 import { foldEffect, unfoldEffect } from '@codemirror/language'
 import { EditorView, type ViewUpdate } from '@codemirror/view'
-import { liveUpdateCompartment } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { attach } from '@memomori-app/shade/code/lib/codemirror/attach'
 import {
   setSyncHighlight,
   syncHighlight,
 } from '@memomori-app/shade/markdown/lib/codemirror/sync-highlight'
-import { editorSyncAnnotation } from '@memomori-app/shade/markdown/lib/codemirror/sync-annotation'
+import { editorSyncAnnotation } from '@memomori-app/shade/code/lib/codemirror/sync-annotation'
 import {
   scrollPreviewToLine,
   scrolls,
@@ -15,6 +16,8 @@ import {
   interpolateScroll,
   type Anchor,
 } from '@memomori-app/shade/markdown/lib/scroll-sync'
+
+const paneSync = new Compartment()
 
 const SCROLL_INPUT_EVENTS = [
   'wheel',
@@ -219,9 +222,7 @@ export function usePaneSync({
     }
     document.addEventListener('click', onPreviewClick)
 
-    view.dispatch({
-      effects: liveUpdateCompartment.reconfigure([listener, syncHighlight]),
-    })
+    attach(view, paneSync, [listener, syncHighlight])
     return () => {
       clearTimeout(cursorResetTimeout)
       cancelAnimationFrame(scrollRaf)
@@ -237,9 +238,7 @@ export function usePaneSync({
       scrollDOM.removeEventListener('scroll', followEditor)
       followEditorRef.current = () => {}
       lastCursorLineRef.current = -1
-      viewRef.current?.dispatch({
-        effects: liveUpdateCompartment.reconfigure([]),
-      })
+      if (viewRef.current) attach(viewRef.current, paneSync, [])
     }
   }, [active, viewMounted, fileKey])
 

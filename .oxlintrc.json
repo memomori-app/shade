@@ -1,13 +1,19 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["dist"],
-  "jsPlugins": ["./oxlint-plugin.js"],
+  "ignorePatterns": [
+    "dist"
+  ],
+  "jsPlugins": [
+    "./oxlint-plugin.js"
+  ],
   "rules": {
     "shade/use-shade": "error"
   },
   "overrides": [
     {
-      "files": ["src/core/**"],
+      "files": [
+        "src/core/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -35,7 +41,33 @@
       }
     },
     {
-      "files": ["src/file/**"],
+      "files": [
+        "src/code/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@memomori-app/shade/**",
+                  "!@memomori-app/shade/core/**",
+                  "!@memomori-app/shade/code/**",
+                  "**/markdown/**",
+                  "@memomori-app/charon/**"
+                ],
+                "message": "Shade's code domain builds on core alone."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/file/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -65,15 +97,19 @@
       }
     },
     {
-      "files": ["src/markdown/**"],
+      "files": [
+        "src/markdown/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": ["@memomori-app/shade/file/**"],
-                "message": "Shade's Markdown domain builds on core alone."
+                "group": [
+                  "@memomori-app/shade/file/**"
+                ],
+                "message": "Shade's Markdown domain builds on core and code."
               }
             ]
           }

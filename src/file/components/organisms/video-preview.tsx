@@ -28,7 +28,7 @@ export type VideoPreviewProps = {
   refreshUrl?: () => Promise<string | undefined>
 }
 
-export default function VideoPreview({
+export function VideoPreview({
   url,
   failures,
   refreshUrl,

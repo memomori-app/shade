@@ -7,7 +7,7 @@
   the CSV table. Each builds on `core/` alone. Add a folder beside them when another
   kind of app needs parts of its own.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
-  from the app through `FileListProvider` or `FileListing`.
+  from the app through `FileListProvider` or `FileBrowser`.
 - Shade is the design system of MemoMori, and its docs and README say so. Its source,
   stories and tests name none of the apps that use it. App data comes in as
   arguments: `createShortcuts` takes the actions, `createThemes` the themes and
