@@ -1,4 +1,5 @@
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   openPrintPage,
   PRINT_WIDTH,
@@ -65,6 +66,25 @@ test('the browser names the file after the app’s title, so the title changes w
   expect(print).toHaveBeenCalledOnce()
   expect(during).toBe('Trip plan')
   expect(document.title).toBe(shown)
+})
+
+test('the keyboard works in the app again after printing', async () => {
+  const button = document.createElement('button')
+  document.body.append(button)
+  onTestFinished(() => button.remove())
+  const onKeyDown = vi.fn()
+  document.addEventListener('keydown', onKeyDown)
+  onTestFinished(() => document.removeEventListener('keydown', onKeyDown))
+  const page = await open()
+  stubPrint(page.view)
+
+  await page.print()
+  await userEvent.keyboard('a')
+  expect(onKeyDown).toHaveBeenCalledTimes(1)
+
+  button.focus()
+  await page.print()
+  expect(document.activeElement).toBe(button)
 })
 
 test('closed details open, even ones that share a name and could not open together', async () => {

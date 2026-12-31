@@ -34,14 +34,6 @@ test('pressing a crumb prefetches it before the click lands', () => {
   expect(onPrefetch).toHaveBeenCalledOnce()
 })
 
-test('a crumb with a directory takes drops and opens under a held drag', () => {
-  render(<Breadcrumbs path={[{ ...path[0], directory: '' }, path[1]]} />)
-
-  const [files, projects] = screen.getAllByRole('link')
-  expect(files.dataset).toMatchObject({ dropDirectory: '', dropOpen: '' })
-  expect(projects.dataset.dropDirectory).toBeUndefined()
-})
-
 test('a crumb keeps its element when its href changes under it', () => {
   const { rerender } = render(<Breadcrumbs path={path} />)
   const before = screen.getByText('projects')

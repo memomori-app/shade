@@ -199,7 +199,7 @@ function shrinkWideParts(root: HTMLElement) {
 
 async function printFrame(frame: HTMLIFrameElement, title: string) {
   const view = frame.contentWindow!
-  const { title: shown } = document
+  const { title: shown, activeElement: focused } = document
   document.title = title
   const closed = new Promise((resolve) =>
     view.addEventListener('afterprint', resolve, { once: true }),
@@ -210,6 +210,10 @@ async function printFrame(frame: HTMLIFrameElement, title: string) {
     await within(KEEP_MS, closed)
   } finally {
     document.title = shown
+    if (document.activeElement === frame) {
+      frame.blur()
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
+    }
   }
   // Safari still reads the frame after it reports the print as done.
   setTimeout(() => frame.remove(), KEEP_MS)
