@@ -40,7 +40,6 @@ const pairs = [
   ['faint', 'surface-hover'],
   ['success', 'surface'],
   ['danger', 'surface'],
-  ['danger', 'danger-surface'],
   ['muted', 'selected-surface'],
   ['success', 'selected-surface'],
   ['danger', 'selected-surface'],

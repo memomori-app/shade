@@ -1,6 +1,6 @@
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import type {
   UploadEntry,
@@ -11,14 +11,13 @@ import { ProgressBar } from '@memomori-app/shade/core/components/atoms/progress-
 import type { ProgressStatus } from '@memomori-app/shade/core/components/atoms/progress-ring'
 import { UploadProgressButton } from '@memomori-app/shade/file/components/molecules/upload-progress-button'
 import { UploadProgressRow } from '@memomori-app/shade/file/components/molecules/upload-progress-row'
-import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
+import { UploadRows } from '@memomori-app/shade/file/components/molecules/upload-rows'
 import {
   formatDuration,
   formatSize,
 } from '@memomori-app/shade/core/utils/format'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 
-const ESTIMATED_ROW_HEIGHT = 52
 const ESTIMATE_AFTER_MS = 2000
 
 function useClock(running: boolean) {
@@ -66,14 +65,12 @@ export function UploadProgress({
   onClose,
   onCancel,
   onRemove,
-  onRetryFailed,
 }: {
   entries: UploadEntry[]
   summary: UploadSummary
   onClose: () => void
   onCancel: () => void
   onRemove: (id: number) => void
-  onRetryFailed: () => void
 }) {
   const [minimized, setMinimized] = useState(false)
   const [batch, setBatch] = useState(summary.startedAt)
@@ -142,83 +139,22 @@ export function UploadProgress({
         thin
       />
 
-      {summary.halted && (
-        <div className="px-4 py-2 text-sm text-danger bg-danger-surface border-b border-danger-line">
-          {summary.halted}
-        </div>
-      )}
-
       <div className="flex-1 overflow-y-auto">
-        <UploadRows entries={ordered} onRemove={onRemove} />
+        <UploadRows entries={ordered}>
+          {(entry) => <UploadProgressRow entry={entry} onRemove={onRemove} />}
+        </UploadRows>
       </div>
 
-      {(!summary.allDone || summary.failed > 0) && (
+      {!summary.allDone && (
         <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-line">
           <span className="text-xs text-danger">
             {summary.failed > 0 && `${summary.failed.toLocaleString()} failed`}
           </span>
-          <Flex gap={2} align="center">
-            {summary.allDone && summary.failed > 0 && (
-              <Button variant="outline" size="sm" onClick={onRetryFailed}>
-                Retry failed
-              </Button>
-            )}
-            {!summary.allDone && (
-              <Button variant="outline" size="sm" onClick={onCancel}>
-                Cancel
-              </Button>
-            )}
-          </Flex>
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            Cancel
+          </Button>
         </div>
       )}
-    </div>
-  )
-}
-
-function UploadRows({
-  entries,
-  onRemove,
-}: {
-  entries: UploadEntry[]
-  onRemove: (id: number) => void
-}) {
-  const {
-    containerRef,
-    items,
-    totalSize,
-    scrollMargin,
-    measureElement,
-    prefixCount,
-  } = useVirtualRows({
-    count: entries.length,
-    estimateSize: ESTIMATED_ROW_HEIGHT,
-    getItemKey: useCallback((index: number) => entries[index].id, [entries]),
-  })
-
-  if (items === null) {
-    const rows = prefixCount === null ? entries : entries.slice(0, prefixCount)
-    return (
-      <div ref={containerRef} className="relative divide-y divide-line">
-        {rows.map((entry) => (
-          <UploadProgressRow key={entry.id} entry={entry} onRemove={onRemove} />
-        ))}
-      </div>
-    )
-  }
-
-  return (
-    <div ref={containerRef} className="relative" style={{ height: totalSize }}>
-      {items.map((item) => (
-        <div
-          key={item.key}
-          data-index={item.index}
-          ref={measureElement}
-          className="absolute top-0 left-0 w-full border-b border-line"
-          style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
-        >
-          <UploadProgressRow entry={entries[item.index]} onRemove={onRemove} />
-        </div>
-      ))}
     </div>
   )
 }

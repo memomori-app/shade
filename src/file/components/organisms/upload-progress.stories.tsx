@@ -28,7 +28,6 @@ function summarize(entries: UploadEntry[]): UploadSummary {
     bytesLoaded: entries.reduce((sum, e) => sum + e.loaded, 0),
     allDone: uploading === 0,
     startedAt: Date.now() - 12_000,
-    halted: null,
   }
 }
 
@@ -47,7 +46,6 @@ const meta = {
     onClose: fn(),
     onCancel: fn(),
     onRemove: fn(),
-    onRetryFailed: fn(),
   },
 } satisfies Meta<typeof UploadProgress>
 
@@ -64,35 +62,6 @@ const completed = entries.map((e) => ({
 
 export const Completed: Story = {
   args: { entries: completed, summary: summarize(completed) },
-}
-
-const withFailures: UploadEntry[] = [
-  entry(1, 'photos/beach.png', 'completed'),
-  entry(2, 'photos/sunset.png', 'failed', 12 * 1024, 0, 'File is too large.'),
-  entry(3, 'notes.md', 'failed', 12 * 1024, 0, 'Network error during upload'),
-]
-
-export const WithFailures: Story = {
-  args: { entries: withFailures, summary: summarize(withFailures) },
-}
-
-const halted = withFailures.map((e) =>
-  e.status === 'failed'
-    ? {
-        ...e,
-        error: 'Storage is full. Delete some files to make room.',
-      }
-    : e,
-)
-
-export const Halted: Story = {
-  args: {
-    entries: halted,
-    summary: {
-      ...summarize(halted),
-      halted: 'Storage is full. Delete some files to make room.',
-    },
-  },
 }
 
 const single = [entry(1, 'report.pdf', 'uploading', 8 * MB, 2 * MB)]

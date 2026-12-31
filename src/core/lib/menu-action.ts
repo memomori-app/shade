@@ -4,7 +4,8 @@ export type MenuAction = {
   key: string
   label: ReactNode
   icon?: ReactNode
-  onClick: () => void
+  onClick: () => unknown
+  doneLabel?: string
   trailing?: ReactNode
   danger?: boolean
   current?: boolean

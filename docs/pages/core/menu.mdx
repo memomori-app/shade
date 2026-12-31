@@ -3,6 +3,9 @@
 Each action needs a `key`, a `label` and an `onClick`. `joinMenuGroups` from
 `core/lib/menu-action` puts groups of actions in one menu, with a line between them.
 
+An action with a `doneLabel` keeps the menu open for a moment to say that it worked, as
+Copy link does here. Return `false` from its `onClick` when it failed.
+
 ## On a right-click
 
 <Example name="menu/right-click" height={210} />

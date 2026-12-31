@@ -19,7 +19,6 @@ export type UploadSummary = {
   bytesLoaded: number
   allDone: boolean
   startedAt: number | null
-  halted: string | null
 }
 
 export type RowUpload = { percent: number; count?: number }

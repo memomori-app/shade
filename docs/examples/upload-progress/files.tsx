@@ -45,12 +45,10 @@ export default function Uploads() {
               bytesLoaded: 18 * MB,
               allDone: false,
               startedAt,
-              halted: null,
             }}
             onClose={close}
             onCancel={close}
             onRemove={close}
-            onRetryFailed={() => {}}
           />,
           document.body,
         )}

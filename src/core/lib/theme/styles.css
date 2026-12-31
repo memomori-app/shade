@@ -18,8 +18,7 @@
   --color-on-overlay: var(--theme-on-overlay);
   --color-tint: var(--theme-tint);
   --color-danger: var(--theme-danger);
-  --color-danger-surface: var(--theme-danger-surface);
-  --color-danger-line: var(--theme-danger-line);
+  --color-danger-on-primary: var(--theme-danger-on-primary);
   --color-danger-solid: var(--theme-danger-solid);
   --color-danger-solid-hover: var(--theme-danger-solid-hover);
   --color-on-danger: var(--theme-on-danger);
@@ -54,8 +53,7 @@
   --theme-on-overlay: #ffffff;
   --theme-tint: light-dark(#000000, #ffffff);
   --theme-danger: light-dark(#b6322d, #f7857f);
-  --theme-danger-surface: light-dark(var(--color-red-50), #2a1010);
-  --theme-danger-line: light-dark(var(--color-red-100), #5c2020);
+  --theme-danger-on-primary: light-dark(#f7857f, #b6322d);
   --theme-danger-solid: #b6322d;
   --theme-danger-solid-hover: #9a2824;
   --theme-on-danger: #ffffff;

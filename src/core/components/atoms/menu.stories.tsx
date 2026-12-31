@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { Menu } from '@base-ui/react/menu'
-import { Copy, Pencil, Star, Trash2 } from 'lucide-react'
+import { Copy, Link, Pencil, Star, Trash2 } from 'lucide-react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
 import {
@@ -40,6 +40,13 @@ const meta = {
         icon: <Copy size={16} />,
         onClick: fn(),
         disabled: true,
+      },
+      {
+        key: 'copy-link',
+        label: 'Copy link',
+        doneLabel: 'Link copied',
+        icon: <Link size={16} />,
+        onClick: fn(),
       },
       {
         key: 'delete',
