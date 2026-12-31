@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { clsx } from 'clsx'
+import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 import {
   ImageSkeleton,
   type ImageSize,
@@ -51,7 +52,11 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
         </div>
       )}
       <div
-        className={clsx('flex p-8', actualSize ? 'flex-1' : 'absolute inset-0')}
+        className={clsx(
+          'flex',
+          PREVIEW_SPACE,
+          actualSize ? 'flex-1' : 'absolute inset-0',
+        )}
       >
         <img
           ref={observeFit}
@@ -69,7 +74,7 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
             toggleSize()
           }}
           className={clsx(
-            'm-auto',
+            'm-auto rounded-[min(var(--radius-md),2%)]',
             actualSize
               ? 'max-w-none shrink-0 cursor-zoom-out'
               : 'max-w-full max-h-full object-contain',

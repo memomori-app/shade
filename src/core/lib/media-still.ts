@@ -20,7 +20,7 @@ export async function videoStill(
 ): Promise<HTMLCanvasElement | null> {
   if (video.videoWidth === 0) return null
   // Many videos fade in from black.
-  video.currentTime = Math.min(1, video.duration / 10 || 0)
+  video.currentTime = Math.min(3, video.duration / 4 || 0)
   await mediaEvent(video, 'seeked', waitMs)
   // A file from another origin prints from a canvas, but its pixels cannot be read back.
   const canvas = document.createElement('canvas')
