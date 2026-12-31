@@ -54,8 +54,8 @@ export function SearchPaletteFooter({
   hints?: readonly KeyHint[]
 }) {
   return (
-    <footer className="flex items-center justify-between gap-4 shrink-0 h-9 px-4 text-xs text-muted">
-      <span className="hidden sm:flex items-center gap-3">
+    <footer className="flex items-center justify-between gap-4 shrink-0 h-9 px-4 text-xs text-muted pointer-coarse:has-[>:last-child:empty]:h-2">
+      <span className="hidden sm:flex items-center gap-3 pointer-coarse:hidden">
         {hints.map((hint) => (
           <Hint key={hint.label} {...hint} />
         ))}

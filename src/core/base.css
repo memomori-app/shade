@@ -2,6 +2,18 @@
 @import 'tw-animate-css';
 @import './lib/theme/styles.css';
 
+@custom-variant lg {
+  @media (width >= 64rem), (width >= 46.5rem) and (height >= 37.5rem) {
+    @slot;
+  }
+}
+
+@custom-variant max-lg {
+  @media (width < 46.5rem), (width < 64rem) and (height < 37.5rem) {
+    @slot;
+  }
+}
+
 @layer base {
   * {
     scrollbar-width: thin;
@@ -44,6 +56,46 @@
 @utility focus-ring {
   outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
+}
+
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-x {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 2.5rem;
+  }
+  10%,
+  90% {
+    --fade-start: 2.5rem;
+    --fade-end: 2.5rem;
+  }
+  100% {
+    --fade-start: 2.5rem;
+    --fade-end: 0px;
+  }
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation: scroll-fade-x linear;
+  animation-timeline: scroll(self inline);
 }
 
 @keyframes skeleton-enter {

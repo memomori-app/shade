@@ -6,7 +6,10 @@ import {
   MenuActions,
   ContextMenuPopup,
 } from '@memomori-app/shade/core/components/atoms/menu'
-import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
+import {
+  useIsCompact,
+  useIsTouchDevice,
+} from '@memomori-app/shade/core/hooks/use-is-compact'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { SHEET_ICON_SIZE } from '@memomori-app/shade/core/components/atoms/sheet'
 import { useLongPress } from '@memomori-app/shade/core/hooks/use-long-press'
@@ -17,6 +20,8 @@ import {
 } from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 import { runnableAction } from '@memomori-app/shade/file/state/domain/list-entry'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+
+const MENU_ICON_SIZE = 16
 
 function ownsItsDefaultAction(target: EventTarget | null): boolean {
   return (
@@ -57,19 +62,18 @@ export function ItemActionsMenu({
   children: ReactNode
 }) {
   const isCompact = useIsCompact()
+  const isTouch = useIsTouchDevice()
   const sheet = useRowSheet()
   const actionsRef = useLatest(actions)
+  const selectAction = (iconSize: number): MenuAction => ({
+    key: 'select',
+    label: 'Select',
+    icon: <CircleCheck size={iconSize} />,
+    onClick: () => onSelect(false),
+  })
   const getActions: ActionSource = () =>
     selectable
-      ? [
-          {
-            key: 'select',
-            label: 'Select',
-            icon: <CircleCheck size={SHEET_ICON_SIZE} />,
-            onClick: () => onSelect(false),
-          },
-          ...actionsRef.current,
-        ]
+      ? [selectAction(SHEET_ICON_SIZE), ...actionsRef.current]
       : actionsRef.current
   const openSheet = () => {
     if (selecting) onSelect(false)
@@ -165,7 +169,13 @@ export function ItemActionsMenu({
         {children}
       </ContextMenu.Trigger>
       <ContextMenuPopup>
-        <MenuActions actions={actions} />
+        <MenuActions
+          actions={
+            isTouch && selectable && !selecting
+              ? [selectAction(MENU_ICON_SIZE), ...actions]
+              : actions
+          }
+        />
       </ContextMenuPopup>
     </ContextMenu.Root>
   )

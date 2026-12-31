@@ -83,16 +83,13 @@ export function fileEffects(state: EditorState, file: EditorFile) {
 
 const READ_ONLY = [EditorState.readOnly.of(true), EditorView.editable.of(false)]
 
-const sidePadding = (px: string) =>
-  EditorView.theme({
-    '&': { '--editor-padding-x': px },
-    '.cm-scroller': { paddingLeft: px, paddingRight: px },
-    '.cm-scroller:has(> .cm-gutters)': { paddingLeft: '0' },
-    '.cm-gutters': { paddingLeft: px },
-    '.cm-content': { paddingTop: '0' },
-  })
-const PADDING = sidePadding('16px')
-const COMPACT_PADDING = sidePadding('8px')
+const PADDING = EditorView.theme({
+  '&': { '--editor-padding-x': '16px' },
+  '.cm-scroller': { paddingLeft: '16px', paddingRight: '16px' },
+  '.cm-scroller:has(> .cm-gutters)': { paddingLeft: '0' },
+  '.cm-gutters': { paddingLeft: '16px' },
+  '.cm-content': { paddingTop: '0' },
+})
 
 const FOLD_GUTTER = foldGutter({
   markerDOM: (open: boolean) => {
@@ -159,7 +156,6 @@ const numbers = slot(numbersFor)
 const foldArrows = slot(({ folding, compact }) =>
   folding && !compact ? FOLD_GUTTER : NONE,
 )
-const padding = slot(({ compact }) => (compact ? COMPACT_PADDING : PADDING))
 const foldKeys = slot(({ folding }) => (folding ? FOLDING : NONE))
 const codeTheme = slot(({ colorScheme }) => codeThemeExtension(colorScheme))
 const readOnlyState = slot(({ readOnly }) => (readOnly ? READ_ONLY : NONE))
@@ -174,7 +170,6 @@ const brackets = slot(({ closeBrackets: on = true }) =>
 const slots = [
   numbers,
   foldArrows,
-  padding,
   foldKeys,
   codeTheme,
   readOnlyState,
@@ -245,7 +240,7 @@ export function createEditorSetup(
   return [
     use(numbers),
     use(foldArrows),
-    use(padding),
+    PADDING,
     highlightSpecialChars(),
     historyCompartment.of(history()),
     drawSelection(),

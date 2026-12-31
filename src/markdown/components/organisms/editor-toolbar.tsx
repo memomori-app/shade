@@ -57,7 +57,7 @@ function ToolItem({
       <Icon size={16} />
       {label}
       {combo && (
-        <span className="ml-auto pl-4">
+        <span className="ml-auto pl-4 pointer-coarse:hidden">
           <ShortcutKeys keys={[combo]} />
         </span>
       )}
@@ -192,15 +192,17 @@ export function EditorToolbar({
             onMouseDown={(event) => event.preventDefault()}
             className={clsx(
               surfaceClass(),
-              'pointer-events-auto flex max-w-full items-center overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] pointer-coarse:gap-3 pointer-coarse:px-2.5',
+              'pointer-events-auto max-w-full overflow-hidden',
             )}
           >
-            {groups.map((tools, index) => (
-              <Fragment key={index}>
-                {index > 0 && <Separator />}
-                {tools.map(button)}
-              </Fragment>
-            ))}
+            <div className="scroll-fade-x flex items-center overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] pointer-coarse:px-2.5 pointer-coarse:py-1.5 pointer-coarse:[&_[data-slot=button]]:min-w-7.5 pointer-coarse:[&_[data-slot=button]]:shrink pointer-coarse:[&_[data-slot=button]]:w-10 pointer-coarse:[&_[data-slot=button]]:after:inset-x-0">
+              {groups.map((tools, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <Separator />}
+                  {tools.map(button)}
+                </Fragment>
+              ))}
+            </div>
           </Toolbar.Root>
         </div>
       </div>

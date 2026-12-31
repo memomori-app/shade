@@ -11,7 +11,7 @@ export function RowHoverActions({ actions }: { actions: MenuAction[] }) {
   if (hoverActions.length === 0) return null
   return (
     <div
-      className="absolute right-full top-0 bottom-0 flex items-center gap-0.5 pl-2 bg-surface group-hover/row:bg-surface-hover opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
+      className="pointer-coarse:hidden absolute right-full top-0 bottom-0 flex items-center gap-0.5 pl-2 bg-surface group-hover/row:bg-surface-hover opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
       onClick={(e) => e.stopPropagation()}
     >
       {hoverActions.map((action) => (

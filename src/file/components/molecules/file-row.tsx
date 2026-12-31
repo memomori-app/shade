@@ -194,7 +194,7 @@ function FileRowInner({
               type="button"
               aria-label="Rename"
               className={clsx(
-                'flex items-center justify-center shrink-0 size-6 rounded text-muted hover:text-foreground hover:bg-surface-active/60',
+                'pointer-coarse:hidden flex items-center justify-center shrink-0 size-6 rounded text-muted hover:text-foreground hover:bg-surface-active/60',
                 editing
                   ? 'invisible'
                   : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 cursor-pointer',

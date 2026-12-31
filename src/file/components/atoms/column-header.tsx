@@ -43,7 +43,7 @@ export function ColumnHeader<Field extends string>({
       type="button"
       className={clsx(
         COLUMN_LABEL,
-        'cursor-pointer hover:text-secondary',
+        'relative cursor-pointer hover:text-secondary pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5',
         sortBy === field && 'text-secondary',
         className,
       )}
