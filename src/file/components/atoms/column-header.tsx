@@ -2,9 +2,9 @@ import { clsx } from 'clsx'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 
 import type { SortDirection } from '@memomori-app/shade/file/state/domain/columns'
+import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
-export const COLUMN_LABEL =
-  'flex items-center gap-1 text-xs text-muted select-none'
+export const COLUMN_LABEL = `flex items-center gap-1 select-none ${OVERLINE_CLASS}`
 
 function SortIndicator<Field extends string>({
   field,
@@ -43,8 +43,8 @@ export function ColumnHeader<Field extends string>({
       type="button"
       className={clsx(
         COLUMN_LABEL,
-        'cursor-pointer hover:text-foreground',
-        sortBy === field && 'font-semibold text-foreground',
+        'cursor-pointer hover:text-secondary',
+        sortBy === field && 'text-secondary',
         className,
       )}
       onClick={() => onSort?.(field)}

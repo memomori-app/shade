@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { rem } from '@memomori-app/shade/core/utils/rem'
+import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
 const shownFrom = {
   sm: 'hidden sm:block',
@@ -48,7 +49,8 @@ export function Table<Row>({
       <div
         role="row"
         className={clsx(
-          'items-center gap-2 px-2 pb-2 text-xs text-muted',
+          'items-center gap-2 px-2 pb-2',
+          OVERLINE_CLASS,
           headerFrom === 'lg' ? 'hidden lg:flex' : 'flex',
         )}
       >

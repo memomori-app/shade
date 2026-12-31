@@ -1,6 +1,9 @@
 import type { ComponentProps, ElementType } from 'react'
 import { clsx } from 'clsx'
 
+export const OVERLINE_CLASS =
+  'text-xs font-semibold uppercase tracking-widest text-muted'
+
 const variants = {
   title: 'text-lg font-semibold text-foreground',
   heading: 'text-base font-semibold text-foreground',
@@ -8,7 +11,7 @@ const variants = {
   body: 'text-sm text-foreground',
   description: 'text-sm text-muted',
   caption: 'text-xs text-muted',
-  overline: 'text-sm font-semibold text-muted',
+  overline: OVERLINE_CLASS,
   error: 'text-sm text-danger',
 }
 
