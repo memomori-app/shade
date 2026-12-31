@@ -1,6 +1,7 @@
 @source '.';
 @import '@memomori-app/charon/typography.css' layer(components);
 @import '@memomori-app/charon/charon.css';
+@import './print.css';
 
 .sync-highlight {
   outline: 2px solid var(--theme-selected);
