@@ -20,9 +20,15 @@ export function CsvSkeleton() {
 function CsvSkeletonRow({ row }: { row: number }) {
   const header = row === 0
   return (
-    <div className={header ? 'flex h-8.25' : 'flex h-7'}>
+    <div
+      className={
+        header
+          ? 'flex h-8.5 w-fit border-t border-r border-line'
+          : 'flex h-7 w-fit border-r border-line'
+      }
+    >
       <div
-        className={header ? 'shrink-0 border-b border-line' : 'shrink-0'}
+        className="shrink-0 border-b border-l border-line"
         style={{ width: 'calc(3ch + 1rem)' }}
       />
       {COLUMN_WIDTHS.map((width, column) => (

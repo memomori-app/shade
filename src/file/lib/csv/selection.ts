@@ -5,6 +5,8 @@ export type CellSelection = {
   head: CellPlace
   typing: boolean
   caret?: number
+  whole?: 'rows' | 'table'
+  tabbedFrom?: number
 }
 
 export type CellBlock = {

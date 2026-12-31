@@ -35,6 +35,30 @@ const cell = (row: number, column: number) =>
 const click = (row: number, column: number) =>
   userEvent.click(cell(row, column), { position: { x: 12, y: 12 } })
 
+const picked = () =>
+  [...document.querySelectorAll('td[aria-selected]')].map(
+    (cell) => cell.textContent,
+  )
+
+const tableScroller = () =>
+  screen.getByRole('grid').closest<HTMLElement>('.overflow-auto')!
+
+const WIDE = [
+  Array.from({ length: 20 }, (_, column) => `column ${column}`).join(),
+  ...Array.from({ length: 100 }, (_, row) =>
+    Array.from({ length: 20 }, (_, column) => `${row}:${column}`).join(),
+  ),
+].join('\n')
+
+function mouse(
+  type: 'mouseDown' | 'mouseMove',
+  target: Element,
+  x: number,
+  y: number,
+) {
+  fireEvent[type](target, { buttons: 1, clientX: x, clientY: y })
+}
+
 const focused = () => document.activeElement as HTMLTextAreaElement
 
 const place = () => focused().getAttribute('aria-label')
@@ -213,7 +237,7 @@ describe('editing a CSV table', () => {
     const rows = Array.from({ length: 3000 }, (_, i) => `row ${i},${i}`)
     const { text } = setup(['a,b', ...rows].join('\n'))
     await click(1, 0)
-    const scroller = screen.getByRole('grid').parentElement!.parentElement!
+    const scroller = tableScroller()
     act(() => {
       scroller.scrollTop = 40_000
     })
@@ -252,5 +276,97 @@ describe('editing a CSV table', () => {
     expect(place()).toBe('a, row 1')
     await userEvent.keyboard('{ArrowDown}')
     expect(place()).toBe('a, row 2')
+  })
+
+  test('Enter after a run of Tabs goes back to the column it began in', async () => {
+    const { text } = setup('a,b,c,d\n1,2,3,4\n5,6,7,8\n')
+    await click(1, 1)
+    await userEvent.keyboard('{Tab}{Tab}{Enter}')
+    expect(place()).toBe('b, row 2')
+    await userEvent.keyboard('{Tab}{Enter}x{Tab}y{Enter}')
+    expect(place()).toBe('b, row 4')
+    expect(text()).toBe('a,b,c,d\n1,2,3,4\n5,6,7,8\n,x,y,\n,,,\n')
+    await click(1, 1)
+    await userEvent.keyboard('{Tab}')
+    await click(1, 3)
+    await userEvent.keyboard('{Enter}')
+    expect(place()).toBe('d, row 2')
+  })
+
+  test('dragging past an edge scrolls and keeps selecting', async () => {
+    setup(WIDE)
+    const scroller = tableScroller()
+    const box = scroller.getBoundingClientRect()
+    mouse('mouseDown', cell(1, 0), box.left + 60, box.top + 40)
+    mouse('mouseMove', document.body, box.left + 60, box.bottom + 60)
+    await expect.poll(() => scroller.scrollTop).toBeGreaterThan(300)
+    expect(picked().length).toBeGreaterThan(15)
+    expect(new Set(picked().map((text) => text!.split(':')[1])).size).toBe(1)
+    mouse('mouseMove', document.body, box.right + 60, box.top + 100)
+    await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(200)
+    fireEvent.mouseUp(window)
+    const { scrollLeft } = scroller
+    mouse('mouseMove', document.body, box.right + 60, box.top + 100)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(scroller.scrollLeft).toBe(scrollLeft)
+  })
+
+  test('selecting whole rows or the whole table does not scroll it', async () => {
+    setup(WIDE)
+    const scroller = tableScroller()
+    await click(3, -1)
+    expect(picked()).toHaveLength(20)
+    expect(scroller.scrollLeft).toBe(0)
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}')
+    expect(picked()).toHaveLength(40)
+    expect(scroller.scrollLeft).toBe(0)
+    await click(2, 0)
+    await userEvent.keyboard('{Control>}aa{/Control}')
+    expect(picked().length).toBeGreaterThan(40)
+    expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([0, 0])
+  })
+
+  test('dragging over row numbers, or Shift and a click, selects those rows', async () => {
+    setup('a,b\n1,2\n3,4\n5,6\n7,8\n')
+    fireEvent.mouseDown(cell(1, -1))
+    fireEvent.mouseMove(cell(2, -1), { buttons: 1 })
+    expect(picked()).toEqual(['1', '2', '3', '4'])
+    fireEvent.mouseUp(window)
+    fireEvent.mouseDown(cell(3, -1), { shiftKey: true })
+    expect(picked()).toEqual(['1', '2', '3', '4', '5', '6'])
+  })
+
+  test('clicking a header does not move the rows under it', async () => {
+    setup(WIDE)
+    const scroller = tableScroller()
+    act(() => {
+      scroller.scrollTop = 500
+    })
+    await click(0, 1)
+    expect(place()).toBe('Header, column 2')
+    expect(scroller.scrollTop).toBe(500)
+  })
+
+  test('a selection growing upwards is not hidden by the header', async () => {
+    setup(WIDE)
+    const scroller = tableScroller()
+    act(() => {
+      scroller.scrollTop = 500
+    })
+    await expect.poll(() => cell(20, 0)).not.toBeNull()
+    await click(20, 0)
+    await userEvent.keyboard(`{Escape}{Shift>}${'{ArrowUp}'.repeat(6)}{/Shift}`)
+    const header = cell(0, 0).getBoundingClientRect()
+    expect(cell(14, 0).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      Math.floor(header.bottom),
+    )
+  })
+
+  test('sorting drops the selection, so it never lands on other rows', async () => {
+    setup(PEAKS)
+    await click(1, -1)
+    expect(picked()).toEqual(['Fuji', '3776'])
+    await userEvent.click(page.getByRole('button', { name: 'Sort by height' }))
+    expect(picked()).toEqual([])
   })
 })

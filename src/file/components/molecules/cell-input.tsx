@@ -9,6 +9,7 @@ type CellInputProps = Pick<
   onType: (value: string) => void
   open: boolean
   alignRight: boolean
+  inHeader?: boolean
   inputRef: Ref<HTMLTextAreaElement>
 }
 
@@ -17,6 +18,7 @@ export function CellInput({
   onType,
   open,
   alignRight,
+  inHeader,
   inputRef,
   ...events
 }: CellInputProps) {
@@ -38,8 +40,9 @@ export function CellInput({
         value={value}
         onChange={(event) => onType(event.target.value)}
         className={clsx(
-          'block w-full scroll-mt-8 resize-none overflow-hidden bg-transparent py-1 font-[inherit] leading-5 whitespace-pre tabular-nums outline-none pointer-coarse:text-base pointer-coarse:leading-5',
+          'block w-full resize-none overflow-hidden bg-transparent py-1 font-[inherit] leading-5 whitespace-pre tabular-nums outline-none pointer-coarse:text-base pointer-coarse:leading-5',
           alignRight && 'text-right',
+          !inHeader && 'scroll-mt-8.5',
         )}
         {...events}
       />

@@ -11,6 +11,7 @@ import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { clsx } from 'clsx'
 import { parseDelimited, type Delimiter } from '@memomori-app/charon/delimited'
+import { readNumber } from '@memomori-app/shade/file/lib/csv/number'
 import type { CellPlace } from '@memomori-app/shade/file/lib/csv/selection'
 import {
   nextSort,
@@ -38,7 +39,6 @@ const SORT_BUTTON_CH = 3
 const BLANK_COLUMN_CH = 12
 const MIN_COLUMN_WIDTH = 48
 const MAX_COLUMN_WIDTH = 1200
-const PICKED_CLASS = 'bg-selected-surface'
 
 type Fit = {
   rows: string[][]
@@ -158,6 +158,14 @@ export function CsvTable({
   const after = virtualizer.getTotalSize() - (items[items.length - 1]?.end ?? 0)
   const rowNumberCh = Math.max(3, String(bodyCount).length + 1)
 
+  const columns = [
+    `calc(${rowNumberCh}ch + 1rem)`,
+    ...widths.map((width, column) => {
+      const pixels = resized[column]
+      return pixels ? `${pixels}px` : `calc(${width}ch + 1rem)`
+    }),
+  ]
+
   const labelOf = (column: number) =>
     rows[0]?.[column] || `column ${column + 1}`
 
@@ -175,6 +183,7 @@ export function CsvTable({
         value={selection?.typing ? (draft?.value ?? value) : ''}
         open={selection?.typing ?? false}
         alignRight={row > 0 && isNumeric(value)}
+        inHeader={row === 0}
         inputRef={editing.inputRef}
         {...editing.inputEvents}
       />
@@ -186,6 +195,8 @@ export function CsvTable({
     return {
       pickedFrom: typing ? undefined : block.left,
       pickedTo: typing ? undefined : block.right,
+      pickedTop: row === block.top,
+      pickedBottom: row === block.bottom,
       input: row === anchor.row ? inputAt(anchor) : undefined,
       inputColumn: row === anchor.row ? anchor.column : undefined,
       head: row === head.row ? head.column : undefined,
@@ -196,7 +207,7 @@ export function CsvTable({
   const table = (
     <table
       className={clsx(
-        'w-0 table-fixed border-separate border-spacing-0 text-sm',
+        'w-0 table-fixed border-separate border-spacing-0',
         editable && 'cursor-text',
       )}
       role={editable ? 'grid' : undefined}
@@ -204,25 +215,23 @@ export function CsvTable({
       {...editing.tableEvents}
     >
       <colgroup>
-        <col style={{ width: `calc(${rowNumberCh}ch + 1rem)` }} />
-        {widths.map((width, column) => (
-          <col
-            key={column}
-            style={{ width: resized[column] ?? `calc(${width}ch + 1rem)` }}
-          />
+        {columns.map((width, index) => (
+          <col key={index} style={{ width }} />
         ))}
       </colgroup>
       <thead className="sticky top-0 z-10 bg-surface">
         <tr aria-rowindex={1}>
           <th
-            className="cursor-default border-b border-line"
+            className="cursor-default border-y border-line"
             aria-label="Row"
           />
           {Array.from({ length: columnCount }, (_, column) => {
             const label = rows[0]?.[column] ?? ''
             const direction = sort?.column === column ? sort.direction : null
-            const toggleSort = () =>
+            const toggleSort = () => {
+              editing.clear()
               setSort((current) => nextSort(rows, current, column))
+            }
             const SortIcon =
               direction === 'asc'
                 ? ArrowUp
@@ -242,8 +251,7 @@ export function CsvTable({
                 }
                 {...cellEdits(headerEdits, column)}
                 className={clsx(
-                  'relative border-b border-l border-line p-0 text-left font-semibold',
-                  isPicked(headerEdits, column) && PICKED_CLASS,
+                  'relative border-y border-l border-line p-0 text-left font-semibold',
                 )}
               >
                 {editable ? (
@@ -326,21 +334,30 @@ export function CsvTable({
       ref={scrollRef}
       className="w-full flex-1 min-h-0 overflow-auto bg-surface"
     >
-      {editor ? (
-        <CellMenu
-          commands={editing.commands}
-          menus={editor.menus}
-          isDisabled={(command) =>
-            sort !== null &&
-            (command === 'moveRowUp' || command === 'moveRowDown')
-          }
-          inputRef={editing.inputRef}
-        >
-          {table}
-        </CellMenu>
-      ) : (
-        table
-      )}
+      <div
+        className="relative text-sm"
+        style={{ width: `calc(${columns.join(' + ')} + 1px)` }}
+      >
+        {editor ? (
+          <CellMenu
+            commands={editing.commands}
+            menus={editor.menus}
+            isDisabled={(command) =>
+              sort !== null &&
+              (command === 'moveRowUp' || command === 'moveRowDown')
+            }
+            inputRef={editing.inputRef}
+          >
+            {table}
+          </CellMenu>
+        ) : (
+          table
+        )}
+        <div className="pointer-events-none absolute inset-0 z-20 flex justify-between">
+          <div className="sticky left-0 w-px bg-line" />
+          <div className="sticky right-0 w-px bg-line" />
+        </div>
+      </div>
     </div>
   )
 }
@@ -348,6 +365,8 @@ export function CsvTable({
 type RowEdits = {
   pickedFrom?: number
   pickedTo?: number
+  pickedTop?: boolean
+  pickedBottom?: boolean
   input?: ReactNode
   inputColumn?: number
   head?: number
@@ -362,6 +381,25 @@ const isPicked = ({ pickedFrom, pickedTo }: RowEdits, column: number) =>
 const cellEdits = (edits: RowEdits, column: number) => ({
   'aria-selected': isPicked(edits, column) || undefined,
   'data-head': edits.head === column || undefined,
+  style: isPicked(edits, column) ? pickedLines(edits, column) : undefined,
+})
+
+const bar = (color: string, place: string) =>
+  `linear-gradient(var(--theme-${color}) 0 0) ${place} no-repeat border-box`
+
+const pickedLines = (edits: RowEdits, column: number) => ({
+  borderColor: 'transparent',
+  background: [
+    edits.pickedTop && bar('selected', 'top / 100% 2px'),
+    edits.pickedBottom && bar('selected', 'bottom / 100% 2px'),
+    edits.pickedFrom === column && bar('selected', 'left / 2px 100%'),
+    edits.pickedTo === column && bar('selected', 'right / 2px 100%'),
+    bar('line', 'left / 1px 100%'),
+    bar('line', 'bottom / 100% 1px'),
+    'var(--theme-selected-surface)',
+  ]
+    .filter(Boolean)
+    .join(', '),
 })
 
 const Row = memo(function Row({
@@ -390,10 +428,9 @@ const Row = memo(function Row({
             onMouseEnter={titleWhenCut}
             {...cellEdits(edits, column)}
             className={clsx(
-              'border-b border-l border-line px-2 whitespace-nowrap',
+              'scroll-mt-8.5 border-b border-l border-line px-2 whitespace-nowrap',
               input ? 'relative' : 'truncate',
               isNumeric(value) && 'text-right tabular-nums',
-              isPicked(edits, column) && PICKED_CLASS,
             )}
           >
             {input ? <div className="truncate">{value}</div> : value}
@@ -430,6 +467,4 @@ function columnWidths(
   return widths
 }
 
-function isNumeric(value: string): boolean {
-  return value !== '' && Number.isFinite(Number(value.replaceAll(',', '')))
-}
+const isNumeric = (value: string) => readNumber(value) !== null

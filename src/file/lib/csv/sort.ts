@@ -1,3 +1,5 @@
+import { readNumber } from '@memomori-app/shade/file/lib/csv/number'
+
 export type Sort = {
   column: number
   direction: 'asc' | 'desc'
@@ -17,14 +19,25 @@ export function sortRows(
   const sign = direction === 'asc' ? 1 : -1
   return rows
     .slice(1)
-    .map((_, index) => index + 1)
-    .sort((a, b) => {
-      const left = rows[a]![column] ?? ''
-      const right = rows[b]![column] ?? ''
-      if (left === '' || right === '')
-        return left === right ? 0 : left === '' ? 1 : -1
-      return sign * collator.compare(left, right)
+    .map((cells, index) => {
+      const text = cells[column] ?? ''
+      return { row: index + 1, text, number: readNumber(text) }
     })
+    .sort((a, b) => {
+      if (a.text === '' || b.text === '')
+        return Number(a.text === '') - Number(b.text === '')
+      return sign * compareCells(a, b)
+    })
+    .map(({ row }) => row)
+}
+
+type SortCell = { text: string; number: number | null }
+
+function compareCells(a: SortCell, b: SortCell): number {
+  if (a.number === null && b.number !== null) return 1
+  if (a.number !== null && b.number === null) return -1
+  const difference = (a.number ?? 0) - (b.number ?? 0)
+  return difference || collator.compare(a.text, b.text)
 }
 
 export function nextSort(
