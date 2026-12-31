@@ -45,7 +45,7 @@ export function DocumentSkeleton({
     <div
       {...skeletonStatus}
       className={clsx(
-        'skeleton-enter pointer-events-none select-none px-[var(--preview-pad-x,1rem)] pt-[var(--preview-pad-top,1rem)] md:px-[var(--preview-pad-x,2rem)] md:pt-[var(--preview-pad-top,2rem)]',
+        'skeleton-enter skeleton-sweep pointer-events-none select-none px-[var(--preview-pad-x,1rem)] pt-[var(--preview-pad-top,1rem)] md:px-[var(--preview-pad-x,2rem)] md:pt-[var(--preview-pad-top,2rem)]',
         cover && 'absolute inset-0 z-10 overflow-hidden bg-surface',
       )}
     >

@@ -7,7 +7,7 @@ export function CsvSkeleton() {
   return (
     <div
       {...skeletonStatus}
-      className="skeleton-enter pointer-events-none min-h-0 w-full flex-1 overflow-hidden bg-surface text-sm"
+      className="skeleton-enter skeleton-sweep pointer-events-none min-h-0 w-full flex-1 overflow-hidden bg-surface text-sm"
     >
       <CsvSkeletonRow row={0} />
       {Array.from({ length: ROWS }, (_, index) => (
