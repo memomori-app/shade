@@ -1,0 +1,32 @@
+<Example name="slideshow/plan" />
+
+The slideshow asks the browser for the full screen. Where the browser
+refuses, it covers the page.
+
+Each slide grows with the screen, and shrinks up to half to fit. A slide that is
+still too tall scrolls. Only the slide in view and the one after it are on the page,
+so a video stops when people move on.
+
+## Keys
+
+- Next: <kbd>→</kbd>, <kbd>↓</kbd>, <kbd>Space</kbd> or <kbd>Page Down</kbd>.
+- Previous: <kbd>←</kbd>, <kbd>↑</kbd>, <kbd>⇧</kbd> <kbd>Space</kbd> or
+  <kbd>Page Up</kbd>.
+- First and last: <kbd>Home</kbd> and <kbd>End</kbd>.
+- Close: <kbd>Esc</kbd>.
+
+On a touch screen, swipe. The buttons hide after three seconds without the pointer.
+
+## Props
+
+<Props
+  of="Slideshow"
+  from="core/components/organisms/slideshow"
+  about={{
+    label: 'What a screen reader calls it.',
+    slides: 'What each slide shows.',
+    index: 'The slide in view, from 0.',
+    onIndexChange: 'Runs with the number of the slide to show.',
+    onClose: 'Runs when people leave, also by leaving the full screen.',
+  }}
+/>
