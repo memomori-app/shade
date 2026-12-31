@@ -39,7 +39,6 @@ function mount(doc: string, extensions: Extension, anchor = 0) {
   return view
 }
 
-// The source text of every range foldDefaultBlocks collapsed.
 function foldedText(view: EditorView) {
   const out: string[] = []
   foldedRanges(view.state).between(0, view.state.doc.length, (from, to) => {
@@ -81,7 +80,6 @@ describe('createExtensions', () => {
 })
 
 describe('lineNumbersExtension', () => {
-  // The gutter renders a hidden spacer element before the real line numbers.
   function gutterNumbers(view: EditorView, lines: number) {
     return [...view.dom.querySelectorAll('.cm-lineNumbers .cm-gutterElement')]
       .map((el) => el.textContent)
@@ -94,7 +92,6 @@ describe('lineNumbersExtension', () => {
   })
 
   test('relative numbering counts distance from the cursor line', () => {
-    // cursor sits on line 3 of five
     const view = mount('a\nb\nc\nd\ne', lineNumbersExtension(true, true), 4)
     expect(gutterNumbers(view, 5)).toEqual(['2', '1', '3', '1', '2'])
   })
@@ -156,8 +153,6 @@ describe('createReadOnlyReconfigureEffects', () => {
   })
 })
 
-// What the fold gutter asks before it draws a chevron, and what folds the block
-// again once a reader has opened it.
 describe('the frontmatter fold service', () => {
   function foldableFirstLine(doc: string) {
     const view = mount(doc, createExtensions(defaultEditorPreferences))
@@ -208,8 +203,6 @@ describe('foldDefaultBlocks', () => {
     expect(foldDefaults('')).toEqual([])
   })
 
-  // A blank line ends an HTML block, so the scan for the closing tag stops
-  // there instead of running to the end of the document.
   test('a blank line ends the block a closing tag could have joined', () => {
     expect(foldDefaults('<div>\n\n</div>\nafter')).toEqual([])
   })
@@ -301,8 +294,6 @@ describe('the gutter preference', () => {
     expect(foldedText(view)).toEqual([])
   })
 
-  // The fold commands switch folding back on by themselves, so turning it off
-  // has to take their shortcuts away too.
   test('off, the fold shortcut neither folds nor turns folding back on', () => {
     const on = mount(frontmatter, createExtensions(withGutter))
     expect(pressFoldKey(on)).toBe(true)
@@ -356,9 +347,6 @@ describe('markdown frontmatter', () => {
     return names
   }
 
-  // Plain CommonMark reads `---` as a thematic break and the closing fence as a
-  // setext underline for the YAML above it, so the block highlighted as a
-  // heading.
   test('a frontmatter block parses as frontmatter, not as a heading', () => {
     const doc = '---\ntitle: Hello\n---\n\n# Real heading\n'
     const names = nodesOnFirstLines(doc, doc.indexOf('# Real'))

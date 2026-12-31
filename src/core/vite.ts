@@ -3,9 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 
-// The emoji picker appends paths to a base URL, so its files need fixed paths,
-// not Rollup's hashed ones. Copying them out of the installed package keeps them
-// at the pinned version and on the app's own origin.
+// The emoji picker appends paths to a base URL, so its files cannot take Rollup's hashed names.
 const resolvePackage = createRequire(import.meta.url).resolve
 
 export function packageFiles(
@@ -24,8 +22,7 @@ export function packageFiles(
           const path = decodeURIComponent((req.url ?? '').split('?')[0]).slice(
             1,
           )
-          // Membership in the enumerated list is also what keeps a crafted path
-          // from reaching outside the package.
+          // This list also keeps a crafted path from reaching outside the package.
           if (!known.has(path)) return next()
           res.setHeader('content-type', 'application/octet-stream')
           res.end(readFileSync(join(root, path)))

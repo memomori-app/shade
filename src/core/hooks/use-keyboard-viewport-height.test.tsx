@@ -4,7 +4,6 @@ import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-ke
 
 const LAYOUT_HEIGHT = 800
 
-// jsdom has no visualViewport, so stand one up and drive it by hand.
 class FakeViewport extends EventTarget {
   height = LAYOUT_HEIGHT
   offsetTop = 0

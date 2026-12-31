@@ -22,7 +22,6 @@ const MINUTE_MS = 60_000
 const HOUR_MS = 3_600_000
 export const DAY_MS = 86_400_000
 
-// Intl.DateTimeFormat is kept per options: one per call cost ~46ms per 300 rows.
 const formatterCache = new Map<string, Intl.DateTimeFormat>()
 
 function dateFormatter(

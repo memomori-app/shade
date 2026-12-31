@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-// `latest` is published in a layout effect, not during render: a render React
-// discards must not leave a newer implementation behind.
+// Set in a layout effect, because React may discard a render and its newer functions with it.
 export function useShallowMemo<T extends object>(value: T): T {
   const latest = useRef(value)
   useLayoutEffect(() => {

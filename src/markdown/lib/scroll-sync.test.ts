@@ -74,7 +74,6 @@ describe('interpolateScroll', () => {
       200,
       'editorTop',
     )
-    // extrapolates: 0 + ((200-0)/(100-0)) * (200-0) = 400
     expect(top).toBe(400)
   })
 
@@ -221,7 +220,6 @@ describe('scrollPreviewToLine', () => {
 
     scrollPreviewToLine(container, 1, false)
 
-    // NaN from parseInt('', 10) won't match any line
     expect(scrollTo).not.toHaveBeenCalled()
   })
 
@@ -252,7 +250,6 @@ describe('scrollPreviewToLine', () => {
     scrollPreviewToLine(container, 1, false)
 
     expect(scrollTo).toHaveBeenCalledOnce()
-    // Should use outer's rect (top: 50), not inner's
     const call = scrollTo.mock.calls[0][0]
     expect(call.top).toBe(50 - 200 / 2 + 40 / 2)
   })
