@@ -3,7 +3,7 @@
   "version": "0.39.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
-  "homepage": "https://github.com/memomori-app/shade#readme",
+  "homepage": "https://shade.zerousers.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/memomori-app/shade.git"
@@ -98,8 +98,8 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build.js",
     "check:package": "pnpm build && tsc -p scripts/consumer && vite build --config scripts/consumer/vite.config.ts",
     "sb": "storybook dev -p 6007",
-    "docs": "vite docs",
-    "docs:build": "node docs/build.ts",
+    "docs": "pnpm --dir docs dev",
+    "docs:build": "pnpm --dir docs build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
@@ -153,14 +153,11 @@
     "vite": ">=7"
   },
   "devDependencies": {
-    "@codemirror/lang-javascript": "^6.2.5",
-    "@mdx-js/rollup": "^3.1.1",
     "@storybook/react-vite": "^10.6.0",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.3",
     "@types/markdown-it": "^14.2.0",
-    "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.5",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
@@ -172,7 +169,6 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "storybook": "^10.6.0",
-    "sucrase": "^3.35.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",

@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from 'react'
 import { slug } from '../headings.ts'
-import { useLink } from '../lib/router.tsx'
+import { useLink } from '../lib/link.ts'
 import { Fence } from './code.tsx'
 import { Example } from './example.tsx'
 import { Playground } from './playground.tsx'

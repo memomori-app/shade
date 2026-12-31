@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react'
 import type { MDXComponents } from 'mdx/types'
 import type { Heading } from '../headings.ts'
+import { once } from './load.ts'
 
 type Body = ComponentType<{ components: MDXComponents }>
 
-type Page = {
+export type Page = {
   path: string
   file: string
   title: string
@@ -59,7 +60,19 @@ export function findPage(path: string) {
   return pages.find((candidate) => candidate.path === path)
 }
 
-const bodies = import.meta.glob<{ default: Body }>('../pages/**/*.mdx')
+export function headOf(path: string) {
+  const page = findPage(path)
+  const name = page?.title ?? 'Page not found'
+  const title = name === 'Shade' ? 'Shade, React components' : `${name} · Shade`
+  return {
+    meta: [
+      { title },
+      { name: 'description', content: page?.description },
+      { property: 'og:title', content: title },
+    ],
+  }
+}
+
 const headings = import.meta.glob<Heading[]>('../pages/**/*.mdx', {
   query: '?headings',
   import: 'default',
@@ -68,13 +81,9 @@ const headings = import.meta.glob<Heading[]>('../pages/**/*.mdx', {
 
 export const headingsOf = (page: Page) => headings[`../pages/${page.file}.mdx`]!
 
-const loaded = new Map<string, Body>()
+const loadBody = once(
+  import.meta.glob<Body>('../pages/**/*.mdx', { import: 'default' }),
+  (file) => `../pages/${file}.mdx`,
+)
 
-export async function loadPage(path: string) {
-  const page = findPage(path)
-  if (!page || loaded.has(path)) return
-  const body = await bodies[`../pages/${page.file}.mdx`]!()
-  loaded.set(path, body.default)
-}
-
-export const pageBody = (path: string) => loaded.get(path)
+export const loadPage = (path: string) => loadBody(findPage(path)!.file)

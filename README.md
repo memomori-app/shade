@@ -4,6 +4,9 @@ React components styled with Tailwind, in light and dark.
 [MemoMori](https://memomori.app) and
 [Stele](https://github.com/memomori-app/stele) share them.
 
+Read the docs and try the components at
+[shade.zerousers.com](https://shade.zerousers.com).
+
 [![npm](https://img.shields.io/npm/v/@memomori-app/shade)](https://www.npmjs.com/package/@memomori-app/shade)
 [![license](https://img.shields.io/npm/l/@memomori-app/shade)](LICENSE)
 
@@ -329,13 +332,13 @@ uses. `scripts/build.js` turns those into relative paths.
 
 ### Docs
 
-The docs site is in [`docs/`](docs). To add a page, write `docs/pages/<path>.mdx` and
+The docs site is in [`docs/`](docs), a TanStack Start app. To add a page, write `docs/pages/<path>.mdx` and
 list it in `docs/lib/pages.ts`. An example is a file in `docs/examples/` with one
 default export, and `<Example name="button/icon" />` shows it with its code. `<Props>`
 reads names, types and defaults from the component.
 
-`pnpm docs:build` writes the site to `docs/dist`. Vercel runs it with the settings in
-`vercel.json`.
+`pnpm docs:build` writes every page as a file to `docs/dist/client`. Vercel runs it with
+the settings in `vercel.json`.
 
 ## License
 

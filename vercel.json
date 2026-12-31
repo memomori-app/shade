@@ -3,7 +3,7 @@
   "framework": null,
   "installCommand": "npx --yes pnpm@12 install --frozen-lockfile",
   "buildCommand": "npm run docs:build",
-  "outputDirectory": "docs/dist",
+  "outputDirectory": "docs/dist/client",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [

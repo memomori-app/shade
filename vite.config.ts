@@ -1,18 +1,19 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
+import type { PluginOption } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { docsPlugins } from './docs/plugins.ts'
 import { shade } from './src/markdown/vite.ts'
 
 export default defineConfig({
-  plugins: [...docsPlugins, tailwindcss(), shade()],
+  plugins: [...(docsPlugins as PluginOption[]), tailwindcss(), shade()],
   // Finds every dependency up front: one found mid-run reloads the page.
   optimizeDeps: {
     entries: [
       'src/**/*.{ts,tsx}',
       'docs/**/*.{ts,tsx}',
-      '!docs/{build,plugins,props,vite.config}.ts',
+      '!docs/{plugins,props,vite.config}.ts',
       '.storybook/preview.tsx',
     ],
   },

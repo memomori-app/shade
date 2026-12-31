@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { clsx } from 'clsx'
 import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highlight-match'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
@@ -10,7 +11,7 @@ import {
 } from '@memomori-app/shade/core/components/molecules/search-palette'
 import { useListNavigation } from '@memomori-app/shade/core/hooks/use-list-navigation'
 import { headingsOf, pages } from '../lib/pages.ts'
-import { useRouter } from '../lib/router.tsx'
+import { splitHref } from '../lib/link.ts'
 
 type Result = { href: string; title: string; detail: string }
 
@@ -48,13 +49,13 @@ export function SearchDialog({
 }
 
 function Results({ onClose }: { onClose: () => void }) {
-  const { navigate } = useRouter()
+  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const results = search(query)
   const pick = (index: number) => {
     onClose()
-    void navigate(results[index]!.href)
+    void navigate(splitHref(results[index]!.href))
   }
   const { inputProps, listProps, optionProps } = useListNavigation({
     count: results.length,

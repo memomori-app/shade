@@ -1,11 +1,17 @@
-import { Suspense } from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { userEvent } from 'vitest/browser'
 import { describe, expect, test } from 'vitest'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import manifest from '../package.json'
-import { App } from './app.tsx'
 import { Example } from './components/example.tsx'
+import { Page } from './components/page.tsx'
+import { Shell } from './components/shell.tsx'
 import { readHeadings } from './headings.ts'
 import { runCode } from './lib/live-code.ts'
 import { type Code, loadProps } from './lib/load.ts'
@@ -67,11 +73,18 @@ describe('pages', () => {
   test.each(pages)('$path renders', async ({ path, title }) => {
     await loadPage(path)
     const page = pages.find((candidate) => candidate.path === path)!
-    const { container } = render(
-      <Suspense>
-        <App path={path} />
-      </Suspense>,
-    )
+    const router = createRouter({
+      history: createMemoryHistory({ initialEntries: [path] }),
+      routeTree: createRootRoute({
+        component: () => (
+          <Shell>
+            <Page path={path} />
+          </Shell>
+        ),
+        notFoundComponent: () => null,
+      }),
+    })
+    const { container } = render(<RouterProvider router={router as never} />)
     await screen.findByRole('heading', { level: 1, name: title })
     await waitFor(() => {
       for (const { id } of headingsOf(page))

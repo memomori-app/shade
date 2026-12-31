@@ -34,6 +34,16 @@ import { shade } from '@memomori-app/shade/markdown/vite'
 export default defineConfig({ plugins: [tailwindcss(), shade()] })
 ```
 
+Vite 8 rewrites the CSS for older browsers, and then a theme switch in your app stops
+changing the colors. Name newer browsers to keep it working.
+
+```ts
+export default defineConfig({
+  plugins: [tailwindcss(), shade()],
+  build: { cssTarget: ['chrome123', 'safari17.5', 'firefox120'] },
+})
+```
+
 ## Use a component
 
 Import each component by its path.

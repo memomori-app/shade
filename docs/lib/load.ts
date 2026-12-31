@@ -5,7 +5,10 @@ type Loaders<T> = Record<string, () => Promise<T>>
 
 export type Code = { source: string; html: string }
 
-const once = <T>(loaders: Loaders<T>, path: (name: string) => string) => {
+export const once = <T>(
+  loaders: Loaders<T>,
+  path: (name: string) => string,
+) => {
   const started = new Map<string, Promise<T>>()
   return (name: string) => {
     let value = started.get(name)
