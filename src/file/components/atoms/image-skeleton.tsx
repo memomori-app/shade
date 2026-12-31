@@ -9,11 +9,11 @@ export function ImageSkeleton({ size = UNKNOWN_SIZE }: { size?: ImageSize }) {
   return (
     <div
       {...skeletonStatus}
-      className="skeleton-enter pointer-events-none flex h-full min-h-0 w-full flex-1 p-8"
+      className="skeleton-enter pointer-events-none flex h-full min-h-0 w-full flex-1 p-4 sm:p-8"
     >
       <div className="@container-size flex flex-1">
         <div
-          className="skeleton-bar skeleton-sweep m-auto"
+          className="skeleton-bar skeleton-sweep m-auto rounded-md"
           style={{
             aspectRatio: ratio,
             width: `min(${size.width}px, 100cqw, 100cqh * ${ratio})`,

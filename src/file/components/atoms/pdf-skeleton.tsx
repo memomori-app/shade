@@ -8,7 +8,7 @@ export function PdfSkeleton({
   width?: number | string
 }) {
   return (
-    <div className="w-full px-2">
+    <div className="w-full p-4">
       <div
         className="mx-auto overflow-hidden rounded-sm bg-surface shadow-raised"
         style={{ width, aspectRatio: A4_RATIO }}

@@ -90,6 +90,24 @@ describe('VideoPreview', () => {
     ).toBeNull()
   })
 
+  it('shows a frame from inside the video until it plays, without moving its start', async () => {
+    const { container } = render(
+      <VideoPreview failures={mediaFailures} url={videoClipUrl()} />,
+    )
+    const video = await loadedVideo(container)
+
+    await waitFor(
+      () => expect(container.querySelector('canvas')).toBeTruthy(),
+      {
+        interval: 1,
+      },
+    )
+    expect(video.currentTime).toBe(0)
+
+    fireEvent.play(video)
+    expect(container.querySelector('canvas')).toBeNull()
+  })
+
   it('offers fullscreen but no picture-in-picture', async () => {
     const { container } = render(
       <VideoPreview failures={mediaFailures} url={videoClipUrl()} />,
