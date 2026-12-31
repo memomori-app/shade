@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from 'react'
 
-// A soft keyboard shrinks the visual viewport, not the layout viewport, so
-// `100vh` keeps sizing the app to the whole screen and hides its bottom rows.
 const MIN_KEYBOARD_HEIGHT = 60
 
 function getSnapshot(): number | null {

@@ -314,9 +314,6 @@ export function createExtensions(
     autoCloseTagCompartment.of(
       preferences.autoCloseTag ? autoCloseTagExtension() : [],
     ),
-    // Without this, plain CommonMark reads the opening `---` as a thematic
-    // break and the closing one as a setext underline, so the whole block
-    // highlights as a heading.
     yamlFrontmatter({
       content: markdown({
         base: markdownLanguage,

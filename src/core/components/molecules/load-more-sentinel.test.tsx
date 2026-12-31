@@ -64,9 +64,6 @@ describe('LoadMoreSentinel', () => {
   })
 
   test('keeps one observer across re-renders with a fresh callback identity', () => {
-    // Callers pass an inline arrow. Depending on its identity would tear down and
-    // re-create the observer every render, and a sentinel already in view would
-    // re-fire the moment it was re-observed.
     const { rerender } = render(
       <LoadMoreSentinel
         hasNextPage

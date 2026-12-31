@@ -4,8 +4,6 @@ import { clsx } from 'clsx'
 
 const DELAY_MS = 400
 
-// One provider at the app root: Base UI groups tooltips through it, so moving
-// between two shows the second at once.
 function TooltipProvider(props: React.ComponentProps<typeof Tooltip.Provider>) {
   return <Tooltip.Provider delay={DELAY_MS} {...props} />
 }
@@ -14,7 +12,6 @@ function TooltipRoot(props: React.ComponentProps<typeof Tooltip.Root>) {
   return <Tooltip.Root disableHoverablePopup {...props} />
 }
 
-// Repeated on the trigger so a tooltip outside the provider (a story, a test) opens at the same pace.
 function TooltipTrigger(props: React.ComponentProps<typeof Tooltip.Trigger>) {
   return <Tooltip.Trigger delay={DELAY_MS} {...props} />
 }

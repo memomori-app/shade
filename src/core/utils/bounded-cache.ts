@@ -5,7 +5,6 @@ export type BoundedCache<T> = {
   clear: () => void
 }
 
-// Least-recently-read entry goes first, so a long session cannot grow without end.
 export function boundedCache<T>(max: number): BoundedCache<T> {
   const entries = new Map<string, T>()
 

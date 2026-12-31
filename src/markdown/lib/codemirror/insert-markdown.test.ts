@@ -37,7 +37,6 @@ describe('insertInline', () => {
     insertInline(editor.view, '**', '**')
 
     expect(editor.doc()).toBe('say **hello** now')
-    // still covering "hello", now shifted past the opening marker
     expect(editor.selection()).toEqual({ anchor: 6, head: 11 })
   })
 
@@ -95,7 +94,6 @@ describe('insertBlock', () => {
     insertBlock(editor.view, '```js', '```')
 
     expect(editor.doc()).toBe('hello\n```js\n```')
-    // start of the empty line between the fences
     expect(editor.selection().anchor).toBe(12)
   })
 
@@ -108,7 +106,6 @@ describe('insertBlock', () => {
   })
 
   test('a blank-but-not-empty line still gets its own new line', () => {
-    // the empty-line shortcut requires an exactly empty line
     const editor = setup('  ', 2)
     insertBlock(editor.view, '- ')
 

@@ -2,7 +2,6 @@
 @import 'tw-animate-css';
 @import './lib/theme/styles.css';
 
-/* Thin scrollbars that show on hover. */
 @layer base {
   * {
     scrollbar-width: thin;

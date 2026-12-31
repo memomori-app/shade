@@ -139,8 +139,6 @@ describe('ConfirmDialog', () => {
   })
 
   test('clears the typed confirmation when the dialog is re-opened', () => {
-    // Otherwise the text typed for one target would arm the confirm button for
-    // whatever the dialog is re-opened on next.
     const { rerender } = render(
       <ConfirmDialog
         open

@@ -4,7 +4,6 @@ import { act, render } from '@testing-library/react'
 import { composeStories, setProjectAnnotations } from '@storybook/react-vite'
 import previewAnnotations from '../.storybook/preview'
 
-// Every story is rendered once, so a story with a stale prop or a missing provider fails here.
 setProjectAnnotations(previewAnnotations)
 
 const storyModules = import.meta.glob<Record<string, unknown>>(
@@ -21,7 +20,7 @@ test('there are stories to smoke test', () => {
 })
 
 for (const [path, module] of entries) {
-  // composeStories over an untyped module record types the stories as `never`; they render fine.
+  // composeStories types the stories of an untyped module as `never`.
   const stories = Object.entries(composeStories(module as never)) as [
     string,
     ComponentType,
@@ -31,7 +30,6 @@ for (const [path, module] of entries) {
     for (const [name, Story] of stories) {
       test(name, async () => {
         const { container } = render(<Story />)
-        // A story behind a lazy() chunk commits nothing until its import settles.
         await act(async () => {})
         expect(container.firstElementChild).not.toBeNull()
       })

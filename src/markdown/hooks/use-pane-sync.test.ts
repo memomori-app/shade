@@ -24,7 +24,6 @@ vi.mock('@memomori-app/shade/markdown/lib/scroll-sync', () => ({
   interpolateScroll: vi.fn(() => 321),
 }))
 
-// The hook hands its update listener to CodeMirror; capturing it drives doc changes without a real editor.
 let updateListener: ((update: unknown) => void) | null = null
 
 vi.mock('@codemirror/view', () => ({
@@ -207,7 +206,6 @@ describe('usePaneSync cursor sync', () => {
   })
 })
 
-// jsdom paints nothing, so the scroll sync's frame callback is run inline.
 function stubRaf() {
   return vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
     cb(0)
@@ -292,8 +290,6 @@ describe('usePaneSync preview-driven scroll sync', () => {
     raf.mockRestore()
   })
 
-  // Each pane scrolls the other, so each sync fires the other pane's scroll
-  // event. Only the pane the user last touched may drive.
   test('the preview following the editor does not drive the editor back', async () => {
     const raf = stubRaf()
     const { viewRef, previewRef } = setupSync()

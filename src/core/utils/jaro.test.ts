@@ -17,8 +17,6 @@ describe('jaroSimilarity', () => {
 
   test('is 0 when nothing matches inside the window', () => {
     expect(jaroSimilarity('abc', 'xyz')).toBe(0)
-    // the match window is floor(max/2) - 1, so very short strings can only
-    // score by being equal: "ab" and "ba" have no in-window match at all
     expect(jaroSimilarity('ab', 'ba')).toBe(0)
     expect(jaroSimilarity('a', 'b')).toBe(0)
   })
