@@ -1,0 +1,18 @@
+[data-slot='slideshow'] .charon :is(img, svg, video) {
+  max-height: calc(var(--slide-height) * 0.75);
+}
+
+[data-slot='slideshow']
+  .charon:has(> .embed-container ~ .embed-container)
+  :is(img, svg, video) {
+  max-height: calc(var(--slide-height) * 0.4);
+}
+
+[data-slot='slideshow'] .charon img {
+  object-fit: contain;
+  object-position: left;
+}
+
+[data-slot='slideshow'] .charon :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
