@@ -1,4 +1,4 @@
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { afterEach, describe, test, expect, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render, screen, fireEvent } from '@testing-library/react'

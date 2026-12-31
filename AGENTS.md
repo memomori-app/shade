@@ -9,18 +9,16 @@
   kind of app needs parts of its own.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
   from the app through `FileListProvider` or `FileBrowser`.
-- Shade is the design system of MemoMori, and its docs and README say so. Its source,
-  stories and tests name none of the apps that use it. App data comes in as
-  arguments: `createShortcuts` takes the actions, `createThemes` the themes and
-  `CodeEditor` the editor extensions.
+- Shade is the design system of MemoMori, and its docs and README say so. Its source
+  and tests name none of the apps that use it. App data comes in as arguments:
+  `createShortcuts` takes the actions, `createThemes` the themes and `CodeEditor` the editor extensions.
 - Shade draws a component and reports its events. The app picks what appears, its
   order, words, defaults and keys, and passes them in.
 - Add a component when two apps use it, or when it is a basic building block.
   A larger feature that one app uses stays in that app.
 - Sort a component into `atoms` when it does one job, `molecules` when it joins a few
   atoms to do one job, and `organisms` when it is a whole part of a screen. It never
-  imports from a level above its own. The Storybook title and the docs menu name the
-  same level.
+  imports from a level above its own. The docs menu names the same level.
 - Name a component for what it is, in the plain word other libraries use. Every
   component is a named export, and its file has the same name.
 - Components take no `className`. When a screen needs more, add a prop.
@@ -30,7 +28,9 @@
   shadow from `surfaceClass`.
 - Import as `@memomori-app/shade/…`, never with `../..`. No barrel files.
 - File names are kebab case. Write no code comments; pin surprises with a test.
-- Stories and tests sit beside the component, and `stories-smoke.test.tsx`
-  renders every story.
-- `docs/` is the docs site. When a prop or a behavior changes, change its page.
+- Tests sit beside the component.
+- `docs/` is the docs site, and the place to try a component. A new component gets a
+  page or a part of one. When a prop or a behavior changes, change its page.
+  `docs.test.tsx` runs every example, so show the states that can break, such as empty,
+  waiting and failed.
 - Run `pnpm verify` before you commit.

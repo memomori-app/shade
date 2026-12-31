@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { ScrollRegion } from '@memomori-app/shade/core/components/atoms/scroll-region'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test('long content scrolls inside the region and leaves the header in view', () => {
   render(

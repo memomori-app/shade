@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
 import { AudioPreview } from '@memomori-app/shade/file/components/organisms/audio-preview'
@@ -27,5 +27,15 @@ describe('AudioPreview', () => {
       interval: 1,
     })
     await waitFor(() => expect(audio.currentTime).toBe(0.5), { interval: 1 })
+  })
+
+  it('notices a file that failed before React put the player on the page', () => {
+    const error = vi
+      .spyOn(HTMLMediaElement.prototype, 'error', 'get')
+      .mockReturnValue({ code: 4 } as MediaError)
+    render(<AudioPreview failures={mediaFailures} url={soundOnlyUrl()} />)
+    error.mockRestore()
+
+    expect(screen.getByText(mediaFailures.unplayable.title)).toBeTruthy()
   })
 })

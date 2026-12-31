@@ -1,14 +1,7 @@
 import '@videojs/react/video/skin.css'
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPlayer } from '@videojs/react'
 import { Video, VideoSkin, videoFeatures } from '@videojs/react/video'
-import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import {
   mediaEvent,
   videoStill,
@@ -22,6 +15,7 @@ import {
   VIDEO_SPACE,
   videoFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
+import { useMediaBeforeMount } from '@memomori-app/shade/file/hooks/use-media-before-mount'
 import {
   useResigningSource,
   type SourceFailure,
@@ -59,7 +53,6 @@ export function VideoPreview({
   )
   const [ratio, setRatio] = useState(VIDEO_RATIO)
   const [still, setStill] = useState<'waiting' | 'shown' | 'done'>('waiting')
-  const player = useRef<HTMLVideoElement>(null)
 
   const opened = (video: HTMLVideoElement) => {
     if (video.videoWidth === 0 && picture === 'auto') {
@@ -73,13 +66,10 @@ export function VideoPreview({
     return source.loaded(video)
   }
 
-  const eventBeforeMount = useLatest((video: HTMLVideoElement) => {
-    if (video.error) return source.failed(video)
-    if (video.readyState > 0) return opened(video)
+  const player = useMediaBeforeMount<HTMLVideoElement>({
+    opened,
+    failed: source.failed,
   })
-  useLayoutEffect(() => {
-    if (player.current) void eventBeforeMount.current(player.current)
-  }, [eventBeforeMount])
 
   if (picture === 'missing') {
     const { playSoundOnly, ...text } = failures['no-picture']

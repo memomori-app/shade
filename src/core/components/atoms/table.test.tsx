@@ -1,4 +1,4 @@
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { Table } from '@memomori-app/shade/core/components/atoms/table'

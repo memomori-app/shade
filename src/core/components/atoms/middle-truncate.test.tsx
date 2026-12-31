@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { MiddleTruncate } from '@memomori-app/shade/core/components/atoms/middle-truncate'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test('a long name loses its middle, not its end, where names tend to differ', () => {
   const { container } = render(

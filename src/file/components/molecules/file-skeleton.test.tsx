@@ -4,7 +4,7 @@ import {
   FileSkeleton,
   type FileSkeletonKind,
 } from '@memomori-app/shade/file/components/molecules/file-skeleton'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 const KINDS: FileSkeletonKind[] = [
   'markdown',

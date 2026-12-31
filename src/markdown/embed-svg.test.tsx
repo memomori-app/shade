@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
-import '../../.storybook/styles.css'
+import '../../test-styles.css'
 
 test('an embed stretches its drawing and diagrams to its width but leaves icons at their own size', () => {
   const svg = (id: string) => (

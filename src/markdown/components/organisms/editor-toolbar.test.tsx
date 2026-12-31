@@ -10,7 +10,7 @@ import { toolbarGroups } from '@memomori-app/shade/markdown/test-fixtures/editor
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
 
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 function setup(
   doc = 'milk',

@@ -12,7 +12,7 @@ import {
   soundOnlyUrl,
   videoClipUrl,
 } from '@memomori-app/shade/file/test-fixtures/video'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 function drawnSize(element: ReactElement, width: number, selector: string) {
   const { container } = render(

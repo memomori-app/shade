@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 const context = document
   .createElement('canvas')

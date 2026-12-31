@@ -32,6 +32,23 @@ the same.
 
 <Example name="dialog/confirm" />
 
+When a lot goes at once, `requireText` makes people type a word first.
+
+<Example name="dialog/typed" />
+
+## Offer another way out
+
+`alternative` adds a third button. `initialFocus="confirm"` puts the focus on the last
+one, so Enter picks it.
+
+<Example name="dialog/unsaved" />
+
+## Ask for a name
+
+`NameDialog` asks for one line of text. Create "Garden" to see the error.
+
+<Example name="dialog/name" />
+
 ## Props
 
 ### Dialog
@@ -71,4 +88,45 @@ the same.
   of="DialogDescription"
   from="core/components/atoms/dialog"
   about={{ srOnly: 'Hides the text, but screen readers still read it.' }}
+/>
+
+### ConfirmDialog
+
+<Props
+  of="ConfirmDialog"
+  from="core/components/molecules/confirm-dialog"
+  about={{
+    open: 'Shows the dialog.',
+    title: 'The question.',
+    description: 'What happens if they say yes.',
+    confirmLabel: 'The words on the button.',
+    destructive: 'Makes the button red.',
+    requireText: 'The word to type before the button works.',
+    alternative: 'A third button, with a label and what it runs.',
+    initialFocus: 'Pass confirm to put the focus on the button.',
+    pending: 'Shows a spinner on the button and keeps the dialog open.',
+    onConfirm: 'Runs when they say yes.',
+    onClose: 'Runs when they say no.',
+  }}
+/>
+
+### NameDialog
+
+<Props
+  of="NameDialog"
+  from="core/components/molecules/name-dialog"
+  about={{
+    open: 'Shows the dialog.',
+    title: 'Goes at the top.',
+    label: 'Names the field. Without it, screen readers read the title.',
+    placeholder: 'Shows while the field is empty.',
+    defaultValue: 'The name it starts with.',
+    suffix: 'Goes at the end of the field.',
+    maxLength: 'The most letters it takes.',
+    submitLabel: 'The words on the button.',
+    fieldError: 'Says what is wrong with the name.',
+    pending: 'Shows a spinner on the button.',
+    onSubmit: 'Runs with the name, without spaces around it.',
+    onClose: 'Runs when it closes.',
+  }}
 />

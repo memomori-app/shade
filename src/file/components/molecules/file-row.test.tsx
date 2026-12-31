@@ -13,7 +13,7 @@ import {
   directoryEntryFixture,
   fileEntry,
 } from '@memomori-app/shade/file/test-fixtures/list-entry'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 const entry = fileEntry('notes.md')
 

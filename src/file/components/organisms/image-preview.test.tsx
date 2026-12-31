@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { ImagePreview } from '@memomori-app/shade/file/components/organisms/image-preview'
 import { imageOf } from '@memomori-app/shade/file/test-fixtures/image'
 

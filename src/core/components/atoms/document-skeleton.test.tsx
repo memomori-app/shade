@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { DocumentSkeleton } from '@memomori-app/shade/core/components/atoms/document-skeleton'
 
 function nextFrame() {

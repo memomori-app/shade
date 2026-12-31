@@ -18,7 +18,7 @@ import {
   controlAnimations,
   finishAnimations,
 } from '@memomori-app/shade/core/test-fixtures/animations'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 afterEach(() => page.viewport(1280, 900))
 

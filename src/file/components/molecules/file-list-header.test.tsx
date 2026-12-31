@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 describe('FileListHeader', () => {
   test('the Size column has no sort control', () => {

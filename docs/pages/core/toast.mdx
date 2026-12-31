@@ -8,14 +8,15 @@ longer message stays longer. Outside React, call `notifyToast`.
 Several toasts stack, with the newest in front. Pointing at the stack or tapping it shows
 them all, and stops their time.
 
-Set `danger` when something failed, as in
-`toast({ message: 'Couldn’t rename fuji', danger: true })`.
-
 Toasts show at the top right, under a 52px top bar. On a phone they show at the bottom,
 above a [floating button](/core/floating-button) and the keyboard.
 
 A toast takes the place of the one with the same `key`, as in
 `toast({ message: 'Moved trip.md', key: 'undo' })`.
 
-When an action returns a promise, its toast shows a spinner and stays until the promise
-settles.
+## When something failed
+
+Set `danger`, and say what to do in the `description`. When an action returns a promise,
+its toast shows a spinner and stays until the promise settles.
+
+<Example name="toast/failed" />
