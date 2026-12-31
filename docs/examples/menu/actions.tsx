@@ -1,10 +1,12 @@
 import { ChevronDown, Download, Link, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
+import { useCopyToClipboard } from '@memomori-app/shade/core/hooks/use-copy-to-clipboard'
 import { useToast } from '@memomori-app/shade/core/state/contexts/toast-context'
 
 export default function NoteActions() {
   const { toast } = useToast()
+  const { copy } = useCopyToClipboard()
 
   return (
     <ActionMenu
@@ -34,7 +36,7 @@ export default function NoteActions() {
           label: 'Copy link',
           doneLabel: 'Link copied',
           icon: <Link size={16} />,
-          onClick: () => navigator.clipboard.writeText(location.href),
+          onClick: () => copy(location.href),
         },
         {
           key: 'delete',

@@ -65,6 +65,7 @@ function ToastStack({ toasts, onDismiss }: ToastListProps) {
   const [opened, setOpened] = useState(false)
   const [focusedId, setFocusedId] = useState<number>()
   const [heights, setHeights] = useState<Record<number, number>>({})
+  if (opened && toasts.length < 2) setOpened(false)
   const held =
     hovered || opened || toasts.some((toast) => toast.id === focusedId)
 
@@ -103,8 +104,9 @@ function ToastStack({ toasts, onDismiss }: ToastListProps) {
         if (event.pointerType !== 'touch') setHovered(true)
       }}
       onPointerLeave={() => setHovered(false)}
-      onClick={() => {
-        if (toasts.length > 1) setOpened(true)
+      onClick={(event) => {
+        const pressed = (event.target as Element).closest('button')
+        if (!pressed && toasts.length > 1) setOpened(true)
       }}
       className="relative w-full pointer-events-auto [--toast-direction:-1] sm:w-96 lg:[--toast-direction:1]"
       style={{

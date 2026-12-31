@@ -122,7 +122,8 @@ function VideoStill({ src }: { src: string }) {
       video.load()
     }
     async function draw() {
-      if (!(await mediaEvent(video, 'loadedmetadata', STILL.waitMs))) return
+      if (!(await mediaEvent(video, 'loadedmetadata', STILL.waitMs)))
+        return release()
       if (released) return
       const canvas = await videoStill(video, STILL)
       if (released) return

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { Pencil, Trash2 } from 'lucide-react'
 import { RowHoverActions } from '@memomori-app/shade/file/components/molecules/row-hover-actions'
@@ -48,6 +48,21 @@ describe('RowHoverActions', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  test('an action with a done label says that it worked', async () => {
+    const copy = remove({
+      label: 'Copy link',
+      doneLabel: 'Link copied',
+      onClick: async () => true,
+    })
+    render(<RowHoverActions actions={[copy]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('Link copied'),
+    )
   })
 
   test('a disabled action is inert', () => {

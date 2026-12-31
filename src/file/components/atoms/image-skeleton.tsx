@@ -1,4 +1,5 @@
 import { skeletonStatus } from '@memomori-app/shade/core/lib/skeleton-status'
+import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 
 export type ImageSize = { width: number; height: number }
 
@@ -9,7 +10,7 @@ export function ImageSkeleton({ size = UNKNOWN_SIZE }: { size?: ImageSize }) {
   return (
     <div
       {...skeletonStatus}
-      className="skeleton-enter pointer-events-none flex h-full min-h-0 w-full flex-1 p-4 sm:p-8"
+      className={`skeleton-enter pointer-events-none flex h-full min-h-0 w-full flex-1 ${PREVIEW_SPACE}`}
     >
       <div className="@container-size flex flex-1">
         <div

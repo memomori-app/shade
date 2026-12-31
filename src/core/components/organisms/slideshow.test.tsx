@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import '../../../../test-styles.css'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
+import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import { Slideshow } from '@memomori-app/shade/core/components/organisms/slideshow'
 
 function show(slides: ReactNode[], start = 0) {
@@ -85,6 +86,38 @@ describe('Slideshow', () => {
     show([<button key="a">Copy</button>, 'b'])
     press(' ', {}, screen.getByRole('button', { name: 'Copy' }))
     expect(current()).toBe('1 of 2')
+  })
+
+  test('the arrows move in a menu opened from a slide, and keep the slide', async () => {
+    const star = { key: 'star', label: 'Star', icon: null, onClick: () => {} }
+    show([
+      <ActionMenu
+        key="a"
+        trigger={<button type="button" />}
+        triggerContent="More"
+        actions={[star]}
+      />,
+      'b',
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    press('ArrowDown', {}, await screen.findByRole('menuitem'))
+    expect(current()).toBe('1 of 2')
+  })
+
+  test('a tap on a hidden button only brings the buttons back', () => {
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    const { onClose } = show(['a'])
+    act(() => void vi.advanceTimersByTime(3000))
+    const close = screen.getByRole('button', { name: 'Close' })
+    const tap = () => {
+      fireEvent.pointerDown(close)
+      fireEvent.click(close)
+    }
+    tap()
+    expect(onClose).not.toHaveBeenCalled()
+    tap()
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   test('going back takes the slide left behind off the page, so its video stops', () => {

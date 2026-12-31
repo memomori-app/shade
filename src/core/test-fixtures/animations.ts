@@ -1,5 +1,5 @@
-import { act, waitFor } from '@testing-library/react'
-import { expect, onTestFinished, vi } from 'vitest'
+import { act } from '@testing-library/react'
+import { onTestFinished, vi } from 'vitest'
 
 export function controlAnimations() {
   vi.useFakeTimers({
@@ -30,11 +30,4 @@ export async function finishAnimations() {
     })
   }
   throw new Error('Animations still running after 10 frames')
-}
-
-export async function waitUntilClosed(find: () => Element | null) {
-  await waitFor(async () => {
-    await finishAnimations()
-    expect(find()).toBeNull()
-  })
 }

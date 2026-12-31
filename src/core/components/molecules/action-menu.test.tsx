@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { Trash2 } from 'lucide-react'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
@@ -91,4 +91,19 @@ test('an action that failed closes the menu without saying it worked', async () 
 
   await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull())
   expect(screen.queryByText('Link copied')).toBeNull()
+})
+
+test('an action that throws closes the menu, so it can run again', async () => {
+  const onClick = vi.fn(async () => {
+    throw new Error('Denied')
+  })
+  const stray = vi.fn((event: PromiseRejectionEvent) => event.preventDefault())
+  window.addEventListener('unhandledrejection', stray)
+  onTestFinished(() => window.removeEventListener('unhandledrejection', stray))
+  renderMenu([action({ label: 'Copy link', doneLabel: 'Copied', onClick })])
+  fireEvent.click(screen.getByRole('button', { name: 'More' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy link' }))
+
+  await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull())
+  await waitFor(() => expect(stray).toHaveBeenCalled())
 })

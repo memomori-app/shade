@@ -1,10 +1,4 @@
-import {
-  Fragment,
-  useEffect,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react'
+import { Fragment, type ComponentProps, type ReactNode } from 'react'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { Menu } from '@base-ui/react/menu'
 import { clsx } from 'clsx'
@@ -14,6 +8,7 @@ import {
   pressEscape,
 } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
+import { useDoneAction } from '@memomori-app/shade/core/hooks/use-done-action'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
@@ -119,23 +114,7 @@ function ConfirmingItem({
   action: MenuAction
   doneLabel: string
 }) {
-  const [phase, setPhase] = useState<'idle' | 'running' | 'done' | 'failed'>(
-    'idle',
-  )
-
-  useEffect(() => {
-    if (phase === 'failed') pressEscape()
-    if (phase !== 'done') return
-    const timer = setTimeout(pressEscape, DONE_MS)
-    return () => clearTimeout(timer)
-  }, [phase])
-
-  async function run() {
-    if (phase !== 'idle') return
-    setPhase('running')
-    const done = await action.onClick()
-    setPhase(done === false ? 'failed' : 'done')
-  }
+  const { done, run } = useDoneAction(action.onClick, DONE_MS, pressEscape)
 
   return (
     <MenuItem
@@ -143,13 +122,13 @@ function ConfirmingItem({
       closeOnClick={false}
       onClick={() => void run()}
     >
-      {phase === 'done' ? (
+      {done ? (
         <ItemContent icon={<Check size={16} />} label={doneLabel} />
       ) : (
         <ItemContent {...action} />
       )}
       <span role="status" className="sr-only">
-        {phase === 'done' && doneLabel}
+        {done && doneLabel}
       </span>
     </MenuItem>
   )

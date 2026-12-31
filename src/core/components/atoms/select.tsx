@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { ChevronsUpDown } from 'lucide-react'
 import { clsx } from 'clsx'
-import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
+import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 
 const widths = {
   narrow: 'min-w-32',
@@ -39,10 +40,14 @@ export function Select<T extends string>({
   'aria-label'?: string
   'aria-labelledby'?: string
 }) {
+  const [open, setOpen] = useState(false)
+  useCloseOnBack(open, () => setOpen(false))
   const selected = options.find((option) => option.value === value)
 
   return (
     <BaseSelect.Root
+      open={open}
+      onOpenChange={setOpen}
       items={options}
       value={value}
       disabled={disabled}
@@ -89,7 +94,6 @@ export function Select<T extends string>({
               'min-w-[max(var(--anchor-width),10rem)] origin-[var(--transform-origin)] p-1 text-sm transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none',
             )}
           >
-            <CloseOnBack />
             <BaseSelect.List className="max-h-[var(--available-height)] overflow-y-auto">
               {options.map((option) => (
                 <BaseSelect.Item

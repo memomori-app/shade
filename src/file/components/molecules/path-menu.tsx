@@ -30,22 +30,6 @@ function openCrumb({ href, onClick }: Crumb) {
   else if (href) window.location.assign(href)
 }
 
-function folderActions(path: readonly Crumb[]): MenuAction[] {
-  return path.map((crumb, index) => {
-    const Icon = index === 0 ? House : Folder
-    const current = index === path.length - 1
-    return {
-      key: crumbKey(crumb, index),
-      label: crumb.label,
-      icon: <Icon size={16} />,
-      current,
-      onClick: () => {
-        if (!current) openCrumb(crumb)
-      },
-    }
-  })
-}
-
 export function PathMenu({
   path,
   menu = [],
@@ -86,17 +70,21 @@ export function PathMenu({
           collisionPadding={8}
         >
           <MenuPopup>
-            {folderActions(path).map((folder, index) => (
-              <MenuItem
-                key={folder.key}
-                current={folder.current}
-                data-drop-directory={path[index].directory}
-                onClick={folder.onClick}
-              >
-                {folder.icon}
-                {folder.label}
-              </MenuItem>
-            ))}
+            {path.map((crumb, index) => {
+              const Icon = index === 0 ? House : Folder
+              const current = index === path.length - 1
+              return (
+                <MenuItem
+                  key={crumbKey(crumb, index)}
+                  current={current}
+                  data-drop-directory={crumb.directory}
+                  onClick={current ? undefined : () => openCrumb(crumb)}
+                >
+                  <Icon size={16} />
+                  {crumb.label}
+                </MenuItem>
+              )
+            })}
             {actions.length > 0 && (
               <>
                 <MenuSeparator />

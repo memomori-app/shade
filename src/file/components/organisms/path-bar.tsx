@@ -78,7 +78,6 @@ function CompactMenu({
         <button
           type="button"
           aria-label={label}
-          aria-haspopup="menu"
           className={clsx(BAR_ICON, '-mr-3')}
         />
       }
