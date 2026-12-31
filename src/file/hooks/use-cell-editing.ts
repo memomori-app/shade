@@ -526,6 +526,26 @@ export function useCellEditing({
   const stopDrag = useRef<(() => void) | undefined>(undefined)
   useEffect(() => () => stopDrag.current?.(), [])
 
+  const pressedAway = useRef(false)
+  const editable = editor !== undefined
+  useEffect(() => {
+    if (!editable) return
+    const press = ({ target }: globalThis.MouseEvent) => {
+      const table = inputRef.current?.closest('table')
+      pressedAway.current =
+        !!table && target instanceof Node && !table.contains(target)
+    }
+    const release = () => {
+      pressedAway.current = false
+    }
+    window.addEventListener('mousedown', press, true)
+    window.addEventListener('mouseup', release, true)
+    return () => {
+      window.removeEventListener('mousedown', press, true)
+      window.removeEventListener('mouseup', release, true)
+    }
+  }, [editable])
+
   const startDrag = (from: CellPlace, table: HTMLTableElement) => {
     stopDrag.current?.()
     dragFrom.current = from
@@ -589,7 +609,7 @@ export function useCellEditing({
     inputEvents: {
       onType: type,
       onKeyDown,
-      onBlur: () => setDraft(null),
+      onBlur: () => (pressedAway.current ? select(null) : setDraft(null)),
       onCopy: (event: ClipboardEvent) => void copy(event),
       onCut: (event: ClipboardEvent) => {
         if (copy(event)) fill('')

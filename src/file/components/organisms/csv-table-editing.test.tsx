@@ -364,6 +364,23 @@ describe('editing a CSV table', () => {
     )
   })
 
+  test('a click away from the table leaves the cell and keeps what was typed', async () => {
+    const { text } = setup(PEAKS)
+    await click(1, 0)
+    await userEvent.keyboard('{End}san')
+    const { width, height } = tableScroller().getBoundingClientRect()
+    await userEvent.click(tableScroller(), {
+      position: { x: width - 10, y: height - 10 },
+    })
+    expect(document.querySelector('td textarea')).toBeNull()
+    expect(text()).toBe('peak,height\nFujisan,3776\nKita,3193\n')
+    await click(1, -1)
+    await userEvent.click(document.documentElement, {
+      position: { x: 5, y: 500 },
+    })
+    expect(picked()).toEqual([])
+  })
+
   test('sorting drops the selection, so it never lands on other rows', async () => {
     setup(PEAKS)
     await click(1, -1)

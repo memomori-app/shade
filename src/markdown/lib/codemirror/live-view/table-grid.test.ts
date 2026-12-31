@@ -832,6 +832,25 @@ test('Control-click on a Mac picks the cell for its menu and does not start a dr
   platform.mockRestore()
 })
 
+test('a click beside a row stays in that row when the browser reports the end of its line', async () => {
+  const { view } = setup(
+    '| Hut | Where |\n| --- | --- |\n| Berliner | Zillertal     |\n| Greizer | Floitengrund |',
+  )
+  const pos = view.state.doc.line(3).to
+  vi.spyOn(view, 'posAtCoords').mockReturnValue(pos)
+  vi.spyOn(view, 'posAndSideAtCoords').mockReturnValue({ pos, assoc: -1 })
+  const row = cellEl(view, 1, 1).getBoundingClientRect()
+  const scroller = view.dom.querySelector('.cm-live-table-scroll')!
+  const { left } = scroller.getBoundingClientRect()
+  await userEvent.click(scroller, {
+    position: {
+      x: row.right - left + 60,
+      y: row.top + row.height / 2 - scroller.getBoundingClientRect().top,
+    },
+  })
+  expect(marked(view)).toContain('Zillertal^')
+})
+
 test.each(['Home', 'End'])(
   '%s pressed twice stays in its cell',
   async (key) => {

@@ -282,9 +282,21 @@ export function goToCell(view: EditorView, place: CellPlace) {
   })
 }
 
+function placeBeside(
+  view: EditorView,
+  target: EventTarget | null,
+  pos: number,
+) {
+  if (!(target instanceof Element) || !target.closest(`.${SCROLL_CLASS}`))
+    return null
+  const table = tableAt(view.state, pos)
+  return table && placeIn(table, pos)
+}
+
 function cellPosition(view: EditorView, { x, y }: { x: number; y: number }) {
   const pos = view.posAtCoords({ x, y }, false)
-  const place = placeOf(view, view.root.elementFromPoint(x, y))
+  const target = view.root.elementFromPoint(x, y)
+  const place = placeOf(view, target) ?? placeBeside(view, target, pos)
   const cell = place && cellAt(place)
   return cell ? clampToCell(cell, pos) : pos
 }
@@ -294,7 +306,12 @@ function cellMouseSelection(
   event: MouseEvent,
 ): MouseSelectionStyle | null {
   if (event.button !== 0 || event.altKey || opensMenu(event)) return null
-  const place = placeOf(view, event.target)
+  const pressed = view.posAtCoords(
+    { x: event.clientX, y: event.clientY },
+    false,
+  )
+  const place =
+    placeOf(view, event.target) ?? placeBeside(view, event.target, pressed)
   const cell = place && cellAt(place)
   if (!cell) return null
   let start = view.state.selection
