@@ -41,8 +41,8 @@ export const FromUseToast: Story = {
     const [moved, setMoved] = useState(false)
     return (
       <Flex align="center" gap={3} wrap>
-        <Button variant="outline" onClick={() => toast('Link copied')}>
-          Copy link
+        <Button variant="outline" onClick={() => toast('Formatted')}>
+          Format
         </Button>
         <Button
           variant="outline"
@@ -86,12 +86,14 @@ export const WithDescription: Story = {
       {
         id: 1,
         message: 'Failed to update star',
+        danger: true,
         description:
           'Can’t reach the server. Check your connection and try again.',
       },
       {
         id: 2,
         message: 'Couldn’t save trip.md',
+        danger: true,
         description:
           'The problem is on our side. Keep this page open and retry in a minute.',
         action: { label: 'Retry', onClick: fn() },

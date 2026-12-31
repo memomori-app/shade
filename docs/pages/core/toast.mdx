@@ -5,6 +5,12 @@ For a problem that lasts, use a [banner](/core/banner), since a toast goes away.
 Put `ToastProvider` around your app once, then call `useToast` anywhere inside it. A
 longer message stays longer. Outside React, call `notifyToast`.
 
+Several toasts stack, with the newest in front. Pointing at the stack or tapping it shows
+them all, and stops their time.
+
+Set `danger` when something failed, as in
+`toast({ message: 'Couldn’t rename fuji', danger: true })`.
+
 Toasts show at the top right, under a 52px top bar. On a phone they show at the bottom,
 above a [floating button](/core/floating-button) and the keyboard.
 

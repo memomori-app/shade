@@ -159,8 +159,8 @@ describe('ToastProvider', () => {
       return document.activeElement
     }
 
-    expect(step()).toBe(cardOf('First'))
     expect(step()).toBe(cardOf('Second'))
+    expect(step()).toBe(cardOf('First'))
     expect(step()).toBe(note)
   })
 

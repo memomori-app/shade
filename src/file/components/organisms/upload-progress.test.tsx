@@ -23,7 +23,6 @@ const summary: UploadSummary = {
   bytesLoaded: 128,
   allDone: false,
   startedAt: Date.now(),
-  halted: null,
 }
 
 function panel(current: UploadSummary = summary) {
@@ -34,7 +33,6 @@ function panel(current: UploadSummary = summary) {
       onClose={() => {}}
       onCancel={() => {}}
       onRemove={() => {}}
-      onRetryFailed={() => {}}
     />
   )
 }

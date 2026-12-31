@@ -1,4 +1,4 @@
-import { ChevronDown, Download, Pencil, Trash2 } from 'lucide-react'
+import { ChevronDown, Download, Link, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import { useToast } from '@memomori-app/shade/core/state/contexts/toast-context'
@@ -28,6 +28,13 @@ export default function NoteActions() {
           label: 'Download',
           icon: <Download size={16} />,
           onClick: () => toast('Download'),
+        },
+        {
+          key: 'copy-link',
+          label: 'Copy link',
+          doneLabel: 'Link copied',
+          icon: <Link size={16} />,
+          onClick: () => navigator.clipboard.writeText(location.href),
         },
         {
           key: 'delete',

@@ -27,7 +27,7 @@ export function useCopyToClipboard() {
       timeoutRef.current = window.setTimeout(() => setCopied(false), COPIED_MS)
     } catch {
       setCopied(false)
-      notifyToast(COPY_FAILED_MESSAGE)
+      notifyToast({ message: COPY_FAILED_MESSAGE, danger: true })
     }
   }, [])
 

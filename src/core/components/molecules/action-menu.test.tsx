@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { Trash2 } from 'lucide-react'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
@@ -59,4 +59,36 @@ test('a disabled item does not run', () => {
   fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
 
   expect(onClick).not.toHaveBeenCalled()
+})
+
+test('an action with a done label says it worked, then closes the menu', async () => {
+  renderMenu([
+    action({
+      label: 'Copy link',
+      doneLabel: 'Link copied',
+      onClick: async () => true,
+    }),
+  ])
+  fireEvent.click(screen.getByRole('button', { name: 'More' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy link' }))
+
+  await screen.findByRole('menuitem', { name: /Link copied/ })
+  await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull(), {
+    timeout: 3000,
+  })
+})
+
+test('an action that failed closes the menu without saying it worked', async () => {
+  renderMenu([
+    action({
+      label: 'Copy link',
+      doneLabel: 'Link copied',
+      onClick: async () => false,
+    }),
+  ])
+  fireEvent.click(screen.getByRole('button', { name: 'More' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy link' }))
+
+  await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull())
+  expect(screen.queryByText('Link copied')).toBeNull()
 })

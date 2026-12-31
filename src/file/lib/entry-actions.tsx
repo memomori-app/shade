@@ -14,10 +14,11 @@ export function renameAction(onEdit: () => void): MenuAction {
   }
 }
 
-export function copyLinkAction(onCopyLink: () => void): MenuAction {
+export function copyLinkAction(onCopyLink: () => Promise<boolean>): MenuAction {
   return {
     key: 'copy-link',
     label: 'Copy link',
+    doneLabel: 'Link copied',
     icon: <Link size={ICON_SIZE} />,
     onClick: onCopyLink,
   }

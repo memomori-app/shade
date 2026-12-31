@@ -10,20 +10,16 @@ import {
 import {
   ToastList,
   type ToastAction,
+  type ToastItem,
 } from '@memomori-app/shade/core/components/molecules/toast-list'
 
-export type ToastMessage =
-  | string
-  | { message: string; description?: string; key?: string }
-
-type Toast = {
-  id: number
+type ToastContent = Pick<ToastItem, 'message' | 'description' | 'danger'> & {
   key?: string
-  message: string
-  description?: string
-  duration: number
-  action?: ToastAction
 }
+
+export type ToastMessage = string | ToastContent
+
+type Toast = ToastItem & { key?: string; duration: number }
 
 const MIN_TOAST_DURATION = 3000
 const MAX_TOAST_DURATION = 10_000
@@ -79,10 +75,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       action?: ToastAction,
       onClose?: () => void,
     ) => {
-      const { message, description, key } =
-        typeof content === 'string'
-          ? { message: content, description: undefined, key: undefined }
-          : content
+      const { message, description, key, danger }: ToastContent =
+        typeof content === 'string' ? { message: content } : content
       const id = nextIdRef.current++
       if (onClose) closersRef.current.set(id, onClose)
       const dismissingAction = action && {
@@ -118,6 +112,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           key,
           message,
           description,
+          danger,
           duration: duration ?? readingTime(message + (description ?? '')),
           action: dismissingAction,
         },

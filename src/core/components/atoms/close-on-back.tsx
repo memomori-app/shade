@@ -1,6 +1,6 @@
 import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 
-function pressEscape() {
+export function pressEscape() {
   document.dispatchEvent(
     new KeyboardEvent('keydown', {
       key: 'Escape',

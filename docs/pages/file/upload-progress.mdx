@@ -4,7 +4,16 @@ It sits in the corner of the window and fills the screen on a phone. It shrinks 
 round button. You do the upload, and give it the state of each file.
 Put it in a portal, so that nothing covers it.
 
+## When files fail
+
+<Example name="upload-progress/failed" />
+
+Show `UploadFailed` in its place once the rest are done. It stays small on a phone. List
+only the files that failed, and say the reason once when they share it.
+
 ## Props
+
+### UploadProgress
 
 <Props
   of="UploadProgress"
@@ -16,6 +25,20 @@ Put it in a portal, so that nothing covers it.
     onClose: 'Runs when it closes.',
     onCancel: 'Runs when people stop the upload.',
     onRemove: 'Runs with the id of the file to take off the list.',
-    onRetryFailed: 'Runs when people try the failed files again.',
+  }}
+/>
+
+### UploadFailed
+
+<Props
+  of="UploadFailed"
+  from="file/components/organisms/upload-failed"
+  about={{
+    title: 'What failed.',
+    description: 'Why it failed, or what to do.',
+    entries:
+      'The files to list. A file with an `error` shows it under its name.',
+    actions: 'The buttons.',
+    onClose: 'Runs when it closes.',
   }}
 />
