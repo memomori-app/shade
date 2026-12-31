@@ -14,3 +14,15 @@ export function readHeadings(source: string): Heading[] {
     return { id: slug(text), text, level: marks!.length }
   })
 }
+
+export type Uses = { examples: string[]; props: string[] }
+
+export function readUses(source: string): Uses {
+  const find = (pattern: RegExp) => [
+    ...new Set([...source.matchAll(pattern)].map(([, name]) => name!)),
+  ]
+  return {
+    examples: find(/<Example\s+name="([^"]+)"/g),
+    props: find(/\bfrom="([^"]+)"/g),
+  }
+}

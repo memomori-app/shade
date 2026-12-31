@@ -15,7 +15,13 @@ export const once = <T>(
     if (!value) {
       const load = loaders[path(name)]
       if (!load) throw new Error(`There is no ${path(name)}`)
-      value = load()
+      const loading = load()
+      loading.then(
+        (loaded) =>
+          Object.assign(loading, { status: 'fulfilled', value: loaded }),
+        () => started.delete(name),
+      )
+      value = loading
       started.set(name, value)
     }
     return value

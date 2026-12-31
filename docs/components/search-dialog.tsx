@@ -55,7 +55,10 @@ function Results({ onClose }: { onClose: () => void }) {
   const results = search(query)
   const pick = (index: number) => {
     onClose()
-    void navigate(splitHref(results[index]!.href))
+    const target = splitHref(results[index]!.href)
+    void navigate(target).then(() =>
+      document.getElementById(target.hash ?? '')?.scrollIntoView(),
+    )
   }
   const { inputProps, listProps, optionProps } = useListNavigation({
     count: results.length,

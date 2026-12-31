@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import type { MDXComponents } from 'mdx/types'
-import type { Heading } from '../headings.ts'
-import { once } from './load.ts'
+import type { Heading, Uses } from '../headings.ts'
+import { loadCode, loadExample, loadProps, once } from './load.ts'
 
 type Body = ComponentType<{ components: MDXComponents }>
 
@@ -86,4 +86,22 @@ const loadBody = once(
   (file) => `../pages/${file}.mdx`,
 )
 
-export const loadPage = (path: string) => loadBody(findPage(path)!.file)
+const loadUses = once(
+  import.meta.glob<Uses>('../pages/**/*.mdx', {
+    query: '?uses',
+    import: 'default',
+  }),
+  (file) => `../pages/${file}.mdx`,
+)
+
+export const pageBody = (path: string) => loadBody(findPage(path)!.file)
+
+export async function loadPage(path: string) {
+  const { file } = findPage(path)!
+  const [uses] = await Promise.all([loadUses(file), loadBody(file)])
+  await Promise.all([
+    ...uses.examples.map(loadCode),
+    ...(import.meta.env.SSR ? [] : uses.examples.map(loadExample)),
+    ...uses.props.map(loadProps),
+  ])
+}

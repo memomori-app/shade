@@ -3,9 +3,7 @@ import { Page } from '../components/page.tsx'
 import { headOf, loadPage } from '../lib/pages.ts'
 
 export const Route = createFileRoute('/')({
-  loader: async () => {
-    await loadPage('/')
-  },
+  loader: () => loadPage('/'),
   head: () => headOf('/'),
   component: () => <Page path="/" />,
 })

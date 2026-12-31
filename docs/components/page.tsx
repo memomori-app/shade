@@ -6,7 +6,7 @@ import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import type { Heading } from '../headings.ts'
 import { useLink } from '../lib/link.ts'
-import { findPage, headingsOf, loadPage, pages } from '../lib/pages.ts'
+import { findPage, headingsOf, pageBody, pages } from '../lib/pages.ts'
 import { prose } from './prose.tsx'
 
 export function Page({ path }: { path: string }) {
@@ -30,7 +30,7 @@ export function Page({ path }: { path: string }) {
 }
 
 function Body({ path }: { path: string }) {
-  const Content = use(loadPage(path))
+  const Content = use(pageBody(path))
   return <Content components={prose} />
 }
 

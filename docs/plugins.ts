@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import mdx from '@mdx-js/rollup'
 import type { Plugin } from 'vite'
-import { readHeadings } from './headings.ts'
+import { readHeadings, readUses } from './headings.ts'
 import { highlight } from './highlight.ts'
 import { createPropsReader } from './props.ts'
 
@@ -33,8 +33,8 @@ function highlightFences() {
   }
 }
 
-const QUERY = /\?(code|props|headings)$/
-const ID = /^\0docs-(code|props|headings):(.+)\.js$/
+const QUERY = /\?(code|props|headings|uses)$/
+const ID = /^\0docs-(code|props|headings|uses):(.+)\.js$/
 
 function readSources(): Plugin {
   let readProps = createPropsReader()
@@ -46,6 +46,7 @@ function readSources(): Plugin {
     },
     props: (file: string) => readProps(file),
     headings: (file: string) => readHeadings(readFileSync(file, 'utf8')),
+    uses: (file: string) => readUses(readFileSync(file, 'utf8')),
   }
 
   return {
