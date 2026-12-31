@@ -36,9 +36,7 @@ test('beside a file every directory of the path is a link', () => {
   render(<PathBar {...directory} file={{ fileName: 'notes.md' }} />)
 
   expect(screen.getByRole('link', { name: 'Work' })).toBeTruthy()
-  expect(
-    screen.getByRole('button', { name: /notes\.md.*File actions/ }),
-  ).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'File actions' })).toBeTruthy()
 })
 
 test('the end slot comes after the page controls', () => {
@@ -137,7 +135,5 @@ test('a menu that is not about a file says what it is about', () => {
     />,
   )
 
-  expect(
-    screen.getByRole('button', { name: 'notes.example.com, Site actions' }),
-  ).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Site actions' })).toBeTruthy()
 })

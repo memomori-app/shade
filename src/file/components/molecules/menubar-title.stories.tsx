@@ -16,6 +16,12 @@ export const Renaming: Story = {
   args: { editing: true, onSubmitRename: () => {}, onCancelRename: () => {} },
 }
 
+export const WithMenu: Story = {
+  args: {
+    menu: [{ key: 'share', label: 'Share', icon: null, onClick: () => {} }],
+  },
+}
+
 export const Untitled: Story = { args: { fileName: '' } }
 
 const LONG_FILE_NAME =

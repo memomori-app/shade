@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { MenubarTitle } from '@memomori-app/shade/file/components/molecules/menubar-title'
 
 describe('MenubarTitle menu', () => {
-  test('the name opens the file actions', async () => {
+  test('the gear after the name opens the file actions', async () => {
     const onClick = vi.fn()
     render(
       <MenubarTitle
@@ -13,7 +13,7 @@ describe('MenubarTitle menu', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /notes\.md.*actions/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'File actions' }))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Share' }))
 
     expect(onClick).toHaveBeenCalledTimes(1)
@@ -57,7 +57,7 @@ describe('MenubarTitle renaming', () => {
     render(<RenamedBesideText />)
     screen.getByRole('textbox', { name: 'Note' }).focus()
 
-    fireEvent.click(screen.getByRole('button', { name: /notes/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'File actions' }))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     await new Promise((resolve) => requestAnimationFrame(resolve))
