@@ -95,7 +95,11 @@ export function useDragMove<Entry extends ListEntry>({
             if (sources.length > 0) onMove(sources, directory)
             endDrag()
           },
-          onOpenDirectory,
+          onOpenDirectory: (directory) => {
+            const sources = latest.current.dragging?.sources ?? []
+            if (!sources.some((source) => holds(source, directory)))
+              onOpenDirectory?.(directory)
+          },
         },
   )
 

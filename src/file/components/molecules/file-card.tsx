@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { memo } from 'react'
 import { CardName } from '@memomori-app/shade/file/components/molecules/card-name'
 import { SelectCheckboxOverlay } from '@memomori-app/shade/file/components/atoms/select-checkbox-overlay'
+import { UploadLine } from '@memomori-app/shade/file/components/atoms/upload-line'
 import { EntryIcon } from '@memomori-app/shade/file/components/molecules/entry-icon'
 import { RenameInput } from '@memomori-app/shade/file/components/molecules/rename-input'
 import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/item-actions-menu'
@@ -34,6 +35,7 @@ export const FileCard = memo(function FileCard({
     editing,
     renameName,
     previewing,
+    upload,
     selectable,
     selected,
     selecting,
@@ -69,7 +71,7 @@ export const FileCard = memo(function FileCard({
       />
     </div>
   ) : (
-    <CardName entry={entry} name={renameName} />
+    <CardName entry={entry} name={renameName} upload={upload} />
   )
 
   return (
@@ -96,7 +98,10 @@ export const FileCard = memo(function FileCard({
         }
         onOpen={(e) => openEntryFromClick(e, entry, list)}
       >
-        <div className={cardClass}>{thumbnail}</div>
+        <div className={cardClass}>
+          {thumbnail}
+          {upload && <UploadLine percent={upload.percent} />}
+        </div>
         <div className="relative">
           {selectable && toggleSelect && (
             <SelectCheckboxOverlay

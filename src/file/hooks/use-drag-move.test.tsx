@@ -1,5 +1,5 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { useDragMove } from '@memomori-app/shade/file/hooks/use-drag-move'
 import {
   entryKey,
@@ -256,6 +256,33 @@ describe('useDragMove across listings', () => {
 
     expect(onMove).toHaveBeenCalledWith([rootFile], 'archive')
   })
+})
+
+test('holding a folder over itself does not open it, but another folder opens', () => {
+  vi.useFakeTimers()
+  onTestFinished(() => void vi.useRealTimers())
+  const onOpenDirectory = vi.fn()
+  const { result } = renderHook(() =>
+    useDragMove({
+      listing: '',
+      entries,
+      selected: new Set(),
+      onMove: vi.fn(),
+      onOpenDirectory,
+    }),
+  )
+  startDrag(result, work)
+  const hold = (entry: ListEntry) => {
+    const node = folder(entry)
+    node.dataset.dropOpen = ''
+    fire('dragover', node)
+    act(() => void vi.advanceTimersByTime(1000))
+  }
+
+  hold(work)
+  expect(onOpenDirectory).not.toHaveBeenCalled()
+  hold(archive)
+  expect(onOpenDirectory).toHaveBeenCalledWith('archive')
 })
 
 describe('useDragMove multi-selection', () => {

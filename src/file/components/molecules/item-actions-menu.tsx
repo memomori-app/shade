@@ -17,6 +17,7 @@ import {
 } from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 import { runnableAction } from '@memomori-app/shade/file/state/domain/list-entry'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+
 function ownsItsDefaultAction(target: EventTarget | null): boolean {
   return (
     target instanceof Element &&

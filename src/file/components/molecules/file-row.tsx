@@ -25,7 +25,6 @@ import {
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
 import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
-import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { DEFAULT_COLUMNS } from '@memomori-app/shade/file/state/domain/columns'
 import { uploadText } from '@memomori-app/shade/file/state/domain/upload'
 import {
@@ -136,8 +135,7 @@ function FileRowInner({
         tabIndex={tabIndex}
         current={open}
         className={clsx(
-          'relative flex items-center gap-3 rounded px-2 -outline-offset-2 transition-[height]',
-          SLIDE_CLASS,
+          'relative flex items-center gap-3 rounded px-2 -outline-offset-2',
           !editing && 'cursor-pointer active:bg-surface-hover',
           !editing && !open && 'hover:bg-surface-hover',
           selected
@@ -168,8 +166,7 @@ function FileRowInner({
         <EntryIcon entry={entry} />
         <div
           className={clsx(
-            'relative flex h-6 min-w-0 flex-1 items-center gap-2 transition-transform',
-            SLIDE_CLASS,
+            'relative flex h-6 min-w-0 flex-1 items-center gap-2',
             !wide && '-translate-y-2.5',
           )}
         >
@@ -213,8 +210,7 @@ function FileRowInner({
           <span
             aria-hidden={wide || undefined}
             className={clsx(
-              'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums transition-opacity lg:text-xs lg:leading-4',
-              SLIDE_CLASS,
+              'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums lg:text-xs lg:leading-4',
               wide && 'opacity-0',
             )}
           >
@@ -224,8 +220,7 @@ function FileRowInner({
         <div
           aria-hidden={!wide || undefined}
           className={clsx(
-            'relative flex shrink-0 items-center transition-opacity',
-            SLIDE_CLASS,
+            'relative flex shrink-0 items-center',
             !wide && 'pointer-events-none -ml-3 opacity-0',
           )}
         >
@@ -236,8 +231,7 @@ function FileRowInner({
             <span
               key={label}
               className={clsx(
-                'shrink-0 truncate text-xs text-muted text-right transition-[width]',
-                SLIDE_CLASS,
+                'shrink-0 truncate text-xs text-muted text-right',
                 !wide ? 'w-0' : time ? 'w-24' : 'w-20',
               )}
             >

@@ -2,6 +2,10 @@ import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import { useEntryRenderers } from '@memomori-app/shade/file/state/contexts/file-list-context'
 import {
+  uploadText,
+  type RowUpload,
+} from '@memomori-app/shade/file/state/domain/upload'
+import {
   entryMeta,
   entryName,
   isDirectoryEntry,
@@ -13,7 +17,15 @@ function cardDisplayName(entry: ListEntry): string {
   return isDirectoryEntry(entry) ? name : getBaseName(name)
 }
 
-export function CardName({ entry, name }: { entry: ListEntry; name?: string }) {
+export function CardName({
+  entry,
+  name,
+  upload,
+}: {
+  entry: ListEntry
+  name?: string
+  upload?: RowUpload
+}) {
   const { renderMark } = useEntryRenderers()
   const displayName = name ?? cardDisplayName(entry)
   return (
@@ -24,8 +36,8 @@ export function CardName({ entry, name }: { entry: ListEntry; name?: string }) {
         </span>
         {renderMark?.(entry)}
       </div>
-      <Text as="span" variant="caption">
-        {entryMeta(entry)}
+      <Text as="span" variant="caption" numeric truncate>
+        {upload ? uploadText(upload) : entryMeta(entry)}
       </Text>
     </div>
   )

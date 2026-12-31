@@ -58,6 +58,7 @@ export function useDropTarget(
     let marked: HTMLElement | null = null
     let held: { key: string; timer: number } | null = null
     let openedMenu: HTMLElement | null = null
+    let closing: number | undefined
     let openedAt: { x: number; y: number } | null = null
 
     function mark(element: HTMLElement | null) {
@@ -74,9 +75,15 @@ export function useDropTarget(
     }
 
     function closeMenu() {
+      keepMenu()
       if (openedMenu?.getAttribute('aria-expanded') === 'true')
         openedMenu.click()
       openedMenu = null
+    }
+
+    function keepMenu() {
+      clearTimeout(closing)
+      closing = undefined
     }
 
     function show(hit: Hit | null) {
@@ -117,16 +124,17 @@ export function useDropTarget(
     function follow(event: DragEvent) {
       const hit = hitOf(event.target)
       const directory = hit?.directory
-      const menu = elementOf(event.target)?.closest<HTMLElement>(
-        '[data-drop-menu]',
-      )
+      const over = elementOf(event.target)
+      const menu = over?.closest<HTMLElement>('[data-drop-menu]')
       const opens =
         directory !== undefined && hit?.element.dataset.dropOpen !== undefined
       if (menu) holdMenu(menu)
       else if (opens && latest.current?.onOpenDirectory)
         holdDirectory(directory, event)
       else hold(null)
-      if (openedMenu && !menu && hit?.element.role !== 'menuitem') closeMenu()
+      if (menu || over?.closest('[role="menu"]')) keepMenu()
+      else if (openedMenu)
+        closing ??= window.setTimeout(closeMenu, HOLD_MENU_MS)
 
       const refused =
         directory !== undefined &&
