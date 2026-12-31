@@ -65,7 +65,6 @@
     "./file/components/molecules/file-row": null,
     "./file/components/molecules/item-actions-menu": null,
     "./file/components/molecules/row-hover-actions": null,
-    "./file/components/molecules/row-sheet-items": null,
     "./file/components/molecules/upload-progress-button": null,
     "./file/components/molecules/upload-progress-row": null,
     "./file/components/atoms/select-checkbox-overlay": null,

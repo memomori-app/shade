@@ -191,8 +191,6 @@ const { ready, selection } = useLiveSelection(selected, { pending, listing })
 
 `renderThumbnail`, `renderIcon` and `renderMark` draw what only your app knows.
 Declare them outside your component, since a new function redraws every row.
-Put `RowSheetProvider` around the app: on phones it shows the actions of a row,
-and it closes when `scope` changes, so pass the current path.
 
 `FolderTree` lets people pick a directory. Pass it
 `useDirectories`, a hook that fetches the directories in one, and declare the hook
