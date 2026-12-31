@@ -18,6 +18,7 @@ export type DrawnKind =
   | 'callout'
   | 'fence'
   | 'html'
+  | 'layout'
 
 export type DrawSource = (
   el: HTMLElement,

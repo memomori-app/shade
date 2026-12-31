@@ -6,6 +6,7 @@ import {
   type ChangeDesc,
   type EditorState,
   type Text,
+  type Transaction,
 } from '@codemirror/state'
 import {
   Decoration,
@@ -25,6 +26,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import {
   firstEndingAtOrAfter,
+  isFocused,
   isRevealed,
   revealChanged,
   revealSpans,
@@ -44,6 +46,18 @@ import {
   readTable,
   type Table,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
+import {
+  followLayouts,
+  layoutEdit,
+  layoutContainers,
+  liveLayouts,
+  moveLayouts,
+  NO_LAYOUTS,
+  readLayout,
+  type Layout,
+  type Layouts,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
+import type { Containers } from '@memomori-app/charon/containers'
 import { sharedSyntax } from '@memomori-app/shade/markdown/lib/codemirror/live-view/syntax'
 
 type BlockKind = Exclude<DrawnKind, 'inline'>
@@ -56,7 +70,7 @@ export type Block = Span & {
 }
 
 const MAY_HOLD_BLOCK_RE =
-  /\$\$|\\\[|```|~~~|!\[|\[!|\|\s*:?-|-:?\s*\||^ {0,3}<[a-z]|^[ \t>]*\[[^\]\n]+\]:/im
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*:::|\$\$|\\\[|```|~~~|!\[|\[!|\|\s*:?-|-:?\s*\||^ {0,3}<[a-z]|^[ \t>]*\[[^\]\n]+\]:/im
 const IMAGE_LINE_RE = /^!\[[^\]\n]*\]\([^)\n]+\)(\{[^}\n]*\})?$/
 const CALLOUT_RE = /^\s*>\s*\[![a-z][\w-]*\]/i
 const NESTED_KINDS = new Set<BlockKind | null>([
@@ -64,8 +78,14 @@ const NESTED_KINDS = new Set<BlockKind | null>([
   'table',
   'fence',
   'callout',
+  'layout',
 ])
-const REFERRING_KINDS = new Set<BlockKind>(['table', 'callout', 'html'])
+const REFERRING_KINDS = new Set<BlockKind>([
+  'table',
+  'callout',
+  'html',
+  'layout',
+])
 const VOID_TAGS = new Set(
   'area base br col embed hr img input link meta source track wbr'.split(' '),
 )
@@ -99,6 +119,8 @@ function blockKind(
       return IMAGE_LINE_RE.test(source.trim()) ? 'image' : null
     case 'blockquote_open':
       return CALLOUT_RE.test(source) ? 'callout' : null
+    case 'container_open':
+      return 'layout'
     case 'fence':
       return fences.has(info.trim().split(/\s+/)[0]!) ? 'fence' : null
     case 'html_block':
@@ -153,24 +175,36 @@ function drawnSource(
   return REFERRING_KINDS.has(kind) ? withReferences(source, references) : source
 }
 
-type NoteBlocks = { blocks: readonly Block[]; references: References }
+type NoteBlocks = {
+  blocks: readonly Block[]
+  layouts: readonly Omit<Layout, 'id'>[]
+  references: References
+}
 
-export function noteBlocks(doc: Text, fences: ReadonlySet<string>): NoteBlocks {
+export function noteBlocks(
+  doc: Text,
+  fences: ReadonlySet<string>,
+  containers?: Containers,
+): NoteBlocks {
   const text = doc.toString()
   if (!MAY_HOLD_BLOCK_RE.test(text))
-    return { blocks: [], references: NO_REFERENCES }
+    return { blocks: [], layouts: [], references: NO_REFERENCES }
   const env: ParseEnv & { headingsOnly: true } = { headingsOnly: true }
-  const tokens = sharedSyntax().parse(stripFrontmatter(text), env)
+  const tokens = sharedSyntax(containers).parse(stripFrontmatter(text), env)
   const references = referencesFrom(env)
   const blocks: Block[] = []
+  const layouts: Omit<Layout, 'id'>[] = []
   const itemStarts: number[] = []
   let quotes = 0
   let drawnTo = 0
+  let layoutsTo = 0
 
   function add(i: number) {
-    const { type, info, level, map, content } = tokens[i]!
+    const { type, info, level, map, meta } = tokens[i]!
+    const { content } = tokens[i]!
     if (!map || map[0] < drawnTo) return
-    const nested = level > 0
+    const nested = quotes > 0 || itemStarts.length > 0
+    if (type === 'container_open' && (!nested || !meta.closed)) return
     if (nested && itemStarts.includes(map[0])) return
     const first = map[0] + 1
     let last = map[1]
@@ -183,7 +217,10 @@ export function noteBlocks(doc: Text, fences: ReadonlySet<string>): NoteBlocks {
       let open = openTags(content)
       let end = i
       while (open > 0 && ++end < tokens.length)
-        if (tokens[end]!.type === 'html_block' && tokens[end]!.level === 0) {
+        if (
+          tokens[end]!.type === 'html_block' &&
+          tokens[end]!.level === level
+        ) {
           open += openTags(tokens[end]!.content)
           last = tokens[end]!.map![1]
         }
@@ -206,27 +243,52 @@ export function noteBlocks(doc: Text, fences: ReadonlySet<string>): NoteBlocks {
   for (let i = 0; i < tokens.length; i++) {
     const { type, map } = tokens[i]!
     if (type === 'footnote_block_open') break
+    if (
+      type === 'container_open' &&
+      !tokens[i]!.meta.parent &&
+      quotes === 0 &&
+      itemStarts.length === 0 &&
+      map![0] >= layoutsTo &&
+      tokens[i]!.meta.closed
+    ) {
+      layouts.push(
+        readLayout(
+          doc,
+          tokens,
+          i,
+          (source) => withReferences(source, references),
+          containers,
+        ).layout,
+      )
+      layoutsTo = map![1]
+    }
     add(i)
     if (type === 'blockquote_open') quotes++
     if (type === 'blockquote_close') quotes--
     if (type === 'list_item_open') itemStarts.push(map![0])
     if (type === 'list_item_close') itemStarts.pop()
   }
-  return { blocks, references }
+  return { blocks, layouts, references }
 }
 
-type BlockState = NoteBlocks & {
+type BlockState = {
+  parsed: readonly Block[]
+  shown: readonly Block[]
+  blocks: readonly Block[]
+  layouts: Layouts
+  references: References
   tables: readonly Table[]
   stale: boolean
   decorations: DecorationSet
 }
+type Parsed = Pick<BlockState, 'parsed' | 'layouts' | 'references'>
 export type BlockField = StateField<BlockState>
 
 const PARSE_WHILE_TYPING = 20_000
 const PARSE_AFTER_MS = 150
 const PAUSE_PER_PARSE = 3
-const parseBlocks = StateEffect.define<null>()
-const BLOCK_SYNTAX_RE = /[$\\`~|[\]><]|^[\s\-=:]*$/
+export const parseBlocks = StateEffect.define<null>()
+const BLOCK_SYNTAX_RE = /[$\\`~|[\]><]|^\s*:::|^[\s\-=:]*$/
 
 function blockOverlaps(
   blocks: readonly Block[],
@@ -268,7 +330,7 @@ function isPlainEdit(
 }
 
 function moveBlocks(
-  { blocks, references }: NoteBlocks,
+  { parsed: blocks, references }: Parsed,
   changes: ChangeDesc,
   doc: Text,
 ): Block[] {
@@ -295,6 +357,23 @@ function moveBlocks(
     if (!block.table) return [moved]
     if (doc.lineAt(moved.from).number === doc.lineAt(moved.to).number) return []
     return [{ ...moved, table: readTable(doc, moved) }]
+  })
+}
+
+let layoutIds = 0
+
+const sameHidden = (a: Layouts, b: Layouts) =>
+  a.active === b.active && a.raw === b.raw
+
+function hiddenSpans({ layouts, active, raw }: Layouts): Span[] {
+  return layouts.flatMap((layout) => {
+    if (layout.id === raw) return []
+    if (layout !== active?.layout) return [{ from: layout.from, to: layout.to }]
+    const { from, to } = active.shown
+    return [
+      { from: layout.from, to: from - 1 },
+      { from: to + 1, to: layout.to },
+    ]
   })
 }
 
@@ -353,16 +432,35 @@ export function drawnBlockField(
 
   function show(
     state: EditorState,
-    { blocks, references }: NoteBlocks,
+    { parsed, layouts, references }: Parsed,
     known: readonly Table[] = [],
     stale = false,
   ): BlockState {
     const round = state.field(drawingRound)
-    const tables = blocks.flatMap((block) =>
+    const hidden = hiddenSpans(layouts)
+    const shown = hidden.length
+      ? parsed.filter(({ from }) => !spanAt(hidden, from))
+      : parsed
+    const tables = shown.flatMap((block) =>
       block.table && !showsSource(state, block) ? [block.table] : [],
     )
+    const covered = hidden.map(
+      ({ from, to }): Block => ({
+        kind: 'layout',
+        quotes: 0,
+        indent: 0,
+        source: '',
+        from,
+        to,
+      }),
+    )
     return {
-      blocks,
+      parsed,
+      shown,
+      blocks: covered.length
+        ? [...shown, ...covered].toSorted((a, b) => a.from - b.from)
+        : shown,
+      layouts,
       references,
       stale,
       tables:
@@ -371,7 +469,7 @@ export function drawnBlockField(
           ? known
           : tables,
       decorations: Decoration.set(
-        blocks.flatMap((block) => {
+        shown.flatMap((block) => {
           const { from, to, kind, source, indent, table } = block
           if (table) return []
           const widget = new DrawnWidget(source, kind, round, draw, indent)
@@ -385,51 +483,110 @@ export function drawnBlockField(
     }
   }
 
+  function parse(
+    state: EditorState,
+    known: readonly Pick<Layout, 'id' | 'from'>[],
+  ): Parsed {
+    const { blocks, layouts, references } = noteBlocks(
+      state.doc,
+      fences,
+      state.facet(layoutContainers),
+    )
+    return {
+      parsed: blocks,
+      references,
+      layouts: {
+        ...NO_LAYOUTS,
+        layouts: layouts.map((layout) => ({
+          ...layout,
+          id: known.find(({ from }) => from === layout.from)?.id ?? ++layoutIds,
+        })),
+      },
+    }
+  }
+
+  const follow = (
+    value: BlockState,
+    { layouts }: Layouts,
+    tr: Transaction,
+  ): Layouts =>
+    followLayouts(
+      value.layouts,
+      layouts,
+      tr,
+      isFocused(tr.state) || tr.isUserEvent('select'),
+      !tr.annotation(layoutEdit) &&
+        ['input', 'delete', 'undo', 'redo'].some((event) =>
+          tr.isUserEvent(event),
+        ),
+    )
+
   return StateField.define<BlockState>({
-    create: (state) => show(state, noteBlocks(state.doc, fences)),
+    create: (state) => show(state, parse(state, [])),
     update(value, tr) {
       const { state, startState, docChanged } = tr
       const parses = tr.effects.some((effect) => effect.is(parseBlocks))
-      if (parses) return show(state, noteBlocks(state.doc, fences))
-      if (docChanged) {
+      if (docChanged || parses) {
+        const moved = docChanged
+          ? moveLayouts(
+              value.layouts.layouts,
+              tr.changes,
+              state.doc,
+              (source) => withReferences(source, value.references),
+            )
+          : value.layouts.layouts
         const parsesNow =
-          (state.doc.length < PARSE_WHILE_TYPING ||
+          parses ||
+          ((state.doc.length < PARSE_WHILE_TYPING ||
             startState.doc.length < PARSE_WHILE_TYPING) &&
-          !isPlainEdit(startState, state, tr.changes, value.blocks)
-        if (parsesNow)
-          return show(state, noteBlocks(state.doc, fences), value.tables)
+            !isPlainEdit(startState, state, tr.changes, value.blocks))
+        const parsed = parsesNow
+          ? parse(
+              state,
+              value.layouts.layouts.map(({ id, from }) => ({
+                id,
+                from: tr.changes.mapPos(from, 1),
+              })),
+            )
+          : {
+              parsed: moveBlocks(value, tr.changes, state.doc),
+              references: value.references,
+              layouts: { ...value.layouts, layouts: moved },
+            }
         return show(
           state,
-          {
-            blocks: moveBlocks(value, tr.changes, state.doc),
-            references: value.references,
-          },
+          { ...parsed, layouts: follow(value, parsed.layouts, tr) },
           value.tables,
-          true,
+          !parsesNow,
         )
       }
+      const layouts = follow(value, value.layouts, tr)
       const redrawn =
         startState.field(drawingRound, false) !== state.field(drawingRound)
-      if (redrawn) return show(state, value, value.tables, value.stale)
+      const next = { ...value, layouts }
+      if (redrawn || !sameHidden(layouts, value.layouts))
+        return show(state, next, value.tables, value.stale)
+      const kept = layouts === value.layouts ? value : next
       const embedModeChanged =
         keepsEmbedSource(startState, embedSource) !==
         keepsEmbedSource(state, embedSource)
       if (embedModeChanged) {
-        return value.blocks.some(
+        return value.shown.some(
           (block) =>
             showsSource(startState, block) !== showsSource(state, block),
         )
-          ? show(state, value, value.tables, value.stale)
-          : value
+          ? show(state, next, value.tables, value.stale)
+          : kept
       }
       const toggled =
         (tr.selection !== undefined || revealChanged(startState, state)) &&
-        anyShownBlockChanged(value.blocks, startState, state, showsSource)
-      return toggled ? show(state, value, value.tables, value.stale) : value
+        anyShownBlockChanged(value.shown, startState, state, showsSource)
+      return toggled ? show(state, next, value.tables, value.stale) : kept
     },
     provide: (field) => [
       EditorView.decorations.from(field, ({ decorations }) => decorations),
       gridTables.from(field, ({ tables }) => tables),
+      liveLayouts.from(field, ({ layouts }) => layouts),
     ],
   })
 }

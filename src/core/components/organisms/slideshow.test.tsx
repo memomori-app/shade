@@ -120,6 +120,29 @@ describe('Slideshow', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  test('arrows on tabs or a sideways scroller inside a slide stay there, and a clicker still moves on', () => {
+    show([
+      <>
+        <div role="tablist">
+          <button role="tab">Tea</button>
+        </div>
+        <div
+          tabIndex={0}
+          title="Photos"
+          style={{ width: 90, overflow: 'auto' }}
+        >
+          <div style={{ width: 900 }}>Photos</div>
+        </div>
+      </>,
+      'b',
+    ])
+    for (const target of [screen.getByRole('tab'), screen.getByTitle('Photos')])
+      press('ArrowRight', {}, target)
+    expect(current()).toBe('1 of 2')
+    press('PageDown', {}, screen.getByRole('tab'))
+    expect(current()).toBe('2 of 2')
+  })
+
   test('going back takes the slide left behind off the page, so its video stops', () => {
     show([<p key="a">one</p>, <p key="b">two</p>], 1)
     press('ArrowLeft')

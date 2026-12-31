@@ -114,7 +114,45 @@ export async function formatWith(
     proseWrap: 'preserve',
   }
   if (formatter.parser !== 'markdown') return standalone.format(source, options)
-  return formatShieldingSubscripts(standalone, source, options)
+  return shieldLayouts(source, (text) =>
+    formatShieldingSubscripts(standalone, text, options),
+  )
+}
+
+const LAYOUT_LINE =
+  /^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*)(:{3,}(?:[ \t]*[a-z][\w-]*(?:[ \t].*)?)?)[ \t]*$/i
+const FENCE_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}|~{3,})(.*)$/
+
+async function shieldLayouts(
+  source: string,
+  format: (text: string) => Promise<string>,
+) {
+  let nonce = 0
+  while (source.includes(`<!--layout${nonce}n`)) nonce++
+  const kept: string[] = []
+  let fence = ''
+  let isCode = false
+  const shielded = source.split('\n').map((line) => {
+    const [, marks = '', after = ''] = FENCE_LINE.exec(line) ?? []
+    if (fence) {
+      if (marks.startsWith(fence) && !after.trim()) fence = ''
+      if (!fence || isCode) return line
+    } else if (marks && !(marks[0] === '`' && after.includes('`'))) {
+      fence = marks
+      isCode = !/^(?:md|markdown)$/i.test(after.trim())
+      return line
+    }
+    const [, before = '', text] = LAYOUT_LINE.exec(line) ?? []
+    if (text === undefined) return line
+    kept.push(text)
+    return `${before}<!--layout${nonce}n${kept.length - 1}-->`
+  })
+  if (kept.length === 0) return format(source)
+  const formatted = await format(shielded.join('\n'))
+  return formatted.replace(
+    new RegExp(`<!--layout${nonce}n(\\d+)-->`, 'g'),
+    (_, index) => kept[Number(index)]!,
+  )
 }
 
 async function formatShieldingSubscripts(

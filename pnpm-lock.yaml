@@ -208,9 +208,12 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.3
         version: 1.2.3
+      '@lezer/markdown':
+        specifier: ^1.7.2
+        version: 1.7.2
       '@memomori-app/charon':
         specifier: latest
-        version: 2.11.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
+        version: 2.13.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
       '@replit/codemirror-lang-nix':
         specifier: ^6.0.1
         version: 6.0.1(@codemirror/autocomplete@6.20.3)(@codemirror/language@6.12.4)(@codemirror/state@6.7.4)(@codemirror/view@6.43.11)(@lezer/common@1.5.2)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)
@@ -337,7 +340,7 @@ importers:
         version: 3.1.1(rollup@4.63.1)(supports-color@8.1.1)
       '@memomori-app/charon':
         specifier: latest
-        version: 2.11.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
+        version: 2.13.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.0))
@@ -1123,8 +1126,8 @@ packages:
     peerDependencies:
       rollup: '>=2'
 
-  '@memomori-app/charon@2.11.0':
-    resolution: {integrity: sha512-Jjaa6bHSnAHXqXUAwirtV8OZZqE61RBvqZHfLC6iyJ3HXcneBNB+PdFXWOGWD1n/A5o/uFX3UZI01RFfh0Ll4Q==}
+  '@memomori-app/charon@2.13.0':
+    resolution: {integrity: sha512-rjneHe/XBWWtm+aIR6mWrOR86LwF623jCfKtHEb46q8DjuDtyvXunMTohs+JVnvx2T6/iKt+1EaA4Ff0s8KkDg==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -4893,7 +4896,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@memomori-app/charon@2.11.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)':
+  '@memomori-app/charon@2.13.0(maplibre-gl@6.19.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8)))(pele@1.6.0)':
     dependencies:
       '@memomori-app/obol': 1.4.0
       '@tanstack/highlight': 1.2.12

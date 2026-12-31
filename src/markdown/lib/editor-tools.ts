@@ -48,7 +48,9 @@ export type Tool = Named & {
 
 export type PickerTool = Named & { picker: 'emoji' | 'table' }
 
-export type ToolMenu = Named & { items: readonly Tool[] }
+export type ToolSubmenu = Named & { items: readonly Tool[] }
+
+export type ToolMenu = Named & { items: readonly (Tool | ToolSubmenu)[] }
 
 const edit = (label: string, Icon: LucideIcon, id: EditCommand): Tool => ({
   label,

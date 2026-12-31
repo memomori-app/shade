@@ -22,6 +22,7 @@ const SWIPE_PX = 50
 
 const OWN_KEYS = 'video, audio, iframe, [role="slider"]'
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]'
+const SIDEWAYS_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
 const OWN_SWIPES = `${OWN_KEYS}, canvas, input, textarea`
 
 export function Slideshow({
@@ -60,6 +61,11 @@ export function Slideshow({
     if (target && target !== document.body && !popup.current?.contains(target))
       return
     if (event.key === ' ' && target?.closest(PRESSED_BY_SPACE)) return
+    if (
+      SIDEWAYS_KEYS.includes(event.key) &&
+      movesSideways(target, popup.current)
+    )
+      return
 
     const to = slideAfterKey(event, index, last)
     if (to === undefined) return
@@ -227,6 +233,17 @@ function scrollSlide(popup: HTMLElement | null, down: 1 | -1): boolean {
   if (rest <= 1) return false
   slide.scrollBy({ top: down * slide.clientHeight * 0.4 })
   return true
+}
+
+function movesSideways(
+  target: Element | null,
+  popup: HTMLElement | null,
+): boolean {
+  if (!target || !popup?.contains(target)) return false
+  return (
+    target.closest('[role="tablist"]') !== null ||
+    scrollsSideways(target, popup)
+  )
 }
 
 function scrollsSideways(target: Element, root: Element): boolean {

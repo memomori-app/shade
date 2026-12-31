@@ -164,6 +164,14 @@ test('the bar holds only the tools it is given, in their order', () => {
 
 test('a toolbar for the keyboard shows while the note has the focus', async () => {
   const lock = vi.fn()
+  const menu = {
+    label: 'List',
+    Icon: editorTools.bulletList.Icon,
+    items: [
+      editorTools.bulletList,
+      { ...editorTools.taskList, label: 'More', items: [editorTools.taskList] },
+    ],
+  }
   let view: EditorView | null = null
   function Editor() {
     const viewRef = useRef<EditorView>(null)
@@ -184,7 +192,7 @@ test('a toolbar for the keyboard shows while the note has the focus', async () =
             docked
             label="Formatting"
             viewRef={viewRef}
-            groups={[[editorTools.heading]]}
+            groups={[[editorTools.heading, menu]]}
             end={<button onClick={lock}>Lock</button>}
           />
         )}
@@ -201,6 +209,22 @@ test('a toolbar for the keyboard shows while the note has the focus', async () =
   expect(view!.state.doc.toString()).toBe('# milk')
   expect(lock).toHaveBeenCalledOnce()
   expect(view!.hasFocus).toBe(true)
+
+  await userEvent.click(tool('List'))
+  await userEvent.click(
+    await screen.findByRole('menuitem', { name: /Bullet list/ }),
+  )
+  expect(view!.state.doc.toString()).toBe('- milk')
+  await vi.waitFor(() => expect(view!.hasFocus).toBe(true))
+
+  await userEvent.click(tool('List'))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'More' }))
+  await userEvent.click(
+    await screen.findByRole('menuitem', { name: /Task list/ }),
+  )
+  expect(view!.state.doc.toString()).toBe('- [ ] milk')
+  await vi.waitFor(() => expect(view!.hasFocus).toBe(true))
+  expect(screen.getByRole('toolbar')).toBeTruthy()
 
   await userEvent.click(screen.getByRole('textbox', { name: 'Name' }))
   expect(screen.queryByRole('toolbar')).toBeNull()

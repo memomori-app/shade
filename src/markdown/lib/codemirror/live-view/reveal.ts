@@ -42,7 +42,7 @@ type Reveal = {
 const BLURRED: Reveal = { focused: false, pressed: false, spans: [] }
 
 const setFocused = StateEffect.define<boolean>()
-const setPressed = StateEffect.define<boolean>()
+export const holdReveal = StateEffect.define<boolean>()
 
 const revealField = StateField.define<Reveal>({
   create: () => BLURRED,
@@ -50,7 +50,7 @@ const revealField = StateField.define<Reveal>({
     let { focused, pressed } = value
     for (const effect of tr.effects) {
       if (effect.is(setFocused)) focused = effect.value
-      if (effect.is(setPressed)) pressed = effect.value
+      if (effect.is(holdReveal)) pressed = effect.value
     }
     const changed = focused !== value.focused || pressed !== value.pressed
     const moved = tr.selection && focused && !pressed
@@ -91,12 +91,12 @@ const pointerHold = ViewPlugin.fromClass(
         this.held = null
         controller.abort()
         this.view.dispatch({
-          effects: [setPressed.of(false), setFocused.of(this.view.hasFocus)],
+          effects: [holdReveal.of(false), setFocused.of(this.view.hasFocus)],
         })
       }
       for (const type of ['mouseup', 'dragend', 'blur'])
         window.addEventListener(type, release, { signal })
-      this.view.dispatch({ effects: setPressed.of(true) })
+      this.view.dispatch({ effects: holdReveal.of(true) })
     }
 
     destroy() {
@@ -155,6 +155,9 @@ export function revealTracking(focused: boolean): Extension {
 export function revealChanged(before: EditorState, after: EditorState) {
   return before.field(revealField, false) !== after.field(revealField, false)
 }
+
+export const isFocused = (state: EditorState) =>
+  state.field(revealField).focused
 
 export function revealSpans(state: EditorState): readonly Span[] {
   return state.field(revealField).spans

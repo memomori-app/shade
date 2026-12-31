@@ -327,6 +327,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Shows a picture, or plays a sound or a video.',
       ),
       page(
+        'markdown/layout-blocks',
+        'Layout blocks',
+        'Columns, tabs, steps and other blocks in a note, edited in place.',
+      ),
+      page(
         'markdown/markdown-editor',
         'Markdown editor',
         'Edits a note, as plain text or as a live preview.',

@@ -55,3 +55,29 @@
   height: auto !important;
   overflow: visible !important;
 }
+
+.print-page .charon .layout-slider > .layout-cells.layout-cells {
+  --layout-height: 55vh;
+
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+.print-page .charon .layout-slide + .layout-slide {
+  margin-top: 1.5em;
+}
+
+.print-page
+  .charon
+  .layout-stack[data-direction='horizontal'][data-wrap='false'] {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.print-page
+  .charon
+  .layout-stack[data-direction='horizontal'][data-wrap='false']
+  > .layout-item {
+  flex-shrink: 1;
+}

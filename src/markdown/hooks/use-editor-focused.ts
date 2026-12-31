@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type RefObject } from 'react'
 import type { EditorView } from '@codemirror/view'
+import { TOOLBAR_ATTR } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 
 function subscribe(onChange: () => void) {
   document.addEventListener('focusin', onChange)
@@ -10,12 +11,26 @@ function subscribe(onChange: () => void) {
   }
 }
 
+function isInToolbarMenu(el: Element): boolean {
+  const id = el.closest('[role="menu"]')?.getAttribute('aria-labelledby')
+  const opener = id && document.getElementById(id)
+  return (
+    !!opener &&
+    (!!opener.closest(`[${TOOLBAR_ATTR}]`) || isInToolbarMenu(opener))
+  )
+}
+
 export function useEditorFocused(viewRef: RefObject<EditorView | null>) {
   return useSyncExternalStore(
     subscribe,
-    () =>
-      document.activeElement !== null &&
-      document.activeElement === viewRef.current?.contentDOM,
+    () => {
+      const { activeElement } = document
+      return (
+        activeElement !== null &&
+        (activeElement === viewRef.current?.contentDOM ||
+          isInToolbarMenu(activeElement))
+      )
+    },
     () => false,
   )
 }
