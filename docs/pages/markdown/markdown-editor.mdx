@@ -22,6 +22,7 @@ can run. Put the toolbar after the editor, inside the element that scrolls.
 
 On a phone, `docked` makes the toolbar one row across the bottom. `end` holds a button
 that stays at the end of the row. Show the toolbar while `useEditorFocused` from
-`markdown/hooks/use-editor-focused` is true, so it is only there while someone writes.
+`markdown/hooks/use-editor-focused` is true, so it is only there while someone writes. Give it only tools that act at once,
+because a picker or a menu takes the focus from the editor.
 
 <Example name="markdown-editor/docked-toolbar" height={240} />

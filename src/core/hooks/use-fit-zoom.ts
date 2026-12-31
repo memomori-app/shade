@@ -40,7 +40,7 @@ export function useFitZoom(
         Math.min(clientWidth / WIDTH, clientHeight / HEIGHT),
       )
       let small = Math.max(1, large / 2)
-      if (fits(large) || small === large) return
+      if (fits(large) || small === large || !fits(small)) return
       for (let i = 0; i < TRIES; i++) {
         const middle = (small + large) / 2
         if (fits(middle)) small = middle

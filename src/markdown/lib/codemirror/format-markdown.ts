@@ -181,13 +181,13 @@ export function toggleInline(view: EditorView, style: InlineStyle) {
 }
 
 function editLines(view: EditorView, changes: ChangeSpec) {
+  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const set = view.state.changes(changes)
   const { anchor, head } = view.state.selection.main
   edit(view, set, { anchor: set.mapPos(anchor, 1), head: set.mapPos(head, 1) })
 }
 
 export function toggleBlock(view: EditorView, style: BlockStyle) {
-  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const { marker, matches } = BLOCK_STYLES[style]
   const selected = selectedLines(view.state)
   const lines = selected
@@ -219,20 +219,22 @@ export function cycleHeading(view: EditorView) {
 }
 
 export function indentLines(view: EditorView) {
-  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   editLines(
     view,
     selectedLines(view.state)
       .filter((line) => line.text.trim())
-      .map(({ from, text }) => ({
-        from,
-        insert: /^\s*\d+[.)]\s/.test(text) ? '   ' : '  ',
-      })),
+      .map(({ from, text }) => {
+        const [, before, marker = ''] = BLOCK_RE.exec(text)!
+        const number = /^\d+[.)]\s/.exec(marker)?.[0]
+        return {
+          from: from + before!.length,
+          insert: ' '.repeat(number?.length ?? 2),
+        }
+      }),
   )
 }
 
 export function toggleQuote(view: EditorView) {
-  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const lines = selectedLines(view.state)
   const quotes = lines.map((line) => QUOTE_RE.exec(line.text)?.[0].length ?? 0)
   const remove = quotes.every((length) => length > 0)

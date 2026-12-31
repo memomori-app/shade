@@ -172,6 +172,32 @@ describe('ToastProvider', () => {
     expect(screen.getAllByText('Link copied')).toHaveLength(1)
   })
 
+  test('a toast that another replaces is closed', () => {
+    const onClose = vi.fn()
+    const show = setup()
+    show(
+      { message: 'Moved notes.md', key: 'undo' },
+      Infinity,
+      undefined,
+      onClose,
+    )
+    show({ message: 'Moved trip.md', key: 'undo' }, Infinity)
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  test('dismissing one of several toasts lets the others run out', () => {
+    vi.useFakeTimers()
+    const show = setup()
+    const undo = { label: 'Undo', onClick: () => {} }
+    for (const name of ['a', 'b', 'c']) show(`Moved ${name}`, 3000, undo)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0])
+    act(() => void vi.advanceTimersByTime(3000))
+
+    expect(screen.queryByText(/^Moved/)).toBeNull()
+  })
+
   test('a toast with the key of another takes its place', () => {
     const show = setup()
     const undo = { label: 'Undo', onClick: () => {} }

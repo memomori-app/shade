@@ -19,7 +19,11 @@ type ToastContent = Pick<ToastItem, 'message' | 'description' | 'danger'> & {
 
 export type ToastMessage = string | ToastContent
 
-type Toast = ToastItem & { key?: string; duration: number }
+type Toast = ToastItem & {
+  key?: string
+  duration: number
+  onClose?: () => void
+}
 
 const MIN_TOAST_DURATION = 3000
 const MAX_TOAST_DURATION = 10_000
@@ -59,14 +63,21 @@ export function notifyToast(...args: Parameters<ToastContextValue['toast']>) {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const nextIdRef = useRef(0)
-  const closersRef = useRef(new Map<number, () => void>())
+  const toastsRef = useRef<Toast[]>([])
 
-  const dismissToast = useCallback((id: number) => {
-    const onClose = closersRef.current.get(id)
-    closersRef.current.delete(id)
-    setToasts((prev) => prev.filter((item) => item.id !== id))
-    onClose?.()
+  const update = useCallback((change: (toasts: Toast[]) => Toast[]) => {
+    const before = toastsRef.current
+    const after = change(before)
+    toastsRef.current = after
+    setToasts(after)
+    for (const { id, onClose } of before)
+      if (!after.some((item) => item.id === id)) onClose?.()
   }, [])
+
+  const dismissToast = useCallback(
+    (id: number) => update((prev) => prev.filter((item) => item.id !== id)),
+    [update],
+  )
 
   const toast = useCallback(
     (
@@ -78,14 +89,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       const { message, description, key, danger }: ToastContent =
         typeof content === 'string' ? { message: content } : content
       const id = nextIdRef.current++
-      if (onClose) closersRef.current.set(id, onClose)
       const dismissingAction = action && {
         label: action.label,
         onClick: async () => {
           try {
             const result = action.onClick()
             if (!(result instanceof Promise)) return
-            setToasts((prev) =>
+            update((prev) =>
               prev.map((item) =>
                 item.id === id && item.action
                   ? { ...item, action: { ...item.action, pending: true } }
@@ -98,7 +108,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           }
         },
       }
-      setToasts((prev) => [
+      update((prev) => [
         ...prev.filter(
           (shown) =>
             !(key && shown.key === key) &&
@@ -115,11 +125,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           danger,
           duration: duration ?? readingTime(message + (description ?? '')),
           action: dismissingAction,
+          onClose,
         },
       ])
       return id
     },
-    [dismissToast],
+    [dismissToast, update],
   )
 
   const contextValue = useMemo(

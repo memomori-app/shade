@@ -19,6 +19,7 @@ import {
   type MouseSelectionStyle,
 } from '@codemirror/view'
 import { getCM } from '@replit/codemirror-vim'
+import type { Point } from '@memomori-app/shade/core/lib/hover-path'
 import {
   hidden,
   TextWidget,
@@ -281,8 +282,6 @@ export function goToCell(view: EditorView, place: CellPlace) {
     userEvent: 'select',
   })
 }
-
-type Point = { x: number; y: number }
 
 function placeNear(view: EditorView, target: EventTarget | null, at: Point) {
   const place = placeOf(view, target)

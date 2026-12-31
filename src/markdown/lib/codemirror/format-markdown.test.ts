@@ -119,6 +119,8 @@ test('a heading steps down three levels, then turns back into text', () => {
 test('an indented item lands under the text of the one above', () => {
   expect(run('- a\n- b|', indentLines)).toBe('- a\n  - b|')
   expect(run('1. a\n2. b|', indentLines)).toBe('1. a\n   2. b|')
+  expect(run('10. a\n11. b|', indentLines)).toBe('10. a\n    11. b|')
+  expect(run('> - a\n> - b|', indentLines)).toBe('> - a\n>   - b|')
 })
 
 test('a quote covers blank lines, so it stays one quote', () => {

@@ -39,6 +39,7 @@ export function Slideshow({
 }) {
   const popup = useRef<HTMLDivElement>(null)
   const idle = useIdle(IDLE_MS)
+  const wakes = useRef(false)
   const last = slides.length - 1
   const [shown, setShown] = useState({ index, back: false })
   if (shown.index !== index) setShown({ index, back: index < shown.index })
@@ -56,6 +57,8 @@ export function Slideshow({
     if (isEditingTarget(event)) return
     const target = event.target instanceof Element ? event.target : null
     if (target?.closest(OWN_KEYS)) return
+    if (target && target !== document.body && !popup.current?.contains(target))
+      return
     if (event.key === ' ' && target?.closest(PRESSED_BY_SPACE)) return
 
     const to = slideAfterKey(event, index, last)
@@ -104,6 +107,13 @@ export function Slideshow({
           )}
           <div
             onMouseDown={(event) => event.preventDefault()}
+            onPointerDownCapture={() => {
+              wakes.current = idle
+            }}
+            onClickCapture={(event) => {
+              if (wakes.current) event.stopPropagation()
+              wakes.current = false
+            }}
             className={clsx(
               'transition-opacity duration-200 motion-reduce:transition-none has-[:focus-visible]:opacity-100',
               idle && 'opacity-0',

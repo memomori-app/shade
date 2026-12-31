@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Star } from 'lucide-react'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import {
   Dialog,
   DialogContent,
@@ -9,6 +10,8 @@ import {
 } from '@memomori-app/shade/core/components/atoms/dialog'
 import { Popover } from '@memomori-app/shade/core/components/atoms/popover'
 import { Sheet } from '@memomori-app/shade/core/components/atoms/sheet'
+import { Select } from '@memomori-app/shade/core/components/atoms/select'
+import { createPageShortcut } from '@memomori-app/shade/core/hooks/use-page-shortcut'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import { FloatingMenu } from '@memomori-app/shade/core/components/molecules/floating-menu'
 import { SearchPalette } from '@memomori-app/shade/core/components/molecules/search-palette'
@@ -146,4 +149,32 @@ test('Back asks again when what it closes stays open', async () => {
   pressBack()
   expect(pressBack()).toBe(true)
   expect(onOpenChange).toHaveBeenCalledTimes(2)
+})
+
+test('Back closes a select and leaves the Escape of the page alone', async () => {
+  const clearSelection = vi.fn()
+  const usePageShortcut = createPageShortcut(
+    ({ key }, id: string) => key === id,
+  )
+  function Page() {
+    usePageShortcut('Escape', clearSelection)
+    return (
+      <Select
+        aria-label="Plant"
+        value="fern"
+        options={[{ value: 'fern', label: 'Fern' }]}
+        onValueChange={() => {}}
+      />
+    )
+  }
+  render(<Page />)
+  await userEvent.click(screen.getByRole('combobox', { name: 'Plant' }))
+  await waitFor(() => expect(watchers).toHaveLength(1))
+
+  pressBack()
+  await waitFor(() => expect(watchers).toHaveLength(0))
+  expect(clearSelection).not.toHaveBeenCalled()
+
+  await userEvent.keyboard('{Escape}')
+  expect(clearSelection).toHaveBeenCalledOnce()
 })

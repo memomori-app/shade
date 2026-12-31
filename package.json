@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.65.0",
+  "version": "0.66.0",
   "description": "The design system of MemoMori: React components for notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://shade.zerousers.com",
@@ -19,6 +19,7 @@
   "exports": {
     "./core/components/atoms/sheet-drawer": null,
     "./core/hooks/use-countdown": null,
+    "./core/hooks/use-done-action": null,
     "./core/hooks/use-scroll-direction-visibility": null,
     "./core/hooks/use-tree-navigation": null,
     "./code/lib/codemirror/code-theme": null,
