@@ -12,10 +12,13 @@ import {
   type ToastAction,
 } from '@memomori-app/shade/core/components/molecules/toast-list'
 
-export type ToastMessage = string | { message: string; description?: string }
+export type ToastMessage =
+  | string
+  | { message: string; description?: string; key?: string }
 
 type Toast = {
   id: number
+  key?: string
   message: string
   description?: string
   duration: number
@@ -51,15 +54,10 @@ export function useToast(): ToastContextValue {
   return ctx
 }
 
-let currentToaster: ToastContextValue['toast'] | null = null
+let currentToaster: ToastContextValue | null = null
 
-export function notifyToast(
-  content: ToastMessage,
-  duration?: number,
-  action?: ToastAction,
-  onClose?: () => void,
-) {
-  currentToaster?.(content, duration, action, onClose)
+export function notifyToast(...args: Parameters<ToastContextValue['toast']>) {
+  return currentToaster?.toast(...args)
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -81,29 +79,43 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       action?: ToastAction,
       onClose?: () => void,
     ) => {
-      const { message, description } =
+      const { message, description, key } =
         typeof content === 'string'
-          ? { message: content, description: undefined }
+          ? { message: content, description: undefined, key: undefined }
           : content
       const id = nextIdRef.current++
       if (onClose) closersRef.current.set(id, onClose)
       const dismissingAction = action && {
         label: action.label,
-        onClick: () => {
-          dismissToast(id)
-          action.onClick()
+        onClick: async () => {
+          try {
+            const result = action.onClick()
+            if (!(result instanceof Promise)) return
+            setToasts((prev) =>
+              prev.map((item) =>
+                item.id === id && item.action
+                  ? { ...item, action: { ...item.action, pending: true } }
+                  : item,
+              ),
+            )
+            await result
+          } finally {
+            dismissToast(id)
+          }
         },
       }
       setToasts((prev) => [
         ...prev.filter(
           (shown) =>
-            action ||
-            shown.action ||
-            shown.message !== message ||
-            shown.description !== description,
+            !(key && shown.key === key) &&
+            (action ||
+              shown.action ||
+              shown.message !== message ||
+              shown.description !== description),
         ),
         {
           id,
+          key,
           message,
           description,
           duration: duration ?? readingTime(message + (description ?? '')),
@@ -115,17 +127,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [dismissToast],
   )
 
-  useEffect(() => {
-    currentToaster = toast
-    return () => {
-      if (currentToaster === toast) currentToaster = null
-    }
-  }, [toast])
-
   const contextValue = useMemo(
     () => ({ toast, dismissToast }),
     [toast, dismissToast],
   )
+
+  useEffect(() => {
+    currentToaster = contextValue
+    return () => {
+      if (currentToaster === contextValue) currentToaster = null
+    }
+  }, [contextValue])
 
   return (
     <ToastContext value={contextValue}>
