@@ -337,6 +337,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Lists the keyboard shortcuts of your app, and lets people change them.',
       ),
       page(
+        'core/slideshow',
+        'Slideshow',
+        'Shows one thing at a time over the whole screen, for a talk.',
+      ),
+      page(
         'file/upload-progress',
         'Upload progress',
         'Shows files as they upload, and what went wrong.',
