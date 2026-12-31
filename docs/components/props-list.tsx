@@ -1,6 +1,7 @@
 import { Suspense, use, type ReactNode } from 'react'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
+import { describeProps } from '../describe-props.ts'
 import type { Prop } from '../props.ts'
 import { loadProps } from '../lib/load.ts'
 
@@ -21,18 +22,7 @@ export function PropsList(props: PropsListProps) {
 function LoadedPropsList({ of, from, about = {} }: PropsListProps) {
   const component = use(loadProps(from))[of]
   if (!component) throw new Error(`${from} does not export ${of}`)
-  const described = component.inherited.filter((prop) => prop.name in about)
-  const names = [...component.props, ...component.inherited].map(
-    (prop) => prop.name,
-  )
-  const unknown = Object.keys(about).find((name) => !names.includes(name))
-  if (unknown) throw new Error(`${of} has no prop ${unknown}`)
-  const order = Object.keys(about)
-  const props = [...component.props, ...described].sort(
-    (a, b) =>
-      Number(b.required) - Number(a.required) ||
-      order.indexOf(a.name) - order.indexOf(b.name),
-  )
+  const props = describeProps(component, Object.keys(about))
 
   return (
     <Stack gap={4}>

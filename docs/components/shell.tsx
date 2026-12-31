@@ -15,7 +15,7 @@ import {
 } from '@memomori-app/shade/core/state/contexts/toast-context'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { useSearchShortcut } from '@memomori-app/shade/core/hooks/use-search-shortcut'
-import { sections } from '../lib/pages.ts'
+import { sections } from '../lib/site-map.ts'
 import { useInBrowser } from '../lib/in-browser.ts'
 import { useLink } from '../lib/link.ts'
 import { getTheme, setThemePreference } from '../lib/theme.ts'

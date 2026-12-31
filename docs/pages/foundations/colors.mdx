@@ -1,0 +1,73 @@
+Pick a color by its job and not by how it looks, so it still fits when the theme changes.
+Each name works with Tailwind: `bg-surface`, `text-muted`, `border-line`. In CSS, write
+`var(--theme-surface)`.
+
+The left half of each sample is light and the right half is dark.
+
+## Surfaces
+
+What things sit on.
+
+<Tokens
+  about={{
+    surface: 'The page, and the boxes on it.',
+    'surface-subtle': 'A box that stands apart from the page.',
+    'surface-hover': 'A row under the pointer.',
+    'surface-active': 'The picked view, a thin bar, an empty track.',
+    'selected-surface': 'A picked row.',
+    overlay: 'The shade behind a dialog.',
+    tint: 'Darkens or lightens any background a little. Use it at 8%.',
+  }}
+/>
+
+## Text
+
+<Tokens
+  about={{
+    foreground: 'Most text.',
+    secondary: 'Text of the second rank, such as links down the side.',
+    muted: 'Headers, labels and notes.',
+    faint: 'Hints in an empty field, and details beside a name.',
+    'on-overlay': 'Text over the shade behind a dialog.',
+  }}
+/>
+
+## Lines
+
+<Tokens
+  about={{
+    line: 'The edge of a box, and the line between two parts.',
+    'line-strong': 'The edge of something to press.',
+    'line-hover': 'That edge under the pointer.',
+    focus: 'The ring around what the keyboard is on.',
+  }}
+/>
+
+## Actions
+
+<Tokens
+  about={{
+    primary: 'The main button.',
+    'primary-hover': 'The main button under the pointer.',
+    'on-primary': 'Text on the main button.',
+    selected: 'A checked box, or the edge of what is picked.',
+  }}
+/>
+
+## Status
+
+<Tokens
+  about={{
+    danger: 'Text about something that failed or deletes.',
+    'danger-surface': 'The box around it.',
+    'danger-line': 'The edge of that box.',
+    'danger-solid': 'A button that deletes.',
+    'danger-solid-hover': 'That button under the pointer.',
+    'on-danger': 'Text on that button.',
+    success: 'Something worked, or was added.',
+    warning: 'Text about something to look at.',
+    'warning-surface': 'The box around it.',
+    'warning-line': 'The edge of that box.',
+    highlight: 'Words that match a search. Use it at 30%.',
+  }}
+/>

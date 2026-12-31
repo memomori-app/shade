@@ -1,12 +1,20 @@
 import { Suspense, use, useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import type { Heading } from '../headings.ts'
 import { useLink } from '../lib/link.ts'
-import { findPage, headingsOf, pageBody, pages } from '../lib/pages.ts'
+import { headingsOf, pageBody } from '../lib/pages.ts'
+import {
+  findPage,
+  markdownPath,
+  pages,
+  type Page as SitePage,
+} from '../lib/site-map.ts'
 import { prose } from './prose.tsx'
 
 export function Page({ path }: { path: string }) {
@@ -16,9 +24,12 @@ export function Page({ path }: { path: string }) {
       <Columns aside={<OnThisPage key={path} headings={headingsOf(page)} />}>
         <div className="mb-3">
           <Stack gap={2}>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              {page.title}
-            </h1>
+            <Flex align="start" justify="between" gap={4}>
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+                {page.title}
+              </h1>
+              <ViewAsMarkdown page={page} />
+            </Flex>
             <p className="text-base leading-7 text-muted">{page.description}</p>
           </Stack>
         </div>
@@ -26,6 +37,29 @@ export function Page({ path }: { path: string }) {
         <Neighbours path={path} />
       </Columns>
     </Suspense>
+  )
+}
+
+function ViewAsMarkdown({ page }: { page: SitePage }) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      href={markdownPath(page)}
+      newTab
+      collapse
+      icon={<MarkdownMark />}
+    >
+      View as Markdown
+    </Button>
+  )
+}
+
+function MarkdownMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M22.27 19.385H1.73A1.73 1.73 0 0 1 0 17.655V6.345a1.73 1.73 0 0 1 1.73-1.73h20.54A1.73 1.73 0 0 1 24 6.345v11.308a1.73 1.73 0 0 1-1.73 1.731zM5.769 15.923v-4.5l2.308 2.885 2.307-2.885v4.5h2.308V8.078h-2.308l-2.307 2.885-2.308-2.885H3.46v7.847zM21.232 12h-2.309V8.077h-2.307V12h-2.308l3.461 4.039z" />
+    </svg>
   )
 }
 

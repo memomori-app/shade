@@ -334,7 +334,7 @@ uses. `scripts/build.js` turns those into relative paths.
 ### Docs
 
 The docs site is in [`docs/`](docs), a TanStack Start app. To add a page, write `docs/pages/<path>.mdx` and
-list it in `docs/lib/pages.ts`. An example is a file in `docs/examples/` with one
+list it in `docs/lib/site-map.ts`. An example is a file in `docs/examples/` with one
 default export, and `<Example name="button/icon" />` shows it with its code. `<Props>`
 reads names, types and defaults from the component.
 

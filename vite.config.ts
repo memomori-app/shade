@@ -13,9 +13,10 @@ export default defineConfig({
     entries: [
       'src/**/*.{ts,tsx}',
       'docs/**/*.{ts,tsx}',
-      '!docs/{plugins,props,vite.config}.ts',
+      '!docs/{markdown,plugins,props,vite.config}.ts',
       '.storybook/preview.tsx',
     ],
+    include: ['react/jsx-runtime'],
   },
   resolve: {
     alias: {

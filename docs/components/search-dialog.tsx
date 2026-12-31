@@ -7,7 +7,8 @@ import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { SearchInput } from '@memomori-app/shade/core/components/molecules/search-input'
 import { SearchPalette } from '@memomori-app/shade/core/components/molecules/search-palette'
 import { useListNavigation } from '@memomori-app/shade/core/hooks/use-list-navigation'
-import { headingsOf, pages } from '../lib/pages.ts'
+import { headingsOf } from '../lib/pages.ts'
+import { pages } from '../lib/site-map.ts'
 import { splitHref } from '../lib/link.ts'
 
 type Result = { href: string; title: string; detail: string }
