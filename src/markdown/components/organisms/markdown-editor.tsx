@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   CodeEditor,
   type CodeEditorProps,
@@ -12,6 +11,11 @@ export function MarkdownEditor({
   extensions,
   ...props
 }: Omit<CodeEditorProps, 'language'>) {
-  const [setup] = useState(() => noteExtensions(extensions))
-  return <CodeEditor {...props} language={noteLanguage} extensions={setup} />
+  return (
+    <CodeEditor
+      {...props}
+      language={noteLanguage}
+      extensions={noteExtensions(extensions)}
+    />
+  )
 }

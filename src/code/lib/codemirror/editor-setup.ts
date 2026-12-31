@@ -193,38 +193,34 @@ export function settingEffects(state: EditorState, appearance: Appearance) {
   })
 }
 
-function editorBaseTheme(paddingBottom?: string): Extension {
-  return EditorView.theme({
-    '&.cm-focused': { outline: 'none' },
-    '.cm-scroller': {
-      ...(paddingBottom && { paddingBottom }),
-    },
-    '.cm-content, .cm-gutters': {
-      fontFamily: 'var(--font-ui)',
-      fontVariantLigatures: 'none',
-    },
-    '.cm-gutters': {
-      border: 'none',
-      backgroundColor: 'transparent',
-    },
-    '.cm-lineNumbers .cm-gutterElement': {
-      fontSize: '12px',
-      lineHeight: '1lh',
-      display: 'flex',
-      justifyContent: 'center',
-    },
-    '.cm-activeLineGutter': {
-      backgroundColor: 'transparent !important',
-      fontWeight: 'bold',
-    },
-    '.cm-foldGutter': { marginLeft: '4px', marginRight: '12px' },
-    '.cm-foldGutter .cm-gutterElement > span': {
-      display: 'flex',
-      height: '1lh',
-      alignItems: 'center',
-    },
-  })
-}
+const BASE_THEME = EditorView.theme({
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { paddingBottom: 'var(--editor-padding-bottom, 0)' },
+  '.cm-content, .cm-gutters': {
+    fontFamily: 'var(--font-ui)',
+    fontVariantLigatures: 'none',
+  },
+  '.cm-gutters': {
+    border: 'none',
+    backgroundColor: 'transparent',
+  },
+  '.cm-lineNumbers .cm-gutterElement': {
+    fontSize: '12px',
+    lineHeight: '1lh',
+    display: 'flex',
+    justifyContent: 'center',
+  },
+  '.cm-activeLineGutter': {
+    backgroundColor: 'transparent !important',
+    fontWeight: 'bold',
+  },
+  '.cm-foldGutter': { marginLeft: '4px', marginRight: '12px' },
+  '.cm-foldGutter .cm-gutterElement > span': {
+    display: 'flex',
+    height: '1lh',
+    alignItems: 'center',
+  },
+})
 
 export function createEditorSetup(
   appearance: Appearance = {},
@@ -266,7 +262,12 @@ export function createEditorSetup(
     labelled,
     use(wrapping),
     use(height),
-    editorBaseTheme(paddingBottom),
+    BASE_THEME,
+    paddingBottom
+      ? EditorView.editorAttributes.of({
+          style: `--editor-padding-bottom: ${paddingBottom}`,
+        })
+      : NONE,
     use(brackets),
     languageCompartment.of(language),
     extensions,

@@ -17,7 +17,7 @@ import {
   createEditorSetup,
   type EditorSettings,
 } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
-import { formatTarget } from '@memomori-app/shade/code/lib/codemirror/format'
+import { formatKind } from '@memomori-app/shade/code/lib/codemirror/format'
 import { matchCodeLanguage } from '@memomori-app/shade/code/lib/codemirror/languages'
 import { freshDocument } from '@memomori-app/shade/code/lib/codemirror/sync-annotation'
 import { editKeys } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
@@ -44,14 +44,50 @@ const EDIT_KEYS = Prec.high(
 
 const LINE_HEIGHT = EditorView.theme({ '.cm-scroller': { lineHeight: '1.6' } })
 
+function frontmatterRange(
+  state: EditorState,
+): { from: number; to: number } | null {
+  const first = state.doc.line(1)
+  if (first.text !== '---') return null
+  for (let i = 2; i <= state.doc.lines; i++) {
+    const line = state.doc.line(i)
+    if (line.text === '---') return { from: first.to, to: line.to }
+  }
+  return null
+}
+
+const FRONTMATTER_FOLD = foldService.of((state, from) =>
+  state.doc.lineAt(from).number === 1 ? frontmatterRange(state) : null,
+)
+
+const FOLD_PARSE_BUDGET_MS = 500
+
+const FOLD_DEFAULTS = ViewPlugin.define((view) => {
+  let frame = 0
+  function schedule() {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => foldDefaultBlocks(view))
+  }
+  schedule()
+  return {
+    update(update) {
+      const fresh = update.transactions.some((transaction) =>
+        transaction.effects.some((effect) => effect.is(freshDocument)),
+      )
+      if (fresh) schedule()
+    },
+    destroy: () => cancelAnimationFrame(frame),
+  }
+})
+
 export const noteExtensions = (extensions: Extension = []): Extension => [
   EDIT_KEYS,
   LINE_HEIGHT,
-  formatTarget.of({ kind: 'markdown', fileName: '' }),
+  formatKind.of('markdown'),
   extensions,
   toolbarSpace,
-  frontmatterFoldService(),
-  foldDefaults(),
+  FRONTMATTER_FOLD,
+  FOLD_DEFAULTS,
 ]
 
 export function createMarkdownSetup(
@@ -68,47 +104,6 @@ export function createMarkdownSetup(
     ...options,
     language: noteLanguage,
     extensions: noteExtensions(extensions),
-  })
-}
-
-function frontmatterRange(
-  state: EditorState,
-): { from: number; to: number } | null {
-  const first = state.doc.line(1)
-  if (first.text !== '---') return null
-  for (let i = 2; i <= state.doc.lines; i++) {
-    const line = state.doc.line(i)
-    if (line.text === '---') return { from: first.to, to: line.to }
-  }
-  return null
-}
-
-function frontmatterFoldService(): Extension {
-  return foldService.of((state, from, _to) => {
-    if (state.doc.lineAt(from).number !== 1) return null
-    return frontmatterRange(state)
-  })
-}
-
-const FOLD_PARSE_BUDGET_MS = 500
-
-function foldDefaults(): Extension {
-  return ViewPlugin.define((view) => {
-    let frame = 0
-    function schedule() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => foldDefaultBlocks(view))
-    }
-    schedule()
-    return {
-      update(update) {
-        const fresh = update.transactions.some((transaction) =>
-          transaction.effects.some((effect) => effect.is(freshDocument)),
-        )
-        if (fresh) schedule()
-      },
-      destroy: () => cancelAnimationFrame(frame),
-    }
   })
 }
 

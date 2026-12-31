@@ -12,18 +12,16 @@ import { keymap, type EditorView } from '@codemirror/view'
 import {
   formatWith,
   formatterFor,
+  type FormatKind,
   type FormatTarget,
 } from '@memomori-app/shade/code/lib/formatter'
 import { editorFile } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
 import { codeBinding } from '@memomori-app/shade/code/lib/component-shortcuts'
 import { notifyToast } from '@memomori-app/shade/core/state/contexts/toast-context'
 
-export { formatterFor } from '@memomori-app/shade/code/lib/formatter'
-
-export const formatTarget = Facet.define<
-  FormatTarget,
-  FormatTarget | undefined
->({ combine: (targets) => targets[0] })
+export const formatKind = Facet.define<FormatKind, FormatKind>({
+  combine: (kinds) => kinds[0] ?? 'text',
+})
 
 const lock = new Compartment()
 
@@ -32,11 +30,10 @@ export const formatting = (): Extension => [
   keymap.of([codeBinding('format', formatDocumentCommand)]),
 ]
 
-const targetOf = (state: EditorState): FormatTarget =>
-  state.facet(formatTarget) ?? {
-    kind: 'text',
-    fileName: state.facet(editorFile).fileName ?? '',
-  }
+const targetOf = (state: EditorState): FormatTarget => ({
+  kind: state.facet(formatKind),
+  fileName: state.facet(editorFile).fileName ?? '',
+})
 
 function getLineAndColumn(doc: Text, offset: number) {
   const clamped = Math.max(0, Math.min(offset, doc.length))

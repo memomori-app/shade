@@ -10,9 +10,11 @@ export function attach(
   compartment: Compartment,
   extension: Extension,
 ) {
+  const current = compartment.get(view.state)
+  if (current === extension) return
   view.dispatch({
     effects:
-      compartment.get(view.state) === undefined
+      current === undefined
         ? StateEffect.appendConfig.of(compartment.of(extension))
         : compartment.reconfigure(extension),
   })

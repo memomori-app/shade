@@ -54,7 +54,7 @@ export type CodeEditorProps = EditorSettings & {
   language?: Extension
   extensions?: Extension
   viewRef?: React.RefObject<EditorView | null>
-  onMount?: () => void
+  onMount?: (view: EditorView) => void
   className?: string
   style?: React.CSSProperties
 }
@@ -112,7 +112,7 @@ export function CodeEditor({
       parent: containerRef.current,
     })
     viewRef.current = view
-    onMount?.()
+    onMount?.(view)
     return () => {
       view.destroy()
       viewRef.current = null
