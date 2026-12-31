@@ -14,7 +14,7 @@ export function VideoSkeleton() {
       className="skeleton-enter m-auto"
       style={videoFrame(VIDEO_RATIO)}
     >
-      <div className="skeleton-bar size-full" />
+      <div className="skeleton-bar skeleton-sweep size-full" />
     </div>
   )
 }
@@ -25,7 +25,12 @@ export function AudioSkeleton({ embedded = false }: { embedded?: boolean }) {
       {...skeletonStatus}
       className={clsx('skeleton-enter @container', audioFrame(embedded))}
     >
-      <div className={clsx('skeleton-bar h-10 @lg:h-11', AUDIO_WIDTH)} />
+      <div
+        className={clsx(
+          'skeleton-bar skeleton-sweep h-10 @lg:h-11',
+          AUDIO_WIDTH,
+        )}
+      />
     </div>
   )
 }

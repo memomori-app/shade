@@ -57,7 +57,7 @@ export function FloatingMenu({
     <>
       {open && (
         <div
-          className={`fixed inset-0 z-30 animate-in fade-in duration-150 ${SCRIM_CLASS}`}
+          className={`fixed inset-0 z-30 scrim-enter ${SCRIM_CLASS}`}
           onClick={() => onOpenChange(false)}
         />
       )}
