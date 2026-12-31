@@ -1,4 +1,4 @@
-import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
+import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
 import { clsx } from 'clsx'
 import { memo } from 'react'
 import { CardName } from '@memomori-app/shade/file/components/molecules/card-name'
@@ -9,6 +9,7 @@ import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/i
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
 import {
   entryKey,
+  entryMeta,
   entryName,
   isDirectoryEntry,
   type ListEntry,
@@ -72,7 +73,12 @@ export const FileCard = memo(function FileCard({
   )
 
   return (
-    <div {...intent}>
+    <div
+      {...intent}
+      {...dropAttributes(
+        list.takesDrops && isDirectoryEntry(entry) ? entry.path : undefined,
+      )}
+    >
       <ItemActionsMenu
         actions={menuActions}
         href={editing ? undefined : list.getEntryHref?.(entry)}
@@ -80,8 +86,9 @@ export const FileCard = memo(function FileCard({
           'group/card flex flex-col gap-2 rounded-lg',
           !editing && 'cursor-pointer',
         )}
-        kebabClassName="flex items-center justify-center shrink-0 size-7 rounded-sm text-faint hover:text-foreground cursor-pointer"
-        kebabIconSize={14}
+        title={entryName(entry)}
+        description={entryMeta(entry)}
+        selectable={selectable}
         selecting={selecting}
         editing={editing}
         onSelect={(shiftKey) =>
@@ -89,34 +96,20 @@ export const FileCard = memo(function FileCard({
         }
         onOpen={(e) => openEntryFromClick(e, entry, list)}
       >
-        {(kebab) =>
-          kebab ? (
-            <>
-              <div className={cardClass}>{thumbnail}</div>
-              <Flex gap={1} align="center">
-                <div className="flex-1 min-w-0">{name}</div>
-                {kebab}
-              </Flex>
-            </>
-          ) : (
-            <>
-              <div className={cardClass}>{thumbnail}</div>
-              <div className="relative">
-                {selectable && toggleSelect && (
-                  <SelectCheckboxOverlay
-                    label={`Select ${entryName(entry)}`}
-                    selected={selected}
-                    selecting={selecting}
-                    onToggle={toggleSelect}
-                    onShiftToggle={shiftToggleSelect}
-                    className="group-hover/card:opacity-100 group-focus-within/card:opacity-100"
-                  />
-                )}
-                {name}
-              </div>
-            </>
-          )
-        }
+        <div className={cardClass}>{thumbnail}</div>
+        <div className="relative">
+          {selectable && toggleSelect && (
+            <SelectCheckboxOverlay
+              label={`Select ${entryName(entry)}`}
+              selected={selected}
+              selecting={selecting}
+              onToggle={toggleSelect}
+              onShiftToggle={shiftToggleSelect}
+              className="group-hover/card:opacity-100 group-focus-within/card:opacity-100"
+            />
+          )}
+          {name}
+        </div>
       </ItemActionsMenu>
     </div>
   )

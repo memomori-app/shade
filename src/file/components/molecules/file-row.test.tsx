@@ -232,3 +232,43 @@ describe('FileRow prefetch', () => {
     expect(onPrefetch).toHaveBeenCalledWith(docs)
   })
 })
+
+describe('FileRow in a narrow list', () => {
+  test('puts the time and size under the name and keeps the same row', () => {
+    const { row } = renderRow({ narrow: true })
+    const body = row.querySelector<HTMLElement>('[data-row-body]')!
+
+    expect(body.style.height).toBe('56px')
+    expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull()
+  })
+
+  test('marks the entry that is open beside it', () => {
+    const { row } = renderRow({ narrow: true, openPath: entry.path })
+
+    expect(
+      row.querySelector('[data-row-body]')!.getAttribute('aria-current'),
+    ).toBe('page')
+  })
+
+  test('says how far an upload into the folder has come', () => {
+    renderRow(
+      { uploads: new Map([['docs', { percent: 36, count: 2 }]]) },
+      directoryEntryFixture('docs'),
+    )
+
+    expect(screen.getByText('Uploading 2 files · 36%')).toBeDefined()
+  })
+
+  test('only a folder in a list that takes drops is a drop target', () => {
+    const docs = directoryEntryFixture('docs')
+    expect(renderRow({}, docs).row.dataset.dropDirectory).toBeUndefined()
+    cleanup()
+    expect(
+      renderRow({ takesDrops: true }, docs).row.dataset.dropDirectory,
+    ).toBe('docs')
+    cleanup()
+    expect(
+      renderRow({ takesDrops: true }).row.dataset.dropDirectory,
+    ).toBeUndefined()
+  })
+})

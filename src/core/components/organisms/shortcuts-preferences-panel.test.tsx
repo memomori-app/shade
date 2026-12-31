@@ -149,18 +149,14 @@ test('a changed row resets to its default, and Reset all appears only once somet
   expect(screen.queryByRole('button', { name: /^Reset .* to / })).toBeNull()
 })
 
-test('a section Reset puts back only that section and stays disabled until something in it changes', () => {
+test('a section Reset puts back only that section and shows only while something in it changed', () => {
   const { onChange } = setup({ zen: ['Mod-j'], newNote: ['q'] })
-  const general = screen.getByRole('button', {
-    name: 'Reset General shortcuts',
-  }) as HTMLButtonElement
-  const editor = screen.getByRole('button', {
-    name: 'Reset Editor shortcuts',
-  }) as HTMLButtonElement
+  const reset = (group: string) =>
+    screen.queryByRole('button', { name: `Reset ${group} shortcuts` })
 
-  expect(general.disabled).toBe(true)
-  fireEvent.click(editor)
+  expect(reset('General')).toBeNull()
+  fireEvent.click(reset('Editor')!)
 
   expect(onChange).toHaveBeenLastCalledWith({ newNote: ['q'] })
-  expect(editor.disabled).toBe(true)
+  expect(reset('Editor')).toBeNull()
 })

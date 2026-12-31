@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { TriangleAlert } from 'lucide-react'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
@@ -6,10 +6,12 @@ import { SkeletonRows } from '@memomori-app/shade/core/components/atoms/skeleton
 import { LoadMoreSentinel } from '@memomori-app/shade/core/components/molecules/load-more-sentinel'
 import { FileListHeader } from '@memomori-app/shade/file/components/molecules/file-list-header'
 import { FileGrid } from '@memomori-app/shade/file/components/organisms/file-grid'
+import { FileList } from '@memomori-app/shade/file/components/organisms/file-list'
 import {
-  ESTIMATED_ROW_HEIGHT,
-  FileList,
-} from '@memomori-app/shade/file/components/organisms/file-list'
+  ROW_HEIGHT,
+  useRowLayout,
+} from '@memomori-app/shade/file/hooks/use-row-layout'
+import { UploadingRows } from '@memomori-app/shade/file/components/molecules/uploading-rows'
 import {
   FileListProvider,
   staleFileList,
@@ -46,6 +48,15 @@ function listingStatus({
   if (isError) return labels.error.title
   if (pending && count === 0) return labels.loading
   return labels.count(count)
+}
+
+function unlisted(
+  uploads: FileListContextValue['uploads'],
+  entries: readonly ListEntry[],
+) {
+  if (!uploads || uploads.size === 0) return []
+  const listed = new Set(entries.map((entry) => entry.path))
+  return [...uploads].filter(([path]) => !listed.has(path))
 }
 
 function swallow(e: React.SyntheticEvent) {
@@ -99,11 +110,17 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
   onRetry?: () => void
 }) {
   const pending = isLoading || isPlaceholder
+  const layout = useRowLayout(list.narrow)
   const settled: FileListContextValue<Entry> = {
     ...list,
     selectionActions: selection.actions,
     columns,
   }
+  const uploading = useMemo(
+    () => unlisted(list.uploads, entries),
+    [list.uploads, entries],
+  )
+  const uploadingRows = <UploadingRows uploads={uploading} layout={layout} />
   const header = (
     <FileListHeader
       sortBy={sort?.field}
@@ -111,6 +128,7 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
       onSort={sort?.onSort}
       nameField={nameField}
       columns={columns}
+      collapsed={list.narrow}
       selecting={selection.count > 0}
       allSelected={selection.allSelected}
       onToggleSelectAll={selection.onToggleSelectAll}
@@ -126,12 +144,13 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
       {pending && entries.length === 0 && !isError && (
         <div aria-busy className="mt-2">
           {viewMode === 'list' && header}
-          <SkeletonRows rowHeight={ESTIMATED_ROW_HEIGHT} />
+          <SkeletonRows rowHeight={ROW_HEIGHT[layout]} />
         </div>
       )}
 
       {!pending &&
         entries.length === 0 &&
+        uploading.length === 0 &&
         (isError ? (
           <Message
             role="alert"
@@ -143,6 +162,8 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
         ) : (
           emptyState
         ))}
+
+      {entries.length === 0 && uploadingRows}
 
       {entries.length > 0 && (
         <FileListProvider value={ready ? settled : staleFileList(settled)}>
@@ -157,13 +178,12 @@ export function FileListing<Entry extends ListEntry, Field extends string>({
               isPlaceholder && 'opacity-50',
             )}
           >
+            {viewMode === 'list' && header}
+            {uploadingRows}
             {viewMode === 'grid' ? (
               <FileGrid entries={entries} onColumnsChange={onGridColumns} />
             ) : (
-              <>
-                {header}
-                <FileList key={listing} entries={entries} />
-              </>
+              <FileList key={listing} entries={entries} />
             )}
             {pagination && (
               <LoadMoreSentinel

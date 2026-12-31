@@ -1,7 +1,10 @@
 import { X } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { UploadStatusIcon } from '@memomori-app/shade/file/components/atoms/upload-status-icon'
-import type { UploadEntry } from '@memomori-app/shade/file/state/domain/upload'
+import {
+  uploadPercent,
+  type UploadEntry,
+} from '@memomori-app/shade/file/state/domain/upload'
 import {
   getBaseName,
   parentDirectoryPath,
@@ -20,7 +23,7 @@ export function UploadProgressRow({
     entry.status === 'failed'
       ? entry.error
       : entry.status === 'uploading' && entry.size >= PROGRESS_DETAIL_BYTES
-        ? `${Math.floor((entry.loaded / entry.size) * 100)}%`
+        ? `${uploadPercent(entry.loaded, entry.size)}%`
         : null
   return (
     <div className="flex items-center gap-3 px-4 py-3">

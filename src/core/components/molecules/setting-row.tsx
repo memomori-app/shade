@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 
 export function SettingRow({
   label,
@@ -17,18 +16,18 @@ export function SettingRow({
   const labelId = `${id}-label`
 
   return (
-    <Flex align="center" justify="between" gap={4}>
+    <div className="flex min-h-10 items-center justify-between gap-4">
       <label
         id={labelId}
         htmlFor={id}
         className={clsx(
-          indent ? 'ml-4 font-normal' : 'font-medium',
+          indent && 'ml-4',
           disabled ? 'opacity-50' : '[&:has(+[role=switch])]:cursor-pointer',
         )}
       >
         {label}
       </label>
       {children({ id, labelId })}
-    </Flex>
+    </div>
   )
 }

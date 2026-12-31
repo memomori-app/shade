@@ -12,6 +12,7 @@ import { shallow, Store } from '@tanstack/store'
 import { buildSelectionActions } from '@memomori-app/shade/file/lib/entry-actions'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import type { FileColumn } from '@memomori-app/shade/file/state/domain/columns'
+import type { RowUpload } from '@memomori-app/shade/file/state/domain/upload'
 import type {
   ListEntry,
   SelectionAction,
@@ -21,16 +22,6 @@ export type RowDragHandlers = {
   draggable: true
   onDragStart: (e: React.DragEvent) => void
   onDragEnd: (e: React.DragEvent) => void
-}
-
-export type RowDropHandlers = {
-  onDragOver: (e: React.DragEvent) => void
-  onDragLeave: (e: React.DragEvent) => void
-  onDrop: (e: React.DragEvent) => void
-}
-export type FileListDragState = {
-  draggingKeys: Set<string>
-  dropTargetKey: string | null
 }
 
 export type FileListContextValue<Entry extends ListEntry = ListEntry> = {
@@ -56,9 +47,12 @@ export type FileListContextValue<Entry extends ListEntry = ListEntry> = {
   onStartRename?: (entry: Entry) => void
   onSubmitRename?: (entry: Entry, name: string) => void
   onCancelRename?: () => void
-  dragState?: FileListDragState
+  narrow?: boolean
+  openPath?: string
+  uploads?: ReadonlyMap<string, RowUpload>
+  takesDrops?: boolean
+  draggingKeys?: Set<string>
   getRowDrag?: (entry: Entry) => RowDragHandlers | undefined
-  getRowDrop?: (entry: Entry) => RowDropHandlers | undefined
 }
 
 export type FileListHandlers = Omit<
@@ -70,7 +64,9 @@ export type FileListHandlers = Omit<
   | 'renameNames'
   | 'getActions'
   | 'pendingActionsOf'
-  | 'dragState'
+  | 'openPath'
+  | 'uploads'
+  | 'draggingKeys'
 >
 
 type FileListRowState = {
@@ -83,10 +79,12 @@ type FileListRowState = {
   pendingActionsOf?: (id: string) => string
   selectionActions?: SelectionAction[]
   draggingKeys: Set<string>
-  dropTargetKey: string | null
+  openPath?: string
+  uploads: ReadonlyMap<string, RowUpload>
 }
 
 const NO_KEYS: Set<string> = new Set()
+const NO_UPLOADS: ReadonlyMap<string, RowUpload> = new Map()
 const NO_RENAMES: ReadonlyMap<string, string> = new Map()
 
 const FileListContext = createContext<FileListHandlers | null>(null)
@@ -103,7 +101,6 @@ const OPTIONAL_HANDLERS = [
   'onSubmitRename',
   'onCancelRename',
   'getRowDrag',
-  'getRowDrop',
 ] as const
 
 function handlerSignature(value: FileListContextValue): string {
@@ -120,8 +117,9 @@ function rowStateOf(value: FileListContextValue): FileListRowState {
     getActions: value.getActions,
     pendingActionsOf: value.pendingActionsOf,
     selectionActions: value.selectionActions,
-    draggingKeys: value.dragState?.draggingKeys ?? NO_KEYS,
-    dropTargetKey: value.dragState?.dropTargetKey ?? null,
+    draggingKeys: value.draggingKeys ?? NO_KEYS,
+    openPath: value.openPath,
+    uploads: value.uploads ?? NO_UPLOADS,
   }
 }
 
@@ -149,6 +147,8 @@ function useStableHandlers(value: FileListContextValue): FileListHandlers {
   const {
     showLocation,
     editsExtension,
+    narrow,
+    takesDrops,
     renderThumbnail,
     renderIcon,
     renderMark,
@@ -160,6 +160,8 @@ function useStableHandlers(value: FileListContextValue): FileListHandlers {
       columns,
       showLocation,
       editsExtension,
+      narrow,
+      takesDrops,
       renderThumbnail,
       renderIcon,
       renderMark,
@@ -178,6 +180,8 @@ function useStableHandlers(value: FileListContextValue): FileListHandlers {
     columns,
     showLocation,
     editsExtension,
+    narrow,
+    takesDrops,
     renderThumbnail,
     renderIcon,
     renderMark,
@@ -232,6 +236,10 @@ export function usePreviewId(): string | undefined {
   return useFileListRowState((row) => row.previewId)
 }
 
+export function useOpenPath(): string | undefined {
+  return useFileListRowState((row) => row.openPath)
+}
+
 export function usePreviewOpen(): boolean {
   return useFileListRowState((row) => row.previewId != null)
 }
@@ -250,7 +258,9 @@ export function useEntryState(entry: ListEntry, key: string) {
     pendingActions: row.pendingActionsOf?.(entry.id),
     selectionActions: row.selected.has(key) ? row.selectionActions : undefined,
     dragging: row.draggingKeys.has(key),
-    dropTarget: row.dropTargetKey === key,
+    open: row.openPath === entry.path,
+    uploadPercent: row.uploads.get(entry.path)?.percent,
+    uploadCount: row.uploads.get(entry.path)?.count,
   }))
 
   const actions = state.getActions(entry)
@@ -263,7 +273,11 @@ export function useEntryState(entry: ListEntry, key: string) {
     selectable,
     selected: state.selected,
     dragging: state.dragging,
-    dropTarget: state.dropTarget,
+    open: state.open,
+    upload:
+      state.uploadPercent === undefined
+        ? undefined
+        : { percent: state.uploadPercent, count: state.uploadCount },
     previewing: state.previewing,
     previewOpen: state.previewOpen,
     editing: renameable && state.editing,
@@ -293,9 +307,8 @@ export function staleFileList<Entry extends ListEntry>(
     onStartRename: undefined,
     onSubmitRename: undefined,
     onCancelRename: undefined,
-    dragState: undefined,
+    draggingKeys: undefined,
     getRowDrag: undefined,
-    getRowDrop: undefined,
   }
 }
 

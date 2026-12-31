@@ -33,15 +33,21 @@ export function ContextMenuPopup(props: ComponentProps<typeof MenuPopup>) {
 
 export function MenuItem({
   danger,
+  current,
   ...props
-}: Omit<ComponentProps<typeof Menu.Item>, 'className'> & { danger?: boolean }) {
+}: Omit<ComponentProps<typeof Menu.Item>, 'className'> & {
+  danger?: boolean
+  current?: boolean
+}) {
   return (
     <Menu.Item
       className={clsx(
         ITEM_CLASS,
         'data-[disabled]:cursor-default data-[disabled]:opacity-50',
         danger && 'text-danger',
+        current && 'bg-selected-surface font-semibold',
       )}
+      aria-current={current || undefined}
       {...props}
     />
   )
@@ -57,12 +63,13 @@ export function MenuActions({ actions }: { actions: readonly MenuAction[] }) {
       {action.separatorBefore && <MenuSeparator />}
       <MenuItem
         danger={action.danger}
+        current={action.current}
         disabled={action.disabled}
         onClick={action.onClick}
       >
         {action.pending ? <Spinner size={16} /> : action.icon}
         {action.label}
-        {action.trailing}
+        {action.trailing && <span className="ml-auto">{action.trailing}</span>}
       </MenuItem>
     </Fragment>
   ))

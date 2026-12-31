@@ -67,6 +67,57 @@ export const Renaming: Story = {
   },
 }
 
+const sort = {
+  options: [
+    { label: 'Name', field: 'file_name' },
+    { label: 'Updated', field: 'updated_at' },
+    { label: 'Size', field: 'size' },
+  ],
+  field: 'updated_at',
+  direction: 'desc' as const,
+  onSort: fn(),
+}
+
+export const Narrow: Story = {
+  args: { narrow: true, sort },
+  decorators: [
+    (Story) => (
+      <div className="flex w-75 border-r border-line p-2">
+        <Story />
+      </div>
+    ),
+  ],
+}
+
+export const NarrowSelecting: Story = {
+  ...Narrow,
+  args: {
+    ...Narrow.args,
+    selection: {
+      count: 3,
+      onClear: fn(),
+      actions: [
+        {
+          key: 'delete',
+          label: 'Delete',
+          icon: <Trash2 size={16} />,
+          onClick: fn(),
+          danger: true,
+        },
+      ],
+    },
+  },
+}
+
+export const ListOnAPhone: Story = {
+  args: { sort, onSearch: fn() },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
+
+export const FileWithoutItsPath: Story = {
+  args: { ...File.args, path: undefined },
+}
+
 export const Page: Story = {
   args: {
     path: [{ label: 'Settings', href: '#settings' }, { label: 'Editor' }],

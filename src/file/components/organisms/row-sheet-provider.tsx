@@ -6,6 +6,7 @@ import {
   RowSheetContext,
   type ActionSource,
   type RowSheetController,
+  type RowSheetHeading,
 } from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 
 export function RowSheetProvider({
@@ -16,9 +17,15 @@ export function RowSheetProvider({
   children: ReactNode
 }) {
   const [source, setSource] = useState<ActionSource | null>(null)
+  const [heading, setHeading] = useState<RowSheetHeading>({})
   const close = () => setSource(null)
   const controller = useMemo<RowSheetController>(
-    () => ({ open: (next) => setSource(() => next) }),
+    () => ({
+      open: (next, shown = {}) => {
+        setHeading(shown)
+        setSource(() => next)
+      },
+    }),
     [],
   )
   useResetOn(scope, close)
@@ -30,6 +37,7 @@ export function RowSheetProvider({
         side="bottom"
         open={source !== null}
         onOpenChange={(o) => !o && close()}
+        {...heading}
       >
         {source && <RowSheetItems getActions={source} onClose={close} />}
       </Sheet>

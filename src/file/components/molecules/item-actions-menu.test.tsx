@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { loadSheet } from '@memomori-app/shade/core/components/atoms/sheet'
 import { Trash2 } from 'lucide-react'
@@ -19,7 +19,9 @@ function Row({
   onOpen = () => {},
   selecting = false,
   onSelect = () => {},
+  selectable = false,
 }: {
+  selectable?: boolean
   actions: MenuAction[]
   onOpen?: () => void
   selecting?: boolean
@@ -29,18 +31,12 @@ function Row({
     <ItemActionsMenu
       actions={actions}
       className="row"
-      kebabClassName="kebab"
-      kebabIconSize={16}
+      selectable={selectable}
       selecting={selecting}
       onSelect={onSelect}
       onOpen={onOpen}
     >
-      {(kebab) => (
-        <>
-          <span>row content</span>
-          {kebab}
-        </>
-      )}
+      <span>row content</span>
     </ItemActionsMenu>
   )
 }
@@ -64,7 +60,7 @@ describe('ItemActionsMenu action sheet', () => {
       </RowSheetProvider>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.contextMenu(screen.getByText('row content'))
     fireEvent.click(screen.getByRole('button', { name: /Delete/ }))
 
     expect(onClick).toHaveBeenCalledTimes(1)
@@ -84,7 +80,7 @@ describe('ItemActionsMenu action sheet', () => {
     }
     const { rerender } = render(<Harness onDelete={stale} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.contextMenu(screen.getByText('row content'))
 
     rerender(<Harness onDelete={fresh} />)
     fireEvent.click(screen.getByRole('button', { name: /Delete/ }))
@@ -93,14 +89,65 @@ describe('ItemActionsMenu action sheet', () => {
     expect(fresh).toHaveBeenCalledTimes(1)
   })
 
-  test('shows no kebab when an entry has no actions', () => {
+  test('holding a row opens its sheet, where Select starts a selection', () => {
+    vi.useFakeTimers()
+    const onSelect = vi.fn()
+    const onOpen = vi.fn()
+    render(
+      <RowSheetProvider scope="/">
+        <Row
+          selectable
+          actions={[deleteAction(() => {})]}
+          onSelect={onSelect}
+          onOpen={onOpen}
+        />
+      </RowSheetProvider>,
+    )
+    const row = screen.getByText('row content')
+
+    fireEvent.pointerDown(row, { pointerType: 'touch' })
+    act(() => void vi.advanceTimersByTime(600))
+    vi.useRealTimers()
+    fireEvent.pointerUp(row, { pointerType: 'touch' })
+    fireEvent.click(row)
+    expect(onOpen).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
+  test('holding a row while selecting toggles it and opens nothing', () => {
+    vi.useFakeTimers()
+    const onSelect = vi.fn()
+    render(
+      <RowSheetProvider scope="/">
+        <Row
+          selectable
+          selecting
+          actions={[deleteAction(() => {})]}
+          onSelect={onSelect}
+        />
+      </RowSheetProvider>,
+    )
+
+    fireEvent.pointerDown(screen.getByText('row content'), {
+      pointerType: 'touch',
+    })
+    act(() => void vi.advanceTimersByTime(600))
+    vi.useRealTimers()
+
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull()
+  })
+
+  test('has no button for an entry without actions', () => {
     render(
       <RowSheetProvider scope="/">
         <Row actions={[]} />
       </RowSheetProvider>,
     )
 
-    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByText('row content')).toBeDefined()
   })
 })
@@ -122,14 +169,12 @@ describe('ItemActionsMenu row keys', () => {
         <ItemActionsMenu
           actions={actions}
           className="row"
-          kebabClassName="kebab"
-          kebabIconSize={16}
           tabIndex={0}
           selecting={selecting}
           onSelect={onSelect}
           onOpen={onOpen}
         >
-          {() => <span>row content</span>}
+          <span>row content</span>
         </ItemActionsMenu>
       </RowSheetProvider>,
     )

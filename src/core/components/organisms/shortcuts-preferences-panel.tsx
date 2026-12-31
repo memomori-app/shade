@@ -91,19 +91,22 @@ export function ShortcutsPreferencesPanel<
             key={group}
             title={group}
             action={
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label={`Reset ${group} shortcuts`}
-                disabled={changed.length === 0}
-                onClick={() => {
-                  const next = { ...bindings }
-                  for (const { id } of changed) delete next[id]
-                  change(next)
-                }}
-              >
-                Reset
-              </Button>
+              changed.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  tone="muted"
+                  edge="end"
+                  aria-label={`Reset ${group} shortcuts`}
+                  onClick={() => {
+                    const next = { ...bindings }
+                    for (const { id } of changed) delete next[id]
+                    change(next)
+                  }}
+                >
+                  Reset
+                </Button>
+              )
             }
           >
             {listed.map(({ id, label, keys: defaults }) => {

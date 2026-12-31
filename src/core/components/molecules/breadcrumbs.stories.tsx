@@ -5,7 +5,6 @@ import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-butto
 import {
   BreadcrumbPage,
   Breadcrumbs,
-  CompactBreadcrumbs,
 } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 
 const pathOf = (...labels: string[]) =>
@@ -66,23 +65,3 @@ export const DeepPath: Story = {
 }
 
 export const LongNames: Story = { args: { path: pathOf('Files', longName) } }
-
-const compact =
-  (...labels: string[]) =>
-  () => (
-    <div style={{ display: 'flex', width: 320 }}>
-      <CompactBreadcrumbs path={pathOf(...labels)} />
-    </div>
-  )
-
-export const Compact: Story = { render: compact('Files', 'Work') }
-export const CompactFolded: Story = {
-  render: compact('Files', 'Work', 'Clients', 'Acme'),
-}
-export const CompactLongNames: Story = {
-  render: compact(
-    'Files',
-    'quarterly-planning-and-reviews',
-    'client-projects-2026-acme-west',
-  ),
-}

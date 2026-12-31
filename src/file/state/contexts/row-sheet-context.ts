@@ -1,10 +1,12 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
 export type ActionSource = () => MenuAction[]
 
+export type RowSheetHeading = { title?: string; description?: ReactNode }
+
 export type RowSheetController = {
-  open: (source: ActionSource) => void
+  open: (source: ActionSource, heading?: RowSheetHeading) => void
 }
 
 export const RowSheetContext = createContext<RowSheetController | null>(null)

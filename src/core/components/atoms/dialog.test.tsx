@@ -1,9 +1,11 @@
-import { expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
+import { page } from 'vitest/browser'
 import { act, render, screen } from '@testing-library/react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@memomori-app/shade/core/components/atoms/dialog'
@@ -18,6 +20,8 @@ import {
   finishAnimations,
 } from '@memomori-app/shade/core/test-fixtures/animations'
 import '../../../../.storybook/styles.css'
+
+afterEach(() => page.viewport(1280, 900))
 
 function topmostAt(element: Element) {
   const box = element.getBoundingClientRect()
@@ -119,4 +123,46 @@ test('a tooltip and a menu opened from a dialog paint above it', async () => {
   const item = await screen.findByRole('menuitem', { name: 'Copy' })
   await finishAnimations()
   expect(topmostAt(item)).toBe(item)
+})
+
+test('a long unbroken line cannot push the dialog past the edge of a phone', async () => {
+  await page.viewport(360, 700)
+  controlAnimations()
+  render(
+    <Dialog open>
+      <DialogContent>
+        <DialogTitle>Share</DialogTitle>
+        <div style={{ display: 'flex' }}>
+          <span className="min-w-0 flex-1 truncate">{'a'.repeat(200)}</span>
+          <button type="button">Copy</button>
+        </div>
+      </DialogContent>
+    </Dialog>,
+  )
+  await act(finishAnimations)
+
+  expect(
+    screen.getByRole('button', { name: 'Copy' }).getBoundingClientRect().right,
+  ).toBeLessThanOrEqual(360 - 24)
+})
+
+test('on a phone the footer buttons share one row', async () => {
+  await page.viewport(360, 700)
+  render(
+    <Dialog open>
+      <DialogContent>
+        <DialogTitle>Create</DialogTitle>
+        <DialogFooter>
+          <Button variant="ghost">Cancel</Button>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>,
+  )
+
+  const [cancel, create] = ['Cancel', 'Create'].map((name) =>
+    screen.getByRole('button', { name }).getBoundingClientRect(),
+  )
+  expect(cancel.top).toBe(create.top)
+  expect(Math.abs(cancel.width - create.width)).toBeLessThan(1)
 })

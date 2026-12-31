@@ -3,77 +3,101 @@ import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { parentDirectoryPath } from '@memomori-app/shade/core/utils/path'
 import {
+  useDropTarget,
+  type DropTarget,
+} from '@memomori-app/shade/file/hooks/use-drop-target'
+import {
   entryKey,
   isDirectoryEntry,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
-import type {
-  FileListDragState,
-  RowDragHandlers,
-  RowDropHandlers,
-} from '@memomori-app/shade/file/state/contexts/file-list-context'
+import type { RowDragHandlers } from '@memomori-app/shade/file/state/contexts/file-list-context'
 
 const DRAG_MIME = 'application/x-shade-move'
 
-const NO_DRAG: FileListDragState = {
-  draggingKeys: new Set(),
-  dropTargetKey: null,
-}
+const NO_KEYS: Set<string> = new Set()
 
 export type UseDragMove<Entry extends ListEntry> = {
-  dragState: FileListDragState
+  draggingKeys: Set<string>
   getRowDrag: (entry: Entry) => RowDragHandlers | undefined
-  getRowDrop: (entry: Entry) => RowDropHandlers | undefined
+  target: DropTarget | null
 }
 
-function isSelfOrDescendant(source: ListEntry, target: ListEntry): boolean {
-  if (!isDirectoryEntry(source)) return false
-  if (source.id === target.id) return true
+function holds(source: ListEntry, directory: string): boolean {
   return (
-    target.path === source.path || target.path.startsWith(`${source.path}/`)
+    isDirectoryEntry(source) && `${directory}/`.startsWith(`${source.path}/`)
   )
 }
 
-function canDrop(sources: ListEntry[], target: ListEntry): boolean {
-  if (sources.some((source) => isSelfOrDescendant(source, target))) return false
+function canDrop(sources: ListEntry[], directory: string): boolean {
+  if (sources.some((source) => holds(source, directory))) return false
   return sources.some(
-    (source) => (parentDirectoryPath(source.path) ?? '') !== target.path,
+    (source) => (parentDirectoryPath(source.path) ?? '') !== directory,
   )
 }
 
 export function useDragMove<Entry extends ListEntry>({
+  listing,
   entries,
   selected,
   onMove,
+  onOpenDirectory,
 }: {
+  listing: string
   entries: Entry[]
   selected: Set<string>
-  onMove: (sources: Entry[], target: Entry) => void
+  onMove: (sources: Entry[], directory: string) => void
+  onOpenDirectory?: (directory: string) => void
 }): UseDragMove<Entry> {
   const isCompact = useIsCompact()
-  const [dragging, setDragging] = useState<Entry[]>([])
-  const [dropTargetKey, setDropTargetKey] = useState<string | null>(null)
-  const latest = useLatest({ dragging, entries, selected, onMove })
-  const active = dragging.length > 0
+  const [dragging, setDragging] = useState<{
+    sources: Entry[]
+    listing: string
+  } | null>(null)
+  const latest = useLatest({ dragging, listing, entries, selected })
+  const active = dragging !== null
 
   function endDrag() {
-    setDragging([])
-    setDropTargetKey(null)
+    setDragging(null)
   }
 
   useEffect(() => {
     if (!active) return
     window.addEventListener('drop', endDrag)
-    return () => window.removeEventListener('drop', endDrag)
+    window.addEventListener('dragend', endDrag, true)
+    return () => {
+      window.removeEventListener('drop', endDrag)
+      window.removeEventListener('dragend', endDrag, true)
+    }
   }, [active])
 
-  if (isCompact) {
-    return {
-      dragState: NO_DRAG,
-      getRowDrag: () => undefined,
-      getRowDrop: () => undefined,
-    }
+  function stillListed(drag: NonNullable<typeof dragging>) {
+    const { listing, entries } = latest.current
+    const { sources } = drag
+    if (listing !== drag.listing) return sources
+    const keys = new Set(sources.map(entryKey))
+    return entries.filter((entry) => keys.has(entryKey(entry)))
   }
+
+  const target = useDropTarget(
+    isCompact
+      ? undefined
+      : {
+          effect: 'move',
+          carries: (event) =>
+            latest.current.dragging !== null &&
+            event.dataTransfer?.types.includes(DRAG_MIME) === true,
+          accepts: (directory) =>
+            canDrop(latest.current.dragging?.sources ?? [], directory),
+          onDrop: (_event, directory) => {
+            const { dragging } = latest.current
+            const sources = dragging ? stillListed(dragging) : []
+            if (sources.length > 0) onMove(sources, directory)
+            endDrag()
+          },
+          onOpenDirectory,
+        },
+  )
 
   function dragSources(next: Entry): Entry[] {
     const { entries, selected } = latest.current
@@ -81,57 +105,24 @@ export function useDragMove<Entry extends ListEntry>({
     return entries.filter((entry) => selected.has(entryKey(entry)))
   }
 
-  function stillListed(sources: Entry[]): Entry[] {
-    const keys = new Set(sources.map(entryKey))
-    return latest.current.entries.filter((entry) => keys.has(entryKey(entry)))
-  }
-
-  function getRowDrag(entry: Entry): RowDragHandlers {
+  function getRowDrag(entry: Entry): RowDragHandlers | undefined {
+    if (isCompact) return undefined
     return {
       draggable: true,
-      onDragStart: (e) => {
+      onDragStart: (event) => {
         const sources = dragSources(entry)
-        e.dataTransfer.effectAllowed = 'move'
-        e.dataTransfer.setData(DRAG_MIME, sources.map(entryKey).join(','))
-        e.target.addEventListener('dragend', endDrag, { once: true })
-        setDragging(sources)
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData(DRAG_MIME, sources.map(entryKey).join(','))
+        event.target.addEventListener('dragend', endDrag, { once: true })
+        setDragging({ sources, listing: latest.current.listing })
       },
       onDragEnd: endDrag,
     }
   }
 
-  function getRowDrop(target: Entry): RowDropHandlers | undefined {
-    if (!isDirectoryEntry(target)) return undefined
-    const key = entryKey(target)
-    const accepts = (e: React.DragEvent) =>
-      latest.current.dragging.length > 0 &&
-      Array.from(e.dataTransfer.types).includes(DRAG_MIME) &&
-      canDrop(latest.current.dragging, target)
-
-    return {
-      onDragOver: (e) => {
-        if (!accepts(e)) return
-        e.preventDefault()
-        e.dataTransfer.dropEffect = 'move'
-        setDropTargetKey(key)
-      },
-      onDragLeave: (e) => {
-        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
-        setDropTargetKey((current) => (current === key ? null : current))
-      },
-      onDrop: (e) => {
-        if (!accepts(e)) return
-        e.preventDefault()
-        const sources = stillListed(latest.current.dragging)
-        if (sources.length > 0) latest.current.onMove(sources, target)
-        endDrag()
-      },
-    }
-  }
-
   return {
-    dragState: { draggingKeys: new Set(dragging.map(entryKey)), dropTargetKey },
+    draggingKeys: dragging ? new Set(dragging.sources.map(entryKey)) : NO_KEYS,
     getRowDrag,
-    getRowDrop,
+    target,
   }
 }

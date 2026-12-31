@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { clsx } from 'clsx'
+import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { FileRow } from '@memomori-app/shade/file/components/molecules/file-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
+import {
+  ROW_HEIGHT,
+  useRowLayout,
+} from '@memomori-app/shade/file/hooks/use-row-layout'
 import { useRevealPreview } from '@memomori-app/shade/file/hooks/use-reveal-preview'
 import {
   entryKey,
@@ -12,22 +18,21 @@ import {
   usePreviewOpen,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
 
-export const ESTIMATED_ROW_HEIGHT = 44
-
 type ActiveRow = { key: string | null; index: number }
 
 export function FileList({ entries }: { entries: ListEntry[] }) {
+  const { onOpen, narrow } = useFileList()
+  const height = ROW_HEIGHT[useRowLayout(narrow)]
   const {
     containerRef,
     items,
     totalSize,
     scrollMargin,
-    measureElement,
     scrollToIndex,
     prefixCount,
   } = useVirtualRows({
     count: entries.length,
-    estimateSize: ESTIMATED_ROW_HEIGHT,
+    estimateSize: height,
     getItemKey: useCallback(
       (index: number) => entryKey(entries[index]),
       [entries],
@@ -36,7 +41,6 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
 
   useRevealPreview(entries, scrollToIndex)
 
-  const { onOpen } = useFileList()
   const previewOpen = usePreviewOpen()
   const [activeRow, setActiveRow] = useState<ActiveRow>({ key: null, index: 0 })
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
@@ -144,8 +148,10 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
         <div
           key={item.key}
           data-index={item.index}
-          ref={measureElement}
-          className="absolute top-0 left-0 w-full"
+          className={clsx(
+            'absolute top-0 left-0 w-full transition-transform',
+            SLIDE_CLASS,
+          )}
           style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
         >
           <FileRow

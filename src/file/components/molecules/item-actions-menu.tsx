@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { ContextMenu } from '@base-ui/react/context-menu'
-import { EllipsisVertical } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import {
   MenuActions,
   ContextMenuPopup,
 } from '@memomori-app/shade/core/components/atoms/menu'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { SHEET_ICON_SIZE } from '@memomori-app/shade/core/components/atoms/sheet'
 import { useLongPress } from '@memomori-app/shade/core/hooks/use-long-press'
 import { matchesShortcut } from '@memomori-app/shade/file/lib/shortcuts'
 import {
@@ -26,10 +27,13 @@ function ownsItsDefaultAction(target: EventTarget | null): boolean {
 export function ItemActionsMenu({
   actions,
   className,
-  kebabClassName,
-  kebabIconSize,
+  height,
+  title,
+  description,
+  selectable = false,
   selecting,
   editing,
+  current,
   href,
   tabIndex,
   onSelect,
@@ -38,21 +42,39 @@ export function ItemActionsMenu({
 }: {
   actions: MenuAction[]
   className: string
-  kebabClassName: string
-  kebabIconSize: number
+  height?: number
+  title?: string
+  description?: ReactNode
+  selectable?: boolean
   selecting: boolean
   editing?: boolean
+  current?: boolean
   href?: string
   tabIndex?: number
   onSelect: (shiftKey: boolean) => void
   onOpen: (e: React.MouseEvent) => void
-  children: (kebab: ReactNode | null) => ReactNode
+  children: ReactNode
 }) {
   const isCompact = useIsCompact()
   const sheet = useRowSheet()
   const actionsRef = useLatest(actions)
-  const getActions: ActionSource = () => actionsRef.current
-  const longPress = useLongPress(() => onSelect(false), { enabled: !editing })
+  const getActions: ActionSource = () =>
+    selectable
+      ? [
+          {
+            key: 'select',
+            label: 'Select',
+            icon: <CircleCheck size={SHEET_ICON_SIZE} />,
+            onClick: () => onSelect(false),
+          },
+          ...actionsRef.current,
+        ]
+      : actionsRef.current
+  const openSheet = () => {
+    if (selecting) onSelect(false)
+    else sheet.open(getActions, { title, description })
+  }
+  const longPress = useLongPress(openSheet, { enabled: !editing })
 
   const handleClick = (e: React.MouseEvent) => {
     if (editing) return
@@ -79,14 +101,19 @@ export function ItemActionsMenu({
     run()
   }
 
+  const body = {
+    'data-row-body': '',
+    'aria-current': current ? ('page' as const) : undefined,
+    style: { height },
+    tabIndex,
+  }
   const rowBody = (props: React.HTMLAttributes<HTMLElement>) =>
     href ? (
       <a
         {...props}
-        data-row-body=""
+        {...body}
         href={href}
         draggable={false}
-        tabIndex={tabIndex}
         onKeyDown={handleRowKeyDown}
         onClickCapture={(e) => {
           props.onClickCapture?.(e)
@@ -96,8 +123,7 @@ export function ItemActionsMenu({
     ) : (
       <div
         {...props}
-        data-row-body=""
-        tabIndex={tabIndex}
+        {...body}
         role={tabIndex === undefined ? undefined : 'link'}
         onKeyDown={tabIndex === undefined ? undefined : handleRowKeyDown}
       />
@@ -107,36 +133,23 @@ export function ItemActionsMenu({
     return rowBody({
       className,
       onClick: handleClick,
-      children: children(null),
+      children,
     })
   }
 
   if (isCompact) {
-    const kebab = (
-      <button
-        type="button"
-        aria-label="More actions"
-        className={kebabClassName}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (editing) return
-          sheet.open(getActions)
-        }}
-      >
-        <EllipsisVertical size={kebabIconSize} />
-      </button>
-    )
-
     return rowBody({
       ...longPress.handlers,
       onClick: (e) => {
         if (longPress.triggered) return
         handleClick(e)
       },
-      onContextMenu: (e) => e.preventDefault(),
+      onContextMenu: (e) => {
+        e.preventDefault()
+        if (!editing && !selecting) openSheet()
+      },
       className: clsx(className, 'select-none [-webkit-touch-callout:none]'),
-      children: children(kebab),
+      children,
     })
   }
 
@@ -148,7 +161,7 @@ export function ItemActionsMenu({
           onClick: handleClick,
         })}
       >
-        {children(null)}
+        {children}
       </ContextMenu.Trigger>
       <ContextMenuPopup>
         <MenuActions actions={actions} />

@@ -3,7 +3,6 @@ import { expect, test, vi } from 'vitest'
 import {
   BreadcrumbPage,
   Breadcrumbs,
-  CompactBreadcrumbs,
 } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 import '../../../../.storybook/styles.css'
 
@@ -42,24 +41,4 @@ test('a crumb keeps its element when its href changes under it', () => {
   rerender(<Breadcrumbs path={[path[0], { ...path[1], href: '/dir-1' }]} />)
 
   expect(screen.getByText('projects')).toBe(before)
-})
-
-test('a short folder keeps its whole name beside a long one, which shrinks instead', () => {
-  render(
-    <div style={{ display: 'flex', width: 200 }}>
-      <CompactBreadcrumbs
-        path={[
-          { label: 'Work', href: '/work' },
-          { label: 'client-projects-2026-acme-west', href: '/acme' },
-        ]}
-      />
-    </div>,
-  )
-
-  const short = screen.getByText('Work')
-  expect(short.scrollWidth).toBe(short.clientWidth)
-  const [head] = screen
-    .getByRole('link', { name: 'client-projects-2026-acme-west' })
-    .querySelectorAll('[aria-hidden]')
-  expect(head.scrollWidth).toBeGreaterThan(head.clientWidth)
 })

@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { SLIDE_CLASS } from '@memomori-app/shade/core/components/atoms/slide'
 import { Checkbox } from '@memomori-app/shade/core/components/atoms/checkbox'
 import {
   ColumnHeader,
@@ -16,6 +17,7 @@ export function FileListHeader<Field extends string>({
   onSort,
   nameField = 'file_name' as Field,
   columns = DEFAULT_COLUMNS as readonly FileColumn<Field>[],
+  collapsed = false,
   selecting,
   allSelected,
   onToggleSelectAll,
@@ -25,12 +27,20 @@ export function FileListHeader<Field extends string>({
   onSort?: (field: Field) => void
   nameField?: Field
   columns?: readonly FileColumn<Field>[]
+  collapsed?: boolean
   selecting?: boolean
   allSelected?: boolean
   onToggleSelectAll?: () => void
 }) {
   return (
-    <div className="relative group/header hidden lg:flex items-center px-2 pb-2">
+    <div
+      inert={collapsed}
+      className={clsx(
+        'relative group/header hidden lg:flex items-center px-2 transition-[height,opacity]',
+        SLIDE_CLASS,
+        collapsed ? 'h-0 overflow-hidden opacity-0' : 'h-7 pb-2',
+      )}
+    >
       {onToggleSelectAll && (
         <div
           className={clsx(

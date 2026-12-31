@@ -19,6 +19,7 @@ vi.mock('@memomori-app/shade/core/hooks/use-is-compact', () => ({
 
 afterEach(() => {
   cleanup()
+  document.body.replaceChildren()
   compact = false
 })
 
@@ -33,56 +34,55 @@ const entries: ListEntry[] = [work, workNotes, archive, rootFile, workFile]
 function setup(selected: string[] = []) {
   const onMove = vi.fn()
   const { result } = renderHook(() =>
-    useDragMove({ entries, selected: new Set(selected), onMove }),
+    useDragMove({
+      listing: '',
+      entries,
+      selected: new Set(selected),
+      onMove,
+    }),
   )
   return { result, onMove }
 }
 
-function dragEvent({
-  types = ['application/x-shade-move'],
-  target = document.createElement('div'),
-}: { types?: string[]; target?: EventTarget } = {}) {
+function startEvent(target: EventTarget = document.createElement('div')) {
   return {
-    preventDefault: vi.fn(),
     target,
-    dataTransfer: {
-      effectAllowed: '',
-      dropEffect: '',
-      types,
-      setData: vi.fn(),
-    },
+    dataTransfer: { effectAllowed: '', setData: vi.fn() },
   } as unknown as React.DragEvent
 }
 
-function isDragging(
-  result: { current: ReturnType<typeof useDragMove> },
-  entry: ListEntry,
-) {
-  return result.current.dragState.draggingKeys.has(entryKey(entry))
+function folder(entry: ListEntry) {
+  const node = document.body.appendChild(document.createElement('div'))
+  node.dataset.dropDirectory = entry.path
+  return node
 }
 
-function isDropTarget(
-  result: { current: ReturnType<typeof useDragMove> },
-  entry: ListEntry,
+function fire(
+  type: string,
+  target: HTMLElement,
+  types = ['application/x-shade-move'],
 ) {
-  return result.current.dragState.dropTargetKey === entryKey(entry)
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'dataTransfer', {
+    value: { types, dropEffect: '' },
+  })
+  act(() => void target.dispatchEvent(event))
+  return event as DragEvent
 }
 
-function startDrag(
-  result: { current: ReturnType<typeof useDragMove> },
-  entry: ListEntry,
-) {
-  const handlers = result.current.getRowDrag(entry)!
-  act(() => handlers.onDragStart(dragEvent()))
+const marked = (node: HTMLElement) => node.hasAttribute('data-drop-active')
+
+type Result = { current: ReturnType<typeof useDragMove> }
+
+function isDragging(result: Result, entry: ListEntry) {
+  return result.current.draggingKeys.has(entryKey(entry))
+}
+
+function startDrag(result: Result, entry: ListEntry) {
+  act(() => result.current.getRowDrag(entry)!.onDragStart(startEvent()))
 }
 
 describe('useDragMove drop targets', () => {
-  test('only directories are drop targets', () => {
-    const { result } = setup()
-    expect(result.current.getRowDrop(archive)).toBeDefined()
-    expect(result.current.getRowDrop(rootFile)).toBeUndefined()
-  })
-
   test.each([
     { source: work, target: work, why: 'a directory into itself' },
     { source: work, target: workNotes, why: 'a directory into its subtree' },
@@ -93,13 +93,13 @@ describe('useDragMove drop targets', () => {
       const { result, onMove } = setup()
       startDrag(result, source)
 
-      const over = dragEvent()
-      act(() => result.current.getRowDrop(target)!.onDragOver(over))
-      act(() => result.current.getRowDrop(target)!.onDrop(dragEvent()))
+      const node = folder(target)
+      const over = fire('dragover', node)
+      expect(marked(node)).toBe(false)
+      expect(over.defaultPrevented).toBe(false)
+      expect(over.dataTransfer?.dropEffect).toBe('')
 
-      expect(isDropTarget(result, target)).toBe(false)
-      expect(over.preventDefault).not.toHaveBeenCalled()
-      expect(over.dataTransfer.dropEffect).toBe('')
+      fire('drop', node)
       expect(onMove).not.toHaveBeenCalled()
     },
   )
@@ -113,9 +113,9 @@ describe('useDragMove drop targets', () => {
       const { result, onMove } = setup()
       startDrag(result, source)
 
-      act(() => result.current.getRowDrop(target)!.onDrop(dragEvent()))
+      fire('drop', folder(target))
 
-      expect(onMove).toHaveBeenCalledWith([source], target)
+      expect(onMove).toHaveBeenCalledWith([source], target.path)
     },
   )
 })
@@ -125,18 +125,18 @@ describe('useDragMove drag sources', () => {
     const { result, onMove } = setup([entryKey(rootFile), entryKey(workNotes)])
     startDrag(result, rootFile)
 
-    act(() => result.current.getRowDrop(archive)!.onDrop(dragEvent()))
+    fire('drop', folder(archive))
 
-    expect(onMove).toHaveBeenCalledWith([workNotes, rootFile], archive)
+    expect(onMove).toHaveBeenCalledWith([workNotes, rootFile], archive.path)
   })
 
   test('dragging an unchecked row carries only that row', () => {
     const { result, onMove } = setup([entryKey(workNotes)])
     startDrag(result, rootFile)
 
-    act(() => result.current.getRowDrop(archive)!.onDrop(dragEvent()))
+    fire('drop', folder(archive))
 
-    expect(onMove).toHaveBeenCalledWith([rootFile], archive)
+    expect(onMove).toHaveBeenCalledWith([rootFile], archive.path)
   })
 
   test('every dragged row is dimmed, not just the grabbed one', () => {
@@ -153,18 +153,14 @@ describe('useDragMove drag sources', () => {
     startDrag(result, rootFile)
     expect(isDragging(result, rootFile)).toBe(true)
 
-    act(() => result.current.getRowDrag(rootFile)!.onDragEnd(dragEvent()))
+    act(() => result.current.getRowDrag(rootFile)!.onDragEnd(startEvent()))
     expect(isDragging(result, rootFile)).toBe(false)
   })
 
   test('a drag ends even when the virtualized list unmounted its source row', () => {
     const { result } = setup()
     const row = document.createElement('div')
-    act(() =>
-      result.current
-        .getRowDrag(rootFile)!
-        .onDragStart(dragEvent({ target: row })),
-    )
+    act(() => result.current.getRowDrag(rootFile)!.onDragStart(startEvent(row)))
 
     act(() => {
       row.dispatchEvent(new Event('dragend'))
@@ -188,76 +184,77 @@ describe('useDragMove drag sources', () => {
     const { result, onMove } = setup()
     startDrag(result, rootFile)
 
-    const over = dragEvent({ types: ['Files'] })
-    act(() => result.current.getRowDrop(work)!.onDragOver(over))
-    act(() =>
-      result.current.getRowDrop(work)!.onDrop(dragEvent({ types: ['Files'] })),
-    )
+    const node = folder(work)
+    const over = fire('dragover', node, ['Files'])
+    fire('drop', node, ['Files'])
 
-    expect(over.preventDefault).not.toHaveBeenCalled()
+    expect(over.defaultPrevented).toBe(false)
     expect(onMove).not.toHaveBeenCalled()
   })
 })
-function leaveEvent(intoOwnChild: boolean) {
-  const currentTarget = document.createElement('div')
-  const child = document.createElement('span')
-  currentTarget.appendChild(child)
-  return {
-    currentTarget,
-    relatedTarget: intoOwnChild ? child : document.body,
-    preventDefault: vi.fn(),
-  } as unknown as React.DragEvent
-}
 
 describe('useDragMove hover highlight', () => {
   test('a legal hover claims the event and asks for a move cursor', () => {
     const { result } = setup()
     startDrag(result, rootFile)
 
-    const event = dragEvent()
-    act(() => result.current.getRowDrop(work)!.onDragOver(event))
+    const event = fire('dragover', folder(work))
 
-    expect(event.preventDefault).toHaveBeenCalled()
-    expect(event.dataTransfer.dropEffect).toBe('move')
+    expect(event.defaultPrevented).toBe(true)
+    expect(event.dataTransfer?.dropEffect).toBe('move')
+    expect(result.current.target?.directory).toBe('work')
   })
 
   test('nothing is a drop target when no drag is in progress', () => {
-    const { result, onMove } = setup()
+    const { onMove } = setup()
+    const node = folder(work)
 
-    expect(isDropTarget(result, work)).toBe(false)
-    act(() => result.current.getRowDrop(work)!.onDrop(dragEvent()))
+    fire('dragover', node)
+    fire('drop', node)
+
+    expect(marked(node)).toBe(false)
     expect(onMove).not.toHaveBeenCalled()
-  })
-
-  test('moving onto a nested child keeps the row highlighted', () => {
-    const { result } = setup()
-    startDrag(result, rootFile)
-    act(() => result.current.getRowDrop(work)!.onDragOver(dragEvent()))
-
-    act(() => result.current.getRowDrop(work)!.onDragLeave(leaveEvent(true)))
-
-    expect(isDropTarget(result, work)).toBe(true)
-  })
-
-  test('leaving the row for good drops the highlight', () => {
-    const { result } = setup()
-    startDrag(result, rootFile)
-    act(() => result.current.getRowDrop(work)!.onDragOver(dragEvent()))
-
-    act(() => result.current.getRowDrop(work)!.onDragLeave(leaveEvent(false)))
-
-    expect(isDropTarget(result, work)).toBe(false)
   })
 
   test('only the hovered directory is highlighted, following the pointer', () => {
     const { result } = setup()
     startDrag(result, rootFile)
+    const from = folder(work)
+    const to = folder(archive)
 
-    act(() => result.current.getRowDrop(work)!.onDragOver(dragEvent()))
-    act(() => result.current.getRowDrop(archive)!.onDragOver(dragEvent()))
+    fire('dragover', from)
+    fire('dragover', to)
 
-    expect(isDropTarget(result, work)).toBe(false)
-    expect(isDropTarget(result, archive)).toBe(true)
+    expect(marked(from)).toBe(false)
+    expect(marked(to)).toBe(true)
+  })
+
+  test('leaving the page drops the highlight', () => {
+    const { result } = setup()
+    startDrag(result, rootFile)
+    const node = folder(work)
+
+    fire('dragover', node)
+    fire('dragleave', node)
+
+    expect(marked(node)).toBe(false)
+  })
+})
+
+describe('useDragMove across listings', () => {
+  test('entries still move after a held folder replaced the listing with an empty one', () => {
+    const onMove = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ listing, entries }: { listing: string; entries: ListEntry[] }) =>
+        useDragMove({ listing, entries, selected: new Set(), onMove }),
+      { initialProps: { listing: '', entries } },
+    )
+    startDrag(result, rootFile)
+
+    rerender({ listing: 'archive', entries: [] })
+    fire('drop', folder(archive))
+
+    expect(onMove).toHaveBeenCalledWith([rootFile], 'archive')
   })
 })
 
@@ -266,23 +263,23 @@ describe('useDragMove multi-selection', () => {
     const { result, onMove } = setup([entryKey(rootFile), entryKey(workFile)])
     startDrag(result, rootFile)
 
-    act(() => result.current.getRowDrop(work)!.onDrop(dragEvent()))
+    fire('drop', folder(work))
 
-    expect(onMove).toHaveBeenCalledWith([rootFile, workFile], work)
+    expect(onMove).toHaveBeenCalledWith([rootFile, workFile], work.path)
   })
 
   test('a set containing the target directory cannot move into it', () => {
     const { result, onMove } = setup([entryKey(rootFile), entryKey(work)])
     startDrag(result, rootFile)
 
-    act(() => result.current.getRowDrop(work)!.onDrop(dragEvent()))
+    fire('drop', folder(work))
 
     expect(onMove).not.toHaveBeenCalled()
   })
 
   test('the dragged keys ride along on the dataTransfer', () => {
     const { result } = setup([entryKey(rootFile), entryKey(workNotes)])
-    const event = dragEvent()
+    const event = startEvent()
     act(() => result.current.getRowDrag(rootFile)!.onDragStart(event))
 
     expect(event.dataTransfer.effectAllowed).toBe('move')
@@ -299,6 +296,5 @@ describe('useDragMove on compact viewports', () => {
     const { result } = setup()
 
     expect(result.current.getRowDrag(rootFile)).toBeUndefined()
-    expect(result.current.getRowDrop(work)).toBeUndefined()
   })
 })

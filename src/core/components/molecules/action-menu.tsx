@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -19,6 +20,7 @@ import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 type ActionMenuProps = {
   actions: MenuAction[]
   title?: string
+  description?: ReactNode
   trigger: ReactElement<{ onClick?: () => void; children?: ReactNode }>
   triggerContent: ReactNode
   side?: 'bottom' | 'right'
@@ -35,6 +37,7 @@ export function ActionMenu(props: ActionMenuProps) {
 function ActionSheet({
   actions,
   title,
+  description,
   trigger,
   triggerContent,
 }: ActionMenuProps) {
@@ -43,7 +46,13 @@ function ActionSheet({
   return (
     <>
       {cloneElement(trigger, { onClick: () => setOpen(true) }, triggerContent)}
-      <Sheet side="bottom" open={open} onOpenChange={setOpen} title={title}>
+      <Sheet
+        side="bottom"
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={description}
+      >
         <SheetActions
           actions={actions}
           onSelect={(action) => {
@@ -62,9 +71,13 @@ function ActionPopup({
   triggerContent,
   side = 'bottom',
 }: ActionMenuProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
   return (
     <Menu.Root>
-      <Menu.Trigger render={trigger}>{triggerContent}</Menu.Trigger>
+      <Menu.Trigger ref={triggerRef} render={trigger}>
+        {triggerContent}
+      </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
           className="z-overlay"
@@ -72,7 +85,7 @@ function ActionPopup({
           sideOffset={4}
           align={side === 'right' ? 'end' : 'start'}
         >
-          <MenuPopup>
+          <MenuPopup finalFocus={() => triggerRef.current !== null}>
             <MenuActions actions={actions} />
           </MenuPopup>
         </Menu.Positioner>

@@ -13,6 +13,7 @@ export type SheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title?: string
+  description?: ReactNode
   children: ReactNode
 }
 
@@ -48,7 +49,7 @@ export function SheetItem({
   useRender.ComponentProps<'button'>,
   'children' | 'className' | 'style'
 > & {
-  icon: ReactNode
+  icon?: ReactNode
   label: ReactNode
   trailing?: ReactNode
   danger?: boolean
@@ -63,7 +64,7 @@ export function SheetItem({
         ),
         children: (
           <>
-            <span className="shrink-0">{icon}</span>
+            {icon && <span className="shrink-0 [&_svg]:size-5">{icon}</span>}
             {label}
             {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
           </>
@@ -90,6 +91,7 @@ export function SheetActions({
         trailing={action.trailing}
         danger={action.danger}
         disabled={action.disabled}
+        aria-current={action.current || undefined}
         onClick={() => onSelect(action)}
       />
     </Fragment>

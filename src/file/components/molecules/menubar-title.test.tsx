@@ -1,46 +1,70 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { MenubarTitle } from '@memomori-app/shade/file/components/molecules/menubar-title'
-import { clickWithoutNavigation } from '@memomori-app/shade/core/test-fixtures/click-without-navigation'
 
-describe('MenubarTitle as a link', () => {
-  test('a plain click is handed to the router', () => {
-    const onOpen = vi.fn()
+describe('MenubarTitle menu', () => {
+  test('the name opens the file actions', async () => {
+    const onClick = vi.fn()
     render(
       <MenubarTitle
-        fileName="notes.md"
-        href="/files/notes.md"
-        onOpen={onOpen}
+        fileName="house/notes.md"
+        menu={[{ key: 'share', label: 'Share', icon: null, onClick }]}
       />,
     )
 
-    const link = screen.getByTitle('Open file')
-    const click = createEvent.click(link)
-    fireEvent(link, click)
+    fireEvent.click(screen.getByRole('button', { name: /notes\.md.*actions/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Share' }))
 
-    expect(click.defaultPrevented).toBe(true)
-    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  test('a modified click is left to the browser', () => {
-    const onOpen = vi.fn()
-    render(
-      <MenubarTitle
-        fileName="notes.md"
-        href="/files/notes.md"
-        onOpen={onOpen}
-      />,
+  test('without actions the name is plain text', () => {
+    render(<MenubarTitle fileName="notes.md" />)
+
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('notes.md').getAttribute('aria-current')).toBe(
+      'page',
     )
-
-    const link = screen.getByTitle('Open file')
-    const click = clickWithoutNavigation(link, { ctrlKey: true })
-
-    expect(click.defaultPrevented).toBe(false)
-    expect(onOpen).not.toHaveBeenCalled()
   })
 })
 
+function RenamedBesideText() {
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <textarea aria-label="Note" />
+      <MenubarTitle
+        fileName="notes.md"
+        menu={[
+          {
+            key: 'rename',
+            label: 'Rename',
+            icon: null,
+            onClick: () => setEditing(true),
+          },
+        ]}
+        editing={editing}
+        onSubmitRename={() => setEditing(false)}
+        onCancelRename={() => setEditing(false)}
+      />
+    </>
+  )
+}
+
 describe('MenubarTitle renaming', () => {
+  test('the note that had the cursor does not take it back from the name being edited', async () => {
+    render(<RenamedBesideText />)
+    screen.getByRole('textbox', { name: 'Note' }).focus()
+
+    fireEvent.click(screen.getByRole('button', { name: /notes/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+
+    expect(document.activeElement).toBe(screen.getByDisplayValue('notes'))
+  })
+
   test('editing without both rename handlers falls back to the static title', () => {
     render(
       <MenubarTitle fileName="notes.md" editing onSubmitRename={() => {}} />,
