@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Drawer } from 'vaul'
 import type { SheetProps } from '@memomori-app/shade/core/components/atoms/sheet'
+import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 import { SCRIM_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 
 const contentClass = {
@@ -24,6 +25,7 @@ export function SheetDrawer({
   description,
   children,
 }: SheetProps) {
+  useCloseOnBack(open, () => onOpenChange(false))
   const showsTitle = side === 'bottom' && title
 
   return (

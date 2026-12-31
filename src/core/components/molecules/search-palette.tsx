@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
 import { plural } from '@memomori-app/shade/core/utils/format'
 import { DIALOG_BACKDROP_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
+import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 
 export function SearchPalette({
@@ -16,6 +17,8 @@ export function SearchPalette({
   onClose: () => void
   children: ReactNode
 }) {
+  useCloseOnBack(open, onClose)
+
   return (
     <Dialog.Root
       open={open}

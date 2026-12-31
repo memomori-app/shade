@@ -208,6 +208,33 @@ export function toggleBlock(view: EditorView, style: BlockStyle) {
   )
 }
 
+export function cycleHeading(view: EditorView) {
+  const lines = selectedLines(view.state)
+  const { text } = lines.find((line) => line.text.trim()) ?? lines[0]!
+  const level = /^#+(?=\s)/.exec(BLOCK_RE.exec(text)?.[2] ?? '')?.[0].length
+  toggleBlock(
+    view,
+    level === 1
+      ? 'heading2'
+      : level === 2 || level === 3
+        ? 'heading3'
+        : 'heading1',
+  )
+}
+
+export function indentLines(view: EditorView) {
+  if (touchesTable(view.state, view.state.selection.main)) return view.focus()
+  editLines(
+    view,
+    selectedLines(view.state)
+      .filter((line) => line.text.trim())
+      .map(({ from, text }) => ({
+        from,
+        insert: /^\s*\d+[.)]\s/.test(text) ? '   ' : '  ',
+      })),
+  )
+}
+
 export function toggleQuote(view: EditorView) {
   if (touchesTable(view.state, view.state.selection.main)) return view.focus()
   const lines = selectedLines(view.state)

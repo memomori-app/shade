@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import type { EditorView } from '@codemirror/view'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
+import { useEditorFocused } from '@memomori-app/shade/markdown/hooks/use-editor-focused'
 import { toolbarGroups } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
@@ -159,4 +160,48 @@ test('the bar holds only the tools it is given, in their order', () => {
   fireEvent.click(tool('Embed'))
   expect(run).toHaveBeenCalledExactlyOnceWith(view)
   expect(view.state.doc.toString()).toBe('milk')
+})
+
+test('a toolbar for the keyboard shows while the note has the focus', async () => {
+  const lock = vi.fn()
+  let view: EditorView | null = null
+  function Editor() {
+    const viewRef = useRef<EditorView>(null)
+    const focused = useEditorFocused(viewRef)
+    return (
+      <>
+        <MarkdownEditor
+          fileId="list.md"
+          doc="milk"
+          grow
+          viewRef={viewRef}
+          onMount={() => {
+            view = viewRef.current
+          }}
+        />
+        {focused && (
+          <EditorToolbar
+            docked
+            label="Formatting"
+            viewRef={viewRef}
+            groups={[[editorTools.heading]]}
+            end={<button onClick={lock}>Lock</button>}
+          />
+        )}
+        <input aria-label="Name" />
+      </>
+    )
+  }
+  render(<Editor />)
+  expect(screen.queryByRole('toolbar')).toBeNull()
+
+  await userEvent.click(view!.contentDOM)
+  await userEvent.click(tool('Heading'))
+  await userEvent.click(tool('Lock'))
+  expect(view!.state.doc.toString()).toBe('# milk')
+  expect(lock).toHaveBeenCalledOnce()
+  expect(view!.hasFocus).toBe(true)
+
+  await userEvent.click(screen.getByRole('textbox', { name: 'Name' }))
+  expect(screen.queryByRole('toolbar')).toBeNull()
 })

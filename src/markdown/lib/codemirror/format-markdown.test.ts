@@ -3,6 +3,8 @@ import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import {
+  cycleHeading,
+  indentLines,
   insertCodeBlock,
   insertDivider,
   toggleBlock,
@@ -104,6 +106,19 @@ describe('toggleBlock', () => {
   ])('%s', (_, style, before, after) => {
     expect(run(before, (view) => toggleBlock(view, style))).toBe(after)
   })
+})
+
+test('a heading steps down three levels, then turns back into text', () => {
+  expect(run('mi|lk', cycleHeading)).toBe('# mi|lk')
+  expect(run('# mi|lk', cycleHeading)).toBe('## mi|lk')
+  expect(run('## mi|lk', cycleHeading)).toBe('### mi|lk')
+  expect(run('### mi|lk', cycleHeading)).toBe('mi|lk')
+  expect(run('- mi|lk', cycleHeading)).toBe('# mi|lk')
+})
+
+test('an indented item lands under the text of the one above', () => {
+  expect(run('- a\n- b|', indentLines)).toBe('- a\n  - b|')
+  expect(run('1. a\n2. b|', indentLines)).toBe('1. a\n   2. b|')
 })
 
 test('a quote covers blank lines, so it stays one quote', () => {

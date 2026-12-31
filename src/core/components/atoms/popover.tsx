@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Popover as BasePopover } from '@base-ui/react/popover'
+import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
 export function Popover({
@@ -15,6 +16,8 @@ export function Popover({
   onClose: () => void
   children: ReactNode
 }) {
+  useCloseOnBack(true, onClose)
+
   return (
     <BasePopover.Root
       open

@@ -3,9 +3,12 @@ import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { Lock } from 'lucide-react'
+import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 import {
+  dockedGroups,
   formatTool,
   toolbarGroups,
 } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
@@ -25,10 +28,12 @@ const LINES = Array.from(
 const doc = ['# Watering plan', ...LINES].join('\n\n')
 
 function EditorWithToolbar({
+  docked,
   besideButton,
   isLive,
   onFormat,
 }: {
+  docked?: boolean
   besideButton?: boolean
   isLive?: boolean
   onFormat?: () => void
@@ -49,7 +54,19 @@ function EditorWithToolbar({
         label="Formatting"
         viewRef={view}
         groups={
-          onFormat ? [...toolbarGroups, [formatTool(onFormat)]] : toolbarGroups
+          docked
+            ? dockedGroups
+            : onFormat
+              ? [...toolbarGroups, [formatTool(onFormat)]]
+              : toolbarGroups
+        }
+        docked={docked}
+        end={
+          docked && (
+            <IconButton label="Lock editing">
+              <Lock />
+            </IconButton>
+          )
         }
         besideButton={besideButton}
       />
@@ -70,6 +87,11 @@ export const Default: Story = {}
 export const WithFormat: Story = { args: { onFormat: fn() } }
 
 export const BesideButton: Story = { args: { besideButton: true } }
+
+export const Docked: Story = {
+  args: { docked: true },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+}
 
 export const Live: Story = { args: { isLive: true } }
 

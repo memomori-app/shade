@@ -2,6 +2,7 @@ import * as React from 'react'
 import { clsx } from 'clsx'
 import { XIcon } from 'lucide-react'
 import { Dialog } from '@base-ui/react/dialog'
+import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { DIALOG_BACKDROP_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 
@@ -53,6 +54,7 @@ function DialogContent({
       )}
       {...props}
     >
+      <CloseOnBack />
       {children}
       <Dialog.Close
         data-slot="dialog-close"
