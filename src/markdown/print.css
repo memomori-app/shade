@@ -34,10 +34,6 @@
   max-width: 100%;
 }
 
-.print-page .charon thead {
-  display: table-header-group;
-}
-
 .print-page .charon pre {
   overflow: visible;
   white-space: pre-wrap;
@@ -50,10 +46,7 @@
   white-space: inherit;
 }
 
-.print-page .charon .copy-button {
-  display: none;
-}
-
+.print-page .charon .copy-button,
 .print-page .charon .callout > summary.callout-title::after {
   display: none;
 }

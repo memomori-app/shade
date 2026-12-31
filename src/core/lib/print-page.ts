@@ -56,8 +56,7 @@ export async function openPrintPage(title: string): Promise<PrintPage> {
     height: `${PAGE_HEIGHT - 2 * MARGIN}px`,
     border: '0',
   })
-  // Without a doctype the page would print in quirks mode.
-  frame.srcdoc = '<!doctype html><html><head></head><body></body></html>'
+  frame.srcdoc = '<!doctype html>'
   const opened = settled(frame)
   document.body.append(frame)
   await opened
@@ -139,18 +138,16 @@ async function shrinkImage(img: HTMLImageElement) {
   if (!img.ownerDocument.defaultView) return
   if (!/^(https?|blob):/.test(img.src) || img.naturalWidth === 0) return
   if (COMPACT_IMAGE_RE.test(new URL(img.src).pathname)) return
-  const request = new AbortController()
-  const timer = setTimeout(() => request.abort(), WAIT_MS)
   try {
-    const response = await fetch(img.src, { signal: request.signal })
+    const response = await fetch(img.src, {
+      signal: AbortSignal.timeout(WAIT_MS),
+    })
     if (!BULKY_TYPES.includes(response.headers.get('content-type') ?? ''))
-      return request.abort()
+      return await response.body?.cancel()
     img.src = await jpegOf(await response.blob())
     await img.decode()
   } catch (error) {
     console.warn('Could not shrink an image for the PDF', error)
-  } finally {
-    clearTimeout(timer)
   }
 }
 
@@ -176,14 +173,12 @@ function openDetails(root: HTMLElement) {
   }
 }
 
-// A date such as 2026-12-31 may break at its hyphens.
 function keepNumbersWhole(root: HTMLElement) {
   for (const cell of root.querySelectorAll('td'))
     if (/^[\d\s.,:/%+-]{1,24}$/.test(cell.textContent))
       cell.style.whiteSpace = 'nowrap'
 }
 
-// Paper cannot scroll sideways.
 function shrinkWideParts(root: HTMLElement) {
   const view = root.ownerDocument.defaultView!
   const zooms = new Map<HTMLElement, number>()
@@ -195,7 +190,6 @@ function shrinkWideParts(root: HTMLElement) {
     if (scrolls || part.localName === 'table')
       zooms.set(part, Math.max(room / wide, MIN_ZOOM))
   }
-  // Once a wide part fits, the scroller around it fits too.
   for (const [part, zoom] of zooms)
     if (
       ![...zooms.keys()].some((other) => other !== part && part.contains(other))
@@ -206,7 +200,6 @@ function shrinkWideParts(root: HTMLElement) {
 async function printFrame(frame: HTMLIFrameElement, title: string) {
   const view = frame.contentWindow!
   const { title: shown } = document
-  // Browsers name the PDF after the page that holds the frame, not the frame.
   document.title = title
   const closed = new Promise((resolve) =>
     view.addEventListener('afterprint', resolve, { once: true }),
