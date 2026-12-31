@@ -30,7 +30,7 @@ function CrumbLink({
     'data-drop-directory': directory,
     'data-drop-open': directory === undefined ? undefined : '',
     className:
-      'shrink-0 whitespace-nowrap no-underline cursor-pointer text-muted hover:text-foreground',
+      'shrink-0 whitespace-nowrap no-underline cursor-pointer text-muted hover:text-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5',
     children,
   }
 
@@ -60,7 +60,7 @@ export function Breadcrumbs({
   return (
     <nav
       aria-label="Path"
-      className="flex items-center gap-1 min-w-0 -m-1 p-1 overflow-x-auto whitespace-nowrap"
+      className="flex items-center gap-1 min-w-0 -m-1 p-1 overflow-x-auto whitespace-nowrap pointer-coarse:-my-2.5 pointer-coarse:py-2.5"
     >
       {path.map((crumb, index) => (
         <Fragment key={crumbKey(crumb, index)}>
