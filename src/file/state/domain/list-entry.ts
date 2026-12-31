@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
+import { getBaseName } from '@memomori-app/shade/core/utils/path'
 import {
   formatItemCount,
   formatSize,
@@ -35,6 +36,12 @@ export function entryKey(entry: Pick<ListEntry, 'kind' | 'id'>): string {
 
 export function entryName(entry: ListEntry): string {
   return entry.name ?? entry.path
+}
+
+export function entryLabel(entry: ListEntry, renamed?: string): string {
+  if (renamed !== undefined) return renamed
+  const name = entryName(entry)
+  return isDirectoryEntry(entry) ? name : getBaseName(name)
 }
 
 export function entryMeta(entry: ListEntry): string {

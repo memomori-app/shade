@@ -103,9 +103,9 @@ export function UploadProgress({
     <div className="fixed inset-0 z-floating flex flex-col bg-surface-raised lg:inset-auto lg:bottom-6 lg:right-6 lg:w-[28rem] lg:max-h-[calc(100vh-3rem)] lg:rounded-lg lg:border lg:border-line lg:shadow-floating lg:overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-base font-semibold text-foreground">
+          <Text as="span" variant="heading">
             {summary.allDone ? 'Uploads' : 'Uploading'}
-          </span>
+          </Text>
           <Text as="span" variant="caption" numeric truncate>
             {summary.finished.toLocaleString()}/{summary.total.toLocaleString()}{' '}
             · {formatSize(summary.bytesLoaded)} /{' '}

@@ -131,12 +131,14 @@ export function CodeEditor({
 
   useEffect(() => {
     const view = viewRef.current
-    if (!view || language) return
+    if (!view) return
     let current = true
-    void loadLanguage(fileName).then((loaded) => {
-      if (current && languageCompartment.get(view.state) !== loaded)
-        view.dispatch({ effects: languageCompartment.reconfigure(loaded) })
-    })
+    const use = (next: Extension) => {
+      if (current && languageCompartment.get(view.state) !== next)
+        view.dispatch({ effects: languageCompartment.reconfigure(next) })
+    }
+    if (language) use(language)
+    else void loadLanguage(fileName).then(use)
     return () => {
       current = false
     }

@@ -14,17 +14,17 @@ export type Crumb = {
 export const crumbKey = (crumb: Crumb, index: number) =>
   `${index}:${crumb.label}`
 
+export const crumbLink = ({ href, onClick }: Crumb) => ({
+  href,
+  onClick: onClick && routerLinkClick(onClick),
+})
+
 function Separator() {
   return <ChevronRight size={14} className="shrink-0 text-faint" />
 }
 
-function CrumbLink({
-  crumb: { directory, href, onClick, onPrefetch },
-  children,
-}: {
-  crumb: Crumb
-  children: ReactNode
-}) {
+function CrumbLink({ crumb, children }: { crumb: Crumb; children: ReactNode }) {
+  const { directory, href, onClick, onPrefetch } = crumb
   const props = {
     ...usePrefetchIntent(onPrefetch),
     'data-drop-directory': directory,
@@ -34,8 +34,7 @@ function CrumbLink({
     children,
   }
 
-  if (href)
-    return <a href={href} onClick={routerLinkClick(onClick)} {...props} />
+  if (href) return <a {...crumbLink(crumb)} {...props} />
   return <button type="button" onClick={onClick} {...props} />
 }
 

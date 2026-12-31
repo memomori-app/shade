@@ -8,6 +8,7 @@ import { Text } from '@memomori-app/shade/core/components/atoms/text'
 const sepia = {
   colorScheme: 'light',
   '--theme-surface': '#f6efe0',
+  '--theme-surface-raised': '#fcf8ee',
   '--theme-foreground': '#3b2f20',
   '--theme-muted': '#6b5a44',
   '--theme-line': '#e0d3ba',

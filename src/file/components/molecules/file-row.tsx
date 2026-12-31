@@ -2,10 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { clsx } from 'clsx'
 import { Check, Pencil } from 'lucide-react'
 import { Timestamp } from '@memomori-app/shade/core/components/atoms/timestamp'
-import {
-  getBaseName,
-  parentDirectoryPath,
-} from '@memomori-app/shade/core/utils/path'
+import { parentDirectoryPath } from '@memomori-app/shade/core/utils/path'
 import { EntryIcon } from '@memomori-app/shade/file/components/molecules/entry-icon'
 import { SelectCheckboxOverlay } from '@memomori-app/shade/file/components/atoms/select-checkbox-overlay'
 import { UploadLine } from '@memomori-app/shade/file/components/atoms/upload-line'
@@ -19,12 +16,14 @@ import {
 import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/item-actions-menu'
 import {
   entryKey,
+  entryLabel,
   entryMeta,
   entryName,
   isDirectoryEntry,
   type ListEntry,
 } from '@memomori-app/shade/file/state/domain/list-entry'
 import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
+import { columnWidth } from '@memomori-app/shade/file/components/atoms/column-header'
 import { DEFAULT_COLUMNS } from '@memomori-app/shade/file/state/domain/columns'
 import { uploadText } from '@memomori-app/shade/file/state/domain/upload'
 import {
@@ -32,12 +31,6 @@ import {
   useEntryState,
   useFileList,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
-
-function displayName(entry: ListEntry, renamed?: string): string {
-  if (renamed !== undefined) return renamed
-  const name = entryName(entry)
-  return isDirectoryEntry(entry) ? name : getBaseName(name)
-}
 
 function FileRowInner({
   entry,
@@ -129,7 +122,7 @@ function FileRowInner({
     >
       <ItemActionsMenu
         actions={menuActions}
-        title={displayName(entry, renameName)}
+        title={entryLabel(entry, renameName)}
         description={meta}
         href={href}
         tabIndex={tabIndex}
@@ -137,12 +130,10 @@ function FileRowInner({
         className={clsx(
           'relative flex items-center gap-3 rounded px-2 -outline-offset-2',
           !editing && 'cursor-pointer active:bg-surface-hover',
-          !editing && !open && 'hover:bg-surface-hover',
-          selected
-            ? 'bg-tint/[0.08]'
-            : open && layout !== 'phone'
-              ? 'bg-selected-surface'
-              : previewing && 'bg-surface-hover',
+          !editing && !open && !selected && 'hover:bg-surface-hover',
+          selected || (open && layout !== 'phone')
+            ? 'bg-selected-surface'
+            : previewing && 'bg-surface-hover',
         )}
         height={ROW_HEIGHT[layout]}
         selectable={selectable}
@@ -185,7 +176,7 @@ function FileRowInner({
                 !open && !selected && !previewing && 'text-secondary',
               )}
             >
-              {displayName(entry, renameName)}
+              {entryLabel(entry, renameName)}
             </span>
           )}
           {location && !editing && (
@@ -230,14 +221,14 @@ function FileRowInner({
           )}
         >
           {active && wide && !editing && !previewOpen && (
-            <RowHoverActions actions={actions} />
+            <RowHoverActions actions={actions} selected={selected} />
           )}
           {columns.map(({ label, time }) => (
             <span
               key={label}
               className={clsx(
                 'shrink-0 truncate text-sm text-muted text-right',
-                !wide ? 'w-0' : time ? 'w-28' : 'w-24',
+                wide ? columnWidth(time) : 'w-0',
               )}
             >
               {time ? (

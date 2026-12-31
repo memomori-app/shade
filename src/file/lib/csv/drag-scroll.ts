@@ -1,13 +1,6 @@
 const MAX_STEP = 24
 const EASE = 4
 
-export function scrollerOf(element: Element): HTMLElement | null {
-  let parent = element.parentElement
-  while (parent && !/auto|scroll/.test(getComputedStyle(parent).overflowY))
-    parent = parent.parentElement
-  return parent
-}
-
 const beyond = (at: number, from: number, to: number) => {
   const past = at < from ? at - from : at > to ? at - to : 0
   return Math.sign(past) * Math.min(MAX_STEP, Math.ceil(Math.abs(past) / EASE))

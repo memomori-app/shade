@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { UploadStatusIcon } from '@memomori-app/shade/file/components/atoms/upload-status-icon'
 import {
@@ -30,9 +31,9 @@ export function UploadProgressRow({
     <div className="flex items-center gap-3 px-4 py-3">
       <UploadStatusIcon status={entry.status} />
       <div className="flex-1 min-w-0">
-        <div className="text-sm truncate text-foreground">
+        <Text as="div" truncate>
           {getBaseName(entry.fileName)}
-        </div>
+        </Text>
         {(dir || detail) && (
           <div className="flex gap-2 text-xs text-muted">
             {dir && <span className="truncate">{dir}</span>}

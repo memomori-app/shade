@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import {
   PathBar,
@@ -136,4 +136,19 @@ test('a menu that is not about a file says what it is about', () => {
   )
 
   expect(screen.getByRole('button', { name: 'Site actions' })).toBeTruthy()
+})
+
+test('a folder with only an address opens from the menu and from the way back', async () => {
+  onTestFinished(() => history.replaceState(null, '', location.pathname))
+  const { unmount } = render(<PathBar {...directory} narrow />)
+  fireEvent.click(screen.getByRole('button', { name: 'Work' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Files' }))
+  expect(location.hash).toBe('#files')
+  unmount()
+
+  history.replaceState(null, '', location.pathname)
+  await page.viewport(390, 844)
+  render(<PathBar {...directory} />)
+  fireEvent.click(await screen.findByRole('link', { name: 'Back to Files' }))
+  expect(location.hash).toBe('#files')
 })

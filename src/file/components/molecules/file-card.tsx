@@ -10,6 +10,7 @@ import { ItemActionsMenu } from '@memomori-app/shade/file/components/molecules/i
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
 import {
   entryKey,
+  entryLabel,
   entryMeta,
   entryName,
   isDirectoryEntry,
@@ -88,7 +89,7 @@ export const FileCard = memo(function FileCard({
           'group/card flex flex-col gap-2 rounded-lg',
           !editing && 'cursor-pointer',
         )}
-        title={entryName(entry)}
+        title={entryLabel(entry, renameName)}
         description={entryMeta(entry)}
         selectable={selectable}
         selecting={selecting}
