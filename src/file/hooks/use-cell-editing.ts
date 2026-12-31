@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,6 +12,10 @@ import {
   copyCells,
   pastedCells,
 } from '@memomori-app/shade/file/lib/csv/clipboard'
+import {
+  scrollerOf,
+  scrollPastEdges,
+} from '@memomori-app/shade/file/lib/csv/drag-scroll'
 import {
   changeText,
   deleteColumns,
@@ -69,7 +74,14 @@ type CellEditingOptions = {
 const cellSelection = (
   place: CellPlace,
   caret = Number.MAX_SAFE_INTEGER,
-): CellSelection => ({ anchor: place, head: place, typing: true, caret })
+  tabbedFrom?: number,
+): CellSelection => ({
+  anchor: place,
+  head: place,
+  typing: true,
+  caret,
+  tabbedFrom,
+})
 
 function placeOf(target: EventTarget): CellPlace | null {
   if (!(target instanceof Element)) return null
@@ -160,7 +172,11 @@ export function useCellEditing({
     const shown = same(anchor, head)
       ? input
       : input.closest('table')?.querySelector('[data-head]')
-    shown?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (!shown || stored.whole === 'table') return
+    const scroller = stored.whole && scrollerOf(shown)
+    const left = scroller ? scroller.scrollLeft : 0
+    shown.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (scroller) scroller.scrollLeft = left
   }, [stored])
 
   const select = (next: CellSelection | null) => {
@@ -202,12 +218,12 @@ export function useCellEditing({
     )
   }
 
-  const addRow = (at: number, column: number) => {
+  const addRow = (at: number, column: number, tabbedFrom?: number) => {
     const source =
       at === 0 ? 0 : at < rows.count ? rows.source(at - 1) + 1 : rows.count
     edit(insertRow(source))
     onRowInserted(source, at)
-    setSelection(cellSelection({ row: at, column }))
+    setSelection(cellSelection({ row: at, column }, undefined, tabbedFrom))
   }
 
   const removeRows = (top: number, bottom: number, column: number) => {
@@ -303,24 +319,28 @@ export function useCellEditing({
     deleteColumn: removeColumns,
   }
 
-  const goTo = (place: CellPlace, caret?: number) => {
+  const goTo = (place: CellPlace, caret?: number, tabbedFrom?: number) => {
     if (place.row < 0 || place.row >= rows.count) return
     if (place.column < 0 || place.column >= rows.columns) return
-    select(cellSelection(place, caret))
+    select(cellSelection(place, caret, tabbedFrom))
   }
 
   const nextCell = ({ row, column }: CellPlace) => {
-    if (column + 1 < rows.columns) goTo({ row, column: column + 1 })
-    else if (row + 1 < rows.count) goTo({ row: row + 1, column: 0 })
-    else addRow(row + 1, 0)
+    const from = selection?.tabbedFrom ?? column
+    if (column + 1 < rows.columns)
+      goTo({ row, column: column + 1 }, undefined, from)
+    else if (row + 1 < rows.count)
+      goTo({ row: row + 1, column: 0 }, undefined, 0)
+    else addRow(row + 1, 0, 0)
   }
 
   const previousCell = ({ row, column }: CellPlace) =>
     column > 0
-      ? goTo({ row, column: column - 1 })
+      ? goTo({ row, column: column - 1 }, undefined, selection?.tabbedFrom)
       : goTo({ row: row - 1, column: rows.columns - 1 })
 
-  const nextRow = ({ row, column }: CellPlace) => {
+  const nextRow = ({ row, column: at }: CellPlace) => {
+    const column = Math.min(at, selection?.tabbedFrom ?? at)
     if (row + 1 < rows.count) return goTo({ row: row + 1, column })
     const isEmpty = range(0, rows.columns - 1).every(
       (at) => rows.cell({ row, column: at }) === '',
@@ -336,6 +356,7 @@ export function useCellEditing({
       anchor: { row: 0, column: 0 },
       head: { row: rows.count - 1, column: rows.columns - 1 },
       typing: false,
+      whole: 'table',
     })
 
   const moveLine = (
@@ -355,7 +376,7 @@ export function useCellEditing({
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (!selection || !editor) return
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
-    const { anchor, head, typing } = selection
+    const { anchor, head, typing, whole } = selection
     const { key, shiftKey, altKey } = event
     const mod = event.metaKey || event.ctrlKey
     const input = event.currentTarget
@@ -411,7 +432,13 @@ export function useCellEditing({
         column: head.column + arrow[1]!,
       }
       return handle(() => {
-        if (shiftKey) select({ anchor, head: to, typing: false })
+        if (shiftKey)
+          select({
+            anchor,
+            head: to,
+            typing: false,
+            whole: arrow[0] && whole === 'rows' ? whole : undefined,
+          })
         else goTo(to)
       })
     }
@@ -473,38 +500,79 @@ export function useCellEditing({
     }
   }
 
+  const selectTo = (from: CellPlace, to: CellPlace) => {
+    const isRows = from.column < 0
+    select({
+      anchor: { row: from.row, column: Math.max(0, from.column) },
+      head: {
+        row: to.row,
+        column: isRows ? rows.columns - 1 : Math.max(0, to.column),
+      },
+      typing: false,
+      whole: isRows ? 'rows' : undefined,
+    })
+  }
+
+  const dragTo = (target: EventTarget | null) => {
+    const from = dragFrom.current
+    const place = target && placeOf(target)
+    if (!from || !place) return
+    const { head } = selection ?? {}
+    if (from.column < 0 ? head?.row === place.row : head && same(head, place))
+      return
+    selectTo(from, place)
+  }
+
+  const dragToLatest = useRef(dragTo)
+  useLayoutEffect(() => {
+    dragToLatest.current = dragTo
+  })
+  const stopDrag = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => () => stopDrag.current?.(), [])
+
+  const startDrag = (from: CellPlace, table: HTMLTableElement) => {
+    stopDrag.current?.()
+    dragFrom.current = from
+    const scroller = scrollerOf(table)
+    if (!scroller) return
+    const stopScrolling = scrollPastEdges(scroller, table, (target) =>
+      dragToLatest.current(target),
+    )
+    const stop = () => {
+      stopScrolling()
+      window.removeEventListener('mouseup', stop)
+      dragFrom.current = null
+    }
+    window.addEventListener('mouseup', stop)
+    stopDrag.current = stop
+  }
+
   const tableEvents = {
-    onMouseDown(event: MouseEvent) {
+    onMouseDown(event: MouseEvent<HTMLTableElement>) {
       if (event.button !== 0 || !(event.target instanceof Element)) return
       if (event.target.closest('button, [role="separator"]')) return
       const place = placeOf(event.target)
       if (!place) return
-      if (place.column < 0) {
+      const isRow = place.column < 0
+      const extended = event.shiftKey ? selection?.anchor : undefined
+      if (isRow || (extended && !same(extended, place))) {
         event.preventDefault()
-        select({
-          anchor: { row: place.row, column: 0 },
-          head: { row: place.row, column: rows.columns - 1 },
-          typing: false,
-        })
+        const from = {
+          row: extended?.row ?? place.row,
+          column: isRow ? -1 : (extended?.column ?? 0),
+        }
+        selectTo(from, place)
+        startDrag(from, event.currentTarget)
         return
       }
-      if (event.shiftKey && selection && !same(selection.anchor, place)) {
-        event.preventDefault()
-        select({ anchor: selection.anchor, head: place, typing: false })
-        return
-      }
-      dragFrom.current = place
+      startDrag(place, event.currentTarget)
       if (event.target === inputRef.current) return
       event.preventDefault()
       goTo(place, caretAt(event))
     },
     onMouseMove(event: MouseEvent) {
-      if (event.buttons !== 1) dragFrom.current = null
-      const anchor = dragFrom.current
-      const place = placeOf(event.target)
-      if (!anchor || !place || place.column < 0) return
-      if (selection && same(selection.head, place)) return
-      select({ anchor, head: place, typing: false })
+      if (event.buttons !== 1) stopDrag.current?.()
+      else dragTo(event.target)
     },
     onContextMenu(event: MouseEvent) {
       const place = placeOf(event.target)
@@ -520,6 +588,7 @@ export function useCellEditing({
     selection,
     block,
     commands,
+    clear: () => select(null),
     tableEvents: editor ? tableEvents : undefined,
     inputEvents: {
       onType: type,
