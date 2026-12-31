@@ -133,7 +133,7 @@ function SearchButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-9 shrink-0 cursor-text items-center gap-2 rounded-lg border border-line px-3 text-sm text-faint hover:border-line-hover"
+      className="flex h-9 shrink-0 cursor-text items-center gap-2 rounded-lg border border-line pr-1.5 pl-3 text-sm text-faint hover:border-line-hover"
     >
       <Search size={14} />
       <span className="mr-auto">Search</span>
