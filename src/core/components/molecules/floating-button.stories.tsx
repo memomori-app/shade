@@ -6,7 +6,7 @@ import {
 } from '@memomori-app/shade/core/components/molecules/floating-button'
 
 const meta = {
-  title: 'Molecules/Fab',
+  title: 'Molecules/FloatingButton',
   component: FloatingAnchor,
   decorators: [
     (Story) => (

@@ -1,19 +1,14 @@
 <Example name="code-editor/plain" height={260} wide />
 
-The name of the file picks the language, and the editor loads its colors when it needs
-them. For notes, use the [Markdown editor](/markdown/markdown-editor).
-
-The editor needs the styles in `code/styles.css`. `markdown/styles.css` already
-holds them.
+The file name picks the language. For notes, use the
+[Markdown editor](/markdown/markdown-editor).
 
 ## Vim and formatting
 
-These are add-ons, so an app that leaves them out doesn't load them. `vimKeys` turns
-on the keys of Vim. `formatting` tidies the file with Prettier on Shift+Alt+F.
+`vimKeys` turns on the keys of Vim. `formatting` tidies the file on Shift+Alt+F. An app
+that leaves them out doesn't load them.
 
 <Example name="code-editor/vim" height={160} wide />
-
-To let people turn Vim on and off, call `useVimKeys` with `vimMode` instead.
 
 ## Change the text from your app
 
@@ -28,10 +23,6 @@ nobody can undo their way into the last file.
 ```ts
 const text = viewRef.current?.state.doc.toString()
 ```
-
-## In MemoMori
-
-Every code file.
 
 ## Props
 

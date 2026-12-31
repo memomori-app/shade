@@ -40,7 +40,7 @@ export const sections: { title: string; pages: Page[] }[] = [
       page(
         'foundations/levels',
         'Atoms to organisms',
-        'How Shade sorts its components, and where to put a new one.',
+        'How Shade sorts its components by how much they do.',
       ),
       page(
         'foundations/colors',
