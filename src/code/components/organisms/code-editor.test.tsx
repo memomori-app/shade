@@ -22,19 +22,13 @@ beforeEach(() => setThemePreference('light'))
 const scrollableDoc = Array.from({ length: 80 }, () =>
   'stable content '.repeat(20),
 ).join('\n')
-const scrollable = EditorView.theme({
-  '&': { height: '120px', width: '300px' },
-})
+const scrollable = { height: 120, width: 300 }
 
 test('mounting does not reconfigure the editor', () => {
   const viewRef = { current: null as EditorView | null }
   const onMount = vi.fn(() => vi.spyOn(viewRef.current!, 'dispatch'))
   const { unmount } = render(
-    <CodeEditor
-      doc="content"
-      viewRef={viewRef}
-      onMount={onMount}
-    />,
+    <CodeEditor doc="content" viewRef={viewRef} onMount={onMount} />,
   )
   expect(onMount.mock.results[0]!.value).not.toHaveBeenCalled()
   unmount()
@@ -43,22 +37,12 @@ test('mounting does not reconfigure the editor', () => {
 test('fills in content that arrives after mounting with none loaded', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc={undefined}
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc={undefined} fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor
-      doc="hello world"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="hello world" fileId="doc-1" viewRef={viewRef} />)
 
   expect(viewRef.current!.state.doc.toString()).toBe('hello world')
   unmount()
@@ -67,22 +51,12 @@ test('fills in content that arrives after mounting with none loaded', async () =
 test('populates empty editor exactly once when server content arrives', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc=""
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor
-      doc="first load"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="first load" fileId="doc-1" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('first load')
 
   act(() => {
@@ -91,13 +65,7 @@ test('populates empty editor exactly once when server content arrives', async ()
     })
   })
 
-  rerender(
-    <CodeEditor
-      doc="first load"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="first load" fileId="doc-1" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('first load edited')
 
   unmount()
@@ -106,11 +74,7 @@ test('populates empty editor exactly once when server content arrives', async ()
 test('does not rubberband on stale refetch while user is typing', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="hello"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="hello" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
@@ -122,13 +86,7 @@ test('does not rubberband on stale refetch while user is typing', async () => {
   })
   expect(viewRef.current!.state.doc.toString()).toBe('hello world')
 
-  rerender(
-    <CodeEditor
-      doc="hello"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="hello" fileId="doc-1" viewRef={viewRef} />)
 
   expect(viewRef.current!.state.doc.toString()).toBe('hello world')
   unmount()
@@ -137,11 +95,7 @@ test('does not rubberband on stale refetch while user is typing', async () => {
 test('does not clear user text when refetch arrives with empty string', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="notes"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="notes" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
@@ -153,13 +107,7 @@ test('does not clear user text when refetch arrives with empty string', async ()
   })
   expect(viewRef.current!.state.doc.toString()).toBe('notes here')
 
-  rerender(
-    <CodeEditor
-      doc=""
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="" fileId="doc-1" viewRef={viewRef} />)
 
   expect(viewRef.current!.state.doc.toString()).toBe('notes here')
   unmount()
@@ -171,7 +119,7 @@ test('does not reset selection or scroll when refetch returns identical content'
     <CodeEditor
       doc={scrollableDoc}
       fileId="doc-1"
-      extensions={scrollable}
+      style={scrollable}
       viewRef={viewRef}
     />,
   )
@@ -200,7 +148,7 @@ test('does not reset selection or scroll when refetch returns identical content'
     <CodeEditor
       doc={`${scrollableDoc}!`}
       fileId="doc-1"
-      extensions={scrollable}
+      style={scrollable}
       viewRef={viewRef}
     />,
   )
@@ -231,13 +179,7 @@ test('keeps typed content when blank doc gets a fileId assigned', async () => {
   })
   expect(viewRef.current!.state.doc.toString()).toBe('my new note')
 
-  rerender(
-    <CodeEditor
-      doc="my new note"
-      fileId="doc-new"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="my new note" fileId="doc-new" viewRef={viewRef} />)
 
   expect(viewRef.current!.state.doc.toString()).toBe('my new note')
 
@@ -247,31 +189,15 @@ test('keeps typed content when blank doc gets a fileId assigned', async () => {
 test('shows note B content when it arrives after switch', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="A"
-      fileId="doc-a"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="A" fileId="doc-a" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor
-      doc=""
-      fileId="doc-b"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="" fileId="doc-b" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('')
 
-  rerender(
-    <CodeEditor
-      doc="B content"
-      fileId="doc-b"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="B content" fileId="doc-b" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('B content')
 
   unmount()
@@ -280,11 +206,7 @@ test('shows note B content when it arrives after switch', async () => {
 test('resets selection to beginning on file switch', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="cursor test"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="cursor test" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
@@ -297,13 +219,7 @@ test('resets selection to beginning on file switch', async () => {
   expect(viewRef.current!.state.selection.main.anchor).toBe(3)
   expect(viewRef.current!.state.selection.main.head).toBe(8)
 
-  rerender(
-    <CodeEditor
-      doc="new file"
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="new file" fileId="doc-2" viewRef={viewRef} />)
 
   expect(viewRef.current!.state.selection.main.anchor).toBe(0)
   unmount()
@@ -315,7 +231,7 @@ test('resets scroll position on file switch', async () => {
     <CodeEditor
       doc={scrollableDoc}
       fileId="doc-1"
-      extensions={scrollable}
+      style={scrollable}
       viewRef={viewRef}
     />,
   )
@@ -334,7 +250,7 @@ test('resets scroll position on file switch', async () => {
     <CodeEditor
       doc="next file"
       fileId="doc-2"
-      extensions={scrollable}
+      style={scrollable}
       viewRef={viewRef}
     />,
   )
@@ -347,23 +263,13 @@ test('resets scroll position on file switch', async () => {
 test('undo in note B does not bring back text deleted from note A', () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender } = render(
-    <CodeEditor
-      doc="alpha secret text"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="alpha secret text" fileId="doc-1" viewRef={viewRef} />,
   )
   const view = viewRef.current!
   act(() => view.dispatch({ changes: { from: 6, to: 13 } }))
   expect(view.state.doc.toString()).toBe('alpha text')
 
-  rerender(
-    <CodeEditor
-      doc="bravo"
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="bravo" fileId="doc-2" viewRef={viewRef} />)
   act(() => {
     undo(view)
   })
@@ -379,12 +285,7 @@ test('undo in note B does not bring back text deleted from note A', () => {
 test('resets selection, scroll, and history when switching between empty files', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc=""
-      fileId="doc-1"
-      extensions={scrollable}
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="" fileId="doc-1" style={scrollable} viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
@@ -402,12 +303,7 @@ test('resets selection, scroll, and history when switching between empty files',
   expect(viewRef.current!.scrollDOM.scrollTop).toBe(42)
 
   rerender(
-    <CodeEditor
-      doc=""
-      fileId="doc-2"
-      extensions={scrollable}
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="" fileId="doc-2" style={scrollable} viewRef={viewRef} />,
   )
 
   expect(viewRef.current!.state.doc.toString()).toBe('')
@@ -448,11 +344,7 @@ test('cleans up view and clears viewRef on unmount', async () => {
   const viewRef = { current: null as EditorView | null }
 
   const { unmount } = render(
-    <CodeEditor
-      doc="content"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="content" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
@@ -468,30 +360,16 @@ describe('additional edge cases', () => {
   test('applies follow-up external updates while the user is idle', async () => {
     const viewRef = { current: null as EditorView | null }
     const { rerender, unmount } = render(
-      <CodeEditor
-        doc=""
-        fileId="doc-1"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="" fileId="doc-1" viewRef={viewRef} />,
     )
 
     await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-    rerender(
-      <CodeEditor
-        doc="hydrated"
-        fileId="doc-1"
-        viewRef={viewRef}
-      />,
-    )
+    rerender(<CodeEditor doc="hydrated" fileId="doc-1" viewRef={viewRef} />)
     expect(viewRef.current!.state.doc.toString()).toBe('hydrated')
 
     rerender(
-      <CodeEditor
-        doc="different content"
-        fileId="doc-1"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="different content" fileId="doc-1" viewRef={viewRef} />,
     )
     expect(viewRef.current!.state.doc.toString()).toBe('different content')
 
@@ -501,30 +379,18 @@ describe('additional edge cases', () => {
   test('treats fileId change and doc change as separate events', async () => {
     const viewRef = { current: null as EditorView | null }
     const { rerender, unmount } = render(
-      <CodeEditor
-        doc="content A"
-        fileId="doc-a"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="content A" fileId="doc-a" viewRef={viewRef} />,
     )
 
     await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
     rerender(
-      <CodeEditor
-        doc="content A updated"
-        fileId="doc-a"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="content A updated" fileId="doc-a" viewRef={viewRef} />,
     )
     expect(viewRef.current!.state.doc.toString()).toBe('content A updated')
 
     rerender(
-      <CodeEditor
-        doc="content A updated"
-        fileId="doc-b"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="content A updated" fileId="doc-b" viewRef={viewRef} />,
     )
     expect(viewRef.current!.state.doc.toString()).toBe('content A updated')
     expect(viewRef.current!.state.selection.main.anchor).toBe(0)
@@ -535,21 +401,13 @@ describe('additional edge cases', () => {
   test('async content arrival is not undoable', async () => {
     const viewRef = { current: null as EditorView | null }
     const { rerender, unmount } = render(
-      <CodeEditor
-        doc=""
-        fileId="doc-1"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="" fileId="doc-1" viewRef={viewRef} />,
     )
 
     await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
     rerender(
-      <CodeEditor
-        doc="loaded content"
-        fileId="doc-1"
-        viewRef={viewRef}
-      />,
+      <CodeEditor doc="loaded content" fileId="doc-1" viewRef={viewRef} />,
     )
     expect(viewRef.current!.state.doc.toString()).toBe('loaded content')
 
@@ -565,27 +423,15 @@ describe('additional edge cases', () => {
 test('keeps the text when the same file arrives without content', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="hello world"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="hello world" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor fileId="doc-1" viewRef={viewRef} />,
-  )
+  rerender(<CodeEditor fileId="doc-1" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('hello world')
 
-  rerender(
-    <CodeEditor
-      doc="hello again"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="hello again" fileId="doc-1" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('hello again')
   unmount()
 })
@@ -593,30 +439,15 @@ test('keeps the text when the same file arrives without content', async () => {
 test('goes blank while a different file is still loading', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="first"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="first" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor fileId="doc-2" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('')
 
-  rerender(
-    <CodeEditor
-      doc="second"
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="second" fileId="doc-2" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('second')
   unmount()
 })
@@ -624,24 +455,14 @@ test('goes blank while a different file is still loading', async () => {
 test('shows the next file once it arrives after loading without an id', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="first"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="first" fileId="doc-1" viewRef={viewRef} />,
   )
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
   rerender(<CodeEditor viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('')
 
-  rerender(
-    <CodeEditor
-      doc="second"
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="second" fileId="doc-2" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('second')
   unmount()
 })
@@ -649,32 +470,17 @@ test('shows the next file once it arrives after loading without an id', async ()
 test('the next file replaces text typed while it was loading', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(
-    <CodeEditor
-      doc="first"
-      fileId="doc-1"
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc="first" fileId="doc-1" viewRef={viewRef} />,
   )
 
   await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
 
-  rerender(
-    <CodeEditor
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor fileId="doc-2" viewRef={viewRef} />)
   act(() => {
     viewRef.current!.dispatch({ changes: { from: 0, insert: 'stray' } })
   })
 
-  rerender(
-    <CodeEditor
-      doc="second"
-      fileId="doc-2"
-      viewRef={viewRef}
-    />,
-  )
+  rerender(<CodeEditor doc="second" fileId="doc-2" viewRef={viewRef} />)
   expect(viewRef.current!.state.doc.toString()).toBe('second')
   unmount()
 })
@@ -689,11 +495,7 @@ test('switching the app theme keeps the editor, selection, scroll and undo histo
   })
   const viewRef = { current: null as EditorView | null }
   render(
-    <CodeEditor
-      doc={scrollableDoc}
-      extensions={scrollable}
-      viewRef={viewRef}
-    />,
+    <CodeEditor doc={scrollableDoc} style={scrollable} viewRef={viewRef} />,
   )
   const view = viewRef.current!
   act(() =>
@@ -755,7 +557,7 @@ test('changed settings reach the open editor and keep its undo history', () => {
   expect(view.state.facet(EditorState.readOnly)).toBe(true)
   expect(view.dom.querySelector('.cm-lineNumbers')).not.toBeNull()
   expect(view.dom.querySelector('.cm-foldGutter')).not.toBeNull()
-  expect(view.lineWrapping).toBe(true)
+  expect(view.dom.querySelector('.cm-lineWrapping')).not.toBeNull()
 
   rerender(<CodeEditor doc="one" viewRef={viewRef} />)
   expect(view.dom.querySelector('.cm-gutters')).toBeNull()

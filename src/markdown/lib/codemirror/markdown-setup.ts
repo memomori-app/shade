@@ -59,7 +59,10 @@ export function createMarkdownSetup(
   {
     extensions,
     ...options
-  }: Omit<NonNullable<Parameters<typeof createEditorSetup>[1]>, 'language'> = {},
+  }: Omit<
+    NonNullable<Parameters<typeof createEditorSetup>[1]>,
+    'language'
+  > = {},
 ): Extension {
   return createEditorSetup(settings, {
     ...options,

@@ -95,11 +95,11 @@ const PADDING = sidePadding('16px')
 const COMPACT_PADDING = sidePadding('8px')
 
 const FOLD_GUTTER = foldGutter({
-    markerDOM: (open: boolean) => {
-      const el = document.createElement('span')
-      el.innerHTML = open ? chevronDownSvg : chevronRightSvg
-      return el
-    },
+  markerDOM: (open: boolean) => {
+    const el = document.createElement('span')
+    el.innerHTML = open ? chevronDownSvg : chevronRightSvg
+    return el
+  },
 })
 
 const FOLD_COMMANDS: readonly Command[] = [

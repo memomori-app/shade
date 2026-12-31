@@ -84,21 +84,25 @@ describe('line numbers', () => {
   })
 
   test('relative numbering counts distance from the cursor line', () => {
-    const view = mount('a\nb\nc\nd\ne', createMarkdownSetup({ lineNumbers: 'relative' }), 4)
+    const view = mount(
+      'a\nb\nc\nd\ne',
+      createMarkdownSetup({ lineNumbers: 'relative' }),
+      4,
+    )
     expect(gutterNumbers(view, 5)).toEqual(['2', '1', '3', '1', '2'])
   })
 
   test('the cursor line keeps its absolute number', () => {
-    const view = mount('a\nb\nc', createMarkdownSetup({ lineNumbers: 'relative' }), 0)
+    const view = mount(
+      'a\nb\nc',
+      createMarkdownSetup({ lineNumbers: 'relative' }),
+      0,
+    )
     expect(gutterNumbers(view, 3)).toEqual(['1', '1', '2'])
   })
 
   test('marks the cursor line number active with the fold gutter hidden', () => {
-    const view = mount(
-      'a\nb\nc',
-      createMarkdownSetup({ lineNumbers: 'on' }),
-      2,
-    )
+    const view = mount('a\nb\nc', createMarkdownSetup({ lineNumbers: 'on' }), 2)
     const active = view.dom.querySelectorAll(
       '.cm-lineNumbers .cm-activeLineGutter',
     )
@@ -200,7 +204,11 @@ describe('horizontal scroll', () => {
 test('the number and fold arrow of a wrapped line sit on its first row', () => {
   const view = mount(
     `# ${'word '.repeat(80)}\n\ntext`,
-    createMarkdownSetup({ ...withFolding, lineNumbers: 'on', lineWrapping: true }),
+    createMarkdownSetup({
+      ...withFolding,
+      lineNumbers: 'on',
+      lineWrapping: true,
+    }),
   )
   view.dom.parentElement!.style.width = '300px'
   view.requestMeasure()
@@ -238,10 +246,7 @@ describe('the folding setting', () => {
   }
 
   test('off, the default blocks stay open', () => {
-    const view = mount(
-      htmlBlock,
-      createMarkdownSetup(),
-    )
+    const view = mount(htmlBlock, createMarkdownSetup())
     foldDefaultBlocks(view)
 
     expect(foldedText(view)).toEqual([])
@@ -264,10 +269,7 @@ describe('the folding setting', () => {
     expect(pressFoldKey(on)).toBe(true)
     expect(foldedText(on)).toEqual(['\na: 1\n---'])
 
-    const off = mount(
-      frontmatter,
-      createMarkdownSetup(),
-    )
+    const off = mount(frontmatter, createMarkdownSetup())
     pressFoldKey(off)
     expect(foldedText(off)).toEqual([])
   })

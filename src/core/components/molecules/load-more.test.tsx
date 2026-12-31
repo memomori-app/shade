@@ -65,27 +65,15 @@ describe('LoadMore', () => {
 
   test('keeps one observer across re-renders with a fresh callback identity', () => {
     const { rerender } = render(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage={false}
-        onLoadMore={() => {}}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
     )
     expect(observers).toHaveLength(1)
 
     rerender(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage={false}
-        onLoadMore={() => {}}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
     )
     rerender(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage={false}
-        onLoadMore={() => {}}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
     )
 
     expect(observers).toHaveLength(1)
@@ -95,19 +83,11 @@ describe('LoadMore', () => {
     const first = vi.fn()
     const second = vi.fn()
     const { rerender } = render(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage={false}
-        onLoadMore={first}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={first} />,
     )
 
     rerender(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage={false}
-        onLoadMore={second}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={second} />,
     )
     intersect()
 
@@ -126,11 +106,7 @@ describe('LoadMore', () => {
     )
 
     rerender(
-      <LoadMore
-        hasNextPage
-        isFetchingNextPage
-        onLoadMore={onLoadMore}
-      />,
+      <LoadMore hasNextPage isFetchingNextPage onLoadMore={onLoadMore} />,
     )
     intersect()
 

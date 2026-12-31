@@ -70,7 +70,6 @@ $$
 > Dry to the first knuckle means water. #watering
 `
 
-
 const live = liveView({
   draw: drawHtml(renderToHtml),
   openLink: (source) => console.info('Open', source),

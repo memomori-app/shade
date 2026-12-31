@@ -1,0 +1,44 @@
+Shade sorts its components by how much each one does. The menu on the left and the
+folders in the package use the same three levels.
+
+## Atoms
+
+An atom does one job and stands on its own: a [button](/core/button), a
+[text field](/core/text-field), a [dialog](/core/dialog).
+
+## Molecules
+
+A molecule puts a few atoms together to do one job:
+a [copy button](/core/copy-button), a [radio group](/core/radio-group),
+a [menu](/core/menu).
+
+## Organisms
+
+An organism is a whole part of a screen, with its own keys and state:
+a [file browser](/file/file-browser), a [code editor](/code/code-editor),
+a [find bar](/core/find-bar).
+
+## Which one to use
+
+Start with the largest one that does what you need, and go down a level only when it
+doesn't fit. A [file browser](/file/file-browser) already has the rows, the menus and
+the keys that you would otherwise build from molecules.
+
+## Where a new one goes
+
+- It draws one thing: an atom.
+- It joins a few atoms to do one job: a molecule.
+- It fills a part of the screen, or runs a task from start to end: an organism.
+
+A component uses others from its own level or below. The level says what a component
+does, not how large it looks.
+
+## In the package
+
+The level is part of the path you import.
+
+```tsx
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { CopyButton } from '@memomori-app/shade/core/components/molecules/copy-button'
+import { FindBar } from '@memomori-app/shade/core/components/organisms/find-bar'
+```

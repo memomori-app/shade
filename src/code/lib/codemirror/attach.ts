@@ -1,4 +1,8 @@
-import { StateEffect, type Compartment, type Extension } from '@codemirror/state'
+import {
+  StateEffect,
+  type Compartment,
+  type Extension,
+} from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 
 export function attach(

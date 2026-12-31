@@ -28,11 +28,7 @@ export type VideoPreviewProps = {
   refreshUrl?: () => Promise<string | undefined>
 }
 
-export function VideoPreview({
-  url,
-  failures,
-  refreshUrl,
-}: VideoPreviewProps) {
+export function VideoPreview({ url, failures, refreshUrl }: VideoPreviewProps) {
   const source = useResigningSource(url, refreshUrl)
   const [picture, setPicture] = useState<'auto' | 'missing' | 'sound-only'>(
     'auto',

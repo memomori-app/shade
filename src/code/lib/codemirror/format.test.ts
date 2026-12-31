@@ -27,8 +27,8 @@ function createView(
   let state = EditorState.create({
     doc,
     extensions: [
-      formatTarget.of({ kind: 'markdown', fileName: 'note.md' }),
       extensions,
+      formatTarget.of({ kind: 'markdown', fileName: 'note.md' }),
     ],
     selection: selection
       ? EditorSelection.single(selection.anchor, selection.head)

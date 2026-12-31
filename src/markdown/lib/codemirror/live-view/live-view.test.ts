@@ -48,17 +48,20 @@ function setup(
     parent,
     state: EditorState.create({
       doc,
-      extensions: createMarkdownSetup({ readOnly, ...settings }, {
-        extensions: [
-          liveView({
-            draw: drawHtml(render),
-            openLink,
-            openProperty,
-            formatDate,
-            embedSource,
-          }),
-        ],
-      }),
+      extensions: createMarkdownSetup(
+        { readOnly, ...settings },
+        {
+          extensions: [
+            liveView({
+              draw: drawHtml(render),
+              openLink,
+              openProperty,
+              formatDate,
+              embedSource,
+            }),
+          ],
+        },
+      ),
     }),
   })
   views.push(view)

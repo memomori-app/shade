@@ -17,7 +17,10 @@ function setup(doc: string, readOnly = true) {
     parent: document.body,
     state: EditorState.create({
       doc,
-      extensions: createMarkdownSetup({ readOnly }, { extensions: sourceLinks(openLink) }),
+      extensions: createMarkdownSetup(
+        { readOnly },
+        { extensions: sourceLinks(openLink) },
+      ),
     }),
   })
   views.push(view)

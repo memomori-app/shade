@@ -1,0 +1,52 @@
+<Example name="markdown-editor/live" height={440} wide />
+
+This is `liveView`. It hides the Markdown marks away from the caret and draws
+tables, math and pictures in place. The text underneath stays plain Markdown.
+
+It is the [Code editor](/code/code-editor) with the parts a note needs: Markdown, YAML
+at the top, and keys such as Ctrl+B for bold.
+
+## Plain text
+
+Leave `liveView` out to edit the source.
+
+<Example name="markdown-editor/source" height={260} wide />
+
+## With a toolbar
+
+You pick the tools, their order and their groups. `editorTools` holds the ones Shade
+can run. Put the toolbar after the editor, inside the element that scrolls.
+
+<Example name="markdown-editor/toolbar" height={240} wide />
+
+## In MemoMori
+
+Every note.
+
+## Props
+
+<Props
+  of="MarkdownEditor"
+  from="markdown/components/organisms/markdown-editor"
+  about={{
+    doc: 'The text to show.',
+    fileId: 'Names the open file. Change it when you open another one.',
+    fileName: 'Names the note.',
+    label:
+      'Names the editor for a screen reader. It is the file name if you leave it out.',
+    readOnly: 'Lets people read and copy, but not type.',
+    lineNumbers: 'Numbers the lines, or counts them from the caret.',
+    folding: 'Lets people fold a block, with arrows beside the text.',
+    lineWrapping: 'Breaks a long line instead of scrolling.',
+    closeBrackets: 'Adds the closing bracket or quote.',
+    grow: 'Makes the editor as tall as its text, so the page scrolls.',
+    compact: 'Leaves out the line numbers and the arrows, for a small screen.',
+    paddingBottom: 'Space below the last line.',
+    extensions:
+      'CodeMirror extensions to add. They are read once, when the editor opens.',
+    viewRef: 'Receives the CodeMirror view.',
+    onMount: 'Runs once the editor is ready.',
+    className: 'Sets the size of the editor.',
+    style: 'Sets the size of the editor.',
+  }}
+/>

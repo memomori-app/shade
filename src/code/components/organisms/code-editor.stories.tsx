@@ -10,7 +10,6 @@ export function due(plants: Plant[], day: number) {
 }
 `
 
-
 const meta = {
   title: 'Organisms/CodeEditor',
   component: CodeEditor,

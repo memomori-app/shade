@@ -32,16 +32,44 @@ Shade has one folder per domain:
 
 - `core`: the building blocks any app can use, such as `button`, `dialog` and
   `table`. It never imports another domain.
-- `markdown`: the parts of a Markdown editor and reader, such as `code-editor` and
-  `toc-section`. It builds on `core`.
+- `code`: `code-editor`, with its languages, colors, Vim keys and formatting. It
+  builds on `core`.
+- `markdown`: the parts of a Markdown editor and reader, such as `markdown-editor` and
+  `outline-section`. It builds on `core` and `code`.
 - `file`: the parts of a file browser, such as `file-browser` and
   `upload-progress`, and `csv-table` for CSV and TSV files. It builds on `core`.
 
-Each sorts its components by size:
+Each sorts its components into
+[three levels](https://shade.zerousers.com/foundations/levels):
 
 - `components/atoms`: one job each, such as `button`, `dialog` and `select`.
 - `components/molecules`: a few atoms as one unit, such as `action-menu`.
-- `components/organisms`: whole sections, such as `shortcuts-dialog`.
+- `components/organisms`: whole parts of a screen, such as `file-browser`.
+
+## Code
+
+An app that uses `code` without `markdown` needs its styles:
+
+```css
+@import '@memomori-app/shade/code/styles.css';
+```
+
+`CodeEditor` picks the language from the file name. Vim keys and Prettier are
+add-ons, so an app that leaves them out doesn't load them:
+
+```tsx
+import { CodeEditor } from '@memomori-app/shade/code/components/organisms/code-editor'
+import { formatting } from '@memomori-app/shade/code/lib/codemirror/format'
+import { vimKeys } from '@memomori-app/shade/code/lib/codemirror/vim-keys'
+
+const extensions = [vimKeys(), formatting()]
+
+<CodeEditor doc={text} fileName="due.ts" lineNumbers="on" extensions={extensions} />
+```
+
+An app that makes its own CodeMirror state gets the same setup from
+`createEditorSetup` in `code/lib/codemirror/editor-setup`, or `createMarkdownSetup`
+in `markdown/lib/codemirror/markdown-setup`.
 
 ## Markdown
 
@@ -66,20 +94,18 @@ Vite 8 needs one more setting for themes to switch, which
 `liveView` turns the editor into an editable preview. It hides Markdown marks away
 from the caret and draws tables, math, images, callouts and diagrams in place:
 
-```ts
+```tsx
 import { renderToHtml } from '@memomori-app/charon/parser'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 
-const extensions = createExtensions(preferences, {
-  extensions: [
-    liveView({
-      draw: drawHtml(renderToHtml),
-      openLink: (source, event) => openMarkdownLink(source, event),
-    }),
-  ],
+const live = liveView({
+  draw: drawHtml(renderToHtml),
+  openLink: (source, event) => openMarkdownLink(source, event),
 })
+
+<MarkdownEditor doc={doc} fileId={id} lineWrapping extensions={live} />
 ```
 
 `openLink` receives the link as written, such as `[[plants]]` or `#tag`. To draw
@@ -110,7 +136,7 @@ const groups = [
   [{ label: 'Save', Icon: Save, run: save }],
 ]
 
-<CodeEditor viewRef={viewRef} extensions={extensions} doc={doc} fileId={id} />
+<MarkdownEditor viewRef={viewRef} doc={doc} fileId={id} />
 <EditorToolbar viewRef={viewRef} label="Formatting" groups={groups} />
 ```
 
@@ -123,7 +149,7 @@ The side panel sections, such as `OutlineSection` and `BacklinksSection`, take t
 `title` from you.
 
 The formatting tools have keys of their own, such as Mod-B for bold and Mod-K for a
-link, and `createExtensions` turns them on. The toolbar shows them in its tooltips
+link, and `MarkdownEditor` turns them on. The toolbar shows them in its tooltips
 and menus. `divider`, `image` and `wikilink` start without a key. To set your own
 keys, see [Shortcuts](#shortcuts).
 

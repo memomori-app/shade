@@ -6,7 +6,6 @@ import type { EditorView } from '@codemirror/view'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { usePaneSync } from '@memomori-app/shade/markdown/hooks/use-pane-sync'
 
-
 const ONE_PER_ROW = `${'wide'.repeat(7)} `
 const PARAGRAPHS = Array.from({ length: 150 }, (_, i) =>
   i % 3 === 0 ? ONE_PER_ROW.repeat(12) : `Paragraph ${i}`,
