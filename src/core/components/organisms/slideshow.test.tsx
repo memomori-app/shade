@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import '../../../../.storybook/styles.css'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { Slideshow } from '@memomori-app/shade/core/components/organisms/slideshow'
 
 function show(slides: ReactNode[], start = 0) {
@@ -51,6 +51,33 @@ describe('Slideshow', () => {
   test('Escape closes it', () => {
     const { onClose } = show(['a'])
     press('Escape')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  test('a video in a slide can fill the screen without closing the slides', async () => {
+    let filling: Element | null = null
+    const fill = (element: Element | null) => {
+      filling = element
+      document.dispatchEvent(new Event('fullscreenchange'))
+    }
+    const root = document.documentElement
+    vi.spyOn(document, 'fullscreenElement', 'get').mockImplementation(
+      () => filling,
+    )
+    vi.spyOn(root, 'requestFullscreen').mockImplementation(async () =>
+      fill(root),
+    )
+    vi.spyOn(document, 'exitFullscreen').mockResolvedValue()
+    onTestFinished(() => {
+      vi.restoreAllMocks()
+    })
+    const { onClose } = show([<video key="a" />])
+    await vi.waitFor(() => expect(filling).toBe(root))
+
+    fill(document.querySelector('video'))
+    fill(root)
+    expect(onClose).not.toHaveBeenCalled()
+    fill(null)
     expect(onClose).toHaveBeenCalledOnce()
   })
 

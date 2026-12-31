@@ -14,7 +14,7 @@ export function useFullScreen(onLeave: () => void) {
 
     function onChange() {
       if (document.fullscreenElement === root) entered = true
-      else if (entered) latestOnLeave.current()
+      else if (entered && !document.fullscreenElement) latestOnLeave.current()
     }
 
     document.addEventListener('fullscreenchange', onChange)

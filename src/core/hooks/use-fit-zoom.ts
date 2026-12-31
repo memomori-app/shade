@@ -13,9 +13,17 @@ export function useFitZoom(
     const content = contentRef.current
     if (!frame || !content) return
     let request = 0
+    let fitted = ''
 
-    function fit() {
-      if (!frame || !content) return
+    const sizes = () =>
+      [
+        frame.clientWidth,
+        frame.clientHeight,
+        content.offsetWidth,
+        content.offsetHeight,
+      ].join()
+
+    const fit = () => {
       const { clientWidth, clientHeight } = frame
       const { paddingTop, paddingBottom } = getComputedStyle(frame)
       const room =
@@ -41,10 +49,16 @@ export function useFitZoom(
       fits(small)
     }
 
-    fit()
+    const refit = () => {
+      fit()
+      fitted = sizes()
+    }
+
+    refit()
     const observer = new ResizeObserver(() => {
+      if (sizes() === fitted) return
       cancelAnimationFrame(request)
-      request = requestAnimationFrame(fit)
+      request = requestAnimationFrame(refit)
     })
     observer.observe(frame)
     observer.observe(content)

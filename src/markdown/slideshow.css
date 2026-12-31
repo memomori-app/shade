@@ -16,3 +16,7 @@
 [data-slot='slideshow'] .charon :is(h1, h2, h3, h4) {
   text-wrap: balance;
 }
+
+[data-slot='slideshow'] [data-embedded-reader] {
+  max-height: calc(var(--slide-height) * 0.8);
+}

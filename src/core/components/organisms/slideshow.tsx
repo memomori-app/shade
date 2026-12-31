@@ -220,14 +220,16 @@ function scrollSlide(popup: HTMLElement | null, down: 1 | -1): boolean {
 }
 
 function scrollsSideways(target: Element, root: Element): boolean {
-  for (let el = target; el !== root; el = el.parentElement!) {
-    if (!el.parentElement) return false
+  for (
+    let el: Element | null = target;
+    el && el !== root;
+    el = el.parentElement
+  )
     if (
       el.scrollWidth > el.clientWidth + 1 &&
       /auto|scroll/.test(getComputedStyle(el).overflowX)
     )
       return true
-  }
   return false
 }
 
