@@ -18,12 +18,13 @@ function slideOut(node: HTMLElement) {
     const ghost = node.cloneNode(true) as HTMLElement
     ghost.inert = true
     ghost.removeAttribute('data-detail')
+    ghost.style.animation = 'none'
     parent.append(ghost)
     const copies = [ghost, ...ghost.querySelectorAll<HTMLElement>('*')]
     for (const [index, top] of scrolled) copies[index].scrollTop = top
     const slide = ghost.animate(
       { transform: ['none', 'translateX(100%)'] },
-      { duration: SLIDE_MS, easing: 'ease-out' },
+      { duration: SLIDE_MS, easing: 'ease-out', fill: 'forwards' },
     )
     slide.onfinish = slide.oncancel = () => ghost.remove()
   })
@@ -60,9 +61,7 @@ function DetailPane({
         'absolute inset-y-0 right-0 flex min-h-0 min-w-0 flex-col bg-surface',
         beside ? 'left-75' : 'left-0',
         isCompact && 'z-floating',
-        animated &&
-          isCompact &&
-          'animate-in duration-300 ease-out motion-reduce:animate-none slide-in-from-right',
+        animated && isCompact && 'slide-over',
       )}
     >
       {children}
