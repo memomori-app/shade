@@ -1,0 +1,37 @@
+<Example name="text-field/name" />
+
+`Field` ties the label, the hint and the error to the input, so screen readers read
+them together.
+
+## With an ending
+
+`suffix` shows text that people do not have to type.
+
+<Example name="text-field/suffix" />
+
+## Props
+
+### TextField
+
+<Props
+  of="TextField"
+  from="core/components/atoms/text-field"
+  about={{
+    suffix: 'Goes at the end of the field.',
+  }}
+/>
+
+### Field
+
+<Props
+  of="Field"
+  from="core/components/molecules/field"
+  about={{
+    label: 'Names the field.',
+    children: 'The input.',
+    hint: 'Helps people fill it in.',
+    error: 'Says what is wrong. It takes the place of the hint.',
+    action: 'A link or button beside the label.',
+    labelHidden: 'Hides the label, but screen readers still read it.',
+  }}
+/>

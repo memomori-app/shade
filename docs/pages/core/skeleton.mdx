@@ -1,0 +1,46 @@
+<Example name="skeleton/lines" />
+
+Give it the size of what comes, so the page does not jump.
+
+## Rows
+
+<Example name="skeleton/rows" />
+
+## A whole note
+
+<Example name="skeleton/document" height={340} wide />
+
+## Props
+
+### Skeleton
+
+<Props
+  of="Skeleton"
+  from="core/components/atoms/skeleton"
+  about={{
+    width: 'How wide it is.',
+    height: 'How tall it is, in steps of 4 pixels.',
+  }}
+/>
+
+### SkeletonRows
+
+<Props
+  of="SkeletonRows"
+  from="core/components/atoms/skeleton"
+  about={{
+    rowHeight: 'How tall each row is, in pixels.',
+    count: 'How many rows.',
+  }}
+/>
+
+### DocumentSkeleton
+
+<Props
+  of="DocumentSkeleton"
+  from="core/components/atoms/document-skeleton"
+  about={{
+    variant: 'Looks like a note or like code.',
+    cover: 'Leaves room for a picture at the top.',
+  }}
+/>

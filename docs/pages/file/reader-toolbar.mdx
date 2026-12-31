@@ -1,0 +1,39 @@
+<Example name="reader-toolbar/pages" />
+
+Type a number to go to that page.
+
+## Props
+
+### ReaderToolbar
+
+<Props
+  of="ReaderToolbar"
+  from="file/components/molecules/reader-toolbar"
+  about={{
+    label: 'What a screen reader calls it.',
+    axis: 'Which way the pages go. It turns the arrows.',
+    previous: 'The button for the page before.',
+    next: 'The button for the page after.',
+    position: 'Where you are, usually a PositionField.',
+    find: 'Adds a search button.',
+    leading: 'Goes at the start.',
+    children: 'Goes at the end.',
+  }}
+/>
+
+### PositionField
+
+<Props
+  of="PositionField"
+  from="file/components/molecules/reader-toolbar"
+  about={{
+    label: 'What a screen reader calls it.',
+    value: 'The number of the page.',
+    min: 'The first page.',
+    max: 'The last page.',
+    suffix: 'Goes after the number.',
+    prefix: 'Goes before the number.',
+    title: 'Shows as a tooltip.',
+    onCommit: 'Runs with the new number.',
+  }}
+/>

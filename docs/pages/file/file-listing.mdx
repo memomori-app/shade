@@ -1,0 +1,39 @@
+<Example name="file-listing/folder" height={420} wide />
+
+Point at a row to see its actions, or right-click it. On a phone, press and hold.
+Pick a few files and the bar at the top shows what you can do with them.
+
+You give it the entries and it draws them. `useItemSelection` keeps track of what is
+picked. Put a `RowSheetProvider` around your app for the menus on a phone.
+
+## Other states
+
+It also shows the empty folder, the wait and the failure.
+
+<Example name="file-listing/failed" height={260} wide />
+
+## Props
+
+<Props
+  of="FileListing"
+  from="file/components/organisms/file-listing"
+  about={{
+    listing: 'Names the folder. A new name clears what the last one left.',
+    labels: 'The words for the wait, the failure and the count.',
+    ready: 'Says that the entries belong to this folder.',
+    list: 'What a row can do: open, pick, rename, and the actions in its menu.',
+    entries: 'The files and folders.',
+    selection: 'How many are picked, and what can be done with them.',
+    emptyState: 'What to show when there are no entries.',
+    sort: 'The column it is sorted by, and what runs when people pick another.',
+    nameField: 'Which column holds the name.',
+    columns: 'The columns of the list.',
+    pagination: 'How to load more.',
+    viewMode: 'A list or a grid.',
+    onGridColumns: 'Runs with how many columns the grid has.',
+    isLoading: 'Shows the wait.',
+    isPlaceholder: 'Fades the old entries while new ones load.',
+    isError: 'Shows the failure.',
+    onRetry: 'Adds a button that tries again.',
+  }}
+/>

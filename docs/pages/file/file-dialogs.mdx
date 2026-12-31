@@ -1,0 +1,42 @@
+<Example name="file-dialogs/create" />
+
+People type the name, and the dialog adds the ending.
+
+## When the name is taken
+
+<Example name="file-dialogs/conflict" />
+
+## Props
+
+### CreateFileDialog
+
+<Props
+  of="CreateFileDialog"
+  from="file/components/molecules/create-file-dialog"
+  about={{
+    title: 'Goes at the top.',
+    extension: 'The ending of the file name.',
+    defaultFileName: 'The name it starts with.',
+    fieldError: 'Says what is wrong with the name.',
+    pending: 'Shows a spinner on the button.',
+    onSubmit: 'Runs with the file name.',
+    onClose: 'Runs when it closes.',
+  }}
+/>
+
+### FileConflictDialog
+
+<Props
+  of="FileConflictDialog"
+  from="file/components/molecules/file-conflict-dialog"
+  about={{
+    open: 'Shows the dialog.',
+    names: 'The names that are taken.',
+    title: 'Goes at the top.',
+    description: 'Goes under the title.',
+    cancelLabel: 'The words on the button that stops.',
+    onChoose: 'Runs with rename, replace, or null when they stop.',
+    onSkip: 'Adds a button that skips these files.',
+    pending: 'Shows a spinner on the button picked.',
+  }}
+/>

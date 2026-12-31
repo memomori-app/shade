@@ -1,0 +1,37 @@
+<Example name="file-icon/kinds" />
+
+`PlainEntryIcon` takes the whole name and also draws folders.
+
+## Pictures
+
+`BlobThumbnail` shows a small picture of the file. While that loads it shows the
+blurhash, and with neither it shows the icon.
+
+<Example name="file-icon/thumbnail" height={210} />
+
+## Props
+
+### FileIcon
+
+<Props
+  of="FileIcon"
+  from="file/components/atoms/file-icon"
+  about={{
+    extension: 'The ending of the file name, with its dot.',
+    size: 'How big it is, in pixels.',
+  }}
+/>
+
+### BlobThumbnail
+
+<Props
+  of="BlobThumbnail"
+  from="file/components/molecules/blob-thumbnail"
+  about={{
+    thumbnailUrl: 'The address of the picture, or null.',
+    blurhash: 'A blurred stand-in for the picture, or null.',
+    fallbackExtension: 'Picks the icon when there is no picture.',
+    fallbackIconSize: 'How big that icon is, in pixels.',
+    alt: 'Says what the picture shows.',
+  }}
+/>

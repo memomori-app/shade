@@ -1,0 +1,29 @@
+<Example name="path-bar/folder" height={160} />
+
+The last folder has the menu. On a small screen the path becomes the name of the
+folder and a way back.
+
+## For a file
+
+<Example name="path-bar/file" height={160} />
+
+## Props
+
+<Props
+  of="PathBar"
+  from="file/components/organisms/path-bar"
+  about={{
+    path: 'The folders. Each has a label, and an href or an onClick.',
+    file: 'The open file, with its name and what runs when it is renamed.',
+    menu: 'The actions of the folder or the file.',
+    actions: 'Buttons on the right.',
+    compactActions: 'Buttons to show on a small screen in place of actions.',
+    controls: 'Controls beside the actions.',
+    leading: 'Goes before the path.',
+    end: 'Goes at the very end.',
+    sort: 'The ways to sort the list.',
+    selection: 'Takes over the bar while files are picked.',
+    narrow: 'Fits it into a narrow column.',
+    onSearch: 'Adds a search button on a phone.',
+  }}
+/>

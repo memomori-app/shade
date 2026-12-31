@@ -8,6 +8,7 @@ import {
 import { userEvent } from 'vitest/browser'
 import { describe, expect, test } from 'vitest'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
+import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import manifest from '../package.json'
 import { Example } from './components/example.tsx'
 import { Page } from './components/page.tsx'
@@ -31,7 +32,9 @@ describe('examples', () => {
     const Component = await runCode(source)
     const { container } = render(
       <ToastProvider>
-        <Component />
+        <RowSheetProvider scope="docs">
+          <Component />
+        </RowSheetProvider>
       </ToastProvider>,
     )
     await act(async () => {})

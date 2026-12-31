@@ -1,0 +1,22 @@
+<Example name="tree/folders" />
+
+The right arrow key opens a row and the left one closes it. For folders you load as they open, use
+`DirectoryTree` from [Folder picker](/file/folder-picker).
+
+## Props
+
+<Props
+  of="TreeRow"
+  from="core/components/molecules/tree-rows"
+  about={{
+    ref: 'The element of the row.',
+    children: 'The name.',
+    depth: 'How far in it sits, from 0.',
+    icon: 'Goes before the name.',
+    selected: 'Marks the row picked.',
+    onSelect: 'Runs on a click.',
+    expanded:
+      "Says that the row is open. Leave it out for a row that can't open.",
+    onToggle: 'Runs when the arrow is clicked.',
+  }}
+/>

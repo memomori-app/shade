@@ -1,0 +1,35 @@
+<Example name="copy-button/command" />
+
+If the copy fails it shows a [toast](/core/toast), so put `ToastProvider` around your
+app.
+
+## A link to copy
+
+`CopyableLink` shows an address with the button beside it.
+
+<Example name="copy-button/link" />
+
+## Props
+
+### CopyButton
+
+<Props
+  of="CopyButton"
+  from="core/components/molecules/copy-button"
+  about={{
+    text: 'What it copies.',
+    label: 'What the button does. It shows as a tooltip.',
+    size: 'How big it is.',
+    tone: 'Its color.',
+  }}
+/>
+
+### CopyableLink
+
+<Props
+  of="CopyableLink"
+  from="core/components/molecules/copyable-link"
+  about={{
+    url: 'The address to show and copy.',
+  }}
+/>

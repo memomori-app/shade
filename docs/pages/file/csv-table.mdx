@@ -1,0 +1,23 @@
+<Example name="csv-table/show" height={260} wide />
+
+Click a header to sort. It draws only the rows in sight, so thousands of rows are
+fine. For a TSV file, pass a tab as the `delimiter`.
+
+## Edit the cells
+
+Pass an `editor` and people can click a cell and type. The table tells you what
+changed in the text, and `changeText` applies it. You keep the text and the undo steps.
+
+<Example name="csv-table/edit" height={300} wide />
+
+## Props
+
+<Props
+  of="CsvTable"
+  from="file/components/organisms/csv-table"
+  about={{
+    content: 'The text of the file.',
+    delimiter: 'What sits between two cells, a comma or a tab.',
+    editor: 'Lets people edit. Leave it out to show the table alone.',
+  }}
+/>

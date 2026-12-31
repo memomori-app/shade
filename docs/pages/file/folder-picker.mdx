@@ -1,0 +1,50 @@
+<Example name="folder-picker/move" />
+
+You give it the rows. Pass `tree` for folders that open, and leave it out for a flat
+list of matches.
+
+## A tree in the page
+
+`DirectoryTree` loads each folder when it opens. Give it a hook that returns the
+folders inside a path.
+
+<Example name="folder-picker/tree" />
+
+## Props
+
+### FolderPicker
+
+<Props
+  of="FolderPicker"
+  from="file/components/organisms/folder-picker"
+  about={{
+    label: 'Names the field.',
+    listLabel: 'Names the list.',
+    placeholder: 'Shows while the field is empty.',
+    query: 'What was typed.',
+    onQueryChange: 'Runs with the new text.',
+    rows: 'The folders. Each has an id and a label, and may have a depth and an icon.',
+    activeId: 'The row the arrow keys are on.',
+    onActiveChange: 'Runs as they move to another row.',
+    onPick: 'Runs with the row picked.',
+    onToggle: 'Runs when a row opens or closes.',
+    hints: 'The keys to show at the bottom.',
+    tree: 'Shows the rows as a tree.',
+    searching: 'Shows a spinner.',
+    results: 'How many matches there are.',
+    children: 'Goes in place of the rows, for example when nothing matches.',
+  }}
+/>
+
+### DirectoryTree
+
+<Props
+  of="DirectoryTree"
+  from="file/components/organisms/directory-tree"
+  about={{
+    tree: 'The store that keeps which folders are open and picked.',
+    useDirectories: 'A hook that returns the folders inside a path.',
+    renderIcon: 'Draws an icon of your own.',
+    emptyLabel: 'What to say when there are no folders.',
+  }}
+/>

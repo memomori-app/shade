@@ -1,0 +1,38 @@
+<Example name="popover/note" />
+
+It stays inside the window. Escape or a click outside closes it.
+
+## Pick the size of a table
+
+`TablePickerPanel` is a popover that asks for rows and columns.
+
+<Example name="popover/table" />
+
+## Props
+
+### Popover
+
+<Props
+  of="Popover"
+  from="core/components/atoms/popover"
+  about={{
+    label: 'What a screen reader calls it.',
+    position: 'Where it opens, in pixels from the top left of the window.',
+    side: 'Opens it above or below that point.',
+    children: 'What it shows.',
+    onClose: 'Runs when it closes.',
+  }}
+/>
+
+### TablePickerPanel
+
+<Props
+  of="TablePickerPanel"
+  from="core/components/molecules/table-picker-panel"
+  about={{
+    position: 'Where it opens.',
+    side: 'Opens it above or below that point.',
+    onSelect: 'Runs with the rows and the columns.',
+    onClose: 'Runs when it closes.',
+  }}
+/>

@@ -1,0 +1,16 @@
+<Example name="tooltip/button" />
+
+An [icon button](/core/icon-button) already has one. Put a `TooltipProvider` around a
+row of them, and after the first the rest open at once.
+
+## Props
+
+<Props
+  of="TooltipContent"
+  from="core/components/atoms/tooltip"
+  about={{
+    side: 'Where it opens.',
+    sideOffset: 'How far from the thing it sits, in pixels.',
+    until: 'Hides it on large screens, where the words are already in sight.',
+  }}
+/>

@@ -13,11 +13,13 @@ const shade = import.meta.glob<Module>([
 
 const packages: Record<string, () => Promise<Module>> = {
   react: () => import('react'),
+  'react-dom': () => import('react-dom'),
   'react/jsx-runtime': () => import('react/jsx-runtime'),
   'lucide-react': () => import('lucide-react'),
   '@codemirror/view': () => import('@codemirror/view'),
   '@codemirror/state': () => import('@codemirror/state'),
   '@memomori-app/charon/parser': () => import('@memomori-app/charon/parser'),
+  '@memomori-app/charon/toc': () => import('@memomori-app/charon/toc'),
 }
 
 const PREFIX = '@memomori-app/shade/'

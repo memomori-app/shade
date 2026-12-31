@@ -1,0 +1,51 @@
+<Example name="floating-button/dial" height={260} wide />
+
+`SpeedDial` opens a few actions. For one action, put a `FabButton` in a `FabAnchor`.
+
+<Example name="floating-button/one" height={220} wide />
+
+The button goes away while people scroll down and comes back when they scroll up.
+`pinned` keeps it in place.
+
+## Props
+
+### SpeedDial
+
+<Props
+  of="SpeedDial"
+  from="core/components/molecules/speed-dial"
+  about={{
+    label: 'What the button does.',
+    icon: 'The icon on the button.',
+    actions: 'The actions, each with a label, an icon and an onClick.',
+    open: 'Shows the actions.',
+    onOpenChange: 'Runs when it opens or closes.',
+    pending: 'Shows a spinner.',
+  }}
+/>
+
+### FabButton
+
+<Props
+  of="FabButton"
+  from="core/components/molecules/fab"
+  about={{
+    label: 'What the button does.',
+    children: 'The icon.',
+    href: 'Makes it a link.',
+    onClick: 'Runs on a click.',
+    pending: 'Shows a spinner.',
+    expanded: 'Tells screen readers that it opened something.',
+  }}
+/>
+
+### FabAnchor
+
+<Props
+  of="FabAnchor"
+  from="core/components/molecules/fab"
+  about={{
+    children: 'The button.',
+    pinned: 'Keeps it in sight while people scroll.',
+  }}
+/>

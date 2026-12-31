@@ -1,0 +1,77 @@
+import { Text } from '@memomori-app/shade/core/components/atoms/text'
+
+<Playground
+  of="Text"
+  from="core/components/atoms/text"
+  component={Text}
+  values={{ children: 'Water the ferns' }}
+  controls={['children', 'variant', 'strong', 'numeric']}
+/>
+
+## Links
+
+`inline` keeps a link the size of the sentence it sits in.
+
+<Example name="text/link" />
+
+## Long names
+
+`MiddleTruncate` cuts out the middle, so the end of a file name stays in sight.
+
+<Example name="text/truncate" />
+
+## Times
+
+`Timestamp` says how long ago something was, and keeps it right as time passes. Point
+at it to see the date.
+
+<Example name="text/time" height={160} />
+
+## Props
+
+### Text
+
+<Props
+  of="Text"
+  from="core/components/atoms/text"
+  about={{
+    variant: 'What the words are for. It sets their size and color.',
+    strong: 'Makes them bold.',
+    numeric: 'Gives every digit the same width, so numbers line up.',
+    truncate: 'Cuts them off at the end of the line.',
+    as: 'The element to render.',
+  }}
+/>
+
+### TextLink
+
+<Props
+  of="TextLink"
+  from="core/components/atoms/text-link"
+  about={{
+    inline: 'Fits it into a sentence.',
+    newTab: 'Opens the link in a new tab.',
+  }}
+/>
+
+### MiddleTruncate
+
+<Props
+  of="MiddleTruncate"
+  from="core/components/atoms/middle-truncate"
+  about={{
+    text: 'The words.',
+    tail: 'How many letters to keep at the end.',
+  }}
+/>
+
+### Timestamp
+
+<Props
+  of="Timestamp"
+  from="core/components/atoms/timestamp"
+  about={{
+    at: 'The time, or null.',
+    empty: 'What to say when there is no time.',
+  }}
+/>
