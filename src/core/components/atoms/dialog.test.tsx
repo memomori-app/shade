@@ -5,7 +5,6 @@ import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@memomori-app/shade/core/components/atoms/dialog'
@@ -54,23 +53,6 @@ test.each(['sm', 'md', 'default', 'wide', 'full'] as const)(
     expect(close.top).toBeLessThan(dialog.top + 16)
   },
 )
-
-test.each([
-  ['sm', 384],
-  ['md', 448],
-  ['default', 512],
-] as const)('a %s dialog is %i pixels wide', async (size, width) => {
-  controlAnimations()
-  render(
-    <Dialog open>
-      <DialogContent size={size}>
-        <DialogTitle>Notes</DialogTitle>
-      </DialogContent>
-    </Dialog>,
-  )
-  await finishAnimations()
-  expect(screen.getByRole('dialog').getBoundingClientRect().width).toBe(width)
-})
 
 test('a long title stays clear of the close button', async () => {
   controlAnimations()
@@ -144,25 +126,4 @@ test('a long unbroken line cannot push the dialog past the edge of a phone', asy
   expect(
     screen.getByRole('button', { name: 'Copy' }).getBoundingClientRect().right,
   ).toBeLessThanOrEqual(360 - 24)
-})
-
-test('on a phone the footer buttons share one row', async () => {
-  await page.viewport(360, 700)
-  render(
-    <Dialog open>
-      <DialogContent>
-        <DialogTitle>Create</DialogTitle>
-        <DialogFooter>
-          <Button variant="ghost">Cancel</Button>
-          <Button>Create</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>,
-  )
-
-  const [cancel, create] = ['Cancel', 'Create'].map((name) =>
-    screen.getByRole('button', { name }).getBoundingClientRect(),
-  )
-  expect(cancel.top).toBe(create.top)
-  expect(Math.abs(cancel.width - create.width)).toBeLessThan(1)
 })

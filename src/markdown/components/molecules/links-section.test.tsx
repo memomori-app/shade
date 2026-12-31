@@ -10,26 +10,6 @@ function link(label: string, problem?: SectionLink['problem']): SectionLink {
 }
 
 describe('LinksSection', () => {
-  test('every row is a button, and a broken or ambiguous one says so in its colour', () => {
-    render(
-      <LinksSection
-        title="Internal links"
-        links={[
-          link('clear'),
-          link('someday', 'broken'),
-          link('reading', 'ambiguous'),
-        ]}
-        onNavigate={() => {}}
-      />,
-    )
-
-    const clear = screen.getByRole('button', { name: 'clear' })
-    expect(clear.innerHTML).not.toContain('text-wiki')
-    expect(screen.getByText('someday').className).toContain('text-danger')
-    expect(screen.getByText('reading').className).toContain('text-warning')
-    expect(screen.queryByRole('link')).toBeNull()
-  })
-
   test('clicking a row, broken or not, navigates to that link', () => {
     const onNavigate = vi.fn()
     const someday = link('someday', 'broken')

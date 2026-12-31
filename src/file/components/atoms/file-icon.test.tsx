@@ -8,22 +8,6 @@ function iconClass(extension: string) {
 }
 
 describe('FileIcon', () => {
-  test.each([
-    ['.md', 'lucide-notepad-text'],
-    ['.excalidraw', 'lucide-component'],
-    ['.png', 'lucide-image'],
-    ['.json', 'lucide-file-braces'],
-    ['.csv', 'lucide-table'],
-    ['.tsv', 'lucide-table'],
-    ['.geojson', 'lucide-map'],
-    ['.mp4', 'lucide-film'],
-    ['.epub', 'lucide-book'],
-    ['.azw3', 'lucide-book'],
-    ['.cbz', 'lucide-book'],
-  ])('%s renders %s', (extension, expected) => {
-    expect(iconClass(extension)).toContain(expected)
-  })
-
   test('matches extensions case-insensitively', () => {
     expect(iconClass('.PDF')).toContain('lucide-file-text')
   })

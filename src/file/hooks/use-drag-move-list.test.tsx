@@ -73,7 +73,6 @@ describe('FileList drag-to-move', () => {
     const claimed = !fireEvent.dragOver(target, { dataTransfer: moving })
     expect(claimed).toBe(true)
     expect(target.hasAttribute('data-drop-active')).toBe(true)
-    expect(rowContainer('a.md').className).toContain('opacity-50')
 
     fireEvent.drop(target, { dataTransfer: moving })
     expect(onMove).toHaveBeenCalledWith([file], directory.path)

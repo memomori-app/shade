@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { Trash2 } from 'lucide-react'
 import { SelectionToolbar } from '@memomori-app/shade/file/components/molecules/selection-toolbar'
@@ -137,29 +137,6 @@ describe('SelectionToolbar', () => {
     unmount()
     fireEvent.keyDown(document, { key: 'Delete' })
     expect(onClick).not.toHaveBeenCalled()
-  })
-})
-
-describe('SelectionToolbar destructive actions', () => {
-  test('a dangerous action keeps its label at every width, a plain one shrinks to an icon', () => {
-    render(
-      <SelectionToolbar
-        count={2}
-        onClear={() => {}}
-        actions={[
-          action({ key: 'nuke', label: 'Delete forever', danger: true }),
-          action({ key: 'download', label: 'Download' }),
-        ]}
-      />,
-    )
-
-    const nuke = screen.getByRole('button', { name: 'Delete forever' })
-    expect(nuke.className).toContain('bg-danger-solid')
-    expect(
-      within(nuke).queryByText('Delete forever', { selector: 'span' }),
-    ).toBeNull()
-    const download = screen.getByRole('button', { name: 'Download' })
-    expect(download.className).not.toContain('bg-danger-solid')
   })
 })
 

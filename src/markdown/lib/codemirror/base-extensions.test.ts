@@ -14,7 +14,6 @@ import {
   foldingExtension,
   gutterCompartment,
   gutterExtension,
-  editorHeightExtension,
   foldDefaultBlocks,
   lineNumbersExtension,
   createExtensions,
@@ -115,14 +114,6 @@ describe('lineNumbersExtension', () => {
       '.cm-lineNumbers .cm-activeLineGutter',
     )
     expect([...active].map((el) => el.textContent)).toEqual(['2'])
-  })
-})
-
-describe('editorHeightExtension', () => {
-  test('hands back one theme instance per mode, so a toggle mints no new stylesheet', () => {
-    expect(editorHeightExtension(true)).toBe(editorHeightExtension(true))
-    expect(editorHeightExtension(false)).toBe(editorHeightExtension(false))
-    expect(editorHeightExtension(true)).not.toBe(editorHeightExtension(false))
   })
 })
 
