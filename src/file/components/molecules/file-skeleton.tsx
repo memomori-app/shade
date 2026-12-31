@@ -79,7 +79,7 @@ function KindSkeleton({
     case 'table':
       return (
         <div
-          className="mx-auto flex min-h-0 w-full flex-1 flex-col"
+          className="mx-auto flex min-h-0 w-full flex-1 flex-col px-4"
           style={{ maxWidth }}
         >
           <CsvSkeleton />
