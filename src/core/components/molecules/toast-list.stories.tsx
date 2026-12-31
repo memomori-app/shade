@@ -135,22 +135,8 @@ export const WithAction: Story = {
   },
 }
 
-export const Bottom: Story = {
-  args: {
-    position: 'bottom',
-    toasts: [
-      {
-        id: 1,
-        message: 'meeting-notes-2026-07-25-final-revision.md moved to Projects',
-        action: { label: 'Undo', onClick: fn() },
-      },
-    ],
-  },
-}
-
 export const ActionPending: Story = {
   args: {
-    position: 'bottom',
     toasts: [
       {
         id: 1,

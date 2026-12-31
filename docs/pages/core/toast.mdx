@@ -4,3 +4,12 @@ For a problem that lasts, use a [banner](/core/banner), since a toast goes away.
 
 Put `ToastProvider` around your app once, then call `useToast` anywhere inside it. A
 longer message stays longer. Outside React, call `notifyToast`.
+
+Toasts show at the top right, under a 52px top bar. On a phone they show at the bottom,
+above a [floating button](/core/floating-button) and the keyboard.
+
+A toast takes the place of the one with the same `key`, as in
+`toast({ message: 'Moved trip.md', key: 'undo' })`.
+
+When an action returns a promise, its toast shows a spinner and stays until the promise
+settles.

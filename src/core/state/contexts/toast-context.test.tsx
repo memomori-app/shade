@@ -53,6 +53,30 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Couldn’t save notes.md')).toBeNull()
   })
 
+  test('an action that returns a promise keeps its toast up and busy until it settles', async () => {
+    vi.useFakeTimers()
+    let land!: () => void
+    const onClick = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          land = resolve
+        }),
+    )
+    const show = setup()
+    show('Moved notes.md', 5000, { label: 'Undo', onClick })
+    const undo = () => screen.getByRole('button', { name: 'Undo' })
+    fireEvent.click(undo())
+    fireEvent.click(undo())
+
+    expect(undo().getAttribute('aria-busy')).toBe('true')
+    expect(onClick).toHaveBeenCalledOnce()
+    act(() => void vi.advanceTimersByTime(60_000))
+    expect(screen.queryByText('Moved notes.md')).not.toBeNull()
+
+    await act(async () => land())
+    expect(screen.queryByText('Moved notes.md')).toBeNull()
+  })
+
   test('an infinite duration stays up until dismissed', () => {
     vi.useFakeTimers()
     setup()
@@ -146,6 +170,18 @@ describe('ToastProvider', () => {
     show('Link copied')
 
     expect(screen.getAllByText('Link copied')).toHaveLength(1)
+  })
+
+  test('a toast with the key of another takes its place', () => {
+    const show = setup()
+    const undo = { label: 'Undo', onClick: () => {} }
+    show('Link copied')
+    show({ message: 'Moved notes.md', key: 'undo' }, undefined, undo)
+    show({ message: 'Moved trip.md', key: 'undo' }, undefined, undo)
+
+    expect(screen.queryByText('Moved notes.md')).toBeNull()
+    expect(screen.getByText('Moved trip.md')).not.toBeNull()
+    expect(screen.getByText('Link copied')).not.toBeNull()
   })
 
   test('a long message stays long enough to read', () => {

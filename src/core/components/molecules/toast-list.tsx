@@ -9,6 +9,7 @@ import { clsx } from 'clsx'
 import { X } from 'lucide-react'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import { useCountdown } from '@memomori-app/shade/core/hooks/use-countdown'
+import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 import {
   cycleToastFocus,
   rememberFocusBeforeToast,
@@ -17,20 +18,9 @@ import {
 
 const MAX_SHOWN = 5
 
-const positions = {
-  top: {
-    list: 'top-4 items-end',
-    card: 'sm:max-w-sm',
-  },
-  bottom: {
-    list: 'bottom-6 items-center',
-    card: 'transition-all duration-200 ease-out starting:opacity-0 starting:translate-y-4',
-  },
-}
-
 export type ToastAction = {
   label: string
-  onClick: () => void
+  onClick: () => unknown
   pending?: boolean
 }
 
@@ -42,23 +32,16 @@ type ToastListProps = {
     duration?: number
     action?: ToastAction
   }[]
-  position?: keyof typeof positions
   onDismiss: (id: number) => void
 }
 
-export function ToastList({
-  toasts,
-  position = 'top',
-  onDismiss,
-}: ToastListProps) {
-  const { list, card } = positions[position]
+export function ToastList({ toasts, onDismiss }: ToastListProps) {
+  const keyboardTop = useKeyboardViewportHeight()
 
   return (
     <div
-      className={clsx(
-        'fixed inset-x-4 z-toast flex flex-col gap-2 pointer-events-none',
-        list,
-      )}
+      className="fixed inset-x-4 top-0 z-toast flex h-dvh flex-col items-end justify-end gap-2 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pointer-events-none lg:justify-start lg:pt-15 lg:pb-0"
+      style={keyboardTop ? { height: keyboardTop } : undefined}
       role="status"
       aria-live="polite"
     >
@@ -69,9 +52,8 @@ export function ToastList({
           duration={t.duration}
           paused={t.action?.pending}
           onExpire={() => onDismiss(t.id)}
-          className={card}
         >
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
             <div className="min-w-0 max-w-full grow text-pretty">
               <p className={clsx('m-0', t.description && 'font-medium')}>
                 {t.message}
@@ -83,10 +65,10 @@ export function ToastList({
             {t.action && (
               <button
                 type="button"
-                onClick={t.action.onClick}
+                onClick={t.action.pending ? undefined : t.action.onClick}
                 aria-disabled={t.action.pending}
                 aria-busy={t.action.pending}
-                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-on-primary/25 font-medium hover:bg-primary-hover cursor-pointer aria-disabled:cursor-default"
+                className="-ml-2.5 shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded font-medium underline underline-offset-4 hover:bg-primary-hover cursor-pointer aria-disabled:cursor-default"
               >
                 {t.action.pending && <Spinner size={14} />}
                 {t.action.label}
@@ -117,14 +99,12 @@ function ToastCard({
   paused = false,
   hidden,
   onExpire,
-  className,
   children,
 }: {
   duration?: number
   paused?: boolean
   hidden: boolean
   onExpire: () => void
-  className: string
   children: ReactNode
 }) {
   const card = useRef<HTMLDivElement>(null)
@@ -158,10 +138,7 @@ function ToastCard({
         setFocused(event.target.matches(':focus-visible'))
       }}
       onBlur={() => setFocused(false)}
-      className={clsx(
-        'flex items-start gap-2 max-w-full px-4 py-3 wrap-anywhere rounded-lg border border-primary-hover bg-primary text-on-primary text-sm shadow-floating pointer-events-auto',
-        className,
-      )}
+      className="flex w-full items-start gap-2 px-4 py-3 wrap-anywhere rounded-lg border border-primary-hover bg-primary text-on-primary text-sm shadow-floating pointer-events-auto transition-[opacity,translate] duration-200 ease-out starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none sm:w-96 lg:starting:-translate-y-4"
     >
       {children}
     </div>
