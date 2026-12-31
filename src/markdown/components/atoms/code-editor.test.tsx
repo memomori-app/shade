@@ -406,59 +406,6 @@ test('undo in note B does not bring back text deleted from note A', () => {
   expect(view.state.doc.toString()).toBe('bravo')
 })
 
-test('undo in note B does not restore note A edits', async () => {
-  const viewRef = { current: null as EditorView | null }
-  const { rerender, unmount } = render(
-    <CodeEditor
-      doc="alpha"
-      fileId="doc-1"
-      extensions={extensionsWithHistory}
-      viewRef={viewRef}
-    />,
-  )
-
-  await waitFor(() => expect(viewRef.current).toBeTruthy(), { interval: 1 })
-
-  act(() => {
-    viewRef.current!.dispatch({
-      changes: { from: 5, insert: ' edited' },
-    })
-  })
-  expect(viewRef.current!.state.doc.toString()).toBe('alpha edited')
-
-  rerender(
-    <CodeEditor
-      doc="bravo"
-      fileId="doc-2"
-      extensions={extensionsWithHistory}
-      viewRef={viewRef}
-    />,
-  )
-
-  await waitFor(
-    () => expect(viewRef.current?.state.doc.toString()).toBe('bravo'),
-    { interval: 1 },
-  )
-
-  act(() => {
-    viewRef.current!.dispatch({
-      changes: { from: 5, insert: ' new' },
-    })
-  })
-
-  act(() => {
-    undo(viewRef.current!)
-  })
-  expect(viewRef.current!.state.doc.toString()).toBe('bravo')
-
-  act(() => {
-    undo(viewRef.current!)
-  })
-  expect(viewRef.current!.state.doc.toString()).toBe('bravo')
-
-  unmount()
-})
-
 test('resets selection, scroll, and history when switching between empty files', async () => {
   const viewRef = { current: null as EditorView | null }
   const { rerender, unmount } = render(

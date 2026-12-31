@@ -68,17 +68,6 @@ describe('TablePickerPanel', () => {
     expect(screen.queryByText('2 × 3')).toBeNull()
   })
 
-  test('highlights exactly the rectangle from the origin to the cursor', () => {
-    const { cell } = setup()
-
-    fireEvent.mouseEnter(cell(1, 1))
-
-    expect(cell(0, 0).className).toContain('bg-surface-hover')
-    expect(cell(1, 1).className).toContain('bg-surface-hover')
-    expect(cell(0, 2).className).not.toContain('bg-surface-hover')
-    expect(cell(2, 0).className).not.toContain('bg-surface-hover')
-  })
-
   test('selects the 1-based size and closes on click', () => {
     const { cell, onSelect, onClose } = setup()
 

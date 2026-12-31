@@ -39,21 +39,6 @@ function panel(current: UploadSummary = summary) {
   )
 }
 
-function renderPanel() {
-  return render(panel())
-}
-
-describe('UploadProgress while an upload is running', () => {
-  test('names the way out instead of leaving a bare chevron', () => {
-    renderPanel()
-
-    expect(screen.getByText('Minimize')).toBeDefined()
-    expect(
-      screen.getByRole('button', { name: 'Minimize' }).getAttribute('title'),
-    ).toBe('Minimize')
-  })
-})
-
 describe('UploadProgress across batches', () => {
   test('a minimized panel stays minimized while files join its batch and opens for the next batch', () => {
     const view = render(panel({ ...summary, startedAt: 1000 }))

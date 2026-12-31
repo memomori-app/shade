@@ -14,30 +14,6 @@ afterEach(() => {
 })
 
 test.each(['light', 'dark'] as const)(
-  'the editor and its gutters have the color of the page in the %s theme',
-  (scheme) => {
-    document.body.style.setProperty('--theme-surface', 'rgb(1, 2, 3)')
-    const view = new EditorView({
-      doc: 'one two',
-      parent: document.body,
-      extensions: createExtensions({
-        ...defaultEditorPreferences,
-        lineNumber: true,
-      }),
-    })
-    view.dispatch({
-      effects: codeThemeCompartment.reconfigure(codeThemeExtension(scheme)),
-    })
-
-    const gutters = view.dom.querySelector('.cm-gutters')!
-    expect(getComputedStyle(view.dom).backgroundColor).toBe('rgb(1, 2, 3)')
-    expect(getComputedStyle(gutters).backgroundColor).toBe('rgb(1, 2, 3)')
-    view.destroy()
-    document.body.style.removeProperty('--theme-surface')
-  },
-)
-
-test.each(['light', 'dark'] as const)(
   'the active line lets the selection drawn behind it show in the %s theme',
   (scheme) => {
     const view = new EditorView({

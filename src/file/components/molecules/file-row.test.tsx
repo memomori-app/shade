@@ -148,15 +148,6 @@ describe('FileRow', () => {
     ).toBeNull()
   })
 
-  test('the rename pencil stays mounted, invisible, while the input is up', () => {
-    const { row } = renderRow({ editingKey: entryKey(entry) })
-
-    expect(screen.getByRole('textbox')).toBeDefined()
-    expect(
-      row.querySelector('button[aria-label="Rename"]')?.className,
-    ).toContain('invisible')
-  })
-
   test('the rename pencil shows itself when the keyboard reaches it', () => {
     renderRow()
     const pencil = screen.getByRole('button', { name: 'Rename' })

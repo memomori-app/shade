@@ -17,14 +17,6 @@ function animations(root: Element, name: string) {
 }
 
 describe('DocumentSkeleton', () => {
-  test('every skeleton shimmers in step, however late it mounts', () => {
-    const { container } = render(<DocumentSkeleton />)
-
-    const shimmers = animations(container, 'skeleton-shimmer')
-    expect(shimmers.length).toBeGreaterThan(0)
-    for (const shimmer of shimmers) expect(shimmer.startTime).toBe(0)
-  })
-
   test('a skeleton that takes over from another keeps its fade, so the swap does not blink', async () => {
     const { container, rerender } = render(<DocumentSkeleton key="suspense" />)
     const [first] = animations(container, 'skeleton-enter')

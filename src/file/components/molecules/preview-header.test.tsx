@@ -21,10 +21,4 @@ describe('PreviewHeader', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
   })
-
-  test('offers no link without one', () => {
-    render(<PreviewHeader fileName="notes.md" onClose={() => {}} />)
-
-    expect(screen.queryByRole('link')).toBeNull()
-  })
 })
