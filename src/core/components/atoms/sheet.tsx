@@ -9,11 +9,10 @@ import { preloadable } from '@memomori-app/shade/core/utils/preloadable'
 import { Divider } from '@memomori-app/shade/core/components/atoms/divider'
 
 export type SheetProps = {
-  side: 'bottom' | 'left' | 'right'
+  side: 'left' | 'right'
   open: boolean
   onOpenChange: (open: boolean) => void
   title?: string
-  description?: ReactNode
   children: ReactNode
 }
 

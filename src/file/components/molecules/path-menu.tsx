@@ -15,11 +15,6 @@ import {
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
-type PathMenuProps = {
-  path: readonly Crumb[]
-  menu?: MenuAction[]
-}
-
 const TITLE = clsx(
   'flex min-w-0 items-center gap-1.5 text-left max-lg:gap-2',
   PAGE_TITLE,
@@ -29,29 +24,6 @@ const TRIGGER = clsx(
   TITLE,
   'cursor-pointer rounded border-none bg-transparent p-0 lg:hover:text-secondary',
 )
-
-function FolderTitle({ name }: { name: string }) {
-  return (
-    <>
-      <span className="truncate">{name}</span>
-      <ChevronDown className="size-3.5 shrink-0 text-muted max-lg:size-4.5" />
-    </>
-  )
-}
-
-export function PathMenu(props: PathMenuProps) {
-  const isCompact = useIsCompact()
-  const { path, menu = [] } = props
-  const page = path.at(-1)
-  if (!page) return null
-  if (path.length < 2 && !(isCompact && menu.length > 0))
-    return (
-      <span aria-current="page" className={TITLE}>
-        <span className="truncate">{page.label}</span>
-      </span>
-    )
-  return <FolderMenu {...props} />
-}
 
 function openCrumb({ href, onClick }: Crumb) {
   if (onClick) onClick()
@@ -74,8 +46,25 @@ function folderActions(path: readonly Crumb[]): MenuAction[] {
   })
 }
 
-function FolderMenu({ path, menu = [] }: PathMenuProps) {
+export function PathMenu({
+  path,
+  menu = [],
+}: {
+  path: readonly Crumb[]
+  menu?: MenuAction[]
+}) {
   const isCompact = useIsCompact()
+  const actions = isCompact ? menu : []
+  const page = path.at(-1)
+  if (!page) return null
+
+  const title = <span className="truncate">{page.label}</span>
+  if (path.length < 2 && actions.length === 0)
+    return (
+      <span aria-current="page" className={TITLE}>
+        {title}
+      </span>
+    )
   const takesDrops = path.some((crumb) => crumb.directory !== undefined)
 
   return (
@@ -85,7 +74,8 @@ function FolderMenu({ path, menu = [] }: PathMenuProps) {
         title={isCompact ? undefined : 'Folders above'}
         data-drop-menu={takesDrops ? '' : undefined}
       >
-        <FolderTitle name={path[path.length - 1].label} />
+        {title}
+        <ChevronDown className="size-3.5 shrink-0 text-muted max-lg:size-4.5" />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
@@ -107,10 +97,10 @@ function FolderMenu({ path, menu = [] }: PathMenuProps) {
                 {folder.label}
               </MenuItem>
             ))}
-            {isCompact && menu.length > 0 && (
+            {actions.length > 0 && (
               <>
                 <MenuSeparator />
-                <MenuActions actions={menu} />
+                <MenuActions actions={actions} />
               </>
             )}
           </MenuPopup>

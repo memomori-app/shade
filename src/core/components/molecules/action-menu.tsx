@@ -20,7 +20,7 @@ export function ActionMenu({
   actions: MenuAction[]
   title?: string
   description?: ReactNode
-  trigger: ReactElement<{ onClick?: () => void; children?: ReactNode }>
+  trigger: ReactElement
   triggerContent: ReactNode
   side?: 'bottom' | 'right'
 }) {

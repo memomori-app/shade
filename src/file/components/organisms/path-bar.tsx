@@ -226,11 +226,7 @@ export function PathBar(bar: PathBarProps) {
             {title}
             {page && <BreadcrumbPage>{page.label}</BreadcrumbPage>}
             {page && menu.length > 0 && (
-              <CrumbActionsMenu
-                actions={menu}
-                title={page.label}
-                label="Directory actions"
-              />
+              <CrumbActionsMenu actions={menu} label="Directory actions" />
             )}
           </Breadcrumbs>
         )}

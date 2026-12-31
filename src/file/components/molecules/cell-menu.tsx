@@ -5,6 +5,7 @@ import {
   MenuActions,
   Submenu,
 } from '@memomori-app/shade/core/components/atoms/menu'
+import { joinMenuGroups } from '@memomori-app/shade/core/lib/menu-action'
 import type {
   CellCommand,
   CellToolMenu,
@@ -34,16 +35,17 @@ export function CellMenu({
         {menus.map(({ label, Icon, groups }) => (
           <Submenu key={label} label={label} icon={<Icon size={ICON_SIZE} />}>
             <MenuActions
-              actions={groups.flatMap((tools, group) =>
-                tools.map(({ label, Icon, command, danger }, index) => ({
-                  key: command,
-                  label,
-                  icon: <Icon size={ICON_SIZE} />,
-                  danger,
-                  disabled: isDisabled(command),
-                  separatorBefore: group > 0 && index === 0,
-                  onClick: commands[command],
-                })),
+              actions={joinMenuGroups(
+                ...groups.map((tools) =>
+                  tools.map(({ label, Icon, command, danger }) => ({
+                    key: command,
+                    label,
+                    icon: <Icon size={ICON_SIZE} />,
+                    danger,
+                    disabled: isDisabled(command),
+                    onClick: commands[command],
+                  })),
+                ),
               )}
             />
           </Submenu>

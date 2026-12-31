@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -28,16 +28,9 @@ const LINES = Array.from(
 const doc = ['# Watering plan', ...LINES].join('\n\n')
 
 function EditorWithToolbar({
-  docked,
-  besideButton,
   isLive,
-  onFormat,
-}: {
-  docked?: boolean
-  besideButton?: boolean
-  isLive?: boolean
-  onFormat?: () => void
-}) {
+  ...toolbar
+}: { isLive?: boolean } & Partial<ComponentProps<typeof EditorToolbar>>) {
   const view = useRef<EditorView>(null)
   return (
     <div className="h-96 overflow-y-auto border border-line">
@@ -53,22 +46,8 @@ function EditorWithToolbar({
       <EditorToolbar
         label="Formatting"
         viewRef={view}
-        groups={
-          docked
-            ? dockedGroups
-            : onFormat
-              ? [...toolbarGroups, [formatTool(onFormat)]]
-              : toolbarGroups
-        }
-        docked={docked}
-        end={
-          docked && (
-            <IconButton label="Lock editing">
-              <Lock />
-            </IconButton>
-          )
-        }
-        besideButton={besideButton}
+        groups={toolbarGroups}
+        {...toolbar}
       />
     </div>
   )
@@ -84,12 +63,22 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-export const WithFormat: Story = { args: { onFormat: fn() } }
+export const WithFormat: Story = {
+  args: { groups: [...toolbarGroups, [formatTool(fn())]] },
+}
 
 export const BesideButton: Story = { args: { besideButton: true } }
 
 export const Docked: Story = {
-  args: { docked: true },
+  args: {
+    docked: true,
+    groups: dockedGroups,
+    end: (
+      <IconButton label="Lock editing">
+        <Lock />
+      </IconButton>
+    ),
+  },
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 }
 
