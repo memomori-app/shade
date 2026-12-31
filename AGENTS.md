@@ -24,8 +24,8 @@
 - Components take no `className`. When a screen needs more, add a prop.
   `code-editor` and `markdown-editor` are the exceptions, since their caller sizes them.
 - Lay out with `flex`, `stack`, `center`, `grid` and `scroll-region`, draw lines
-  with `divider` and set type with `text`. A new popup takes its border and
-  shadow from `surfaceClass`.
+  with `divider` and set type with `text`. A header over a group is its
+  `overline`. A new popup takes its border and shadow from `surfaceClass`.
 - Import as `@memomori-app/shade/…`, never with `../..`. No barrel files.
 - File names are kebab case. Write no code comments; pin surprises with a test.
 - Tests sit beside the component.

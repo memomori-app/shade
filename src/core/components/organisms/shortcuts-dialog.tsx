@@ -4,6 +4,8 @@ import {
   DialogContent,
   DialogTitle,
 } from '@memomori-app/shade/core/components/atoms/dialog'
+import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
+import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { ShortcutKeys } from '@memomori-app/shade/core/components/molecules/shortcut-keys'
 import { useKeybindings } from '@memomori-app/shade/core/hooks/use-keybindings'
 import type {
@@ -35,8 +37,10 @@ export function ShortcutsDialog<Id extends string, Group extends string>({
         <DialogTitle>Shortcuts</DialogTitle>
         <div className="flex flex-col gap-5 max-h-[70vh] overflow-y-auto">
           {registry.shortcutGroups.map((group) => (
-            <section key={group} aria-label={group}>
-              <h3 className="mb-1 text-sm font-semibold">{group}</h3>
+            <Stack as="section" key={group} gap={1} aria-label={group}>
+              <Text as="h3" variant="overline">
+                {group}
+              </Text>
               <dl className="text-sm">
                 {registry.listedShortcuts(group).map(({ id, label }) => {
                   const keys = registry.shortcutBinding(id, bindings)
@@ -54,7 +58,7 @@ export function ShortcutsDialog<Id extends string, Group extends string>({
                   )
                 })}
               </dl>
-            </section>
+            </Stack>
           ))}
         </div>
         {children}
