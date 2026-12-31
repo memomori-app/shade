@@ -33,7 +33,7 @@ export function SheetDrawer({
         <Drawer.Content
           aria-describedby={undefined}
           className={clsx(
-            'fixed z-overlay flex flex-col border-line bg-surface outline-none',
+            'fixed z-overlay flex flex-col border-line bg-surface-raised outline-none',
             contentClass[side],
           )}
         >

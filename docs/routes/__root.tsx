@@ -22,12 +22,12 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       {
         name: 'theme-color',
-        content: '#ffffff',
+        content: '#fcfcfc',
         media: '(prefers-color-scheme: light)',
       },
       {
         name: 'theme-color',
-        content: '#0a0a0a',
+        content: '#1a1a1a',
         media: '(prefers-color-scheme: dark)',
       },
     ],

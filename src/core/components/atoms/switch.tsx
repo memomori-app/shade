@@ -30,7 +30,7 @@ export function Switch({
         'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
       )}
     >
-      <BaseSwitch.Thumb className="size-4 rounded-full bg-surface shadow-raised data-[checked]:bg-on-primary transition-transform duration-150 data-[checked]:translate-x-4" />
+      <BaseSwitch.Thumb className="size-4 rounded-full bg-surface-raised shadow-raised data-[checked]:bg-on-primary transition-transform duration-150 data-[checked]:translate-x-4" />
     </BaseSwitch.Root>
   )
 }

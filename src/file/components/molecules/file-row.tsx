@@ -179,7 +179,12 @@ function FileRowInner({
               onCancel={() => list.onCancelRename?.()}
             />
           ) : (
-            <span className="truncate text-lg lg:text-base">
+            <span
+              className={clsx(
+                'truncate text-lg lg:text-base',
+                !open && !selected && !previewing && 'text-secondary',
+              )}
+            >
               {displayName(entry, renameName)}
             </span>
           )}
@@ -210,7 +215,7 @@ function FileRowInner({
           <span
             aria-hidden={wide || undefined}
             className={clsx(
-              'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums lg:text-xs lg:leading-4',
+              'absolute inset-x-0 top-full truncate text-sm leading-5 text-muted tabular-nums',
               wide && 'opacity-0',
             )}
           >
@@ -231,8 +236,8 @@ function FileRowInner({
             <span
               key={label}
               className={clsx(
-                'shrink-0 truncate text-xs text-muted text-right',
-                !wide ? 'w-0' : time ? 'w-24' : 'w-20',
+                'shrink-0 truncate text-sm text-muted text-right',
+                !wide ? 'w-0' : time ? 'w-28' : 'w-24',
               )}
             >
               {time ? (

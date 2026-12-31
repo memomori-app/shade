@@ -28,7 +28,7 @@ export function SearchPalette({
         <Dialog.Viewport className="fixed inset-0 z-overlay flex items-start justify-center p-4 sm:pt-[12vh]">
           <Dialog.Popup
             aria-label={label}
-            className="flex flex-col w-full max-h-[70vh] rounded-lg border border-line shadow-dialog bg-surface text-foreground overflow-hidden transition-all duration-200 outline-none sm:max-w-2xl data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]"
+            className="flex flex-col w-full max-h-[70vh] rounded-lg border border-line shadow-dialog bg-surface-raised text-foreground overflow-hidden transition-all duration-200 outline-none sm:max-w-2xl data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]"
           >
             {children}
           </Dialog.Popup>

@@ -71,7 +71,7 @@ export function InlineEdit({
       disabled={disabled}
       placeholder={placeholder}
       className={clsx(
-        'min-w-0 max-w-full rounded border border-line-strong bg-surface text-foreground',
+        'min-w-0 max-w-full rounded border border-line-strong bg-surface-raised text-foreground',
         sizes[size],
         fill && 'flex-1',
       )}

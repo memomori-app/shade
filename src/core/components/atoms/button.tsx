@@ -8,7 +8,7 @@ const variantStyles = {
   destructive:
     'border-0 bg-danger-solid text-on-danger hover:bg-danger-solid-hover',
   outline:
-    'border border-line-strong bg-surface shadow-raised hover:bg-surface-hover data-[active]:bg-tint/[0.08]',
+    'border border-line-strong bg-surface-raised shadow-raised hover:bg-surface-hover data-[active]:bg-tint/[0.08]',
   ghost:
     'border-0 bg-transparent hover:bg-tint/[0.08] data-[active]:bg-tint/[0.08]',
 }
