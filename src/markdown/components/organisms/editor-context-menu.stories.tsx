@@ -3,22 +3,20 @@ import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorContextMenu } from '@memomori-app/shade/markdown/components/organisms/editor-context-menu'
 import {
   formatTool,
   insertGroup,
   tableMenus,
 } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
-const extensions = createExtensions(defaultEditorPreferences, {
-  extensions: [
-    liveView({ draw: drawHtml(renderToHtml), openLink: () => undefined }),
-  ],
+const live = liveView({
+  draw: drawHtml(renderToHtml),
+  openLink: () => undefined,
 })
 
 const NOTE =
@@ -40,10 +38,10 @@ function EditorWithMenu({
       disabled={disabled}
       groups={onFormat ? [insertGroup, [formatTool(onFormat)]] : [insertGroup]}
     >
-      <CodeEditor
+      <MarkdownEditor
         fileId="watering.md"
         doc={NOTE + TABLE}
-        extensions={extensions}
+        extensions={live}
         viewRef={view}
         className="h-80 border border-line py-4"
       />

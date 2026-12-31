@@ -1,23 +1,19 @@
 <Example name="floating-button/dial" height={260} wide />
 
-`SpeedDial` opens a few actions. For one action, put a `FabButton` in a `FabAnchor`.
+`FloatingMenu` opens a few actions. For one action, put a `FloatingButton` in a `FloatingAnchor`.
 
 <Example name="floating-button/one" height={220} wide />
 
 The button goes away while people scroll down and comes back when they scroll up.
 `pinned` keeps it in place.
 
-## In MemoMori
-
-Creating, uploading and editing files.
-
 ## Props
 
-### SpeedDial
+### FloatingMenu
 
 <Props
-  of="SpeedDial"
-  from="core/components/molecules/speed-dial"
+  of="FloatingMenu"
+  from="core/components/molecules/floating-menu"
   about={{
     label: 'What the button does.',
     icon: 'The icon on the button.',
@@ -28,11 +24,11 @@ Creating, uploading and editing files.
   }}
 />
 
-### FabButton
+### FloatingButton
 
 <Props
-  of="FabButton"
-  from="core/components/molecules/fab"
+  of="FloatingButton"
+  from="core/components/molecules/floating-button"
   about={{
     label: 'What the button does.',
     children: 'The icon.',
@@ -43,11 +39,11 @@ Creating, uploading and editing files.
   }}
 />
 
-### FabAnchor
+### FloatingAnchor
 
 <Props
-  of="FabAnchor"
-  from="core/components/molecules/fab"
+  of="FloatingAnchor"
+  from="core/components/molecules/floating-button"
   about={{
     children: 'The button.',
     pinned: 'Keeps it in sight while people scroll.',

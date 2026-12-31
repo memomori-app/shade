@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Select } from '@memomori-app/shade/core/components/atoms/select'
-import { SettingRow } from '@memomori-app/shade/core/components/molecules/setting-row'
-import { SettingsGroup } from '@memomori-app/shade/core/components/molecules/settings-group'
+import { SettingsRow } from '@memomori-app/shade/core/components/molecules/settings-row'
+import { Section } from '@memomori-app/shade/core/components/molecules/section'
 import { SwitchRow } from '@memomori-app/shade/core/components/molecules/switch-row'
 
 const sizes = [
@@ -15,13 +15,13 @@ export default function EditorSettings() {
 
   return (
     <div className="w-full max-w-md">
-      <SettingsGroup title="Editor">
+      <Section title="Editor">
         <SwitchRow
           label="Line numbers"
           checked={numbers}
           onCheckedChange={setNumbers}
         />
-        <SettingRow label="Text size">
+        <SettingsRow label="Text size">
           {({ id, labelId }) => (
             <Select
               id={id}
@@ -31,8 +31,8 @@ export default function EditorSettings() {
               onValueChange={setSize}
             />
           )}
-        </SettingRow>
-      </SettingsGroup>
+        </SettingsRow>
+      </Section>
     </div>
   )
 }

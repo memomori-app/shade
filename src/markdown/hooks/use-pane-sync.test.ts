@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { foldEffect } from '@codemirror/language'
+import { attach } from '@memomori-app/shade/code/lib/codemirror/attach'
 import { usePaneSync } from '@memomori-app/shade/markdown/hooks/use-pane-sync'
 import {
   buildAnchors,
@@ -8,8 +9,8 @@ import {
   scrollPreviewToLine,
 } from '@memomori-app/shade/markdown/lib/scroll-sync'
 
-vi.mock('@memomori-app/shade/markdown/lib/codemirror/base-extensions', () => ({
-  liveUpdateCompartment: { reconfigure: (ext: unknown) => ({ ext }) },
+vi.mock('@memomori-app/shade/code/lib/codemirror/attach', () => ({
+  attach: vi.fn(),
 }))
 
 vi.mock('@memomori-app/shade/markdown/lib/codemirror/sync-highlight', () => ({
@@ -154,14 +155,15 @@ describe('usePaneSync lifecycle', () => {
     const raf = stubRaf()
     const { viewRef, unmount } = setupSync()
     await act(async () => {})
-    viewRef.current.dispatch.mockClear()
 
     unmount()
     scrollEditor(viewRef, 240)
 
-    expect(viewRef.current.dispatch).toHaveBeenCalledWith({
-      effects: expect.anything(),
-    })
+    expect(attach).toHaveBeenLastCalledWith(
+      viewRef.current,
+      expect.anything(),
+      [],
+    )
     expect(interpolateScroll).not.toHaveBeenCalled()
     raf.mockRestore()
   })

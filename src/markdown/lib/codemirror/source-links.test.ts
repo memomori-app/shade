@@ -1,12 +1,9 @@
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { afterEach, expect, test, vi } from 'vitest'
-import {
-  createExtensions,
-  createReadOnlyReconfigureEffects,
-} from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { settingEffects } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { sourceLinks } from '@memomori-app/shade/markdown/lib/codemirror/source-links'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const views: EditorView[] = []
 
@@ -20,10 +17,10 @@ function setup(doc: string, readOnly = true) {
     parent: document.body,
     state: EditorState.create({
       doc,
-      extensions: createExtensions(defaultEditorPreferences, {
-        readOnly,
-        extensions: [sourceLinks(openLink)],
-      }),
+      extensions: createMarkdownSetup(
+        { readOnly },
+        { extensions: sourceLinks(openLink) },
+      ),
     }),
   })
   views.push(view)
@@ -95,8 +92,8 @@ test('code, escaped links, embeds and pictures are not links', () => {
 test('a click places the caret instead once the source can be edited', () => {
   const { view, links } = setup('[[plan]]')
   expect(links()).toEqual(['[[plan]]'])
-  view.dispatch({ effects: createReadOnlyReconfigureEffects(false) })
+  view.dispatch({ effects: settingEffects(view.state, { readOnly: false }) })
   expect(links()).toEqual([])
-  view.dispatch({ effects: createReadOnlyReconfigureEffects(true) })
+  view.dispatch({ effects: settingEffects(view.state, { readOnly: true }) })
   expect(links()).toEqual(['[[plan]]'])
 })

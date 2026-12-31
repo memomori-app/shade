@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
-import VideoPreview from '@memomori-app/shade/file/components/organisms/video-preview'
+import { VideoPreview } from '@memomori-app/shade/file/components/organisms/video-preview'
 import {
   soundOnlyUrl,
   videoClipUrl,

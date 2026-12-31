@@ -5,8 +5,8 @@ import {
   AudioSkeleton,
   VideoSkeleton,
 } from '@memomori-app/shade/file/components/atoms/player-skeleton'
-import AudioPreview from '@memomori-app/shade/file/components/organisms/audio-preview'
-import VideoPreview from '@memomori-app/shade/file/components/organisms/video-preview'
+import { AudioPreview } from '@memomori-app/shade/file/components/organisms/audio-preview'
+import { VideoPreview } from '@memomori-app/shade/file/components/organisms/video-preview'
 import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
 import {
   soundOnlyUrl,

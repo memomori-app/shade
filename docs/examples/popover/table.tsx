@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { TablePickerPanel } from '@memomori-app/shade/core/components/molecules/table-picker-panel'
+import { TableSizePicker } from '@memomori-app/shade/core/components/molecules/table-size-picker'
 
 export default function PickTable() {
   const [size, setSize] = useState('')
@@ -20,7 +20,7 @@ export default function PickTable() {
         Add a table {size}
       </Button>
       {position && (
-        <TablePickerPanel
+        <TableSizePicker
           position={position}
           onSelect={(rows, columns) => setSize(`${rows} × ${columns}`)}
           onClose={() => setPosition(null)}

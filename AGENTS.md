@@ -3,21 +3,28 @@
 - `core/` holds building blocks for any app. It never imports another
   domain, CodeMirror or Charon, and `.oxlintrc.json` enforces that. A component that
   knows nothing about Markdown goes here, even when only Markdown screens use it.
-- `markdown/` holds the Markdown editor and reader, and `file/` the file browser and
-  the CSV table. Each builds on `core/` alone. Add a folder beside them when another
+- `code/` holds the code editor, `markdown/` the Markdown editor and reader, and
+  `file/` the file browser and the CSV table. `markdown/` builds on `core/` and
+  `code/`, the other two on `core/` alone. Add a folder beside them when another
   kind of app needs parts of its own.
 - `file/` does not fetch, route or store. Entries, thumbnails, icons and marks come
-  from the app through `FileListProvider` or `FileListing`.
+  from the app through `FileListProvider` or `FileBrowser`.
 - Shade is the design system of MemoMori, and its docs and README say so. Its source,
   stories and tests name none of the apps that use it. App data comes in as
   arguments: `createShortcuts` takes the actions, `createThemes` the themes and
-  `createExtensions` the editor extensions.
+  `CodeEditor` the editor extensions.
 - Shade draws a component and reports its events. The app picks what appears, its
   order, words, defaults and keys, and passes them in.
 - Add a component when two apps use it, or when it is a basic building block.
   A larger feature that one app uses stays in that app.
+- Sort a component into `atoms` when it does one job, `molecules` when it joins a few
+  atoms to do one job, and `organisms` when it is a whole part of a screen. It never
+  imports from a level above its own. The Storybook title and the docs menu name the
+  same level.
+- Name a component for what it is, in the plain word other libraries use. Every
+  component is a named export, and its file has the same name.
 - Components take no `className`. When a screen needs more, add a prop.
-  `code-editor` is the exception, since its caller sizes it.
+  `code-editor` and `markdown-editor` are the exceptions, since their caller sizes them.
 - Lay out with `flex`, `stack`, `center`, `grid` and `scroll-region`, draw lines
   with `divider` and set type with `text`. A new popup takes its border and
   shadow from `surfaceClass`.

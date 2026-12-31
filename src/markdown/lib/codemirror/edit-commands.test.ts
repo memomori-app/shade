@@ -1,13 +1,10 @@
 import { afterEach, expect, test } from 'vitest'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { vimKeys } from '@memomori-app/shade/code/lib/codemirror/vim-keys'
 import { setKeybindings } from '@memomori-app/shade/core/lib/shortcuts'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { componentShortcuts } from '@memomori-app/shade/markdown/lib/component-shortcuts'
-import {
-  defaultEditorPreferences,
-  type EditorPreferences,
-} from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 let view: EditorView
 
@@ -18,17 +15,14 @@ afterEach(() => {
 
 function open({
   readOnly = false,
-  ...preferences
-}: Partial<EditorPreferences> & { readOnly?: boolean } = {}) {
+  vim = false,
+}: { readOnly?: boolean; vim?: boolean } = {}) {
   view = new EditorView({
     parent: document.body,
     state: EditorState.create({
       doc: 'milk',
       selection: { anchor: 0, head: 4 },
-      extensions: createExtensions(
-        { ...defaultEditorPreferences, ...preferences },
-        { readOnly },
-      ),
+      extensions: [vimKeys(vim), createMarkdownSetup({ readOnly })],
     }),
   })
 }
@@ -77,7 +71,7 @@ test('a read-only note stays as it is', () => {
 })
 
 test('Vim keeps its own keys', () => {
-  open({ vimMode: true })
+  open({ vim: true })
   expect(press('b', { keyCode: 66 })).toBe('milk')
 })
 

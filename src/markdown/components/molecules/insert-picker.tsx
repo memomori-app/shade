@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import type { EditorView } from '@codemirror/view'
-import { EmojiPickerPanel } from '@memomori-app/shade/core/components/molecules/emoji-picker-panel'
-import { TablePickerPanel } from '@memomori-app/shade/core/components/molecules/table-picker-panel'
+import { EmojiPicker } from '@memomori-app/shade/core/components/molecules/emoji-picker'
+import { TableSizePicker } from '@memomori-app/shade/core/components/molecules/table-size-picker'
 import {
   insertBlock,
   insertInline,
@@ -39,7 +39,7 @@ export function InsertPicker({
   if (!picker) return null
   if (picker.kind === 'emoji')
     return (
-      <EmojiPickerPanel
+      <EmojiPicker
         position={picker}
         side={side}
         onSelect={(emoji) => {
@@ -49,7 +49,7 @@ export function InsertPicker({
       />
     )
   return (
-    <TablePickerPanel
+    <TableSizePicker
       position={picker}
       side={side}
       onSelect={(rows, cols) => {

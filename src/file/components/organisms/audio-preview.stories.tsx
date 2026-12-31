@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { mediaFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
-import AudioPreview from '@memomori-app/shade/file/components/organisms/audio-preview'
+import { AudioPreview } from '@memomori-app/shade/file/components/organisms/audio-preview'
 import {
   brokenVideoUrl,
   soundOnlyUrl,

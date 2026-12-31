@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { extractToc } from '@memomori-app/charon/toc'
-import { TocSection } from '@memomori-app/shade/markdown/components/molecules/toc-section'
+import { OutlineSection } from '@memomori-app/shade/markdown/components/molecules/outline-section'
 
 const entries = extractToc(`# Balcony garden
 
@@ -16,7 +16,7 @@ export default function Headings() {
 
   return (
     <div className="w-64">
-      <TocSection
+      <OutlineSection
         title="On this page"
         entries={entries}
         activeIndex={active}

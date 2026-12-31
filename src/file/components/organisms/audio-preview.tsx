@@ -20,7 +20,7 @@ export type AudioPreviewProps = {
   embedded?: boolean
 }
 
-export default function AudioPreview({
+export function AudioPreview({
   url,
   failures,
   refreshUrl,

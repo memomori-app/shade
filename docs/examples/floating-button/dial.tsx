@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { FolderPlus, NotepadText, Plus } from 'lucide-react'
-import { SpeedDial } from '@memomori-app/shade/core/components/molecules/speed-dial'
+import { FloatingMenu } from '@memomori-app/shade/core/components/molecules/floating-menu'
 
 export default function Create() {
   const [open, setOpen] = useState(false)
 
   return (
     <div className="flex h-full flex-col justify-end overflow-hidden">
-      <SpeedDial
+      <FloatingMenu
         label="Create"
         icon={<Plus />}
         open={open}

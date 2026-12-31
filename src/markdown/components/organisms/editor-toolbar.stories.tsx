@@ -3,27 +3,19 @@ import { renderToHtml } from '@memomori-app/charon/parser'
 import type { EditorView } from '@codemirror/view'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 import {
   formatTool,
   toolbarGroups,
 } from '@memomori-app/shade/markdown/test-fixtures/editor-tools'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
-const preferences = { ...defaultEditorPreferences, lineWrapping: true }
-const extensions = createExtensions(preferences, { grow: true })
-const liveExtensions = createExtensions(preferences, {
-  grow: true,
-  extensions: [
-    liveView({
-      draw: drawHtml(renderToHtml),
-      openLink: (source) => console.info('Open', source),
-    }),
-  ],
+const live = liveView({
+  draw: drawHtml(renderToHtml),
+  openLink: (source) => console.info('Open', source),
 })
 
 const LINES = Array.from(
@@ -44,10 +36,12 @@ function EditorWithToolbar({
   const view = useRef<EditorView>(null)
   return (
     <div className="h-96 overflow-y-auto border border-line">
-      <CodeEditor
+      <MarkdownEditor
         fileId="watering.md"
         doc={doc}
-        extensions={isLive ? liveExtensions : extensions}
+        lineWrapping
+        grow
+        extensions={isLive ? live : undefined}
         viewRef={view}
         className="pt-4"
       />

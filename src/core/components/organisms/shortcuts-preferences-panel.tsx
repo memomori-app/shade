@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { SettingsGroup } from '@memomori-app/shade/core/components/molecules/settings-group'
+import { Section } from '@memomori-app/shade/core/components/molecules/section'
 import { ShortcutBindingRow } from '@memomori-app/shade/core/components/molecules/shortcut-binding-row'
 import {
   shortcutKeys,
@@ -87,7 +87,7 @@ export function ShortcutsPreferencesPanel<
         const listed = listedShortcuts(group)
         const changed = listed.filter(({ id }) => id in bindings)
         return (
-          <SettingsGroup
+          <Section
             key={group}
             title={group}
             action={
@@ -135,7 +135,7 @@ export function ShortcutsPreferencesPanel<
                 />
               )
             })}
-          </SettingsGroup>
+          </Section>
         )
       })}
       {Object.keys(bindings).length > 0 && (

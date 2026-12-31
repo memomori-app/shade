@@ -38,6 +38,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'The rules behind how Shade looks and works.',
       ),
       page(
+        'foundations/levels',
+        'Atoms to organisms',
+        'How Shade sorts its components by how much they do.',
+      ),
+      page(
         'foundations/colors',
         'Colors',
         'Every color has a name that says what it is for, and a value for light and for dark.',
@@ -92,78 +97,56 @@ export const sections: { title: string; pages: Page[] }[] = [
     ],
   },
   {
-    title: 'Layout',
-    pages: [
-      page('core/layout', 'Layout', 'Puts things in rows, columns and grids.'),
-      page('core/text', 'Text', 'Sets the size, weight and color of words.'),
-      page(
-        'core/list-detail',
-        'List and detail',
-        'A list beside the thing you picked from it.',
-      ),
-      page(
-        'core/side-panel',
-        'Side panel',
-        'Sections of links down the side of a page.',
-      ),
-      page(
-        'core/resize-handle',
-        'Resize handle',
-        'Lets people drag the edge of a column to change its width.',
-      ),
-    ],
-  },
-  {
-    title: 'Actions',
+    title: 'Atoms',
     pages: [
       page('core/button', 'Button', 'Runs an action, or opens a link.'),
+      page(
+        'core/checkbox',
+        'Checkbox',
+        'Picks one thing, or many from a list.',
+      ),
+      page(
+        'core/dialog',
+        'Dialog',
+        'Asks for something over the page. On a phone it rises from the bottom.',
+      ),
+      page('file/file-icon', 'File icon', 'An icon for each kind of file.'),
+      page(
+        'core/hover-card',
+        'Hover card',
+        'Shows more about a link while the pointer is on it.',
+      ),
       page(
         'core/icon-button',
         'Icon button',
         'A button with an icon and no words.',
       ),
       page(
-        'core/floating-button',
-        'Floating button',
-        'Stays in the corner of the screen, for the thing people do most.',
-      ),
-      page(
-        'core/copy-button',
-        'Copy button',
-        'Copies a piece of text, then shows a check.',
-      ),
-      page(
-        'core/menu',
-        'Menu',
-        'Shows a list of actions from a button or a right-click.',
-      ),
-      page(
-        'core/inline-confirm',
-        'Inline confirm',
-        'Asks if you are sure, in the page and not in a dialog.',
-      ),
-      page(
-        'core/shortcuts',
-        'Shortcuts',
-        'Lists the keyboard shortcuts of your app, and lets people change them.',
+        'core/inline-edit',
+        'Inline edit',
+        'Turns a name into a field, to change it in place.',
       ),
       page('core/kbd', 'Kbd', 'Shows a key on the keyboard.'),
-    ],
-  },
-  {
-    title: 'Forms',
-    pages: [
-      page('core/text-field', 'Text field', 'Takes a line of text.'),
+      page('core/layout', 'Layout', 'Puts things in rows, columns and grids.'),
       page(
-        'core/checkbox',
-        'Checkbox',
-        'Picks one thing, or many from a list.',
+        'core/message',
+        'Message',
+        'Says that a place is empty or that something failed.',
       ),
-      page('core/switch', 'Switch', 'Turns something on or off at once.'),
       page(
-        'core/choice-group',
-        'Choice group',
-        'Picks one answer from a few, all in sight.',
+        'core/popover',
+        'Popover',
+        'Opens a small box at a point on the page.',
+      ),
+      page(
+        'core/progress',
+        'Progress',
+        'Shows how far along a job is, or that one is running.',
+      ),
+      page(
+        'core/resize-handle',
+        'Resize handle',
+        'Lets people drag the edge of a column to change its width.',
       ),
       page(
         'core/segmented-control',
@@ -171,38 +154,30 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Switches between a few views.',
       ),
       page('core/select', 'Select', 'Picks one thing from a list.'),
-      page(
-        'core/inline-edit',
-        'Inline edit',
-        'Turns a name into a field, to change it in place.',
-      ),
-      page('core/emoji-picker', 'Emoji picker', 'Finds and picks an emoji.'),
-      page(
-        'core/settings',
-        'Settings',
-        'The rows and groups of a settings page.',
-      ),
-    ],
-  },
-  {
-    title: 'Overlays',
-    pages: [
-      page(
-        'core/dialog',
-        'Dialog',
-        'Asks for something over the page. On a phone it rises from the bottom.',
-      ),
       page('core/sheet', 'Sheet', 'Slides in from an edge of the screen.'),
       page(
-        'core/popover',
-        'Popover',
-        'Opens a small box at a point on the page.',
+        'core/side-panel',
+        'Side panel',
+        'Sections of links down the side of a page.',
       ),
       page(
-        'core/hover-card',
-        'Hover card',
-        'Shows more about a link while the pointer is on it.',
+        'core/skeleton',
+        'Skeleton',
+        'Holds the place of things that are still loading.',
       ),
+      page(
+        'core/status-tag',
+        'Status tag',
+        'A word or two about the state of something.',
+      ),
+      page('core/switch', 'Switch', 'Turns something on or off at once.'),
+      page(
+        'core/table',
+        'Table',
+        'Rows and columns, with some columns left out on small screens.',
+      ),
+      page('core/text', 'Text', 'Sets the size, weight and color of words.'),
+      page('core/text-field', 'Text field', 'Takes a line of text.'),
       page(
         'core/tooltip',
         'Tooltip',
@@ -211,12 +186,12 @@ export const sections: { title: string; pages: Page[] }[] = [
     ],
   },
   {
-    title: 'Feedback',
+    title: 'Molecules',
     pages: [
       page(
-        'core/toast',
-        'Toast',
-        'Shows a short message that goes away by itself.',
+        'core/activity-heatmap',
+        'Activity heatmap',
+        'Shows how much happened on each day of a year.',
       ),
       page(
         'core/banner',
@@ -224,87 +199,25 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Tells people about a problem that touches the whole page.',
       ),
       page(
-        'core/message',
-        'Message',
-        'Says that a place is empty or that something failed.',
+        'core/breadcrumbs',
+        'Breadcrumbs',
+        'Shows where a page is, with a link to each folder above it.',
       ),
       page(
-        'core/status-tag',
-        'Status tag',
-        'A word or two about the state of something.',
+        'core/copy-button',
+        'Copy button',
+        'Copies a piece of text, then shows a check.',
       ),
-      page(
-        'core/progress',
-        'Progress',
-        'Shows how far along a job is, or that one is running.',
-      ),
-      page(
-        'core/skeleton',
-        'Skeleton',
-        'Holds the place of things that are still loading.',
-      ),
+      page('core/emoji-picker', 'Emoji picker', 'Finds and picks an emoji.'),
       page(
         'core/error-boundary',
         'Error boundary',
         'Keeps the rest of the page alive when one part breaks.',
       ),
-    ],
-  },
-  {
-    title: 'Navigation',
-    pages: [
-      page(
-        'core/breadcrumbs',
-        'Breadcrumbs',
-        'Shows where a page is, with a link to each folder above it.',
-      ),
-      page('core/search', 'Search', 'Finds things as people type.'),
-      page(
-        'core/find-bar',
-        'Find bar',
-        'Finds words in a page, a PDF or a note.',
-      ),
-      page('core/tree', 'Tree', 'Rows that open to show the rows inside them.'),
-    ],
-  },
-  {
-    title: 'Data',
-    pages: [
-      page(
-        'core/table',
-        'Table',
-        'Rows and columns, with some columns left out on small screens.',
-      ),
-      page(
-        'core/load-more',
-        'Load more',
-        'Loads the next page of a list as people reach its end.',
-      ),
-      page(
-        'core/activity-heatmap',
-        'Activity heatmap',
-        'Shows how much happened on each day of a year.',
-      ),
-    ],
-  },
-  {
-    title: 'Files',
-    pages: [
-      page(
-        'file/csv-table',
-        'CSV table',
-        'Shows a CSV file as a table, and edits it cell by cell.',
-      ),
       page(
         'file/file-dialogs',
         'File dialogs',
         'Asks for the name of a new file, or what to do when a name is taken.',
-      ),
-      page('file/file-icon', 'File icon', 'An icon for each kind of file.'),
-      page(
-        'file/file-listing',
-        'File listing',
-        'A list or a grid of files and folders, with a menu on each and a way to pick many.',
       ),
       page(
         'file/file-match-row',
@@ -317,6 +230,83 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Holds the place of a file while it loads.',
       ),
       page(
+        'core/floating-button',
+        'Floating button',
+        'Stays in the corner of the screen, for the thing people do most.',
+      ),
+      page(
+        'core/inline-confirm',
+        'Inline confirm',
+        'Asks if you are sure, in the page and not in a dialog.',
+      ),
+      page(
+        'core/list-detail',
+        'List and detail',
+        'A list beside the thing you picked from it.',
+      ),
+      page(
+        'core/load-more',
+        'Load more',
+        'Loads the next page of a list as people reach its end.',
+      ),
+      page(
+        'core/menu',
+        'Menu',
+        'Shows a list of actions from a button or a right-click.',
+      ),
+      page(
+        'markdown/note-sections',
+        'Note sections',
+        'What a note says about itself: its headings, its links and its metadata.',
+      ),
+      page(
+        'core/radio-group',
+        'Radio group',
+        'Picks one answer from a few, all in sight.',
+      ),
+      page('core/search', 'Search', 'Finds things as people type.'),
+      page(
+        'core/settings',
+        'Settings',
+        'The rows and groups of a settings page.',
+      ),
+      page(
+        'core/toast',
+        'Toast',
+        'Shows a short message that goes away by itself.',
+      ),
+      page('core/tree', 'Tree', 'Rows that open to show the rows inside them.'),
+    ],
+  },
+  {
+    title: 'Organisms',
+    pages: [
+      page(
+        'code/code-editor',
+        'Code editor',
+        'Edits code, with colors for each language.',
+      ),
+      page(
+        'file/csv-table',
+        'CSV table',
+        'Shows a CSV file as a table, and edits it cell by cell.',
+      ),
+      page(
+        'markdown/editor-menus',
+        'Editor menus',
+        'The right-click menu of the editor, and the menu on a table.',
+      ),
+      page(
+        'file/file-browser',
+        'File browser',
+        'A list or a grid of files and folders, with a menu on each and a way to pick many.',
+      ),
+      page(
+        'core/find-bar',
+        'Find bar',
+        'Finds words in a page, a PDF or a note.',
+      ),
+      page(
         'file/folder-picker',
         'Folder picker',
         'Finds a folder to move things to.',
@@ -325,6 +315,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'file/image-preview',
         'Image, audio and video',
         'Shows a picture, or plays a sound or a video.',
+      ),
+      page(
+        'markdown/markdown-editor',
+        'Markdown editor',
+        'Edits a note, as plain text or as a live preview.',
       ),
       page(
         'file/path-bar',
@@ -337,29 +332,14 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Turns the pages of a PDF or a book.',
       ),
       page(
+        'core/shortcuts',
+        'Shortcuts',
+        'Lists the keyboard shortcuts of your app, and lets people change them.',
+      ),
+      page(
         'file/upload-progress',
         'Upload progress',
         'Shows files as they upload, and what went wrong.',
-      ),
-    ],
-  },
-  {
-    title: 'Markdown',
-    pages: [
-      page(
-        'markdown/code-editor',
-        'Code editor',
-        'Edits Markdown and code, as plain text or as a live preview.',
-      ),
-      page(
-        'markdown/editor-menus',
-        'Editor menus',
-        'The right-click menu of the editor, and the menu on a table.',
-      ),
-      page(
-        'markdown/note-sections',
-        'Note sections',
-        'What a note says about itself: its headings, its links and its metadata.',
       ),
     ],
   },

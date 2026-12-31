@@ -3,7 +3,7 @@ import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highlight-match'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { FindBar } from '@memomori-app/shade/core/components/molecules/find-bar'
+import { FindBar } from '@memomori-app/shade/core/components/organisms/find-bar'
 
 const lines = [
   'Water the fern every other day.',

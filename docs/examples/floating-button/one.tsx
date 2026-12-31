@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import {
-  FabAnchor,
-  FabButton,
-} from '@memomori-app/shade/core/components/molecules/fab'
+  FloatingAnchor,
+  FloatingButton,
+} from '@memomori-app/shade/core/components/molecules/floating-button'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 
@@ -18,11 +18,11 @@ export default function NewNote() {
           ))}
         </Stack>
       </div>
-      <FabAnchor>
-        <FabButton label="New note">
+      <FloatingAnchor>
+        <FloatingButton label="New note">
           <Plus />
-        </FabButton>
-      </FabAnchor>
+        </FloatingButton>
+      </FloatingAnchor>
     </div>
   )
 }

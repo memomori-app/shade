@@ -1,0 +1,115 @@
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { LoadMore } from '@memomori-app/shade/core/components/molecules/load-more'
+
+type ObserverCallback = (entries: { isIntersecting: boolean }[]) => void
+
+let observers: { callback: ObserverCallback; disconnect: () => void }[] = []
+
+beforeEach(() => {
+  observers = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      callback: ObserverCallback
+      constructor(callback: ObserverCallback) {
+        this.callback = callback
+        observers.push({ callback, disconnect: () => this.disconnect() })
+      }
+      observe() {}
+      disconnect = vi.fn()
+      unobserve() {}
+      takeRecords() {
+        return []
+      }
+    },
+  )
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+function intersect() {
+  for (const observer of observers)
+    observer.callback([{ isIntersecting: true }])
+}
+
+describe('LoadMore', () => {
+  test('renders nothing when there is no next page and nothing in flight', () => {
+    const { container } = render(
+      <LoadMore
+        hasNextPage={false}
+        isFetchingNextPage={false}
+        onLoadMore={() => {}}
+      />,
+    )
+    expect(container.firstChild).toBeNull()
+    expect(observers).toHaveLength(0)
+  })
+
+  test('loads more when the sentinel scrolls into view', () => {
+    const onLoadMore = vi.fn()
+    render(
+      <LoadMore
+        hasNextPage
+        isFetchingNextPage={false}
+        onLoadMore={onLoadMore}
+      />,
+    )
+
+    intersect()
+    expect(onLoadMore).toHaveBeenCalledTimes(1)
+  })
+
+  test('keeps one observer across re-renders with a fresh callback identity', () => {
+    const { rerender } = render(
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
+    )
+    expect(observers).toHaveLength(1)
+
+    rerender(
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
+    )
+    rerender(
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={() => {}} />,
+    )
+
+    expect(observers).toHaveLength(1)
+  })
+
+  test('calls the latest callback, not the one captured when it was observed', () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    const { rerender } = render(
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={first} />,
+    )
+
+    rerender(
+      <LoadMore hasNextPage isFetchingNextPage={false} onLoadMore={second} />,
+    )
+    intersect()
+
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledTimes(1)
+  })
+
+  test('reads the in-flight flag at intersection time', () => {
+    const onLoadMore = vi.fn()
+    const { rerender } = render(
+      <LoadMore
+        hasNextPage
+        isFetchingNextPage={false}
+        onLoadMore={onLoadMore}
+      />,
+    )
+
+    rerender(
+      <LoadMore hasNextPage isFetchingNextPage onLoadMore={onLoadMore} />,
+    )
+    intersect()
+
+    expect(onLoadMore).not.toHaveBeenCalled()
+  })
+})

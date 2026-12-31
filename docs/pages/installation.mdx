@@ -15,16 +15,18 @@ Put Shade's styles after Tailwind's in your main CSS file.
 @import '@memomori-app/shade/core/styles.css';
 ```
 
-The other two parts have styles of their own. Add the ones you use.
+The other parts have styles of their own. Add the ones you use. The Markdown styles
+already hold the ones for code.
 
 ```css
+@import '@memomori-app/shade/code/styles.css';
 @import '@memomori-app/shade/markdown/styles.css';
 @import '@memomori-app/shade/file/styles.css';
 ```
 
 ## Set up Vite
 
-The Markdown editor also needs a plugin.
+The Markdown editor and the emoji picker also need a plugin.
 
 ```ts
 import tailwindcss from '@tailwindcss/vite'

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import {
   insertCodeBlock,
   insertDivider,
@@ -11,7 +11,6 @@ import {
   type BlockStyle,
   type InlineStyle,
 } from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
-import { defaultEditorPreferences } from '@memomori-app/shade/markdown/state/domain/editor-preferences'
 
 const views: EditorView[] = []
 
@@ -27,7 +26,7 @@ function run(marked: string, command: (view: EditorView) => void) {
     state: EditorState.create({
       doc,
       selection: { anchor, head: second < 0 ? anchor : second - 1 },
-      extensions: createExtensions(defaultEditorPreferences),
+      extensions: createMarkdownSetup(),
     }),
   })
   views.push(view)

@@ -3,25 +3,14 @@ import { expect, test, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { selectAll } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
-import CodeEditor from '@memomori-app/shade/markdown/components/atoms/code-editor'
+import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { usePaneSync } from '@memomori-app/shade/markdown/hooks/use-pane-sync'
-import { createExtensions } from '@memomori-app/shade/markdown/lib/codemirror/base-extensions'
 
 const ONE_PER_ROW = `${'wide'.repeat(7)} `
 const PARAGRAPHS = Array.from({ length: 150 }, (_, i) =>
   i % 3 === 0 ? ONE_PER_ROW.repeat(12) : `Paragraph ${i}`,
 )
 const DOC = PARAGRAPHS.join('\n\n')
-
-const preferences = {
-  vimMode: false,
-  vimEnterNewLine: false,
-  gutter: false,
-  lineNumber: false,
-  relativeNumber: false,
-  autoCloseTag: true,
-  lineWrapping: true,
-}
 
 let view: EditorView
 
@@ -41,9 +30,9 @@ function Split() {
   return (
     <div style={{ display: 'flex', height: 400, width: 800 }}>
       <div style={{ width: 400, height: 400 }}>
-        <CodeEditor
+        <MarkdownEditor
           doc={DOC}
-          extensions={createExtensions(preferences)}
+          lineWrapping
           viewRef={viewRef}
           onMount={() => {
             view = viewRef.current!

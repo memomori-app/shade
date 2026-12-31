@@ -1,5 +1,5 @@
 import { Switch } from '@memomori-app/shade/core/components/atoms/switch'
-import { SettingRow } from '@memomori-app/shade/core/components/molecules/setting-row'
+import { SettingsRow } from '@memomori-app/shade/core/components/molecules/settings-row'
 
 export function SwitchRow({
   label,
@@ -15,7 +15,7 @@ export function SwitchRow({
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <SettingRow label={label} disabled={disabled} indent={indent}>
+    <SettingsRow label={label} disabled={disabled} indent={indent}>
       {({ id, labelId }) => (
         <Switch
           id={id}
@@ -25,6 +25,6 @@ export function SwitchRow({
           onCheckedChange={onCheckedChange}
         />
       )}
-    </SettingRow>
+    </SettingsRow>
   )
 }

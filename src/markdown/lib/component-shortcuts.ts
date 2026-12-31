@@ -1,13 +1,9 @@
 import { createComponentShortcuts } from '@memomori-app/shade/core/lib/shortcuts'
-import { createCmBinding } from '@memomori-app/shade/markdown/lib/codemirror/create-cm-binding'
+import { codeShortcuts } from '@memomori-app/shade/code/lib/component-shortcuts'
+import { createCmBinding } from '@memomori-app/shade/code/lib/codemirror/create-cm-binding'
 
 export const componentShortcuts = {
-  format: {
-    keys: ['Shift-Alt-f'],
-    label: 'Format the document',
-    group: 'Editor',
-    typing: true,
-  },
+  ...codeShortcuts,
   bold: { keys: ['Mod-b'], label: 'Bold', group: 'Editor', typing: true },
   italic: { keys: ['Mod-i'], label: 'Italic', group: 'Editor', typing: true },
   strikethrough: {

@@ -5,14 +5,10 @@ list of matches.
 
 ## A tree in the page
 
-`DirectoryTree` loads each folder when it opens. Give it a hook that returns the
+`FolderTree` loads each folder when it opens. Give it a hook that returns the
 folders inside a path.
 
 <Example name="folder-picker/tree" />
-
-## In MemoMori
-
-Moving files, and picking the folder of a new site.
 
 ## Props
 
@@ -40,11 +36,11 @@ Moving files, and picking the folder of a new site.
   }}
 />
 
-### DirectoryTree
+### FolderTree
 
 <Props
-  of="DirectoryTree"
-  from="file/components/organisms/directory-tree"
+  of="FolderTree"
+  from="file/components/organisms/folder-tree"
   about={{
     tree: 'The store that keeps which folders are open and picked.',
     useDirectories: 'A hook that returns the folders inside a path.',

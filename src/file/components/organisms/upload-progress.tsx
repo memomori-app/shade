@@ -8,8 +8,8 @@ import type {
 } from '@memomori-app/shade/file/state/domain/upload'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { ProgressBar } from '@memomori-app/shade/core/components/atoms/progress-bar'
-import type { ProgressStatus } from '@memomori-app/shade/core/components/atoms/circular-progress'
-import { UploadProgressFab } from '@memomori-app/shade/file/components/molecules/upload-progress-fab'
+import type { ProgressStatus } from '@memomori-app/shade/core/components/atoms/progress-ring'
+import { UploadProgressButton } from '@memomori-app/shade/file/components/molecules/upload-progress-button'
 import { UploadProgressRow } from '@memomori-app/shade/file/components/molecules/upload-progress-row'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
 import {
@@ -89,7 +89,7 @@ export function UploadProgress({
 
   if (minimized) {
     return (
-      <UploadProgressFab
+      <UploadProgressButton
         finished={summary.finished}
         total={summary.total}
         ratio={ratio}

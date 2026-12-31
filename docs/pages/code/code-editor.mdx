@@ -1,0 +1,54 @@
+<Example name="code-editor/plain" height={260} wide />
+
+The file name picks the language. For notes, use the
+[Markdown editor](/markdown/markdown-editor).
+
+## Vim and formatting
+
+`vimKeys` turns on the keys of Vim. `formatting` tidies the file on Shift+Alt+F. An app
+that leaves them out doesn't load them.
+
+<Example name="code-editor/vim" height={160} wide />
+
+## Change the text from your app
+
+Give the editor a new `doc` and it shows the new text, unless the person has typed
+since. Give it a new `fileId` when you open another file. That also clears undo, so
+nobody can undo their way into the last file.
+
+## Read the text
+
+`viewRef` holds the CodeMirror view.
+
+```ts
+const text = viewRef.current?.state.doc.toString()
+```
+
+## Props
+
+<Props
+  of="CodeEditor"
+  from="code/components/organisms/code-editor"
+  about={{
+    doc: 'The text to show.',
+    fileId: 'Names the open file. Change it when you open another one.',
+    fileName: 'Picks the language.',
+    label:
+      'Names the editor for a screen reader. It is the file name if you leave it out.',
+    readOnly: 'Lets people read and copy, but not type.',
+    lineNumbers: 'Numbers the lines, or counts them from the caret.',
+    folding: 'Lets people fold a block, with arrows beside the text.',
+    lineWrapping: 'Breaks a long line instead of scrolling.',
+    closeBrackets: 'Adds the closing bracket or quote.',
+    grow: 'Makes the editor as tall as its text, so the page scrolls.',
+    compact: 'Leaves out the line numbers and the arrows, for a small screen.',
+    paddingBottom: 'Space below the last line.',
+    language: 'A CodeMirror language, instead of the one for the file name.',
+    extensions:
+      'CodeMirror extensions to add. They are read once, when the editor opens.',
+    viewRef: 'Receives the CodeMirror view.',
+    onMount: 'Runs once the editor is ready.',
+    className: 'Sets the size of the editor.',
+    style: 'Sets the size of the editor.',
+  }}
+/>

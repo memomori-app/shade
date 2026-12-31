@@ -1,0 +1,19 @@
+Shade sorts its components into three levels. The menu here and the folders in the
+package follow them.
+
+- **Atoms** do one job, such as a [button](/core/button) or a
+  [text field](/core/text-field).
+- **Molecules** join a few atoms, such as a [copy button](/core/copy-button) or a
+  [menu](/core/menu).
+- **Organisms** are a whole part of a screen, such as a
+  [file browser](/file/file-browser) or a [code editor](/code/code-editor).
+
+Start with the largest one that does what you need. Go down a level only when it
+doesn't fit.
+
+The level is part of the path you import:
+
+```tsx
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { FileBrowser } from '@memomori-app/shade/file/components/organisms/file-browser'
+```

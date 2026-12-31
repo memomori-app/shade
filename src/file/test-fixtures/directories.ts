@@ -1,7 +1,7 @@
 import type {
   TreeDirectory,
   UseDirectories,
-} from '@memomori-app/shade/file/components/organisms/directory-tree'
+} from '@memomori-app/shade/file/components/organisms/folder-tree'
 
 function directory(path: string): TreeDirectory {
   return { id: path, name: path.split('/').at(-1)!, path }

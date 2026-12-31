@@ -6,17 +6,13 @@
 
 <Example name="settings/section" />
 
-## In MemoMori
-
-Every page of the settings.
-
 ## Props
 
-### SettingsGroup
+### Section
 
 <Props
-  of="SettingsGroup"
-  from="core/components/molecules/settings-group"
+  of="Section"
+  from="core/components/molecules/section"
   about={{
     title: 'Goes above the rows.',
     children: 'The rows.',
@@ -24,11 +20,11 @@ Every page of the settings.
   }}
 />
 
-### SettingRow
+### SettingsRow
 
 <Props
-  of="SettingRow"
-  from="core/components/molecules/setting-row"
+  of="SettingsRow"
+  from="core/components/molecules/settings-row"
   about={{
     label: 'The name of the setting.',
     children: 'Draws the control. It gets the ids that tie it to the label.',
