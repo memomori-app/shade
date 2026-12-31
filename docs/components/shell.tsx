@@ -96,7 +96,7 @@ function HomeLink() {
 function Tools() {
   return (
     <Flex align="center">
-      <IconButton label="GitHub" href={REPOSITORY}>
+      <IconButton label="GitHub" href={REPOSITORY} newTab>
         <GitHubMark />
       </IconButton>
       <IconButton label="Switch between light and dark" onClick={switchTheme}>

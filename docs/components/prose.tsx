@@ -4,6 +4,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { newTabProps } from '@memomori-app/shade/core/utils/new-tab'
 import { slug } from '../headings.ts'
 import { useLink } from '../lib/link.ts'
 import { Fence } from './code.tsx'
@@ -38,6 +39,7 @@ export function ProseLink({ href = '', children }: ComponentProps<'a'>) {
   return (
     <a
       {...useLink(href)}
+      {...(href.startsWith('https:') && newTabProps)}
       className="text-foreground underline underline-offset-4"
     >
       {children}
