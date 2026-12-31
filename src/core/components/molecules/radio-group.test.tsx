@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { RadioGroup } from '@memomori-app/shade/core/components/molecules/radio-group'
 
 const options = [

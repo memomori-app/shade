@@ -4,7 +4,7 @@ import {
   BreadcrumbPage,
   Breadcrumbs,
 } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 const path = [
   { label: 'Files', href: '/' },

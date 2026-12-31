@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { ShortcutsPreferencesPanel } from '@memomori-app/shade/core/components/organisms/shortcuts-preferences-panel'
 import type { Keybindings } from '@memomori-app/shade/core/lib/shortcuts'
 import { sampleShortcuts } from '@memomori-app/shade/core/test-fixtures/shortcuts'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 function setup(bindings: Keybindings = {}) {
   const onChange = vi.fn()

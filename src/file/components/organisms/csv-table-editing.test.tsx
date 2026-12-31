@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { page, userEvent } from 'vitest/browser'
 import { describe, expect, test } from 'vitest'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { CsvTable } from '@memomori-app/shade/file/components/organisms/csv-table'
 import { useTextEditor } from '@memomori-app/shade/file/test-fixtures/use-text-editor'
 

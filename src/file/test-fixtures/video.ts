@@ -16,7 +16,3 @@ export function videoClipUrl() {
 export function soundOnlyUrl() {
   return objectUrl(sound)
 }
-
-export function brokenVideoUrl() {
-  return URL.createObjectURL(new Blob(['not a video'], { type: 'video/webm' }))
-}

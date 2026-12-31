@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
-import '../../.storybook/styles.css'
+import '../../test-styles.css'
 
 test('a hovered thumb ignores the text color, since Chrome 123 hangs transitioning a currentColor mix', async () => {
   render(

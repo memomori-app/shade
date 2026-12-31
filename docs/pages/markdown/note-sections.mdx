@@ -12,12 +12,23 @@ Notes that link here, and links that leave.
 
 <Example name="note-sections/links" />
 
+### Links to other notes
+
+`LinksSection` lists the notes this one links to. A link that leads nowhere is red, and
+one that fits several notes is yellow.
+
+<Example name="note-sections/note-links" />
+
 ## Metadata
 
 It reads the YAML at the top of a note, and draws dates, tags and links as what they
 are.
 
 <Example name="note-sections/metadata" />
+
+When it can't read the YAML, it shows the text as it is.
+
+<Example name="note-sections/broken-metadata" />
 
 ## Props
 
@@ -58,6 +69,19 @@ are.
   about={{
     title: 'Goes above the links.',
     links: 'The links, each with an address and a label.',
+    onNavigate: 'Runs with the link clicked.',
+  }}
+/>
+
+### LinksSection
+
+<Props
+  of="LinksSection"
+  from="markdown/components/molecules/links-section"
+  about={{
+    title: 'Goes above the links.',
+    links:
+      'The links, each with an id and a label. Set problem to broken or ambiguous.',
     onNavigate: 'Runs with the link clicked.',
   }}
 />

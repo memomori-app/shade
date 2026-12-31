@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ListDetail } from '@memomori-app/shade/core/components/molecules/list-detail'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 let compact = false
 

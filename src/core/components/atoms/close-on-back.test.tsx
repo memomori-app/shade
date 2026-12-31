@@ -13,7 +13,7 @@ import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action
 import { FloatingMenu } from '@memomori-app/shade/core/components/molecules/floating-menu'
 import { SearchPalette } from '@memomori-app/shade/core/components/molecules/search-palette'
 
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 const watchers: EventTarget[] = []
 

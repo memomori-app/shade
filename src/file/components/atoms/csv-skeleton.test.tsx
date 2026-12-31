@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { CsvSkeleton } from '@memomori-app/shade/file/components/atoms/csv-skeleton'
 import { CsvTable } from '@memomori-app/shade/file/components/organisms/csv-table'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test('the skeleton draws its lines where the table draws them, so the grid holds still when the rows land', () => {
   const frame = { display: 'flex', width: 600, height: 300 }

@@ -346,7 +346,6 @@ opened is on top.
 
 ```sh
 pnpm docs   # the docs site on port 6008
-pnpm sb     # Storybook on port 6007
 pnpm test
 pnpm build
 pnpm check:package  # build an app from the package

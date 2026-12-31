@@ -43,11 +43,7 @@ export const loadCode = once(
 
 export const loadProps = once(
   import.meta.glob<Record<string, ComponentProps>>(
-    [
-      '../../src/*/components/**/*.tsx',
-      '!../../src/**/*.stories.tsx',
-      '!../../src/**/*.test.tsx',
-    ],
+    ['../../src/*/components/**/*.tsx', '!../../src/**/*.test.tsx'],
     { query: '?props', import: 'default' },
   ),
   (name) => `../../src/${name}.tsx`,

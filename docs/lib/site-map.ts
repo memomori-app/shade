@@ -260,6 +260,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'What a note says about itself: its headings, its links and its metadata.',
       ),
       page(
+        'file/preview-pane',
+        'Preview pane',
+        'Shows a file beside the list it came from.',
+      ),
+      page(
         'core/radio-group',
         'Radio group',
         'Picks one answer from a few, all in sight.',

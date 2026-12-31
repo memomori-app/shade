@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { Popover } from '@memomori-app/shade/core/components/atoms/popover'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 function setup(position = { x: 10, y: 20 }) {
   const onClose = vi.fn()

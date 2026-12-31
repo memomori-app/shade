@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { Slideshow } from '@memomori-app/shade/core/components/organisms/slideshow'
 

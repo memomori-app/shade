@@ -1,5 +1,5 @@
 {
-  "include": ["src", "docs", ".storybook", "*.ts"],
+  "include": ["src", "docs", "*.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",

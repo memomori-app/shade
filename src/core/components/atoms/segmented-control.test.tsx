@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { SegmentedControl } from '@memomori-app/shade/core/components/atoms/segmented-control'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test('focusing an option below the fold scrolls only the nearest scroller', () => {
   render(

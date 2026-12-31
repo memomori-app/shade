@@ -8,7 +8,7 @@ const sources = Object.entries(
     eager: true,
   }),
 )
-  .filter(([path]) => !/\.stories\.|\/theme\/styles\.css$/.test(path))
+  .filter(([path]) => !path.endsWith('/theme/styles.css'))
   .map(([, source]) => source)
   .join('\n')
 

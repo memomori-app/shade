@@ -4,6 +4,14 @@ It sits in the corner of the window and fills the screen on a phone. It shrinks 
 round button. You do the upload, and give it the state of each file.
 Put it in a portal, so that nothing covers it.
 
+## Drop files on the page
+
+`useFileDrop` takes the files that people drop on an element with
+`data-drop-directory`, and `DropLabel` says where they will go. A folder takes a moment
+to read, and `reading` is true until then.
+
+<Example name="upload-progress/drop" height={280} wide />
+
 ## When files fail
 
 <Example name="upload-progress/failed" />
@@ -40,5 +48,17 @@ only the files that failed, and say the reason once when they share it.
       'The files to list. A file with an `error` shows it under its name.',
     actions: 'The buttons.',
     onClose: 'Runs when it closes.',
+  }}
+/>
+
+### DropLabel
+
+<Props
+  of="DropLabel"
+  from="file/components/atoms/drop-label"
+  about={{
+    children: 'Where the files will go.',
+    at: 'The place to show it. Pass the target from useFileDrop.',
+    icon: 'Pass locked when nothing can go there, or busy while files are read.',
   }}
 />

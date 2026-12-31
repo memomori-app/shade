@@ -6,6 +6,13 @@
 
 <Example name="settings/section" />
 
+## A menu of pages
+
+Put a `SettingsNavItem` for each page beside the settings. To make it a link, pass
+`render={<a href="…" />}`.
+
+<Example name="settings/menu" />
+
 ## Props
 
 ### Section
@@ -60,5 +67,16 @@
     action: 'A button beside the switch.',
     pending: 'Shows that a change is on its way.',
     disabled: 'Fades it and ignores clicks.',
+  }}
+/>
+
+### SettingsNavItem
+
+<Props
+  of="SettingsNavItem"
+  from="core/components/atoms/settings-nav-item"
+  about={{
+    active: 'Marks the page people are on.',
+    render: 'The element to draw in place of a button.',
   }}
 />

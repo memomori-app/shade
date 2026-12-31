@@ -1,4 +1,4 @@
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'

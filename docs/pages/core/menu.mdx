@@ -6,6 +6,13 @@ Each action needs a `key`, a `label` and an `onClick`. `joinMenuGroups` from
 An action with a `doneLabel` keeps the menu open for a moment to say that it worked, as
 Copy link does here. Return `false` from its `onClick` when it failed.
 
+## An action that can't run
+
+`disabled` fades an action and `pending` shows a spinner on it. `trailing` goes at the
+end, for example the key that does the same.
+
+<Example name="menu/states" height={160} />
+
 ## On a right-click
 
 <Example name="menu/right-click" height={210} />

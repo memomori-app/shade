@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { FindBar } from '@memomori-app/shade/core/components/organisms/find-bar'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test('matches found before any is shown count without naming a current one', () => {
   render(

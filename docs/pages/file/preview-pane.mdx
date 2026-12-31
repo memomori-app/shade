@@ -1,0 +1,54 @@
+<Example name="preview-pane/pane" height={220} wide />
+
+`PreviewPaneToggle` shows and hides the pane, and `PreviewPaneHeader` is its top. You
+draw the file. Until it loads, use a [file skeleton](/file/file-skeleton).
+
+## On a card
+
+`PreviewCardHeader` is the top of a small preview, such as a
+[hover card](/core/hover-card).
+
+<Example name="preview-pane/card" />
+
+## Props
+
+### PreviewPaneHeader
+
+<Props
+  of="PreviewPaneHeader"
+  from="file/components/molecules/preview-pane-header"
+  about={{
+    fileName: 'The name of the file.',
+    links:
+      'Buttons on the right, each with a label, an icon, and an href or an onClick.',
+    menu: 'The actions of the file.',
+    menuLabel: 'What a screen reader calls the menu.',
+    editing: 'Turns the name into a field.',
+    onSubmitRename: 'Runs with the new name.',
+    onCancelRename: 'Runs on Escape.',
+    onClose: 'Runs when people close the pane.',
+  }}
+/>
+
+### PreviewPaneToggle
+
+<Props
+  of="PreviewPaneToggle"
+  from="file/components/molecules/preview-pane-toggle"
+  about={{
+    enabled: 'Says that the pane is open.',
+    onChange: 'Runs with the new value.',
+  }}
+/>
+
+### PreviewCardHeader
+
+<Props
+  of="PreviewCardHeader"
+  from="file/components/molecules/preview-card-header"
+  about={{
+    path: 'The path of the file.',
+    folder: 'The folder to show. It comes from the path if you leave it out.',
+    children: 'A button on the right.',
+  }}
+/>

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { ImageSkeleton } from '@memomori-app/shade/file/components/atoms/image-skeleton'
-import '../../../../.storybook/styles.css'
+import '../../../../test-styles.css'
 
 test.each(['block', 'flex'])(
   'the skeleton fills a %s parent, since a size container has no height of its own',

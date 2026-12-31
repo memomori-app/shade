@@ -1,9 +1,6 @@
-import { Columns3, Heading, List, Paintbrush, Rows3 } from 'lucide-react'
+import { Columns3, Heading, List, Rows3 } from 'lucide-react'
 import { editorTools as tools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { tableTools as table } from '@memomori-app/shade/markdown/lib/table-tools'
-
-export const formatTool = (run: () => void) =>
-  ({ label: 'Format', Icon: Paintbrush, shortcut: 'format', run }) as const
 
 export const insertGroup = [
   tools.link,
@@ -39,19 +36,6 @@ export const toolbarGroups = [
     tools.divider,
   ],
   insertGroup,
-]
-
-export const dockedGroups = [
-  [
-    tools.undo,
-    tools.bold,
-    tools.heading,
-    tools.bulletList,
-    tools.taskList,
-    tools.indent,
-    tools.link,
-    tools.image,
-  ],
 ]
 
 export const tableMenus = [

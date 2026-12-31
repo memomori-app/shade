@@ -14,7 +14,6 @@ export default defineConfig({
       'src/**/*.{ts,tsx}',
       'docs/**/*.{ts,tsx}',
       '!docs/{markdown,plugins,props,vite.config}.ts',
-      '.storybook/preview.tsx',
     ],
     include: ['react/jsx-runtime'],
   },
