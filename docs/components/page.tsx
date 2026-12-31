@@ -43,7 +43,7 @@ function Columns({
 }) {
   return (
     <>
-      <article className="flex w-full max-w-3xl min-w-0 flex-col gap-5 text-sm leading-7 text-secondary [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-surface-hover [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-foreground [&_li]:ml-5 [&_ul]:list-disc">
+      <article className="flex w-full max-w-3xl min-w-0 flex-col gap-5 text-sm leading-7 text-secondary [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-(--charon-code-inline-background) [&_:not(pre)>code]:px-[0.4em] [&_:not(pre)>code]:py-[0.2em] [&_:not(pre)>code]:text-foreground [&_li]:ml-5 [&_ul]:list-disc">
         {children}
       </article>
       <div className="hidden w-56 shrink-0 xl:block">{aside}</div>

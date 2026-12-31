@@ -26,6 +26,7 @@
   --color-warning: var(--theme-warning);
   --color-warning-surface: var(--theme-warning-surface);
   --color-warning-line: var(--theme-warning-line);
+  --color-highlight: var(--theme-highlight);
   --color-selected: var(--theme-selected);
   --color-selected-surface: var(--theme-selected-surface);
   --color-focus: var(--theme-focus);
@@ -60,6 +61,10 @@
   --theme-warning: light-dark(#945f0e, #e5b562);
   --theme-warning-surface: light-dark(var(--color-amber-50), #271e09);
   --theme-warning-line: light-dark(var(--color-amber-200), #645019);
+  --theme-highlight: light-dark(
+    var(--color-yellow-200),
+    var(--color-yellow-600)
+  );
   --theme-selected: light-dark(var(--color-neutral-900), #ededed);
   --theme-selected-surface: light-dark(#e6e6e6, #333333);
   --theme-focus: light-dark(var(--color-neutral-900), #ededed);

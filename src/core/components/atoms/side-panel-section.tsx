@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
 export function SidePanelSection({
   title,
@@ -11,7 +12,7 @@ export function SidePanelSection({
 }) {
   return (
     <div className="flex max-w-64 flex-col">
-      <div className="px-3 pb-2 text-xs font-semibold text-muted">
+      <div className={`px-3 pb-2 ${OVERLINE_CLASS}`}>
         {title}
         {count && (
           <span className="ml-2 font-normal tabular-nums">{count}</span>

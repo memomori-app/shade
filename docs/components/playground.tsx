@@ -1,18 +1,10 @@
-import {
-  Suspense,
-  use,
-  useId,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react'
-import { CopyButton } from '@memomori-app/shade/core/components/molecules/copy-button'
+import { Suspense, use, useId, useState, type ComponentType } from 'react'
 import { Select } from '@memomori-app/shade/core/components/atoms/select'
 import { Switch } from '@memomori-app/shade/core/components/atoms/switch'
 import { TextField } from '@memomori-app/shade/core/components/atoms/text-field'
 import type { Prop } from '../props.ts'
 import { loadProps } from '../lib/load.ts'
-import { CodeText } from './code.tsx'
+import { CodeBlock } from './code.tsx'
 
 type Value = string | boolean | undefined
 type Values = Record<string, Value>
@@ -27,7 +19,7 @@ type PlaygroundProps = {
 
 export function Playground(props: PlaygroundProps) {
   return (
-    <div className="rounded-lg border border-line">
+    <div className="overflow-hidden rounded-lg border border-line">
       <Suspense>
         <LoadedPlayground key={props.of} {...props} />
       </Suspense>
@@ -60,7 +52,6 @@ function LoadedPlayground({
       value !== undefined && String(value) !== (unquote(initial) ?? 'false')
     )
   })
-  const code = jsxOf(of, changed)
 
   return (
     <>
@@ -79,17 +70,7 @@ function LoadedPlayground({
           ))}
         </div>
       </div>
-      <div className="relative border-t border-line">
-        <CodeText>{code.shown}</CodeText>
-        <div className="absolute top-2 right-2 rounded bg-surface">
-          <CopyButton
-            text={code.text}
-            label="Copy code"
-            size="sm"
-            tone="muted"
-          />
-        </div>
-      </div>
+      <CodeBlock framed>{jsxOf(of, changed)}</CodeBlock>
     </>
   )
 }
@@ -165,11 +146,8 @@ function ControlInput({
 function jsxOf(name: string, values: [string, Value][]) {
   const children = values.find(([prop]) => prop === 'children')?.[1]
   const attributes = values.filter(([prop]) => prop !== 'children')
-  const text = attributes.map(([prop, value]) =>
-    value === true ? ` ${prop}` : ` ${prop}="${value}"`,
-  )
   const tag = <span className="th-token th-type">{name}</span>
-  const shown: ReactNode = (
+  return (
     <>
       {'<'}
       {tag}
@@ -194,10 +172,4 @@ function jsxOf(name: string, values: [string, Value][]) {
       )}
     </>
   )
-  return {
-    shown,
-    text: children
-      ? `<${name}${text.join('')}>${children}</${name}>`
-      : `<${name}${text.join('')} />`,
-  }
 }

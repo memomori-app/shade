@@ -1,6 +1,7 @@
 # Shade
 
-React components styled with Tailwind, in light and dark.
+A design system for notes, files and editors: React components styled with
+Tailwind, in light and dark.
 [MemoMori](https://memomori.app) and
 [Stele](https://github.com/memomori-app/stele) share them.
 

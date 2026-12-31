@@ -1,36 +1,45 @@
 import type { ReactNode } from 'react'
+import { Check, Copy } from 'lucide-react'
 import { clsx } from 'clsx'
-import { CopyButton } from '@memomori-app/shade/core/components/molecules/copy-button'
+import { COPY_BUTTON_CLASS } from '@memomori-app/charon/syntax'
 
-export const CODE_CLASS = 'text-[13px]! leading-[1.6]!'
+type CodeProps = { framed?: boolean } & (
+  | { html: string; children?: never }
+  | { html?: never; children: ReactNode }
+)
 
-export function CodeText({ children }: { children: ReactNode }) {
+const CODE_CLASS =
+  'block max-h-[600px] overflow-auto rounded-[inherit]! px-[1.1428571em]! py-[0.8571429em]!'
+
+export function CodeBlock({ framed = false, html, children }: CodeProps) {
   return (
-    <pre tabIndex={0} className={clsx(CODE_CLASS, 'overflow-x-auto px-4 py-4')}>
-      <code
-        className={`${CODE_CLASS} charon not-prose block w-max font-mono text-foreground [font-variant-ligatures:none]`}
+    <div className="charon">
+      <pre
+        className={clsx(
+          'tm-code my-0! overflow-visible! p-0!',
+          framed && 'rounded-none!',
+        )}
       >
-        {children}
-      </code>
-    </pre>
-  )
-}
-
-export function HighlightedCode({ html }: { html: string }) {
-  return (
-    <CodeText>
-      <span dangerouslySetInnerHTML={{ __html: html }} />
-    </CodeText>
-  )
-}
-
-export function Fence({ html, source }: { html: string; source: string }) {
-  return (
-    <div className="relative rounded-lg border border-line bg-surface">
-      <HighlightedCode html={html} />
-      <div className="absolute top-2 right-2 rounded bg-surface">
-        <CopyButton text={source} label="Copy code" size="sm" tone="muted" />
-      </div>
+        {html === undefined ? (
+          <code tabIndex={0} className={CODE_CLASS}>
+            {children}
+          </code>
+        ) : (
+          <code
+            tabIndex={0}
+            className={CODE_CLASS}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        )}
+        <button
+          type="button"
+          aria-label="Copy code"
+          className={COPY_BUTTON_CLASS}
+        >
+          <Copy size={14} className="copy-icon" />
+          <Check size={14} className="check-icon" />
+        </button>
+      </pre>
     </div>
   )
 }

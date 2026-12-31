@@ -3,8 +3,6 @@ import type { ComponentProps } from '../props.ts'
 
 type Loaders<T> = Record<string, () => Promise<T>>
 
-export type Code = { source: string; html: string }
-
 export const once = <T>(
   loaders: Loaders<T>,
   path: (name: string) => string,
@@ -36,7 +34,7 @@ export const loadExample = once(
 )
 
 export const loadCode = once(
-  import.meta.glob<Code>('../examples/**/*.tsx', {
+  import.meta.glob<string>('../examples/**/*.tsx', {
     query: '?code',
     import: 'default',
   }),

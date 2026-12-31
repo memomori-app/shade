@@ -5,10 +5,7 @@ import { highlightMatch } from '@memomori-app/shade/core/components/atoms/highli
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { SearchInput } from '@memomori-app/shade/core/components/molecules/search-input'
-import {
-  SearchPalette,
-  SearchPaletteFooter,
-} from '@memomori-app/shade/core/components/molecules/search-palette'
+import { SearchPalette } from '@memomori-app/shade/core/components/molecules/search-palette'
 import { useListNavigation } from '@memomori-app/shade/core/hooks/use-list-navigation'
 import { headingsOf, pages } from '../lib/pages.ts'
 import { splitHref } from '../lib/link.ts'
@@ -83,7 +80,7 @@ function Results({ onClose }: { onClose: () => void }) {
         <div
           {...listProps}
           aria-label="Results"
-          className="flex min-h-0 flex-col overflow-y-auto border-t border-line p-2"
+          className="flex min-h-0 flex-col overflow-y-auto px-2 pb-2"
         >
           {results.map((result, index) => (
             <button
@@ -109,7 +106,6 @@ function Results({ onClose }: { onClose: () => void }) {
       ) : (
         <Message title="No matches." />
       )}
-      <SearchPaletteFooter results={results.length} />
     </>
   )
 }

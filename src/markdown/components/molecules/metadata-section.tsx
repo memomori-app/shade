@@ -205,8 +205,12 @@ function Field({
   const path = prefix ? `${prefix}.${field.key}` : field.key
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs text-faint">
-        <Searchable property={path} search={search}>
+      <dt className="text-xs uppercase tracking-wide text-faint">
+        <Searchable
+          property={path}
+          search={search}
+          className="uppercase tracking-wide"
+        >
           {formatKey(field.key)}
         </Searchable>
       </dt>

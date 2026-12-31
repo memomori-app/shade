@@ -8,7 +8,11 @@ import { Sheet } from '@memomori-app/shade/core/components/atoms/sheet'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { SidePanelSection } from '@memomori-app/shade/core/components/atoms/side-panel-section'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
-import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
+import { copyButtons } from '@memomori-app/charon/copy-buttons'
+import {
+  notifyToast,
+  ToastProvider,
+} from '@memomori-app/shade/core/state/contexts/toast-context'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import { useSearchShortcut } from '@memomori-app/shade/core/hooks/use-search-shortcut'
 import { sections } from '../lib/pages.ts'
@@ -33,6 +37,12 @@ export function Shell({ children }: { children: ReactNode }) {
   useSearchShortcut(isSearchKey, () => setSearching(true))
 
   useEffect(() => setNavigating(false), [path])
+
+  useEffect(
+    () =>
+      copyButtons(document, { onError: () => notifyToast('Couldn’t copy.') }),
+    [],
+  )
 
   return (
     <ToastProvider>
@@ -96,7 +106,7 @@ function HomeLink() {
 function Tools() {
   return (
     <Flex align="center">
-      <IconButton label="GitHub" href={REPOSITORY}>
+      <IconButton label="GitHub" href={REPOSITORY} newTab>
         <GitHubMark />
       </IconButton>
       <IconButton label="Switch between light and dark" onClick={switchTheme}>

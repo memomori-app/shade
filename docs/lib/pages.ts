@@ -26,7 +26,7 @@ export const sections: { title: string; pages: Page[] }[] = [
       page(
         'introduction',
         'Shade',
-        'React components for notes, files and editors. Try them here, change the code, and copy what you need.',
+        'A design system for notes, files and editors. Try its React components here and copy the code you need.',
       ),
       page('installation', 'Installation', 'Add Shade to a React app.'),
     ],
@@ -284,7 +284,8 @@ export function findPage(path: string) {
 export function headOf(path: string) {
   const page = findPage(path)
   const name = page?.title ?? 'Page not found'
-  const title = name === 'Shade' ? 'Shade, React components' : `${name} · Shade`
+  const title =
+    name === 'Shade' ? 'Shade, a design system for React' : `${name} · Shade`
   return {
     meta: [
       { title },
