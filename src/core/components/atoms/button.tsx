@@ -13,9 +13,12 @@ const variantStyles = {
     'border-0 bg-transparent hover:bg-tint/[0.08] data-[active]:bg-tint/[0.08]',
 }
 
+const tapArea =
+  'relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5'
+
 const iconStyles = {
   icon: 'relative size-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1',
-  'icon-md': 'h-8 px-3',
+  'icon-md': `h-8 px-3 ${tapArea}`,
   'icon-sm':
     'relative p-1.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5',
   'icon-toolbar':
@@ -24,7 +27,7 @@ const iconStyles = {
 
 const sizeStyles = {
   default: 'h-9 px-4 py-2',
-  sm: 'h-8 px-3 gap-1.5',
+  sm: `h-8 px-3 gap-1.5 ${tapArea}`,
   ...iconStyles,
 }
 

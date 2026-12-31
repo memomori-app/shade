@@ -12,6 +12,7 @@ beforeAll(async () => {
 
 vi.mock('@memomori-app/shade/core/hooks/use-is-compact', () => ({
   useIsCompact: () => true,
+  useIsTouchDevice: () => true,
 }))
 
 function Row({
