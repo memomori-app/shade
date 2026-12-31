@@ -1,0 +1,20 @@
+<Example name="inline-confirm/leave" />
+
+Use it inside a dialog, since a second dialog on top is hard to follow. Elsewhere use
+`ConfirmDialog` from [Dialog](/core/dialog).
+
+## Props
+
+<Props
+  of="InlineConfirm"
+  from="core/components/molecules/inline-confirm"
+  about={{
+    title: 'The question.',
+    description: 'What happens if they say yes.',
+    confirmLabel: 'The words on the button.',
+    destructive: 'Makes the button red.',
+    pending: 'Shows a spinner on the button.',
+    onConfirm: 'Runs when they say yes.',
+    onClose: 'Runs when they say no.',
+  }}
+/>

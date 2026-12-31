@@ -1,0 +1,20 @@
+<Example name="inline-edit/rename" />
+
+Enter saves. Escape puts the old name back.
+
+## Props
+
+<Props
+  of="InlineEdit"
+  from="core/components/atoms/inline-edit"
+  about={{
+    defaultValue: 'The name it starts with.',
+    onCommit: 'Runs with the new name.',
+    onCancel: 'Runs on Escape.',
+    selectOnFocus: 'Selects the whole name at the start.',
+    placeholder: 'Shows while it is empty.',
+    size: 'How big the text is.',
+    fill: 'Takes all the width.',
+    disabled: 'Fades it and stops edits.',
+  }}
+/>

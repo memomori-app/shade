@@ -1,0 +1,59 @@
+<Example name="search/palette" />
+
+`useListNavigation` moves through the results with the arrow keys. `highlightMatch`
+marks the words that were typed.
+
+## Props
+
+### SearchPalette
+
+<Props
+  of="SearchPalette"
+  from="core/components/molecules/search-palette"
+  about={{
+    open: 'Shows it.',
+    onClose: 'Runs when it closes.',
+    label: 'What a screen reader calls it.',
+    children: 'The field and the results.',
+  }}
+/>
+
+### SearchPaletteFooter
+
+<Props
+  of="SearchPaletteFooter"
+  from="core/components/molecules/search-palette"
+  about={{
+    results: 'How many results there are.',
+    hints: 'The keys to show, each with a label.',
+  }}
+/>
+
+### SearchInput
+
+<Props
+  of="SearchInput"
+  from="core/components/molecules/search-input"
+  about={{
+    value: 'What was typed.',
+    onChange: 'Runs with the new text.',
+    label: 'What a screen reader calls it.',
+    loading: 'Shows a spinner.',
+  }}
+/>
+
+### SuggestionRow
+
+<Props
+  of="SuggestionRow"
+  from="core/components/molecules/suggestion-row"
+  about={{
+    icon: 'Goes before the label.',
+    label: 'The result.',
+    detail: 'Gray text on the right.',
+    active: 'Marks the row the arrow keys are on.',
+    onActivate: 'Runs when the pointer moves onto it.',
+    onPick: 'Runs on a click.',
+    option: 'What optionProps from useListNavigation returns.',
+  }}
+/>

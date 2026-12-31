@@ -1,0 +1,33 @@
+<Example name="sheet/actions" />
+
+On a phone, people can drag it away.
+
+## Props
+
+### Sheet
+
+<Props
+  of="Sheet"
+  from="core/components/atoms/sheet"
+  about={{
+    side: 'The edge it comes from.',
+    open: 'Shows the sheet.',
+    onOpenChange: 'Runs when the person opens or closes it.',
+    title: 'Goes at the top.',
+    description: 'Goes under the title.',
+    children: 'What it shows.',
+  }}
+/>
+
+### SheetItem
+
+<Props
+  of="SheetItem"
+  from="core/components/atoms/sheet"
+  about={{
+    label: 'The words of the row.',
+    icon: 'Goes before the words.',
+    trailing: 'Goes at the end of the row.',
+    danger: 'Makes it red.',
+  }}
+/>

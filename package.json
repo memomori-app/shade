@@ -3,7 +3,7 @@
   "version": "0.39.0",
   "description": "React components for Markdown notes, files and editors, styled with Tailwind.",
   "license": "MIT",
-  "homepage": "https://github.com/memomori-app/shade#readme",
+  "homepage": "https://shade.zerousers.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/memomori-app/shade.git"
@@ -98,6 +98,8 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build.js",
     "check:package": "pnpm build && tsc -p scripts/consumer && vite build --config scripts/consumer/vite.config.ts",
     "sb": "storybook dev -p 6007",
+    "docs": "pnpm --dir docs dev",
+    "docs:build": "pnpm --dir docs build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",

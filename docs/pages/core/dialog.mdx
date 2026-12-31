@@ -1,0 +1,71 @@
+<Example name="dialog/form" />
+
+The parts come from one file.
+
+```tsx
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@memomori-app/shade/core/components/atoms/dialog'
+```
+
+Escape, the close button and a click outside all close it. Focus stays inside while
+it is open, and goes back to where it was after.
+
+## Sizes
+
+<Example name="dialog/sizes" />
+
+`wide` and `full` stay in the middle on a phone. The others rise from the bottom.
+`wide` has no padding, so you can lay it out yourself.
+
+## Ask before you delete
+
+`ConfirmDialog` is a dialog with a question and two buttons.
+
+<Example name="dialog/confirm" />
+
+## Props
+
+### Dialog
+
+<Props
+  of="Dialog"
+  from="core/components/atoms/dialog"
+  about={{
+    open: 'Shows the dialog.',
+    onOpenChange: 'Runs when the person opens or closes it.',
+    children: 'Holds DialogContent.',
+  }}
+/>
+
+### DialogContent
+
+<Props
+  of="DialogContent"
+  from="core/components/atoms/dialog"
+  about={{
+    size: 'How wide it is.',
+    initialFocus: 'What gets the focus when it opens.',
+  }}
+/>
+
+### DialogFooter
+
+<Props
+  of="DialogFooter"
+  from="core/components/atoms/dialog"
+  about={{ start: 'Goes on the left, away from the buttons.' }}
+/>
+
+### DialogDescription
+
+<Props
+  of="DialogDescription"
+  from="core/components/atoms/dialog"
+  about={{ srOnly: 'Hides the text, but screen readers still read it.' }}
+/>

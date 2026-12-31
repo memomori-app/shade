@@ -1,0 +1,21 @@
+<Example name="upload-progress/files" />
+
+It sits in the corner of the window and fills the screen on a phone. It shrinks to a
+round button. You do the upload, and give it the state of each file.
+Put it in a portal, so that nothing covers it.
+
+## Props
+
+<Props
+  of="UploadProgress"
+  from="file/components/organisms/upload-progress"
+  about={{
+    entries:
+      'The files, with their size, how much is sent and what went wrong.',
+    summary: 'The totals.',
+    onClose: 'Runs when it closes.',
+    onCancel: 'Runs when people stop the upload.',
+    onRemove: 'Runs with the id of the file to take off the list.',
+    onRetryFailed: 'Runs when people try the failed files again.',
+  }}
+/>

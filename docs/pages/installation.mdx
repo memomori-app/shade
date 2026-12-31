@@ -1,0 +1,72 @@
+Shade needs React 19, Tailwind 4 and Vite.
+
+## Install the package
+
+```sh
+npm install @memomori-app/shade tailwindcss @tailwindcss/vite
+```
+
+## Add the styles
+
+Put Shade's styles after Tailwind's in your main CSS file.
+
+```css
+@import 'tailwindcss';
+@import '@memomori-app/shade/core/styles.css';
+```
+
+The other two parts have styles of their own. Add the ones you use.
+
+```css
+@import '@memomori-app/shade/markdown/styles.css';
+@import '@memomori-app/shade/file/styles.css';
+```
+
+## Set up Vite
+
+The Markdown editor also needs a plugin.
+
+```ts
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
+import { shade } from '@memomori-app/shade/markdown/vite'
+
+export default defineConfig({ plugins: [tailwindcss(), shade()] })
+```
+
+Vite 8 rewrites the CSS for older browsers, and then a theme switch in your app stops
+changing the colors. Name newer browsers to keep it working.
+
+```ts
+export default defineConfig({
+  plugins: [tailwindcss(), shade()],
+  build: { cssTarget: ['chrome123', 'safari17.5', 'firefox120'] },
+})
+```
+
+## Use a component
+
+Import each component by its path.
+
+```tsx
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+
+export function App() {
+  return <Button onClick={() => alert('Saved')}>Save</Button>
+}
+```
+
+## Show messages
+
+Some components show a short message, for example when a copy fails. Put
+`ToastProvider` around your app so people can see it.
+
+```tsx
+import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
+
+createRoot(root).render(
+  <ToastProvider>
+    <App />
+  </ToastProvider>,
+)
+```

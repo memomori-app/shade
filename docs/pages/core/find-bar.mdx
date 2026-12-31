@@ -1,0 +1,23 @@
+<Example name="find-bar/text" height={320} wide />
+
+You do the search. The bar takes what was typed, and shows the matches you give it.
+
+## Props
+
+<Props
+  of="FindBar"
+  from="core/components/molecules/find-bar"
+  about={{
+    label: 'What a screen reader calls it.',
+    progress:
+      'How many matches there are and which one is shown. Null before a search.',
+    matches: 'The matches to list under the bar.',
+    defaultQuery: 'The words it starts with.',
+    focusSignal: 'Give it a new number to put the caret back in the bar.',
+    onType: 'Runs on each letter.',
+    onSubmit: 'Runs on Enter.',
+    onStep: 'Runs with 1 for the next match and -1 for the one before.',
+    onPick: 'Runs with the number of the match picked from the list.',
+    onClose: 'Runs when the bar closes.',
+  }}
+/>

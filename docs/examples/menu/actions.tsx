@@ -1,0 +1,43 @@
+import { ChevronDown, Download, Pencil, Trash2 } from 'lucide-react'
+import { Button } from '@memomori-app/shade/core/components/atoms/button'
+import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
+import { useToast } from '@memomori-app/shade/core/state/contexts/toast-context'
+
+export default function NoteActions() {
+  const { toast } = useToast()
+
+  return (
+    <ActionMenu
+      title="Watering plan"
+      trigger={<Button variant="outline" />}
+      triggerContent={
+        <>
+          Actions
+          <ChevronDown />
+        </>
+      }
+      actions={[
+        {
+          key: 'rename',
+          label: 'Rename',
+          icon: <Pencil size={16} />,
+          onClick: () => toast('Rename'),
+        },
+        {
+          key: 'download',
+          label: 'Download',
+          icon: <Download size={16} />,
+          onClick: () => toast('Download'),
+        },
+        {
+          key: 'delete',
+          label: 'Delete',
+          icon: <Trash2 size={16} />,
+          danger: true,
+          separatorBefore: true,
+          onClick: () => toast('Delete'),
+        },
+      ]}
+    />
+  )
+}

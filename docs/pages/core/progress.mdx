@@ -1,0 +1,40 @@
+<Example name="progress/bar" />
+
+## In a circle
+
+The ring is light, so put it on a dark round box.
+
+<Example name="progress/circle" />
+
+## When you can't tell how long
+
+`Spinner` goes beside text. `LoadingState` fills an empty place.
+
+<Example name="progress/spinner" />
+
+## Props
+
+### ProgressBar
+
+<Props
+  of="ProgressBar"
+  from="core/components/atoms/progress-bar"
+  about={{
+    label: 'What a screen reader calls it.',
+    ratio: 'How much is done, from 0 to 1.',
+    valueText: 'The value in words, for screen readers.',
+    danger: 'Makes the bar red.',
+    thin: 'Makes the bar thin.',
+  }}
+/>
+
+### CircularProgress
+
+<Props
+  of="CircularProgress"
+  from="core/components/atoms/circular-progress"
+  about={{
+    ratio: 'How much is done, from 0 to 1.',
+    status: 'Failure makes it red.',
+  }}
+/>

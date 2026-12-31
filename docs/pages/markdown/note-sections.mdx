@@ -1,0 +1,76 @@
+Put these in a [side panel](/core/side-panel) beside the note.
+
+## Headings
+
+`extractToc` from Charon reads the headings of a note.
+
+<Example name="note-sections/headings" />
+
+## Links
+
+Notes that link here, and links that leave.
+
+<Example name="note-sections/links" />
+
+## Metadata
+
+It reads the YAML at the top of a note, and draws dates, tags and links as what they
+are.
+
+<Example name="note-sections/metadata" />
+
+## Props
+
+### TocSection
+
+<Props
+  of="TocSection"
+  from="markdown/components/molecules/toc-section"
+  about={{
+    title: 'Goes above the headings.',
+    entries: 'The headings.',
+    activeIndex: 'Which heading people are reading.',
+    onNavigate: 'Runs with the heading clicked.',
+  }}
+/>
+
+### BacklinksSection
+
+<Props
+  of="BacklinksSection"
+  from="markdown/components/molecules/backlinks-section"
+  about={{
+    title: 'Goes above the links.',
+    links: 'The notes that link here, with the words around the link.',
+    hrefFor: 'Turns a path into an address.',
+    onOpen: 'Runs with the path clicked.',
+    hasMore: 'Says that there are more to load.',
+    onLoadMore: 'Loads them.',
+    loadingMore: 'Shows a spinner.',
+  }}
+/>
+
+### ExternalLinksSection
+
+<Props
+  of="ExternalLinksSection"
+  from="markdown/components/molecules/external-links-section"
+  about={{
+    title: 'Goes above the links.',
+    links: 'The links, each with an address and a label.',
+    onNavigate: 'Runs with the link clicked.',
+  }}
+/>
+
+### MetadataSection
+
+<Props
+  of="MetadataSection"
+  from="markdown/components/molecules/metadata-section"
+  about={{
+    title: 'Goes above the metadata.',
+    metadata: 'The YAML, without the lines of dashes.',
+    onOpenTag: 'Runs with the tag clicked.',
+    search: 'Lets people click a property to find other notes with it.',
+  }}
+/>

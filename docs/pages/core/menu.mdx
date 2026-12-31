@@ -1,0 +1,53 @@
+<Example name="menu/actions" height={160} />
+
+`ActionMenu` opens as a menu on a computer and as a sheet on a phone. Each action
+needs a `key`, a `label` and an `onClick`.
+
+## On a right-click
+
+<Example name="menu/right-click" height={210} />
+
+## Build your own
+
+For a menu with a submenu or parts of your own, put `MenuPopup` and `MenuItem` in the
+menu from [Base UI](https://base-ui.com/react/components/menu).
+
+## Props
+
+### ActionMenu
+
+<Props
+  of="ActionMenu"
+  from="core/components/molecules/action-menu"
+  about={{
+    actions:
+      'The actions. Danger, disabled, pending and separatorBefore change how one looks.',
+    trigger: 'The button that opens it.',
+    triggerContent: 'What the button shows.',
+    title: 'Goes at the top of the sheet on a phone.',
+    description: 'Goes under the title on a phone.',
+    side: 'Where the menu opens.',
+  }}
+/>
+
+### ActionContextMenu
+
+<Props
+  of="ActionContextMenu"
+  from="core/components/molecules/action-context-menu"
+  about={{
+    actions: 'The actions.',
+    children: 'The part of the page to right-click.',
+  }}
+/>
+
+### MenuItem
+
+<Props
+  of="MenuItem"
+  from="core/components/atoms/menu"
+  about={{
+    danger: 'Makes it red.',
+    current: 'Marks the one in use.',
+  }}
+/>

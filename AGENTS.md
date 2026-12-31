@@ -24,4 +24,5 @@
 - File names are kebab case. Write no code comments; pin surprises with a test.
 - Stories and tests sit beside the component, and `stories-smoke.test.tsx`
   renders every story.
+- `docs/` is the docs site. When a prop or a behavior changes, change its page.
 - Run `pnpm verify` before you commit.

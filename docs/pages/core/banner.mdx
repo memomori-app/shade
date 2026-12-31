@@ -1,0 +1,33 @@
+<Example name="banner/offline" wide />
+
+## A quieter note
+
+`InlineNotice` puts a line of gray text beside a button. Use it inside a page.
+
+<Example name="banner/inline" />
+
+## Props
+
+### Banner
+
+<Props
+  of="Banner"
+  from="core/components/molecules/banner"
+  about={{
+    icon: 'Goes before the text.',
+    children: 'The text.',
+    action: 'A button on the right.',
+    role: 'Pass alert to have screen readers read it at once.',
+  }}
+/>
+
+### InlineNotice
+
+<Props
+  of="InlineNotice"
+  from="core/components/molecules/inline-notice"
+  about={{
+    children: 'The text.',
+    action: 'A button on the right.',
+  }}
+/>

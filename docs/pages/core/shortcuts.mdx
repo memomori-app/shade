@@ -1,0 +1,39 @@
+<Example name="shortcuts/dialog" />
+
+`createShortcuts` takes your shortcuts in groups. Use its `matchesShortcut` to answer
+a key press.
+
+```ts
+if (shortcuts.matchesShortcut(event, 'search')) openSearch()
+```
+
+## Let people change them
+
+<Example name="shortcuts/panel" />
+
+## Props
+
+### ShortcutsDialog
+
+<Props
+  of="ShortcutsDialog"
+  from="core/components/organisms/shortcuts-dialog"
+  about={{
+    registry: 'What createShortcuts returns.',
+    open: 'Shows the dialog.',
+    onClose: 'Runs when it closes.',
+    children: 'Goes under the list, for example a link to the settings.',
+  }}
+/>
+
+### ShortcutsPreferencesPanel
+
+<Props
+  of="ShortcutsPreferencesPanel"
+  from="core/components/organisms/shortcuts-preferences-panel"
+  about={{
+    registry: 'What createShortcuts returns.',
+    bindings: 'The keys the person chose. Start with an empty object.',
+    onChange: 'Runs with the new keys.',
+  }}
+/>

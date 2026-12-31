@@ -1,0 +1,19 @@
+<Example name="editor-menus/right-click" height={260} wide />
+
+Right-click the text to insert something, or right-click a cell to change its row or
+column. You pick the tools, as with the
+[toolbar](/markdown/code-editor#with-a-toolbar).
+
+## Props
+
+<Props
+  of="EditorContextMenu"
+  from="markdown/components/organisms/editor-context-menu"
+  about={{
+    viewRef: 'The CodeMirror view of the editor.',
+    groups: 'The tools, in groups with a line between them.',
+    tableMenus: 'The tools to add when the click is in a table.',
+    children: 'The editor.',
+    disabled: 'Shows the menu of the browser instead.',
+  }}
+/>

@@ -1,0 +1,83 @@
+Use these in place of `div`s with flex classes, so gaps stay the same everywhere.
+
+## Flex
+
+A row. `align="center"` lines things up, and `justify="between"` pushes them apart.
+
+<Example name="layout/flex" />
+
+## Stack
+
+A column.
+
+<Example name="layout/stack" />
+
+## Grid
+
+Columns of the same width. Pass a number, or `{ min: 36 }` to fit as many as the
+page has room for.
+
+<Example name="layout/grid" />
+
+## Center
+
+Puts one thing in the middle.
+
+<Example name="layout/center" height={160} wide />
+
+## Props
+
+### Flex
+
+<Props
+  of="Flex"
+  from="core/components/atoms/flex"
+  about={{
+    as: 'The element to render.',
+    direction: 'Row or column.',
+    gap: 'The space between things, in steps of 4 pixels.',
+    align: 'Where things sit across the row.',
+    justify: 'Where things sit along the row.',
+    wrap: 'Lets things move to a new line.',
+    fill: 'Takes the room that is left.',
+  }}
+/>
+
+### Grid
+
+<Props
+  of="Grid"
+  from="core/components/atoms/grid"
+  about={{
+    columns: 'How many columns. Pass an object to change it by screen size.',
+    gap: 'The space between things.',
+    rowGap: 'The space between rows, if not the same.',
+    align: 'Where things sit in their row.',
+    as: 'The element to render.',
+    fill: 'Takes the room that is left.',
+  }}
+/>
+
+### Center
+
+<Props
+  of="Center"
+  from="core/components/atoms/center"
+  about={{
+    direction: 'Row or column.',
+    gap: 'The space between things.',
+    wrap: 'Lets things move to a new line.',
+    fill: 'Takes the room that is left.',
+    as: 'The element to render.',
+  }}
+/>
+
+### Divider
+
+<Props
+  of="Divider"
+  from="core/components/atoms/divider"
+  about={{
+    orientation: 'Which way the line runs.',
+  }}
+/>

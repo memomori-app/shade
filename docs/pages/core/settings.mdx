@@ -1,0 +1,64 @@
+<Example name="settings/group" />
+
+## A setting with more to it
+
+`SwitchSection` shows its children while the switch is on.
+
+<Example name="settings/section" />
+
+## Props
+
+### SettingsGroup
+
+<Props
+  of="SettingsGroup"
+  from="core/components/molecules/settings-group"
+  about={{
+    title: 'Goes above the rows.',
+    children: 'The rows.',
+    action: 'A button beside the title.',
+  }}
+/>
+
+### SettingRow
+
+<Props
+  of="SettingRow"
+  from="core/components/molecules/setting-row"
+  about={{
+    label: 'The name of the setting.',
+    children: 'Draws the control. It gets the ids that tie it to the label.',
+    indent: 'Moves it in, under the row above.',
+    disabled: 'Fades it.',
+  }}
+/>
+
+### SwitchRow
+
+<Props
+  of="SwitchRow"
+  from="core/components/molecules/switch-row"
+  about={{
+    label: 'The name of the setting.',
+    checked: 'Turns it on.',
+    onCheckedChange: 'Runs with the new value.',
+    indent: 'Moves it in, under the row above.',
+    disabled: 'Fades it and ignores clicks.',
+  }}
+/>
+
+### SwitchSection
+
+<Props
+  of="SwitchSection"
+  from="core/components/molecules/switch-section"
+  about={{
+    title: 'The name of the setting.',
+    checked: 'Turns it on.',
+    onCheckedChange: 'Runs with the new value.',
+    children: 'What to show under it.',
+    action: 'A button beside the switch.',
+    pending: 'Shows that a change is on its way.',
+    disabled: 'Fades it and ignores clicks.',
+  }}
+/>

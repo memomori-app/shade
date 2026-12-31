@@ -1,0 +1,24 @@
+<Example name="message/empty" />
+
+## When something failed
+
+Pass `onRetry` and it gets a button, and screen readers read it at once.
+
+<Example name="message/failed" />
+
+## Props
+
+<Props
+  of="Message"
+  from="core/components/atoms/message"
+  about={{
+    title: 'What is going on.',
+    description: 'What to do about it.',
+    icon: 'Goes above the title.',
+    action: 'A button under the text.',
+    onRetry: 'Adds a button that tries again.',
+    retryLabel: 'The words on that button.',
+    role: 'How screen readers read it.',
+    fill: 'Takes all the room and sits in the middle.',
+  }}
+/>

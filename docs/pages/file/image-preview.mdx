@@ -1,0 +1,40 @@
+<Example name="image-preview/picture" height={320} wide />
+
+A picture larger than its place shrinks to fit. Click it to see it at full size.
+
+## Sound
+
+You write the words for a file that fails to play. If its address runs out,
+`refreshUrl` gets a new one.
+
+<Example name="image-preview/sound" height={160} wide />
+
+`VideoPreview` works the same way. It also needs words for a video whose picture the
+browser can't show.
+
+## Props
+
+### ImagePreview
+
+<Props
+  of="ImagePreview"
+  from="file/components/organisms/image-preview"
+  about={{
+    url: 'The address of the picture.',
+    fileName: 'The name of the file.',
+    size: 'The size of the picture, if you know it. It keeps the page from jumping.',
+  }}
+/>
+
+### AudioPreview
+
+<Props
+  of="AudioPreview"
+  from="file/components/organisms/audio-preview"
+  about={{
+    url: 'The address of the sound.',
+    failures: "What to say when the file can't play or stops loading.",
+    refreshUrl: 'Gets a new address when the old one runs out.',
+    embedded: 'Makes the player small, to sit inside a note.',
+  }}
+/>
