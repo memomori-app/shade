@@ -15,7 +15,7 @@ import {
   VIDEO_SPACE,
   videoFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
-import { useMediaBeforeMount } from '@memomori-app/shade/file/hooks/use-media-before-mount'
+import { useMediaEvents } from '@memomori-app/shade/file/hooks/use-media-events'
 import {
   useResigningSource,
   type SourceFailure,
@@ -66,7 +66,7 @@ export function VideoPreview({
     return source.loaded(video)
   }
 
-  const player = useMediaBeforeMount<HTMLVideoElement>({
+  const events = useMediaEvents<HTMLVideoElement>({
     opened,
     failed: source.failed,
   })
@@ -94,15 +94,13 @@ export function VideoPreview({
         style={{ ...videoFrame(ratio), ...CORNERS }}
       >
         <Video
-          ref={player}
+          {...events}
           src={source.src}
           playsInline
           preload="metadata"
           fallback={null}
-          onLoadedMetadata={(event) => opened(event.currentTarget)}
           onPlay={() => setStill('done')}
           onSeeking={() => setStill('done')}
-          onError={(event) => source.failed(event.currentTarget)}
         />
         {still === 'shown' && <VideoStill src={source.src} />}
       </VideoSkin>

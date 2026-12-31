@@ -22,11 +22,7 @@ export default function EditActions() {
           key: 'rename',
           label: 'Rename',
           icon: <Pencil size={16} />,
-          trailing: (
-            <span className="ml-auto">
-              <Kbd>F2</Kbd>
-            </span>
-          ),
+          trailing: <Kbd>F2</Kbd>,
           onClick: () => toast('Rename'),
         },
         {

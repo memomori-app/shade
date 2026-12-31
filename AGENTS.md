@@ -29,8 +29,8 @@
 - Import as `@memomori-app/shade/…`, never with `../..`. No barrel files.
 - File names are kebab case. Write no code comments; pin surprises with a test.
 - Tests sit beside the component.
-- `docs/` is the docs site, and the place to try a component. A new component gets a
-  page or a part of one. When a prop or a behavior changes, change its page.
-  `docs.test.tsx` runs every example, so show the states that can break, such as empty,
-  waiting and failed.
+- `docs/` is the docs site, and the place to try a component. A new public
+  component gets a page or a part of one. When a prop or a behavior changes, change its
+  page. `docs.test.tsx` renders every example but clicks nothing, so test what a click
+  opens beside the component.
 - Run `pnpm verify` before you commit.

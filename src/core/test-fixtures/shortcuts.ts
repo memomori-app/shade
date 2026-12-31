@@ -19,5 +19,3 @@ export const sampleShortcuts = createShortcuts({
     zen: { keys: ['Mod-.'], label: 'Zen mode', group: 'Editor', typing: true },
   },
 })
-
-export type SampleShortcut = keyof typeof sampleShortcuts.shortcuts

@@ -9,5 +9,5 @@ const failures = {
 }
 
 export default function Failed() {
-  return <AudioPreview url="/missing.wav" failures={failures} />
+  return <AudioPreview url="data:audio/wav," failures={failures} />
 }

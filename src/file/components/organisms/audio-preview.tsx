@@ -8,7 +8,7 @@ import {
   AUDIO_WIDTH,
   audioFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
-import { useMediaBeforeMount } from '@memomori-app/shade/file/hooks/use-media-before-mount'
+import { useMediaEvents } from '@memomori-app/shade/file/hooks/use-media-events'
 import {
   useResigningSource,
   type SourceFailure,
@@ -28,7 +28,7 @@ export function AudioPreview({
   embedded = false,
 }: AudioPreviewProps) {
   const source = useResigningSource(url, refreshUrl)
-  const player = useMediaBeforeMount<HTMLAudioElement>({
+  const events = useMediaEvents<HTMLAudioElement>({
     opened: source.loaded,
     failed: source.failed,
   })
@@ -41,13 +41,7 @@ export function AudioPreview({
     <div className={audioFrame(embedded)}>
       <AudioPlayer>
         <AudioSkin className={AUDIO_WIDTH}>
-          <Audio
-            ref={player}
-            src={source.src}
-            preload="metadata"
-            onLoadedMetadata={(event) => source.loaded(event.currentTarget)}
-            onError={(event) => source.failed(event.currentTarget)}
-          />
+          <Audio {...events} src={source.src} preload="metadata" />
         </AudioSkin>
       </AudioPlayer>
     </div>

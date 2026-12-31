@@ -71,7 +71,7 @@
     "./file/components/molecules/upload-progress-button": null,
     "./file/components/molecules/upload-progress-row": null,
     "./file/components/atoms/select-checkbox-overlay": null,
-    "./file/hooks/use-media-before-mount": null,
+    "./file/hooks/use-media-events": null,
     "./file/hooks/use-reveal-preview": null,
     "./file/components/molecules/cell-input": null,
     "./file/components/molecules/cell-menu": null,
