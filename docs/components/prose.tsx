@@ -7,7 +7,7 @@ import {
 import { newTabProps } from '@memomori-app/shade/core/utils/new-tab'
 import { slug } from '../headings.ts'
 import { useLink } from '../lib/link.ts'
-import { Fence } from './code.tsx'
+import { CodeBlock } from './code.tsx'
 import { Example } from './example.tsx'
 import { Playground } from './playground.tsx'
 import { PropsList } from './props-list.tsx'
@@ -52,9 +52,7 @@ export const prose = {
   h3: heading('h3', 'mt-4 text-base font-semibold text-foreground'),
   a: ProseLink,
   pre: ({ children }: { children?: ReactNode }) => (
-    <Fence
-      {...(children as ReactElement<ComponentProps<typeof Fence>>).props}
-    />
+    <CodeBlock html={(children as ReactElement<{ html: string }>).props.html} />
   ),
   Example,
   Playground,

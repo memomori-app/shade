@@ -22,11 +22,9 @@ function highlightFences() {
     }
     visit(tree)
     for (const fence of fences) {
-      const source = fence.value ?? ''
       fence.data = {
         hProperties: {
-          source,
-          html: await highlight(source, fence.lang ?? 'plaintext'),
+          html: await highlight(fence.value ?? '', fence.lang ?? 'plaintext'),
         },
       }
     }
@@ -40,10 +38,7 @@ function readSources(): Plugin {
   let readProps = createPropsReader()
 
   const load = {
-    code: async (file: string) => {
-      const source = readFileSync(file, 'utf8').trimEnd()
-      return { source, html: await highlight(source, 'tsx') }
-    },
+    code: (file: string) => highlight(readFileSync(file, 'utf8'), 'tsx'),
     props: (file: string) => readProps(file),
     headings: (file: string) => readHeadings(readFileSync(file, 'utf8')),
     uses: (file: string) => readUses(readFileSync(file, 'utf8')),

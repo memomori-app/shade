@@ -12,12 +12,12 @@ import manifest from '../package.json'
 import { Page } from './components/page.tsx'
 import { Shell } from './components/shell.tsx'
 import { readHeadings } from './headings.ts'
-import { type Code, loadExample, loadProps } from './lib/load.ts'
+import { loadExample, loadProps } from './lib/load.ts'
 import { headingsOf, loadPage, pages } from './lib/pages.ts'
 
 const examples = Object.entries(
-  import.meta.glob<Code>('./examples/**/*.tsx', {
-    query: '?code',
+  import.meta.glob<string>('./examples/**/*.tsx', {
+    query: '?raw',
     import: 'default',
     eager: true,
   }),
@@ -40,7 +40,7 @@ describe('examples', () => {
     expect(container.firstElementChild).not.toBeNull()
   })
 
-  test.each(examples)('%s imports public files only', (_, { source }) => {
+  test.each(examples)('%s imports public files only', (_, source) => {
     const hidden = Object.entries(manifest.exports).flatMap(([path, target]) =>
       target === null ? [path.replace('.', manifest.name)] : [],
     )

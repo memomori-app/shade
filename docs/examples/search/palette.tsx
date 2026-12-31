@@ -51,7 +51,7 @@ export default function FindNote() {
           <div
             {...listProps}
             aria-label="Notes"
-            className="overflow-y-auto border-t border-line p-2"
+            className="overflow-y-auto px-2 pb-2"
           >
             {found.map((note, index) => (
               <SuggestionRow

@@ -9,5 +9,9 @@ const failures = {
 }
 
 export default function Sound() {
-  return <AudioPreview url="/chime.wav" failures={failures} embedded />
+  return (
+    <div className="w-full max-w-md">
+      <AudioPreview url="/chime.wav" failures={failures} embedded />
+    </div>
+  )
 }
