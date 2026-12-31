@@ -305,6 +305,8 @@ describe('editing a CSV table', () => {
     mouse('mouseMove', document.body, box.right + 60, box.top + 100)
     await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(200)
     fireEvent.mouseUp(window)
+    const lastStepDrawn = new Promise((resolve) => setTimeout(resolve, 100))
+    await lastStepDrawn
     const { scrollLeft } = scroller
     mouse('mouseMove', document.body, box.right + 60, box.top + 100)
     await new Promise((resolve) => setTimeout(resolve, 100))
