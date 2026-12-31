@@ -97,7 +97,7 @@ export const layoutTheme = EditorView.theme({
       outline: '1px dashed var(--charon-th-borders)',
       outlineOffset: '4px',
     },
-  [`&.cm-focused :is(.layout-column, .layout-stack > .layout-item):has(> .cm-live-hole)`]:
+  [`&.cm-focused :is(.layout-col, .layout-stack > .layout-item):has(> .cm-live-hole)`]:
     {
       borderRadius: '2px',
       outline: '1px solid var(--theme-line-strong)',

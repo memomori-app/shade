@@ -28,7 +28,6 @@ import {
   Type,
   type LucideIcon,
 } from 'lucide-react'
-import { containerNamed } from '@memomori-app/charon/containers'
 import {
   addPart,
   canMovePart,
@@ -38,7 +37,6 @@ import {
   insertLayout,
   layoutPlace,
   movePart,
-  setBlockName,
   setOption,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-edits'
 import {
@@ -46,10 +44,7 @@ import {
   shownOption,
   titleOption,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
-import {
-  layoutContainers,
-  type LayoutNode,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
+import { type LayoutNode } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
 import type {
   Tool,
   ToolSubmenu,
@@ -100,12 +95,15 @@ export const layoutTool = (
   run: (view) => insertLayout(view, name, text),
 })
 
-const alertTools = {
-  info: layoutTool('Info', Info, 'info'),
-  success: layoutTool('Success', CircleCheck, 'success'),
-  warning: layoutTool('Warning', TriangleAlert, 'warning'),
-  danger: layoutTool('Danger', OctagonAlert, 'danger'),
-}
+const alertTool = (label: string, Icon: LucideIcon, type: string) =>
+  layoutTool(label, Icon, 'alert', `::: alert {type=${type}}\n\n:::`)
+
+const alertTools = [
+  alertTool('Info', Info, 'info'),
+  alertTool('Success', CircleCheck, 'success'),
+  alertTool('Warning', TriangleAlert, 'warning'),
+  alertTool('Danger', OctagonAlert, 'danger'),
+]
 
 export const layoutTools = {
   grid: layoutTool('Grid', Columns2, 'grid'),
@@ -115,15 +113,11 @@ export const layoutTools = {
   tabs: layoutTool('Tabs', LayoutPanelTop, 'tabs'),
   slider: layoutTool('Slider', GalleryHorizontal, 'slider'),
   spoiler: layoutTool('Spoiler', EyeOff, 'spoiler'),
-  alert: { label: 'Alert', Icon: Info, items: Object.values(alertTools) },
+  alert: { label: 'Alert', Icon: Info, items: alertTools },
 } satisfies Record<string, Tool | ToolSubmenu>
 
-const TOOLS: Readonly<Record<string, Tool | ToolSubmenu | undefined>> = {
-  ...layoutTools,
-  ...alertTools,
-}
-
-const ALERTS = Object.keys(alertTools)
+const TOOLS: Readonly<Record<string, Tool | ToolSubmenu | undefined>> =
+  layoutTools
 
 export type LayoutValues = readonly (readonly [
   label: string,
@@ -184,7 +178,7 @@ export const layoutToggle = (
   run: (view) => setOption(view, node, option, on ? null : true),
 })
 
-function blockOptions(state: EditorState, block: LayoutNode): LayoutItem[] {
+function blockOptions(block: LayoutNode): LayoutItem[] {
   const gap = layoutChoice(block, 'Gap', Space, 'gap', GAPS, 'medium')
   const direction = layoutChoice(
     block,
@@ -268,22 +262,24 @@ function blockOptions(state: EditorState, block: LayoutNode): LayoutItem[] {
           isOn(block.options.open) || block.options.state === 'open',
         ),
       ]
-    default:
-      if (!ALERTS.includes(block.name)) return []
+    case 'alert':
       return [
-        {
-          label: 'Color',
-          Icon: Palette,
-          items: ALERTS.filter((name) =>
-            containerNamed(name, state.facet(layoutContainers)),
-          ).map((name) => ({
-            label: name[0]!.toUpperCase() + name.slice(1),
-            Icon: Check,
-            checked: name === block.name,
-            run: (view) => setBlockName(view, block, name),
-          })),
-        },
+        layoutChoice(
+          block,
+          'Type',
+          Palette,
+          'type',
+          [
+            ['Info', null],
+            ['Success', 'success'],
+            ['Warning', 'warning'],
+            ['Danger', 'danger'],
+          ],
+          'info',
+        ),
       ]
+    default:
+      return []
   }
 }
 
@@ -312,8 +308,8 @@ function partOptions(part: LayoutNode): LayoutItem[] {
 
 const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1)
 
-const nameOf = ({ name }: LayoutNode) =>
-  ALERTS.includes(name) ? 'alert' : name
+const nameOf = ({ name, block }: LayoutNode) =>
+  block === 'grid' && name === 'col' ? 'column' : name
 
 const canTitle = (node: LayoutNode) =>
   node.block === 'steps' ||
@@ -346,7 +342,7 @@ export function layoutMenus(
   const word = nameOf(block)
   const menus: LayoutToolMenu[] = []
   if (part) {
-    const { name } = part
+    const name = nameOf(part)
     const changes: LayoutAction[] = [
       {
         label: `Add ${name} before`,
@@ -394,7 +390,7 @@ export function layoutMenus(
     Icon: TOOLS[block.name]?.Icon ?? Square,
     options: [
       ...(part ? [] : titleAction(block)),
-      ...(optionsOf?.(block) ?? blockOptions(state, block)),
+      ...(optionsOf?.(block) ?? blockOptions(block)),
     ],
     changes: [{ label: 'Edit as text', Icon: Code, run: editAsText }],
     deletes: [

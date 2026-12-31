@@ -19,7 +19,7 @@ import {
 const note = `Click a column, a step or a tab and type.
 
 ::: grid
-::: column
+::: col
 ## Saturday
 
 The easy trail starts behind the **station**.
@@ -27,7 +27,7 @@ The easy trail starts behind the **station**.
 - [ ] Water
 - [x] Map
 :::
-::: column
+::: col
 ## Sunday
 
 Longer and quieter.

@@ -5,10 +5,10 @@ import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 
 const note = `::: accordion
-::: item {title="Is it cold?" open}
+::: panel {title="Is it cold?" open}
 Yes, in the evening.
 :::
-::: item {title="Are dogs allowed?"}
+::: panel {title="Are dogs allowed?"}
 On the lower path.
 :::
 :::
@@ -26,14 +26,18 @@ The bank
 :::
 
 ::: stack {direction=horizontal justify=between}
+::: item
 First
-
+:::
+::: item
 Second
-
+:::
+::: item
 Third
 :::
+:::
 
-:::warning Low tide
+::: alert {type=warning}
 Take the later ferry.
 :::
 

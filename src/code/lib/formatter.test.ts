@@ -8,16 +8,16 @@ const format = (source: string) =>
   formatWith(source, formatterFor({ kind: 'markdown', fileName: 'a.md' })!)
 
 const LAYOUT = `::: grid {columns=3}
-::: column
+::: col
 * a
 * b
 :::
-::: column
+::: col
 | a | b |
 |--|--|
 | 1 | 2 |
 :::
-::: column
+::: col
 > quote
 :::
 :::
@@ -26,20 +26,20 @@ const LAYOUT = `::: grid {columns=3}
 test('formatting keeps the lines of a layout apart from its content', async () => {
   const formatted = await format(LAYOUT)
   expect(formatted).toBe(`::: grid {columns=3}
-::: column
+::: col
 
 - a
 - b
 
 :::
-::: column
+::: col
 
 | a   | b   |
 | --- | --- |
 | 1   | 2   |
 
 :::
-::: column
+::: col
 
 > quote
 
