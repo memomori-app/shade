@@ -3,7 +3,8 @@
 This is `liveView`. It hides the Markdown marks away from the caret and draws
 tables, math and pictures in place. The text underneath stays plain Markdown.
 
-It takes the same props as the [Code editor](/code/code-editor), except `language`.
+It takes the same props as the [Code editor](/code/code-editor), except `language`, and
+`containers` for [blocks of your own](/markdown/layout-blocks#your-own-blocks).
 
 ## Plain text
 
@@ -22,7 +23,7 @@ can run. Put the toolbar after the editor, inside the element that scrolls.
 
 On a phone, `docked` makes the toolbar one row across the bottom. `end` holds a button
 that stays at the end of the row. Show the toolbar while `useEditorFocused` from
-`markdown/hooks/use-editor-focused` is true, so it is only there while someone writes. Give it only tools that act at once,
-because a picker or a menu takes the focus from the editor.
+`markdown/hooks/use-editor-focused` is true, so it is only there while someone writes. It stays
+true while a menu of the toolbar is open. Leave out the pickers, which take the focus from the editor.
 
 <Example name="markdown-editor/docked-toolbar" height={240} />

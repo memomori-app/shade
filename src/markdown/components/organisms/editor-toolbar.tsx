@@ -13,6 +13,7 @@ import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-butto
 import {
   MenuItem,
   MenuPopup,
+  Submenu,
 } from '@memomori-app/shade/core/components/atoms/menu'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 import {
@@ -126,9 +127,21 @@ function ToolMenuButton({
               return false
             }}
           >
-            {items.map((item) => (
-              <ToolItem key={item.label} tool={item} viewRef={viewRef} />
-            ))}
+            {items.map((item) =>
+              'items' in item ? (
+                <Submenu
+                  key={item.label}
+                  label={item.label}
+                  icon={<item.Icon size={16} />}
+                >
+                  {item.items.map((tool) => (
+                    <ToolItem key={tool.label} tool={tool} viewRef={viewRef} />
+                  ))}
+                </Submenu>
+              ) : (
+                <ToolItem key={item.label} tool={item} viewRef={viewRef} />
+              ),
+            )}
           </MenuPopup>
         </Menu.Positioner>
       </Menu.Portal>

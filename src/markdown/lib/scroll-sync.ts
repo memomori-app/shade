@@ -1,7 +1,10 @@
 import { EditorView } from '@codemirror/view'
+import { revealInLayouts } from '@memomori-app/charon/layout-controls'
 
 const anchorSelector =
   '[data-source-line-start]:not(.footnotes [data-source-line-start])'
+
+const LAYOUT = '[data-container]:not(blockquote)'
 
 export function previewAnchors(container: HTMLElement) {
   return container.querySelectorAll<HTMLElement>(anchorSelector)
@@ -36,6 +39,7 @@ export function findAnchorForLine(container: HTMLElement, line: number) {
     el && el !== container;
     el = el.parentElement
   ) {
+    if (el.matches(LAYOUT)) break
     if (el.hasAttribute('data-source-line-start')) target = el
   }
   return target
@@ -83,6 +87,7 @@ export function scrollPreviewToLine(
 ) {
   const target = findAnchorForLine(container, line)
   if (!target) return
+  revealInLayouts(target)
 
   const targetRect = target.getBoundingClientRect()
   const targetTop = targetRect.top - contentTop(container)
@@ -109,7 +114,7 @@ export function buildAnchors(
     const raw = el.dataset.sourceLineStart
     if (raw == null) continue
     const line = parseInt(raw, 10)
-    if (line + 1 > totalLines) continue
+    if (line + 1 > totalLines || !el.checkVisibility()) continue
     const editorTop = view.lineBlockAt(view.state.doc.line(line + 1).from).top
     const previewTop = el.getBoundingClientRect().top - top
     anchors.push({ editorTop, previewTop })
@@ -120,6 +125,11 @@ export function buildAnchors(
     previewTop: container.scrollHeight - container.clientHeight,
   })
   anchors.sort((a, b) => a.editorTop - b.editorTop)
+  let furthest = 0
+  for (const anchor of anchors) {
+    furthest = Math.max(furthest, anchor.previewTop)
+    anchor.previewTop = furthest
+  }
   return anchors
 }
 

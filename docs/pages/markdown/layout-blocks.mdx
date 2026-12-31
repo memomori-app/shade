@@ -1,0 +1,47 @@
+<Example name="layout-blocks/edit" height={640} wide />
+
+`::: grid` opens a block and `:::` closes the last one opened. `liveView` draws the block
+in place, and people type inside its parts.
+
+Point at a block for its buttons. One adds a part, the other opens `LayoutMenu` with the
+options of the block. A right-click has the same choices, through the `layoutMenus` of
+[EditorContextMenu](/markdown/editor-menus). `layoutTools` holds a tool that inserts each
+block.
+
+## More blocks
+
+An accordion, a slider, a stack, an alert and a spoiler.
+
+<Example name="layout-blocks/more" height={560} wide />
+
+## Unknown options
+
+An option a block does not take, such as `cols` on a grid, gets a wavy line in the
+source. In `liveView`, a line above the block says so, and a click on it opens the
+text. A block of your own needs a list of its `options` for this.
+
+## Your own blocks
+
+`containers` adds a block, replaces one or turns one off, as it does in
+[Charon](https://charon.zerousers.com/docs/containers). Give the same object to
+`liveView`, `MarkdownEditor` and the renderer that `draw` uses.
+
+People click a title to change it when your HTML marks it with `data-option="title"`.
+`layoutTool` inserts a block, and the second argument of `layoutMenus` picks the options
+for its menu.
+
+<Example name="layout-blocks/own" height={360} wide />
+
+## Props
+
+<Props
+  of="LayoutMenu"
+  from="markdown/components/organisms/layout-menu"
+  about={{
+    request:
+      'Where to open the menu. Keep what openLayoutMenu of liveView gives you, or null while it is closed.',
+    viewRef: 'The CodeMirror view of the editor.',
+    menus: 'Picks the menus for the place of the caret.',
+    onClose: 'Runs when the menu closes. Set request to null here.',
+  }}
+/>

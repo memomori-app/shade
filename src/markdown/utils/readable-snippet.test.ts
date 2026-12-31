@@ -9,6 +9,7 @@ describe('readableSnippet', () => {
     ['[[Plants#Watering]]', 'Plants > Watering'],
     ['[the note](notes/plants.md)', 'the note'],
     ['![](<pics/fern photo.png>)', 'fern photo'],
+    ['one\n::: grid {gap=large}\n:::\ntwo', 'one\n\n\ntwo'],
     ['see **[[a]]** and `code`', 'see a and code'],
   ])('%s reads as %s', (raw, readable) => {
     expect(readableSnippet(raw)).toBe(readable)

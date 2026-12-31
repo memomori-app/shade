@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { EditorView } from '@codemirror/view'
+import { layoutControls } from '@memomori-app/charon/layout-controls'
 import {
   buildAnchors,
   interpolateScroll,
@@ -116,6 +117,54 @@ describe('the window as the preview scroller', () => {
     expect(window.scrollY).toBe(500)
     expect(buildAnchors(root, view)).toEqual(before)
     view.destroy()
+  })
+})
+
+describe('layouts in the preview', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  test('columns side by side never send the preview back up', () => {
+    document.body.innerHTML = `
+      <div style="display: flex; align-items: start">
+        <div>
+          <p data-source-line-start="0" style="height: 40px; margin: 0">a</p>
+          <p data-source-line-start="1" style="height: 40px; margin: 0">b</p>
+        </div>
+        <p data-source-line-start="2" style="margin: 0">c</p>
+        <p data-source-line-start="3" hidden>d</p>
+      </div>
+      <p style="height: 3000px"></p>`
+    const view = new EditorView({ doc: 'a\nb\nc\nd', parent: document.body })
+    const tops = buildAnchors(document.documentElement, view).map(
+      ({ previewTop }) => previewTop,
+    )
+    expect(tops).toEqual(tops.toSorted((a, b) => a - b))
+    expect(tops).toHaveLength(5)
+    view.destroy()
+  })
+
+  test('going to a line in a closed tab opens the tab', () => {
+    document.body.innerHTML = `
+      <div id="preview" style="height: 200px; overflow: auto">
+        <div class="layout layout-tabs" data-container="tabs" data-source-line-start="0" data-source-line-end="9">
+          <section class="layout-tab" data-container="tab" data-source-line-start="1" data-source-line-end="4">
+            <p class="layout-title">A</p><p data-source-line-start="2">one</p>
+          </section>
+          <section class="layout-tab" data-container="tab" data-source-line-start="5" data-source-line-end="8">
+            <p class="layout-title">B</p><p id="two" data-source-line-start="6">two</p>
+          </section>
+        </div>
+      </div>`
+    const preview = document.getElementById('preview')!
+    const two = document.getElementById('two')!
+    const controls = layoutControls(preview)
+    expect(two.checkVisibility()).toBe(false)
+    scrollPreviewToLine(preview, 6, true)
+    expect(two.checkVisibility()).toBe(true)
+    expect(two.classList.contains('sync-highlight')).toBe(true)
+    controls.stop()
   })
 })
 

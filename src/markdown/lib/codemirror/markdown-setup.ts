@@ -19,9 +19,12 @@ import {
   type EditorSettings,
 } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
 import { formatKind } from '@memomori-app/shade/code/lib/codemirror/format'
+import type { Containers } from '@memomori-app/charon/containers'
 import { matchCodeLanguage } from '@memomori-app/shade/code/lib/codemirror/languages'
 import { freshDocument } from '@memomori-app/shade/code/lib/codemirror/sync-annotation'
 import { editKeys } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
+import { layoutWarnings } from '@memomori-app/shade/markdown/lib/codemirror/layout-warnings'
+import { layoutSyntax } from '@memomori-app/shade/markdown/lib/codemirror/layout-syntax'
 import { toolbarSpace } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 
 const FENCE_ALIASES: Record<string, string> = {
@@ -29,12 +32,24 @@ const FENCE_ALIASES: Record<string, string> = {
   plot: 'javascript',
 }
 
-export const noteLanguage: Extension = yamlFrontmatter({
-  content: markdown({
-    base: markdownLanguage,
-    codeLanguages: (info) => matchCodeLanguage(FENCE_ALIASES[info] || info),
-  }),
-})
+const DEFAULTS: Containers = {}
+const languages = new WeakMap<Containers, Extension>()
+
+export function noteLanguageWith(containers = DEFAULTS): Extension {
+  const known = languages.get(containers)
+  if (known) return known
+  const language = yamlFrontmatter({
+    content: markdown({
+      base: markdownLanguage,
+      extensions: layoutSyntax(containers),
+      codeLanguages: (info) => matchCodeLanguage(FENCE_ALIASES[info] || info),
+    }),
+  })
+  languages.set(containers, language)
+  return language
+}
+
+export const noteLanguage = noteLanguageWith()
 
 const EDIT_KEYS = Prec.high(
   EditorView.domEventHandlers({
@@ -81,12 +96,16 @@ const FOLD_DEFAULTS = ViewPlugin.define((view) => {
   }
 })
 
-export const noteExtensions = (extensions: Extension = []): Extension => [
+export const noteExtensions = (
+  extensions: Extension = [],
+  containers?: Containers,
+): Extension => [
   EDIT_KEYS,
   LINE_HEIGHT,
   formatKind.of('markdown'),
   extensions,
   toolbarSpace,
+  layoutWarnings(containers),
   FRONTMATTER_FOLD,
   FOLD_DEFAULTS,
 ]
@@ -94,17 +113,18 @@ export const noteExtensions = (extensions: Extension = []): Extension => [
 export function createMarkdownSetup(
   settings: EditorSettings = {},
   {
+    containers,
     extensions,
     ...options
-  }: Omit<
+  }: { containers?: Containers } & Omit<
     NonNullable<Parameters<typeof createEditorSetup>[1]>,
     'language'
   > = {},
 ): Extension {
   return createEditorSetup(settings, {
     ...options,
-    language: noteLanguage,
-    extensions: noteExtensions(extensions),
+    language: noteLanguageWith(containers),
+    extensions: noteExtensions(extensions, containers),
   })
 }
 
