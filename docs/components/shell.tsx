@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { Menu, Search, SunMoon } from 'lucide-react'
+import { Menu, Moon, Search, Sun } from 'lucide-react'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
@@ -107,7 +107,8 @@ function Tools() {
         <GitHubMark />
       </IconButton>
       <IconButton label="Switch between light and dark" onClick={switchTheme}>
-        <SunMoon />
+        <Sun className="absolute stroke-[light-dark(transparent,currentColor)]" />
+        <Moon className="stroke-[light-dark(currentColor,transparent)]" />
       </IconButton>
     </Flex>
   )
