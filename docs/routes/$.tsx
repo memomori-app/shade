@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { NotFound, Page } from '../components/page.tsx'
-import { findPage, headOf, loadPage } from '../lib/pages.ts'
+import { headOf, loadPage } from '../lib/pages.ts'
+import { findPage } from '../lib/site-map.ts'
 
 export const Route = createFileRoute('/$')({
   loader: async ({ params }) => {

@@ -1,0 +1,46 @@
+Shade follows the light or dark mode of the computer. You need to do nothing for that.
+
+## Let people pick
+
+`createThemes` keeps the choice and applies it. Call `startTheme` before the first render.
+
+```ts
+import {
+  createThemes,
+  darkTheme,
+  lightTheme,
+} from '@memomori-app/shade/core/lib/theme'
+
+export const { startTheme, setThemePreference, getTheme } = createThemes({
+  themes: [lightTheme, darkTheme],
+  storageKey: 'theme',
+})
+```
+
+`setThemePreference` takes `'light'`, `'dark'` or `'system'`.
+
+## Your own colors
+
+Set any [color](/foundations/colors) again to change it everywhere. The components below
+are the same as on the other pages.
+
+<Example name="foundations/own-theme" />
+
+To offer it beside light and dark, give the theme an `id` and set its colors under that
+id. The ones you leave out keep the light or dark value of its `colorScheme`.
+
+```ts
+const sepia = {
+  id: 'sepia',
+  label: 'Sepia',
+  colorScheme: 'light',
+  browserColor: '#f6efe0',
+} as const
+```
+
+```css
+:root[data-theme='sepia'] {
+  --theme-surface: #f6efe0;
+  --theme-foreground: #3b2f20;
+}
+```

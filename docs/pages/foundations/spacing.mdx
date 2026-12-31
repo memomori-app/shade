@@ -1,0 +1,21 @@
+## Gaps
+
+`Flex`, `Stack` and `Grid` take a `gap`. One step is a quarter of a rem, or 4 pixels.
+
+<Example name="foundations/gaps" />
+
+- `1` to `2` holds together what belongs together, such as an icon and its word.
+- `3` and `4` go between fields and rows.
+- `6` and up go between groups.
+
+See [Layout](/core/layout) for the components.
+
+## Screen sizes
+
+Shade changes its layout at two widths, the same as Tailwind's.
+
+- `sm`, from 640 pixels, is a large phone.
+- `lg`, from 1024 pixels, has room for a side panel. Below it, menus become sheets and
+  a list hides behind its detail.
+
+In your own code, `useIsCompact` from `core/hooks/use-is-compact` is true below `lg`.

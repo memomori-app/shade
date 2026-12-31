@@ -9,11 +9,13 @@ import { describe, expect, test } from 'vitest'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import manifest from '../package.json'
+import themeCss from '../src/core/lib/theme/styles.css?raw'
 import { Page } from './components/page.tsx'
 import { Shell } from './components/shell.tsx'
 import { readHeadings } from './headings.ts'
 import { loadExample, loadProps } from './lib/load.ts'
-import { headingsOf, loadPage, pages } from './lib/pages.ts'
+import { headingsOf, loadPage } from './lib/pages.ts'
+import { pages } from './lib/site-map.ts'
 
 const examples = Object.entries(
   import.meta.glob<string>('./examples/**/*.tsx', {
@@ -100,4 +102,22 @@ test('headings leave out the comments in code', () => {
     { id: 'with-code', text: 'With code', level: 2 },
     { id: 'next', text: 'Next', level: 3 },
   ])
+})
+
+test('the colors page names every color', async () => {
+  const path = '/foundations/colors'
+  await loadPage(path)
+  const router = createRouter({
+    routeTree: createRootRoute({ component: () => <Page path={path} /> }),
+  })
+  const { container } = render(<RouterProvider router={router as never} />)
+  await screen.findByRole('heading', { level: 1, name: 'Colors' })
+  const named = [...container.querySelectorAll('dt')].map(
+    (name) => name.textContent,
+  )
+  const colors = [...themeCss.matchAll(/^\s+--color-([a-z-]+):/gm)].map(
+    ([, name]) => name!,
+  )
+  expect(colors).not.toHaveLength(0)
+  expect(named.toSorted()).toEqual(colors.toSorted())
 })

@@ -11,6 +11,7 @@ import { CodeBlock } from './code.tsx'
 import { Example } from './example.tsx'
 import { Playground } from './playground.tsx'
 import { PropsList } from './props-list.tsx'
+import { Tokens } from './tokens.tsx'
 
 function textOf(node: ReactNode): string {
   return Children.toArray(node)
@@ -57,4 +58,5 @@ export const prose = {
   Example,
   Playground,
   Props: PropsList,
+  Tokens,
 }

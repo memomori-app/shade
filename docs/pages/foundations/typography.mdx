@@ -1,0 +1,30 @@
+[Text](/core/text) sets the size, weight and color together. Pick a variant by its use.
+
+<Example name="foundations/type" />
+
+## Which one
+
+- `title` names a page or a dialog.
+- `heading` names a part of it.
+- `overline` goes over a group, as in a side panel, a table or settings.
+- `label` names a field.
+- `body` is for text to read.
+- `description` adds to the text above it.
+- `caption` is for dates, sizes and other small facts.
+- `error` says what went wrong.
+
+`strong` makes any of them bold. `numeric` gives all digits the same width, so numbers
+line up in a column.
+
+## The typeface
+
+Shade uses JetBrains Mono, and brings it along. To use another, set `--font-ui`:
+
+```css
+:root {
+  --font-ui: 'Inter', sans-serif;
+}
+```
+
+Import `core/base.css` in place of `core/styles.css` to leave JetBrains Mono out of your
+app.

@@ -4,12 +4,14 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { shade } from '../src/markdown/vite.ts'
+import { markdownPages } from './markdown.ts'
 import { docsPlugins } from './plugins.ts'
 
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [
     ...docsPlugins,
+    markdownPages(),
     tailwindcss(),
     shade(),
     tanstackStart({
@@ -19,6 +21,7 @@ export default defineConfig({
         enabled: true,
         autoSubfolderIndex: false,
         crawlLinks: true,
+        filter: ({ path }) => !path.endsWith('.md'),
         headers: { 'user-agent': 'Googlebot' },
       },
     }),
