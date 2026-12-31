@@ -37,7 +37,7 @@ const UploadingRow = memo(function UploadingRow({
         }
       >
         <span className="truncate text-lg lg:text-base">{name}</span>
-        <span className="shrink-0 truncate text-sm tabular-nums lg:text-xs">
+        <span className="shrink-0 truncate text-sm tabular-nums">
           {uploadText({ percent, count })}
         </span>
       </span>

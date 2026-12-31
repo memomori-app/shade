@@ -58,7 +58,7 @@ export function Select<T extends string>({
           'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
           link
             ? 'text-muted underline underline-offset-4 hover:text-foreground data-[popup-open]:text-foreground'
-            : 'inline-flex h-9 items-center justify-between gap-2 rounded border border-line bg-surface pl-3 pr-2 text-foreground hover:border-line-hover data-[popup-open]:border-line-hover',
+            : 'inline-flex h-9 items-center justify-between gap-2 rounded border border-line bg-surface-raised pl-3 pr-2 text-foreground hover:border-line-hover data-[popup-open]:border-line-hover',
           !link && widths[width],
         )}
       >

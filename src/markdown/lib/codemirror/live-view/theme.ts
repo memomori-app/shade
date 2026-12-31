@@ -43,8 +43,8 @@ export const liveTheme = EditorView.theme({
     fontStyle: 'italic',
   },
   '.cm-live-mark, .cm-live-mark *': {
-    color: 'MarkText',
-    backgroundColor: 'Mark',
+    color: 'var(--charon-mark, MarkText)',
+    backgroundColor: 'var(--charon-mark-background, Mark)',
   },
   '.cm-live-ins': { textDecoration: 'underline' },
   '.cm-live-strike': { textDecoration: 'line-through' },

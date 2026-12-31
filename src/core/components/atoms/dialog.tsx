@@ -48,7 +48,7 @@ function DialogContent({
     <Dialog.Popup
       data-slot="dialog-content"
       className={clsx(
-        'relative grid w-full rounded-lg border border-line shadow-dialog bg-surface text-foreground transition-all duration-200 motion-reduce:transition-none outline-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
+        'relative grid w-full rounded-lg border border-line shadow-dialog bg-surface-raised text-foreground transition-all duration-200 motion-reduce:transition-none outline-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
         dialogContentSizeClass[size],
       )}
       {...props}

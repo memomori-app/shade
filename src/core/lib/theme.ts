@@ -11,14 +11,14 @@ export const lightTheme = {
   id: 'light',
   label: 'Light',
   colorScheme: 'light',
-  browserColor: '#ffffff',
+  browserColor: '#fcfcfc',
 } as const satisfies Theme
 
 export const darkTheme = {
   id: 'dark',
   label: 'Dark',
   colorScheme: 'dark',
-  browserColor: '#0a0a0a',
+  browserColor: '#1a1a1a',
 } as const satisfies Theme
 
 const themeChangeEvent = 'shade-theme-change'

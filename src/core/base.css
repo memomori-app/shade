@@ -227,7 +227,7 @@ body {
   color: var(--theme-muted);
   position: sticky;
   top: 0;
-  background-color: var(--theme-surface);
+  background-color: var(--theme-surface-raised);
 }
 .emoji-picker [frimousse-emoji] {
   all: unset;
