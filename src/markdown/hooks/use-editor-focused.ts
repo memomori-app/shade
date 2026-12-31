@@ -13,7 +13,9 @@ function subscribe(onChange: () => void) {
 export function useEditorFocused(viewRef: RefObject<EditorView | null>) {
   return useSyncExternalStore(
     subscribe,
-    () => viewRef.current?.hasFocus ?? false,
+    () =>
+      document.activeElement !== null &&
+      document.activeElement === viewRef.current?.contentDOM,
     () => false,
   )
 }
