@@ -1,0 +1,64 @@
+.print-page .charon {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  orphans: 3;
+  widows: 3;
+}
+
+.print-page .charon :is(h1, h2, h3, h4, h5, h6, .callout-title, dt) {
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.print-page
+  .charon
+  :is(img, svg, canvas, figure, tr, .katex-display, .callout) {
+  break-inside: avoid;
+}
+
+.print-page .charon :is(img, svg, canvas) {
+  max-height: 55vh;
+}
+
+.print-page .charon img {
+  object-fit: contain;
+}
+
+.print-page .charon .katex-display {
+  overflow-x: auto;
+}
+
+.print-page .charon table {
+  display: table;
+  width: auto;
+  max-width: 100%;
+}
+
+.print-page .charon thead {
+  display: table-header-group;
+}
+
+.print-page .charon pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.print-page .charon pre code {
+  white-space: inherit;
+}
+
+.print-page .charon .copy-button {
+  display: none;
+}
+
+.print-page .charon .callout > summary.callout-title::after {
+  display: none;
+}
+
+.print-page .charon .embed-container {
+  height: auto !important;
+  overflow: visible !important;
+}
