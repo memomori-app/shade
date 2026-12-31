@@ -13,7 +13,7 @@ export function ImageSkeleton({ size = UNKNOWN_SIZE }: { size?: ImageSize }) {
     >
       <div className="@container-size flex flex-1">
         <div
-          className="skeleton-bar m-auto"
+          className="skeleton-bar skeleton-sweep m-auto"
           style={{
             aspectRatio: ratio,
             width: `min(${size.width}px, 100cqw, 100cqh * ${ratio})`,

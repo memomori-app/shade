@@ -2,6 +2,18 @@
 @import 'tw-animate-css';
 @import './lib/theme/styles.css';
 
+@custom-variant lg {
+  @media (width >= 64rem), (width >= 46.5rem) and (height >= 37.5rem) {
+    @slot;
+  }
+}
+
+@custom-variant max-lg {
+  @media (width < 46.5rem), (width < 64rem) and (height < 37.5rem) {
+    @slot;
+  }
+}
+
 @layer base {
   * {
     scrollbar-width: thin;
@@ -46,6 +58,46 @@
   outline-offset: 2px;
 }
 
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-x {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 2.5rem;
+  }
+  10%,
+  90% {
+    --fade-start: 2.5rem;
+    --fade-end: 2.5rem;
+  }
+  100% {
+    --fade-start: 2.5rem;
+    --fade-end: 0px;
+  }
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation: scroll-fade-x linear;
+  animation-timeline: scroll(self inline);
+}
+
 @keyframes skeleton-enter {
   from {
     opacity: 0;
@@ -54,34 +106,75 @@
 
 @keyframes skeleton-shimmer {
   from {
-    background-position: 100% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: 0 0;
+    transform: translateX(100%);
   }
 }
 
+@keyframes slide-over {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes scrim-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility slide-over {
+  animation: slide-over 300ms var(--ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility scrim-enter {
+  animation: scrim-enter 150ms ease;
+}
+
 @utility skeleton-enter {
-  animation: skeleton-enter 240ms ease-out 120ms both;
+  animation: skeleton-enter 240ms ease-out var(--skeleton-enter-delay, 120ms)
+    both;
+}
+
+@utility skeleton-sweep {
+  contain: paint;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      var(
+          --skeleton-band,
+          color-mix(in srgb, var(--theme-surface) 60%, transparent)
+        )
+        50%,
+      transparent 70%
+    );
+    animation: skeleton-shimmer 2.4s ease-in-out
+      var(--skeleton-shimmer-delay, 0ms) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      content: none;
+    }
+  }
 }
 
 @utility skeleton-bar {
   border-radius: var(--radius-sm);
-  background-color: var(--theme-surface-hover);
-  background-image: linear-gradient(
-    100deg,
-    transparent 40%,
-    var(--theme-surface-active) 50%,
-    transparent 60%
-  );
-  background-size: 300% 100%;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  animation: skeleton-shimmer 2.4s ease-in-out infinite;
+  background-color: var(--theme-surface-active);
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    background-image: none;
+  &:where(.skeleton-sweep) {
+    --skeleton-band: var(--theme-surface-active);
+    background-color: var(--theme-surface-hover);
   }
 }
 
