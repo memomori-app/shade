@@ -6,7 +6,7 @@ import { PathBarTitle } from '@memomori-app/shade/file/components/molecules/path
 
 export type PreviewLink = {
   label: string
-  href: string
+  href?: string
   icon: ReactNode
   onClick?: () => void
 }
@@ -31,7 +31,11 @@ export function PreviewPaneHeader({
           label={link.label}
           title={link.label}
           href={link.href}
-          onClick={link.onClick && routerLinkClick(link.onClick)}
+          onClick={
+            link.href && link.onClick
+              ? routerLinkClick(link.onClick)
+              : link.onClick
+          }
         >
           {link.icon}
         </IconButton>

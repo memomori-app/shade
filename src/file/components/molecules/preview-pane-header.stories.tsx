@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { SquareArrowOutUpRight } from 'lucide-react'
+import { Presentation, SquareArrowOutUpRight } from 'lucide-react'
 import {
   deleteAction,
   downloadAction,
@@ -37,6 +37,11 @@ export const Renaming: Story = {
     editing: true,
     onSubmitRename: fn(),
     onCancelRename: fn(),
+  },
+}
+export const WithButton: Story = {
+  args: {
+    links: [{ label: 'Present', icon: <Presentation />, onClick: fn() }, view],
   },
 }
 export const LongName: Story = {
