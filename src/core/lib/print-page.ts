@@ -1,8 +1,13 @@
+import { within } from '@memomori-app/shade/core/lib/within'
+
 const PAGE_WIDTH = 794
 const PAGE_HEIGHT = 1123
 const MARGIN = 68
 
 export const PRINT_WIDTH = PAGE_WIDTH - 2 * MARGIN
+export const PRINT_PIXEL_WIDTH = Math.round(PRINT_WIDTH * 2.5)
+export const PRINT_JPEG_QUALITY = 0.9
+export const WHOLE_PAGE_ATTR = 'data-whole-page'
 
 const WAIT_MS = 30_000
 const KEEP_MS = 60_000
@@ -25,6 +30,9 @@ html, body {
   background: #fff !important;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+[${WHOLE_PAGE_ATTR}] {
+  max-height: 82vh !important;
 }
 `
 
@@ -50,9 +58,7 @@ export async function openPrintPage(title: string): Promise<PrintPage> {
   })
   // Without a doctype the page would print in quirks mode.
   frame.srcdoc = '<!doctype html><html><head></head><body></body></html>'
-  const opened = new Promise((resolve) =>
-    frame.addEventListener('load', resolve, { once: true }),
-  )
+  const opened = settled(frame)
   document.body.append(frame)
   await opened
 
@@ -66,6 +72,7 @@ export async function openPrintPage(title: string): Promise<PrintPage> {
     prepare: async () => {
       await within(WAIT_MS, styled)
       await within(WAIT_MS, loadImages(page.body))
+      await shrinkImages(page.body)
       await within(WAIT_MS, page.fonts.ready)
       openDetails(page.body)
       keepNumbersWhole(page.body)
@@ -115,8 +122,51 @@ function loadImages(root: HTMLElement): Promise<unknown> {
   )
 }
 
-function within(ms: number, work: Promise<unknown>): Promise<unknown> {
-  return Promise.race([work, new Promise((resolve) => setTimeout(resolve, ms))])
+const COMPACT_IMAGE_RE = /\.(jpe?g|png|gif|svg)$/i
+const BULKY_TYPES = ['image/webp', 'image/avif']
+
+async function shrinkImages(root: HTMLElement) {
+  const images = root.querySelectorAll('img').values()
+  const shrinkInTurn = async () => {
+    for (const img of images) await shrinkImage(img)
+  }
+  // A decoded photo takes tens of megabytes, so only a few are open at once.
+  await Promise.all([shrinkInTurn(), shrinkInTurn(), shrinkInTurn()])
+}
+
+// A PDF holds JPEG as it is, but stores WebP and AVIF pixel by pixel, at ten times the size.
+async function shrinkImage(img: HTMLImageElement) {
+  if (!img.ownerDocument.defaultView) return
+  if (!/^(https?|blob):/.test(img.src) || img.naturalWidth === 0) return
+  if (COMPACT_IMAGE_RE.test(new URL(img.src).pathname)) return
+  const request = new AbortController()
+  const timer = setTimeout(() => request.abort(), WAIT_MS)
+  try {
+    const response = await fetch(img.src, { signal: request.signal })
+    if (!BULKY_TYPES.includes(response.headers.get('content-type') ?? ''))
+      return request.abort()
+    img.src = await jpegOf(await response.blob())
+    await img.decode()
+  } catch (error) {
+    console.warn('Could not shrink an image for the PDF', error)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function jpegOf(file: Blob): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const canvas = document.createElement('canvas')
+  const scale = Math.min(1, PRINT_PIXEL_WIDTH / bitmap.width)
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  const context = canvas.getContext('2d')!
+  // Paper is white, and JPEG has no transparency.
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return canvas.toDataURL('image/jpeg', PRINT_JPEG_QUALITY)
 }
 
 function openDetails(root: HTMLElement) {
@@ -133,16 +183,24 @@ function keepNumbersWhole(root: HTMLElement) {
       cell.style.whiteSpace = 'nowrap'
 }
 
+// Paper cannot scroll sideways.
 function shrinkWideParts(root: HTMLElement) {
-  for (const part of root.querySelectorAll<HTMLElement>(
-    'table, .katex-display',
-  )) {
-    if (part.parentElement?.closest('table')) continue
+  const view = root.ownerDocument.defaultView!
+  const zooms = new Map<HTMLElement, number>()
+  for (const part of root.querySelectorAll<HTMLElement>('*')) {
     const room = part.parentElement!.clientWidth
     const wide = part.scrollWidth
     if (room === 0 || wide <= room + 1) continue
-    part.style.zoom = String(Math.max(room / wide, MIN_ZOOM))
+    const scrolls = /auto|scroll/.test(view.getComputedStyle(part).overflowX)
+    if (scrolls || part.localName === 'table')
+      zooms.set(part, Math.max(room / wide, MIN_ZOOM))
   }
+  // Once a wide part fits, the scroller around it fits too.
+  for (const [part, zoom] of zooms)
+    if (
+      ![...zooms.keys()].some((other) => other !== part && part.contains(other))
+    )
+      part.style.zoom = String(zoom)
 }
 
 async function printFrame(frame: HTMLIFrameElement, title: string) {

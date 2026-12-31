@@ -2,6 +2,7 @@ import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import {
   openPrintPage,
   PRINT_WIDTH,
+  WHOLE_PAGE_ATTR,
   type PrintPage,
 } from '@memomori-app/shade/core/lib/print-page'
 
@@ -88,6 +89,60 @@ test('a table wider than the paper shrinks, and one that fits keeps its size', a
   expect(Number(wide.style.zoom)).toBeGreaterThan(0.6)
   expect(Number(wide.style.zoom)).toBeLessThan(0.7)
   expect(narrow.style.zoom).toBe('')
+})
+
+test('a part that scrolls sideways on screen shrinks to fit the paper', async () => {
+  const page = await open(
+    `<div style="overflow-x: auto"><div style="width: ${PRINT_WIDTH * 1.25}px">a</div></div>`,
+  )
+
+  await page.prepare()
+
+  const part = page.body.querySelector<HTMLElement>('div')!
+  expect(Number(part.style.zoom)).toBeCloseTo(0.8, 1)
+})
+
+test('a wide table shrinks alone, not the scrolling page around it', async () => {
+  const page = await open(
+    `<main style="overflow-x: auto"><p>a</p><table><tr><td><div style="width: ${PRINT_WIDTH * 1.5}px">b</div></td></tr></table></main>`,
+  )
+
+  await page.prepare()
+
+  expect(page.body.querySelector('main')!.style.zoom).toBe('')
+  expect(page.body.querySelector('table')!.style.zoom).not.toBe('')
+})
+
+test('a WebP image becomes a JPEG, and a PNG stays as it is', async () => {
+  const canvas = new OffscreenCanvas(9, 9)
+  canvas.getContext('2d')!.fillRect(0, 0, 9, 9)
+  const imageUrl = async (type: string) => {
+    const url = URL.createObjectURL(await canvas.convertToBlob({ type }))
+    onTestFinished(() => URL.revokeObjectURL(url))
+    return url
+  }
+  const pngUrl = await imageUrl('image/png')
+  const page = await open(
+    `<img src="${await imageUrl('image/webp')}"><img src="${pngUrl}">`,
+  )
+
+  await page.prepare()
+
+  const [webp, png] = page.body.querySelectorAll('img')
+  expect(webp.src).toMatch(/^data:image\/jpeg/)
+  expect(webp.naturalWidth).toBe(9)
+  expect(png.src).toBe(pngUrl)
+})
+
+test('a picture of a whole page may fill the paper, whatever other rules say', async () => {
+  const page = await open(`<div class="charon"><img ${WHOLE_PAGE_ATTR}></div>`)
+
+  await page.prepare()
+
+  const img = page.body.querySelector('img')!
+  expect(
+    Number.parseFloat(page.view.getComputedStyle(img).maxHeight),
+  ).toBeCloseTo(page.view.innerHeight * 0.82, 0)
 })
 
 test('a date in a table does not break at its hyphens', async () => {

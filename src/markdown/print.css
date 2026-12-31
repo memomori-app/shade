@@ -20,12 +20,12 @@
   max-height: 55vh;
 }
 
-.print-page .charon [data-whole-page] {
-  max-height: 82vh;
-}
-
 .print-page .charon img {
   object-fit: contain;
+}
+
+.print-page .charon .katex-display {
+  overflow-x: auto;
 }
 
 .print-page .charon table {
