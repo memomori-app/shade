@@ -18,7 +18,7 @@ export function FloatingAnchor({
   return (
     <div className="sticky bottom-0 z-floating h-0 pointer-events-none">
       <div
-        className={`absolute bottom-[env(safe-area-inset-bottom)] lg:bottom-0 right-0 p-4 lg:p-6 flex justify-end transition-[opacity,visibility] duration-200 ${visible ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
+        className={`absolute bottom-(--safe-bottom) lg:bottom-0 right-0 p-4 lg:p-6 flex justify-end transition-[opacity,visibility] duration-200 ${visible ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
       >
         {children}
       </div>

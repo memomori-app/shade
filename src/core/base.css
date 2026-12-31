@@ -32,6 +32,11 @@
 
 :root {
   --font-ui: 'JetBrains Mono Variable', monospace;
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+:root:has([data-status-bar]) {
+  --status-bar: 2.25rem;
 }
 
 @theme {
