@@ -10,7 +10,9 @@ export function headOf(path: string) {
   const page = findPage(path)
   const name = page?.title ?? 'Page not found'
   const title =
-    name === 'Shade' ? 'Shade, a design system for React' : `${name} · Shade`
+    name === 'Shade'
+      ? 'Shade, the design system of MemoMori'
+      : `${name} · Shade`
   return {
     meta: [
       { title },

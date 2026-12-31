@@ -1,0 +1,18 @@
+A list has four states. Pick one to see it.
+
+<Example name="patterns/states" height={360} wide />
+
+- **Waiting:** a [skeleton](/core/skeleton) with the size of what comes, so the page does
+  not jump.
+- **Empty:** a [message](/core/message) that says what goes here, with a button to add the
+  first one.
+- **Failed:** a message that says what went wrong, with a button to try again.
+- **Full:** the list.
+
+## While something is sent
+
+Show it on the button that was pressed, with `pending`. Leave the rest of the page alone.
+
+## When you are offline
+
+Say it once, in a [banner](/core/banner). People can go on with what still works.
