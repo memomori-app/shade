@@ -2,6 +2,7 @@ import {
   ensureSyntaxTree,
   foldEffect,
   foldService,
+  foldState,
   syntaxTree,
 } from '@codemirror/language'
 import {
@@ -152,6 +153,7 @@ const HTML_LINE_RE =
 
 export function foldDefaultBlocks(view: EditorView) {
   const { state } = view
+  if (!state.field(foldState, false)) return
   const effects: StateEffect<unknown>[] = []
 
   const tree = HTML_LINE_RE.test(state.doc.toString())

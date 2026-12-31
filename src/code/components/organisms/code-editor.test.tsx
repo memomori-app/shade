@@ -587,3 +587,14 @@ test('a slow language load does not reach the file opened after it', async () =>
   await act(() => loadLanguage('notes.txt'))
   expect(viewRef.current!.state.facet(language)).toBeNull()
 })
+
+test('a language that arrives later reaches the open editor', async () => {
+  const { loadLanguage } =
+    await import('@memomori-app/shade/code/lib/codemirror/languages')
+  const typescript = await loadLanguage('a.ts')
+  const viewRef = { current: null as EditorView | null }
+  const { rerender } = render(<CodeEditor doc="let a" viewRef={viewRef} />)
+
+  rerender(<CodeEditor doc="let a" language={typescript} viewRef={viewRef} />)
+  expect(viewRef.current!.state.facet(language)?.name).toBe('typescript')
+})

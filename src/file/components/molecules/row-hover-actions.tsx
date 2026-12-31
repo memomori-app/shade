@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Spinner } from '@memomori-app/shade/core/components/atoms/spinner'
 import {
   Tooltip,
@@ -6,12 +7,23 @@ import {
 } from '@memomori-app/shade/core/components/atoms/tooltip'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
-export function RowHoverActions({ actions }: { actions: MenuAction[] }) {
+export function RowHoverActions({
+  actions,
+  selected = false,
+}: {
+  actions: MenuAction[]
+  selected?: boolean
+}) {
   const hoverActions = actions.filter((action) => action.key !== 'edit')
   if (hoverActions.length === 0) return null
   return (
     <div
-      className="pointer-coarse:hidden absolute right-full top-0 bottom-0 flex items-center gap-0.5 pl-2 bg-surface group-hover/row:bg-surface-hover opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
+      className={clsx(
+        'pointer-coarse:hidden absolute right-full top-0 bottom-0 flex items-center gap-0.5 pl-2 opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100',
+        selected
+          ? 'bg-selected-surface'
+          : 'bg-surface group-hover/row:bg-surface-hover',
+      )}
       onClick={(e) => e.stopPropagation()}
     >
       {hoverActions.map((action) => (

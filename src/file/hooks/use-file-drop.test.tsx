@@ -178,10 +178,21 @@ describe('useFileDrop', () => {
     fire('dragstart', { types: ['application/x-shade-move'] })
 
     const over = fire('dragover', { types: ['application/x-shade-move'] })
-    const dropped = fire('drop', { files: [new File(['a'], 'a.txt')] })
+    const dropped = fire('drop', { types: ['application/x-shade-move'] })
 
     expect(over.defaultPrevented).toBe(false)
     expect(dropped.defaultPrevented).toBe(false)
+    expect(upload).not.toHaveBeenCalled()
+  })
+
+  test('a drop beside every folder is refused, so the browser does not open the file', () => {
+    const { upload } = setup()
+    delete document.body.dataset.dropDirectory
+
+    expect(fire('dragover').defaultPrevented).toBe(true)
+    const dropped = fire('drop', { files: [new File(['a'], 'a.txt')] })
+
+    expect(dropped.defaultPrevented).toBe(true)
     expect(upload).not.toHaveBeenCalled()
   })
 

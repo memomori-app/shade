@@ -321,6 +321,7 @@ keep the light or dark value of its `colorScheme`:
 ```css
 :root[data-theme='sepia'] {
   --theme-surface: #f6efe0;
+  --theme-surface-raised: #fcf8ee;
   --theme-foreground: #3b2f20;
 }
 ```

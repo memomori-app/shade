@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { useEdgeSwipe } from '@memomori-app/shade/core/hooks/use-edge-swipe'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { useOpenedOnce } from '@memomori-app/shade/core/hooks/use-opened-once'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 
 const SLIDE_MS = 300
+const MEDIA = 'iframe, video, audio, source'
 
 function slideOut(node: HTMLElement) {
   const parent = node.parentElement
@@ -13,9 +15,14 @@ function slideOut(node: HTMLElement) {
     (element, index) =>
       element.scrollTop > 0 ? [[index, element.scrollTop] as const] : [],
   )
+  const inert = document.implementation.createHTMLDocument()
+  const ghost = inert.importNode(node, true)
+  for (const media of ghost.querySelectorAll(MEDIA)) {
+    media.removeAttribute('src')
+    media.removeAttribute('srcdoc')
+  }
   queueMicrotask(() => {
     if (!parent.isConnected || node.isConnected) return
-    const ghost = node.cloneNode(true) as HTMLElement
     ghost.inert = true
     ghost.removeAttribute('data-detail')
     ghost.style.animation = 'none'
@@ -81,13 +88,11 @@ export function ListDetail({
   onBack?: () => void
 }) {
   const isCompact = useIsCompact()
-  const open = detail !== undefined && detail !== null
+  const open = Boolean(detail)
   const covered = open && (listHidden || isCompact)
   const hidden = covered && !isCompact
-  const [closedOnce, setClosedOnce] = useState(!open)
-  if (!open && !closedOnce) setClosedOnce(true)
-  const [listed, setListed] = useState(!covered)
-  if (!covered && !listed) setListed(true)
+  const closedOnce = useOpenedOnce(!open)
+  const listed = useOpenedOnce(!covered)
 
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">

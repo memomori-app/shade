@@ -37,7 +37,7 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
     ),
   })
 
-  useRevealPreview(entries, scrollToIndex)
+  useRevealPreview(entries, items ? scrollToIndex : undefined)
 
   const previewOpen = usePreviewOpen()
   const [activeRow, setActiveRow] = useState<ActiveRow>({ key: null, index: 0 })

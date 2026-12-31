@@ -75,9 +75,8 @@ function readComponent(
   exported: ts.Symbol,
 ): [string, ComponentProps] | undefined {
   const declaration = declarationOf(checker, exported)
-  const name =
-    exported.name === 'default' ? declaration?.name?.text : exported.name
-  if (!declaration || !name || !/^[A-Z]/.test(name)) return
+  const { name } = exported
+  if (!declaration || !/^[A-Z]/.test(name)) return
   const parameter = declaration.parameters[0]
   if (!parameter) return [name, { props: [], inherited: [] }]
 

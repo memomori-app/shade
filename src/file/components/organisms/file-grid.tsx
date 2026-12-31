@@ -53,9 +53,11 @@ export function FileGrid({
     ),
   })
 
-  useRevealPreview(entries, (index) => {
-    if (columns !== null) scrollToIndex(Math.floor(index / columns))
-  })
+  const virtual = items !== null && columns !== null
+  useRevealPreview(
+    entries,
+    virtual ? (index) => scrollToIndex(Math.floor(index / columns)) : undefined,
+  )
 
   useEffect(() => {
     if (columns !== null) onColumnsChange?.(columns)
@@ -86,7 +88,6 @@ export function FileGrid({
     return () => observer.disconnect()
   }, [containerRef])
 
-  const virtual = items !== null && columns !== null
   const limit = plainLimit(track, prefixCount, columns)
 
   return (

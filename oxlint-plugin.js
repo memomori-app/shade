@@ -4,9 +4,9 @@ const layout =
 const type =
   /^(font-(medium|semibold)|uppercase|tracking-widest|tabular-nums|block|truncate|m-0)$/
 const size = /^text-(xs|sm|base|lg)$/
-const color = /^text-(muted|emphasis|danger)$/
+const color = /^text-(muted|foreground|danger)$/
 const pairs =
-  /^(text-(lg|base|sm) text-emphasis|text-(sm|xs) text-muted|text-sm text-danger)$/
+  /^(text-(lg|base|sm) text-foreground|text-(sm|xs) text-muted|text-sm text-danger)$/
 
 function advice(classes) {
   if (classes.includes('flex') && classes.every((name) => layout.test(name)))

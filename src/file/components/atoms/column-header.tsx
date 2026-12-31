@@ -1,10 +1,16 @@
 import { clsx } from 'clsx'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 
-import type { SortDirection } from '@memomori-app/shade/file/state/domain/columns'
+import type {
+  FileColumn,
+  SortDirection,
+} from '@memomori-app/shade/file/state/domain/columns'
 import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
 export const COLUMN_LABEL = `flex items-center gap-1 select-none ${OVERLINE_CLASS}`
+
+export const columnWidth = (time: FileColumn['time']) =>
+  time ? 'w-28' : 'w-24'
 
 function SortIndicator<Field extends string>({
   field,

@@ -11,7 +11,6 @@ import {
   useIsTouchDevice,
 } from '@memomori-app/shade/core/hooks/use-is-compact'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
-import { SHEET_ICON_SIZE } from '@memomori-app/shade/core/components/atoms/sheet'
 import { useLongPress } from '@memomori-app/shade/core/hooks/use-long-press'
 import { matchesShortcut } from '@memomori-app/shade/file/lib/shortcuts'
 import {
@@ -20,8 +19,6 @@ import {
 } from '@memomori-app/shade/file/state/contexts/row-sheet-context'
 import { runnableAction } from '@memomori-app/shade/file/state/domain/list-entry'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
-
-const MENU_ICON_SIZE = 16
 
 function ownsItsDefaultAction(target: EventTarget | null): boolean {
   return (
@@ -65,16 +62,14 @@ export function ItemActionsMenu({
   const isTouch = useIsTouchDevice()
   const sheet = useRowSheet()
   const actionsRef = useLatest(actions)
-  const selectAction = (iconSize: number): MenuAction => ({
+  const selectAction: MenuAction = {
     key: 'select',
     label: 'Select',
-    icon: <CircleCheck size={iconSize} />,
+    icon: <CircleCheck size={16} />,
     onClick: () => onSelect(false),
-  })
+  }
   const getActions: ActionSource = () =>
-    selectable
-      ? [selectAction(SHEET_ICON_SIZE), ...actionsRef.current]
-      : actionsRef.current
+    selectable ? [selectAction, ...actionsRef.current] : actionsRef.current
   const openSheet = () => {
     if (selecting) onSelect(false)
     else sheet.open(getActions, { title, description })
@@ -172,7 +167,7 @@ export function ItemActionsMenu({
         <MenuActions
           actions={
             isTouch && selectable && !selecting
-              ? [selectAction(MENU_ICON_SIZE), ...actions]
+              ? [selectAction, ...actions]
               : actions
           }
         />
