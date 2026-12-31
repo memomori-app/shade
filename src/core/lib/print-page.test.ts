@@ -135,7 +135,7 @@ test('a WebP image becomes a JPEG, and a PNG stays as it is', async () => {
 })
 
 test('a picture of a whole page may fill the paper, whatever other rules say', async () => {
-  const page = await open(`<div class="charon"><img ${WHOLE_PAGE_ATTR}></div>`)
+  const page = await open(`<div><img ${WHOLE_PAGE_ATTR}></div>`)
 
   await page.prepare()
 
