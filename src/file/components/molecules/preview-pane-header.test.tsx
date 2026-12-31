@@ -21,4 +21,23 @@ describe('PreviewPaneHeader', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  test('renaming keeps the extension', () => {
+    const onSubmitRename = vi.fn()
+    render(
+      <PreviewPaneHeader
+        fileName="work/notes.md"
+        onClose={() => {}}
+        editing
+        onSubmitRename={onSubmitRename}
+        onCancelRename={() => {}}
+      />,
+    )
+
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: 'plan' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onSubmitRename).toHaveBeenCalledWith('plan.md')
+  })
 })
