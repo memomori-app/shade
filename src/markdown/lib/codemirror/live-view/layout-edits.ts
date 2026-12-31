@@ -25,7 +25,7 @@ const OPTION_RE =
   /([a-z][\w-]*)(?:=(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s"']+))?/gi
 const TITLES: Readonly<Record<string, string | undefined>> = {
   steps: 'Step',
-  accordion: 'Item',
+  accordion: 'Panel',
   tabs: 'Tab',
 }
 
@@ -229,22 +229,6 @@ export function deleteBlock(view: EditorView, given?: LayoutNode) {
     changes: { from: block.from, to: block.to },
     selection: { anchor: block.from },
     userEvent: 'delete',
-  })
-}
-
-export function setBlockName(
-  view: EditorView,
-  { from, openTo }: LayoutNode,
-  name: string,
-) {
-  const line = view.state.sliceDoc(from, openTo)
-  editLayout(view, {
-    changes: {
-      from,
-      to: openTo,
-      insert: line.replace(/^(\s*:{3,}[ \t]*)[\w-]+/, `$1${name}`),
-    },
-    scrollIntoView: false,
   })
 }
 

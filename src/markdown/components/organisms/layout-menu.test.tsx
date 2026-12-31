@@ -73,7 +73,7 @@ const openOptions = async () =>
     timeout: 3000,
   })
 
-const GRID = '::: grid\n::: column\none\n:::\n::: column\ntwo\n:::\n:::'
+const GRID = '::: grid\n::: col\none\n:::\n::: col\ntwo\n:::\n:::'
 
 test('the options menu sets an option and leaves the caret in its part', async () => {
   await page.viewport(1200, 800)
@@ -97,7 +97,7 @@ test('a part is moved and deleted from the options menu', async () => {
   expect(text(view).indexOf('two')).toBeLessThan(text(view).indexOf('one'))
   await openOptions()
   await userEvent.click(await screen.findByText('Delete column'))
-  expect(text(view)).toBe('::: grid\n::: column\none\n:::\n:::')
+  expect(text(view)).toBe('::: grid\n::: col\none\n:::\n:::')
 })
 
 test('a tap opens the options and their lists on a phone', async () => {
@@ -116,15 +116,15 @@ test('a tap opens the options and their lists on a phone', async () => {
   await waitFor(() => expect(view.hasFocus).toBe(true))
 })
 
-test('an alert changes color and keeps its title', async () => {
+test('an alert changes its type', async () => {
   await page.viewport(1200, 800)
-  const view = await setup(':::warning Low tide\nWait.\n:::', 'Wait')
+  const view = await setup('::: alert {type=warning}\nWait.\n:::', 'Wait')
   await openOptions()
-  await userEvent.hover(await screen.findByRole('menuitem', { name: 'Color' }))
+  await userEvent.hover(await screen.findByRole('menuitem', { name: 'Type' }))
   await userEvent.click(
     await screen.findByRole('menuitemcheckbox', { name: 'Danger' }),
   )
-  expect(text(view)).toBe(':::danger Low tide\nWait.\n:::')
+  expect(text(view)).toBe('::: alert {type=danger}\nWait.\n:::')
 })
 
 test('a right-click on a part that is not open offers its actions', async () => {
@@ -140,5 +140,5 @@ test('a right-click on a part that is not open offers its actions', async () => 
     expect([selection.focusNode, selection.focusOffset]).toEqual([node, offset])
   })
   await userEvent.keyboard('three')
-  expect(text(view)).toContain('two\n:::\n::: column\nthree\n:::\n:::')
+  expect(text(view)).toContain('two\n:::\n::: col\nthree\n:::\n:::')
 })

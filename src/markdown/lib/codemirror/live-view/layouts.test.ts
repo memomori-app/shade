@@ -32,12 +32,12 @@ afterEach(() => {
 const GRID = `before
 
 ::: grid
-::: column
+::: col
 left one
 
 left two
 :::
-::: column
+::: col
 right one
 :::
 :::
@@ -133,7 +133,7 @@ const height = (view: EditorView) => view.contentDOM.offsetHeight
 test('a layout is drawn in its final shape until it is clicked, and then too', async () => {
   const view = await setup(GRID)
   const columns = () =>
-    [...view.dom.querySelectorAll('.layout-column')].map((el) =>
+    [...view.dom.querySelectorAll('.layout-col')].map((el) =>
       el.getBoundingClientRect(),
     )
   const before = columns()
@@ -169,7 +169,7 @@ test('the arrow keys enter, cross and leave a layout by what is on screen', asyn
 })
 
 test('the caret can leave a layout that starts or ends the note', async () => {
-  const doc = '::: grid\n::: column\none\n:::\n:::'
+  const doc = '::: grid\n::: col\none\n:::\n:::'
   const view = await setup(doc, { caret: 'one' })
   await press('{ArrowUp}')
   expect(marked(view)).toBe(`|\n${doc}`)
@@ -193,12 +193,12 @@ test('no key can join a part with the lines that hold it', async () => {
 
 test('Backspace in an empty part removes it, and the last one removes the layout', async () => {
   const view = await setup(
-    'a\n\n::: grid\n::: column\none\n:::\n::: column\n|\n:::\n:::\n\nz',
+    'a\n\n::: grid\n::: col\none\n:::\n::: col\n|\n:::\n:::\n\nz',
   )
   await press('{Backspace}')
-  expect(marked(view)).toBe('a\n\n::: grid\n::: column\none|\n:::\n:::\n\nz')
+  expect(marked(view)).toBe('a\n\n::: grid\n::: col\none|\n:::\n:::\n\nz')
   await press('{Backspace}{Backspace}{Backspace}')
-  expect(marked(view)).toBe('a\n\n::: grid\n::: column\n|\n:::\n:::\n\nz')
+  expect(marked(view)).toBe('a\n\n::: grid\n::: col\n|\n:::\n:::\n\nz')
   await press('{Backspace}')
   expect(marked(view)).toBe('a\n\n|\n\nz')
 })
@@ -236,7 +236,7 @@ test('typing a block name and Enter makes the block', async () => {
 })
 
 test('a layout typed by hand is drawn once the caret leaves its lines', async () => {
-  const view = await setup('::: grid {x}\n::: column\none\n:::\n|\n')
+  const view = await setup('::: grid {x}\n::: col\none\n:::\n|\n')
   await press(':::')
   expect(view.dom.querySelector('.cm-live-layout')).toBeNull()
   await press('{Enter}')
@@ -247,9 +247,9 @@ test('parts are added, moved and deleted with the caret in place', async () => {
   const view = await setup(GRID, { caret: 'right one' })
   addPart(view)
   await press('new')
-  expect(text(view)).toContain('right one\n:::\n::: column\nnew\n:::\n:::')
+  expect(text(view)).toContain('right one\n:::\n::: col\nnew\n:::\n:::')
   movePart(view, -1)
-  expect(text(view)).toContain('new\n:::\n::: column\nright one')
+  expect(text(view)).toContain('new\n:::\n::: col\nright one')
   expect(marked(view)).toContain('new|')
   deletePart(view)
   expect(text(view)).toBe(GRID)
@@ -288,15 +288,15 @@ test('a title is edited in place', async () => {
 })
 
 test('an unknown option is named above its block, and a click shows it in the text', async () => {
-  const view = await setup('top\n\n::: grid\n::: column {spam=2}\na\n:::\n:::')
+  const view = await setup('top\n\n::: grid\n::: col {spam=2}\na\n:::\n:::')
   const warning = view.dom.querySelector<HTMLElement>(
     '.cm-live-layout-warning',
   )!
   expect(warning.textContent).toBe(
-    'column has no option “spam”. It takes span, align.',
+    'col has no option “spam”. It takes span, align.',
   )
   warning.click()
-  expect(line(view)).toBe('::: column {spam=2}')
+  expect(line(view)).toBe('::: col {spam=2}')
   await vi.waitFor(() =>
     expect(view.dom.querySelector('.cm-layout-unknown')!.textContent).toBe(
       'spam',
@@ -363,7 +363,7 @@ test('a click on a mark finishes the step, and one on a box ticks the task', asy
 })
 
 test('an empty part without a line takes the caret', async () => {
-  const view = await setup('::: grid\n::: column\n:::\n::: column\nb\n:::\n:::')
+  const view = await setup('::: grid\n::: col\n:::\n::: col\nb\n:::\n:::')
   const slot = view.dom.querySelector('.cm-live-slot')!
   const { left, top } = slot.getBoundingClientRect()
   slot.dispatchEvent(
@@ -375,36 +375,34 @@ test('an empty part without a line takes the caret', async () => {
     }),
   )
   await press('hi')
-  expect(text(view)).toBe(
-    '::: grid\n::: column\nhi\n:::\n::: column\nb\n:::\n:::',
-  )
+  expect(text(view)).toBe('::: grid\n::: col\nhi\n:::\n::: col\nb\n:::\n:::')
 })
 
 test('a locked note draws layouts and never opens them', async () => {
   const view = await setup(GRID, { readOnly: true })
   clickOn(view, 'left one')
   expect(view.dom.querySelector('.cm-live-hole')).toBeNull()
-  expect(view.dom.querySelectorAll('.layout-column')).toHaveLength(2)
+  expect(view.dom.querySelectorAll('.layout-col')).toHaveLength(2)
 })
 
 test('an unclosed layout stays text', async () => {
-  const view = await setup('::: grid\n::: column\none\n:::\n\ntext')
+  const view = await setup('::: grid\n::: col\none\n:::\n\ntext')
   expect(view.dom.querySelector('.cm-live-layout')).toBeNull()
 })
 
 test('drawn embeds of other parts stay in place while one part changes', async () => {
   const view = await setup(GRID, { caret: 'left one' })
-  const other = view.dom.querySelectorAll('.layout-column')[1]!
+  const other = view.dom.querySelectorAll('.layout-col')[1]!
   const kept = other.querySelector('p')
   await press('a{Enter}{Enter}b')
-  expect(
-    view.dom.querySelectorAll('.layout-column')[1]!.querySelector('p'),
-  ).toBe(kept)
+  expect(view.dom.querySelectorAll('.layout-col')[1]!.querySelector('p')).toBe(
+    kept,
+  )
 })
 
 test('a nested layout is edited in the innermost part', async () => {
   const doc =
-    '::: grid\n::: column\n::: tabs\n::: tab {title=T}\ndeep\n:::\n:::\n:::\n::: column\nb\n:::\n:::'
+    '::: grid\n::: col\n::: tabs\n::: tab {title=T}\ndeep\n:::\n:::\n:::\n::: col\nb\n:::\n:::'
   const view = await setup(doc)
   clickOn(view, 'deep', 2)
   await press('X')
@@ -416,7 +414,7 @@ test('inserting a layout keeps blank lines around it', async () => {
   const view = await setup('one|\ntwo')
   insertLayout(view, 'grid')
   expect(marked(view)).toBe(
-    'one\n\n::: grid\n::: column\n|\n:::\n::: column\n\n:::\n:::\n\ntwo',
+    'one\n\n::: grid\n::: col\n|\n:::\n::: col\n\n:::\n:::\n\ntwo',
   )
 })
 
@@ -431,13 +429,13 @@ test('an option is added, replaced and removed in the full form', () => {
   expect(withOption('::: grid {gap=small}', 'gap', null)).toBe('::: grid')
 })
 
-test('HackMD boxes and spoilers are edited as they were pasted', async () => {
-  const doc = 'top\n\n:::info\nnote\n:::\n\n:::spoiler Who?\nme\n:::'
+test('alerts and HackMD spoilers are edited as they were written', async () => {
+  const doc = 'top\n\n::: alert\nnote\n:::\n\n:::spoiler Who?\nme\n:::'
   const view = await setup(doc)
   expect(view.dom.querySelector('blockquote.callout-info')).not.toBeNull()
   clickOn(view, 'note', 2)
   await press('X')
-  expect(text(view)).toContain(':::info\nnoXte\n:::')
+  expect(text(view)).toContain('::: alert\nnoXte\n:::')
   const spoiler = view.dom.querySelector('details')!
   expect(spoiler.open).toBe(false)
   spoiler.querySelector<HTMLElement>('summary')!.click()
@@ -462,7 +460,7 @@ test('a layout longer than the screen keeps its place and its shape', async () =
       (_, at) => `${name} ${at} with enough words to wrap in half of the page`,
     ).join('\n\n')
   const view = await setup(
-    `top\n\n::: grid\n::: column\n${column('left')}\n:::\n::: column\n${column('right')}\n:::\n:::\n\n${column('after')}`,
+    `top\n\n::: grid\n::: col\n${column('left')}\n:::\n::: col\n${column('right')}\n:::\n:::\n\n${column('after')}`,
   )
   view.dom.style.height = '500px'
   const scroll = async (top: number) => {
@@ -526,10 +524,10 @@ async function compose(...steps: string[]) {
 }
 
 test.each([
-  ['an empty column', '::: grid\n::: column\n|\n:::\n:::'],
-  ['an empty line above text', '::: grid\n::: column\n|\nmore\n:::\n:::'],
+  ['an empty column', '::: grid\n::: col\n|\n:::\n:::'],
+  ['an empty line above text', '::: grid\n::: col\n|\nmore\n:::\n:::'],
   ['a filled step', '::: steps\n::: step {title="A"}\nword|\n:::\n:::'],
-  ['an empty box', ':::info\n|\n:::'],
+  ['an empty alert', '::: alert\n|\n:::'],
 ])('an input method can compose Japanese in %s', async (_, doc) => {
   const view = await setup(doc)
   await compose('n', 'に', 'にほん', '日本')
@@ -538,7 +536,7 @@ test.each([
   )
 })
 
-const LONG = `::: grid\n::: column\n${Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n\n')}\n:::\n:::`
+const LONG = `::: grid\n::: col\n${Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n\n')}\n:::\n:::`
 
 test('selecting text far down a long layout scrolls to it', async () => {
   const view = await setup(LONG)

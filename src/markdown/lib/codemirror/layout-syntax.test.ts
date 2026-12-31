@@ -19,7 +19,7 @@ function nodes(doc: string, name: string) {
 
 test('a layout line ends the list, table or quote above it', () => {
   const doc =
-    '::: grid\n::: column\n- a\n:::\n::: column\n| a |\n| - |\n| b |\n:::\n::: column\n> c\n:::\n:::'
+    '::: grid\n::: col\n- a\n:::\n::: col\n| a |\n| - |\n| b |\n:::\n::: col\n> c\n:::\n:::'
   expect(nodes(doc, 'BulletList')).toEqual(['- a'])
   expect(nodes(doc, 'Table')).toEqual(['| a |\n| - |\n| b |'])
   expect(nodes(doc, 'Blockquote')).toEqual(['> c'])
