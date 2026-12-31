@@ -5,17 +5,14 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { userEvent } from 'vitest/browser'
 import { describe, expect, test } from 'vitest'
 import { ToastProvider } from '@memomori-app/shade/core/state/contexts/toast-context'
 import { RowSheetProvider } from '@memomori-app/shade/file/components/organisms/row-sheet-provider'
 import manifest from '../package.json'
-import { Example } from './components/example.tsx'
 import { Page } from './components/page.tsx'
 import { Shell } from './components/shell.tsx'
 import { readHeadings } from './headings.ts'
-import { runCode } from './lib/live-code.ts'
-import { type Code, loadProps } from './lib/load.ts'
+import { type Code, loadExample, loadProps } from './lib/load.ts'
 import { headingsOf, loadPage, pages } from './lib/pages.ts'
 
 const examples = Object.entries(
@@ -28,8 +25,10 @@ const examples = Object.entries(
 const written = Object.keys(import.meta.glob('./pages/**/*.mdx'))
 
 describe('examples', () => {
-  test.each(examples)('%s runs from its own code', async (_, { source }) => {
-    const Component = await runCode(source)
+  test.each(examples)('%s runs', async (path) => {
+    const Component = await loadExample(
+      path.replace(/^\.\/examples\/|\.tsx$/g, ''),
+    )
     const { container } = render(
       <ToastProvider>
         <RowSheetProvider scope="docs">
@@ -49,20 +48,6 @@ describe('examples', () => {
       ([, path]) => path,
     )
     expect(imported.filter((path) => hidden.includes(path!))).toEqual([])
-  })
-
-  test('the example follows the code as you type, and undo brings it back', async () => {
-    await act(async () => {
-      render(<Example name="button/pending" />)
-    })
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
-    const editor = await screen.findByRole('textbox', { name: 'Example code' })
-    await userEvent.click(editor)
-    await userEvent.keyboard('{Control>}a{/Control}')
-    await userEvent.keyboard("export default () => 'Hello'")
-    await screen.findByText('Hello')
-    await userEvent.click(screen.getByRole('button', { name: 'Undo changes' }))
-    await screen.findByRole('button', { name: 'Save' })
   })
 })
 

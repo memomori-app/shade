@@ -26,7 +26,7 @@ export const sections: { title: string; pages: Page[] }[] = [
       page(
         'introduction',
         'Shade',
-        'React components for notes, files and editors. Try them here, change the code, and copy what you need.',
+        'React components for notes, files and editors. Try them here and copy the code you need.',
       ),
       page('installation', 'Installation', 'Add Shade to a React app.'),
     ],
