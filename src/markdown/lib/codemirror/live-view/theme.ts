@@ -65,6 +65,7 @@ export const liveTheme = EditorView.theme({
   '.cm-live-inline-code, .cm-live-inline-code *': {
     color: 'var(--charon-code)',
   },
+  '.cm-live-unbroken': { whiteSpace: 'nowrap' },
   '.cm-live-link': { cursor: 'pointer', fontWeight: '500' },
   '.cm-live-link, .cm-live-link *': {
     color: 'var(--charon-links)',

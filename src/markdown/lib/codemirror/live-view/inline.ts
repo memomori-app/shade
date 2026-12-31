@@ -1,5 +1,5 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
-import type { Range } from '@codemirror/state'
+import { findClusterBreak, type Range, type Text } from '@codemirror/state'
 import {
   Decoration,
   EditorView,
@@ -230,9 +230,50 @@ function propertyItem(path: string, value: string) {
   })
 }
 
+const unbroken = Decoration.mark({ class: 'cm-live-unbroken' })
+const CLOSING_RE = /^[\p{Pe}\p{Pf}.,;:!?'"…、。，．：；！？]+/u
+const OPENING_RE = /[\p{Ps}\p{Pi}'"]+$/u
+
+function joinTouching(spans: Span[]): Span[] {
+  const joined: { from: number; to: number }[] = []
+  for (const { from, to } of spans.toSorted((a, b) => a.from - b.from)) {
+    const last = joined.at(-1)
+    if (last && from <= last.to) last.to = Math.max(last.to, to)
+    else joined.push({ from, to })
+  }
+  return joined
+}
+
+function keepPunctuation(doc: Text, hiddenRanges: Span[]): DecorationSet {
+  const kept: Span[] = []
+  for (const run of joinTouching(hiddenRanges)) {
+    const line = doc.lineAt(run.from)
+    const before = line.text.slice(0, run.from - line.from)
+    const after = line.text.slice(run.to - line.from)
+    if (!/\S$/.test(before) || !/^\S/.test(after)) continue
+    const closing = CLOSING_RE.exec(after)?.[0].length
+    const opening = OPENING_RE.exec(before)?.[0].length
+    if (!closing && !opening) continue
+    const from = opening
+      ? before.length - opening
+      : findClusterBreak(before, before.length, false)
+    const to = run.to + (closing ?? findClusterBreak(after, 0))
+    kept.push({ from: line.from + from, to })
+  }
+  return Decoration.set(
+    joinTouching(kept).map(({ from, to }) => unbroken.range(from, to)),
+  )
+}
+
 const HTML_RE = /<(?!br\s*\/?>)[a-z][\w-]*(\s[^>]*)?>/i
 const ATTRIBUTES_RE = /^\{[^{}\n]+\}/
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
+
+type Built = {
+  decorations: DecorationSet
+  unbroken: DecorationSet
+  checked: CheckedReveal[]
+}
 
 function decorate(
   view: EditorView,
@@ -243,11 +284,12 @@ function decorate(
   }: { blocks: readonly Block[]; references: References },
   drawSource: DrawSource,
   formatDate: FormatDate | undefined,
-): { decorations: DecorationSet; checked: CheckedReveal[] } {
+): Built {
   const { state } = view
   const { doc } = state
   const { viewport } = view
   const found: Range<Decoration>[] = []
+  const hiddenRanges: Span[] = []
   const tables = state.facet(gridTables)
   const checked: CheckedReveal[] = []
   const revealed = (from: number, to: number) => {
@@ -272,8 +314,9 @@ function decorate(
   const inMath = (pos: number) =>
     spanContainsPos(blocks, pos) || spanContainsPos(inlineMath, pos)
   const hide = (from: number, to: number) => {
-    if (from < to && doc.lineAt(from).to >= to)
-      found.push(hidden.range(from, to))
+    if (from >= to || doc.lineAt(from).to < to) return
+    found.push(hidden.range(from, to))
+    hiddenRanges.push({ from, to })
   }
   const mark = (decoration: Decoration, from: number, to: number) => {
     if (from < to) found.push(decoration.range(from, to))
@@ -632,7 +675,11 @@ function decorate(
     },
   })
 
-  return { decorations: Decoration.set(found, true), checked }
+  return {
+    decorations: Decoration.set(found, true),
+    unbroken: keepPunctuation(doc, hiddenRanges),
+    checked,
+  }
 }
 
 function anyRevealFlipped(
@@ -655,6 +702,7 @@ export function inlineDecorations(
   return ViewPlugin.fromClass(
     class {
       decorations: DecorationSet
+      unbroken: DecorationSet
       checked: CheckedReveal[]
 
       constructor(view: EditorView) {
@@ -665,6 +713,7 @@ export function inlineDecorations(
             syntaxTree(state),
         )
         this.decorations = built.decorations
+        this.unbroken = built.unbroken
         this.checked = built.checked
       }
 
@@ -701,9 +750,11 @@ export function inlineDecorations(
         if (tree) {
           const built = build(view, tree)
           this.decorations = built.decorations
+          this.unbroken = built.unbroken
           this.checked = built.checked
         } else {
           this.decorations = this.decorations.map(changes)
+          this.unbroken = this.unbroken.map(changes)
           this.checked = this.checked.map(({ from, to, open }) => ({
             from: changes.mapPos(from),
             to: changes.mapPos(to),
@@ -712,6 +763,12 @@ export function inlineDecorations(
         }
       }
     },
-    { decorations: (plugin) => plugin.decorations },
+    {
+      decorations: (plugin) => plugin.decorations,
+      provide: (plugin) =>
+        EditorView.outerDecorations.of(
+          (view) => view.plugin(plugin)?.unbroken ?? Decoration.none,
+        ),
+    },
   )
 }

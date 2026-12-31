@@ -646,9 +646,9 @@ test('clicking a cell of a quoted table puts the caret in that cell', async () =
 
 test('a reference link opens with its definition, wherever that stands', () => {
   const { view, openLink } = setup(
-    'See [the spec][S], [s] and [gone][x]\n\n[s]: https://e.com/a',
+    'See [the spec][S] or [s] and [gone][x]\n\n[s]: https://e.com/a',
   )
-  expect(shown(view)).toMatch(/^See the spec, s and \[gone\]\[x\]/)
+  expect(shown(view)).toMatch(/^See the spec or s and \[gone\]\[x\]/)
   const [spec, short] = view.dom.querySelectorAll('.cm-live-link')
   click(spec!)
   click(short!)
@@ -1004,4 +1004,26 @@ test('braces apart from an image stay text', async () => {
     interval: 1,
   })
   expect(drawnSources(render)).toEqual(['![Hut](hut.png)'])
+})
+
+test('punctuation beside a link or styled text never wraps apart from it', () => {
+  const { view } = setup(
+    'The fifth key and [[garden|who eats fish]]. Then (**bold *words***), "[[pond]]" and\u3000「[池](pond.md)」。 End\n\n| Hut | Note |\n| --- | --- |\n| Berliner | See the [[pond]]. |\n\nlast',
+  )
+  putCaret(view, 'last')
+  const joined = ['h.', '(b', 's),', '"p', 'd"', '「池」。', 'd.']
+  const kept = [...view.dom.querySelectorAll('.cm-live-unbroken')]
+  expect(kept.map((el) => el.textContent).join('|')).toBe(joined.join('|'))
+  for (let width = 160; width <= 600; width += 4) {
+    view.dom.parentElement!.style.width = `${width}px`
+    for (const el of kept) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const bottoms = [...range.getClientRects()].map(({ bottom }) => bottom)
+      expect(
+        Math.max(...bottoms) - Math.min(...bottoms),
+        `${el.textContent} at ${width}px`,
+      ).toBeLessThan(10)
+    }
+  }
 })
