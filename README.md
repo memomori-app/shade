@@ -314,6 +314,7 @@ opened is on top.
 ## Develop
 
 ```sh
+pnpm docs   # the docs site on port 6008
 pnpm sb     # Storybook on port 6007
 pnpm test
 pnpm build
@@ -325,6 +326,16 @@ The tests run in Chromium: `pnpm exec playwright install chromium`.
 
 Source files import each other as `@memomori-app/shade/…`, the same path an app
 uses. `scripts/build.js` turns those into relative paths.
+
+### Docs
+
+The docs site is in [`docs/`](docs). To add a page, write `docs/pages/<path>.mdx` and
+list it in `docs/lib/pages.ts`. An example is a file in `docs/examples/` with one
+default export, and `<Example name="button/icon" />` shows it with its code. `<Props>`
+reads names, types and defaults from the component.
+
+`pnpm docs:build` writes the site to `docs/dist`. Vercel runs it with the settings in
+`vercel.json`.
 
 ## License
 

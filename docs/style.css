@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '../src/core/styles.css';
+@import '../src/file/styles.css';
+@import '../src/markdown/styles.css';
+
+html {
+  scroll-padding-top: 5rem;
+}
