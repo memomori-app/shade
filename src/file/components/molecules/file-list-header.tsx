@@ -3,6 +3,7 @@ import { Checkbox } from '@memomori-app/shade/core/components/atoms/checkbox'
 import {
   ColumnHeader,
   COLUMN_LABEL,
+  columnWidth,
 } from '@memomori-app/shade/file/components/atoms/column-header'
 import {
   DEFAULT_COLUMNS,
@@ -66,7 +67,7 @@ export function FileListHeader<Field extends string>({
         />
       </div>
       {columns.map(({ label, sortField, time }) => {
-        const className = clsx('shrink-0 justify-end', time ? 'w-28' : 'w-24')
+        const className = clsx('shrink-0 justify-end', columnWidth(time))
         return sortField === undefined ? (
           <span key={label} className={clsx(COLUMN_LABEL, className)}>
             {label}

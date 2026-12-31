@@ -18,7 +18,7 @@ vi.mock('@memomori-app/shade/file/components/molecules/file-row', () => ({
 const PANE_HEIGHT = 400
 const ROW_HEIGHT = 40
 
-function renderInPane(count: number, height = PANE_HEIGHT) {
+function renderInPane(count: number, height = PANE_HEIGHT, openPath?: string) {
   const entries = Array.from({ length: count }, (_, i) =>
     fileEntry(`note-${i}.md`),
   )
@@ -28,6 +28,7 @@ function renderInPane(count: number, height = PANE_HEIGHT) {
         value={{
           selected: new Set(),
           selecting: false,
+          openPath,
           onOpen: () => {},
           getActions: () => [],
         }}
@@ -90,4 +91,10 @@ test('a pane that has not been laid out yet does not give up on windowing', asyn
     },
     { interval: 1 },
   )
+})
+
+test('the open file is in view when the list first appears', async () => {
+  renderInPane(500, PANE_HEIGHT, 'note-300.md')
+
+  expect(await screen.findByText(getBaseName('note-300.md'))).toBeDefined()
 })

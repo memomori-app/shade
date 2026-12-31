@@ -5,6 +5,7 @@ import {
 } from '@memomori-app/shade/file/hooks/use-drop-target'
 import {
   carriesFiles,
+  refuseMissedFiles,
   trackOwnDrag,
 } from '@memomori-app/shade/core/lib/file-drag'
 import { withDirectoryPrefix } from '@memomori-app/shade/file/utils/directory-prefix'
@@ -79,6 +80,9 @@ export function useFileDrop(
     ownDrag.current = drag
     return drag.stop
   }, [])
+
+  const enabled = upload !== undefined
+  useEffect(() => (enabled ? refuseMissedFiles() : undefined), [enabled])
 
   async function handleDrop(event: DragEvent, directory: string) {
     const { dataTransfer } = event

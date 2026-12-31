@@ -7,6 +7,7 @@ import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action
 import {
   BreadcrumbPage,
   Breadcrumbs,
+  crumbLink,
   type Crumb,
 } from '@memomori-app/shade/core/components/molecules/breadcrumbs'
 import { CrumbActionsMenu } from '@memomori-app/shade/file/components/molecules/crumb-actions-menu'
@@ -14,7 +15,6 @@ import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import { usePrefetchIntent } from '@memomori-app/shade/core/hooks/use-prefetch-intent'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 import { getBaseName } from '@memomori-app/shade/core/utils/path'
-import { routerLinkClick } from '@memomori-app/shade/core/utils/router-link'
 import { PathMenu } from '@memomori-app/shade/file/components/molecules/path-menu'
 import {
   SortMenu,
@@ -51,8 +51,7 @@ function BackLink({ to }: { to: Crumb }) {
   return (
     <a
       {...prefetch}
-      href={to.href}
-      onClick={routerLinkClick(to.onClick)}
+      {...crumbLink(to)}
       aria-label={`Back to ${to.label}`}
       className="-ml-2.5 flex h-11 min-w-0 items-center gap-1 rounded pr-2 text-base text-foreground no-underline active:text-muted"
     >
@@ -80,7 +79,7 @@ function CompactMenu({
           type="button"
           aria-label={label}
           aria-haspopup="menu"
-          className={clsx(BAR_ICON, '-mr-3 text-foreground')}
+          className={clsx(BAR_ICON, '-mr-3')}
         />
       }
       triggerContent={<Ellipsis size={20} />}

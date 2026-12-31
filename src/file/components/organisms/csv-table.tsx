@@ -250,9 +250,7 @@ export function CsvTable({
                       : undefined
                 }
                 {...cellEdits(headerEdits, column)}
-                className={clsx(
-                  'relative border-y border-l border-line p-0 text-left font-semibold',
-                )}
+                className="relative border-y border-l border-line p-0 text-left font-semibold"
               >
                 {editable ? (
                   <div className="flex h-8 items-center gap-1 pr-1 pl-2">

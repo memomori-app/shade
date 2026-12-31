@@ -3,15 +3,21 @@ import { EditorView, ViewPlugin } from '@codemirror/view'
 import { getCM, vim, Vim } from '@replit/codemirror-vim'
 import { formatDocumentCommand } from '@memomori-app/shade/code/lib/codemirror/format'
 
-Vim.defineAction('visualPaste', (cm: any) => {
+Vim.defineAction('visualPaste', function (this: any, cm: any, args, vim) {
   if (cm.cm6.state.readOnly) return
-  const register = Vim.getRegisterController().getRegister(
-    cm.state.vim.inputState.registerName,
-  )
-  cm.replaceSelection(register.toString())
-  Vim.exitVisualMode(cm)
+  const copied = Vim.getRegisterController().getRegister('"')
+  const { linewise, blockwise } = copied
+  const text = copied.toString()
+  this.paste(cm, args, vim)
+  copied.setText(text, linewise, blockwise)
 })
-Vim.mapCommand('p', 'action', 'visualPaste', {}, { context: 'visual' })
+Vim.mapCommand(
+  'p',
+  'action',
+  'visualPaste',
+  { after: true, isEdit: true },
+  { context: 'visual' },
+)
 
 function caseVariants(word: string): string[] {
   return [...word].reduce<string[]>(

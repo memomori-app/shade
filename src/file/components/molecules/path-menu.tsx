@@ -9,7 +9,6 @@ import {
 import {
   Sheet,
   SheetActions,
-  SHEET_ICON_SIZE,
 } from '@memomori-app/shade/core/components/atoms/sheet'
 import { PAGE_TITLE } from '@memomori-app/shade/core/components/atoms/page-title'
 import {
@@ -57,17 +56,22 @@ export function PathMenu(props: PathMenuProps) {
   return isCompact ? <FolderSheet {...props} /> : <FolderMenu {...props} />
 }
 
-function folderActions(path: readonly Crumb[], size: number): MenuAction[] {
+function openCrumb({ href, onClick }: Crumb) {
+  if (onClick) onClick()
+  else if (href) window.location.assign(href)
+}
+
+function folderActions(path: readonly Crumb[]): MenuAction[] {
   return path.map((crumb, index) => {
     const Icon = index === 0 ? House : Folder
     const current = index === path.length - 1
     return {
       key: crumbKey(crumb, index),
       label: crumb.label,
-      icon: <Icon size={size} />,
+      icon: <Icon size={16} />,
       current,
       onClick: () => {
-        if (!current) crumb.onClick?.()
+        if (!current) openCrumb(crumb)
       },
     }
   })
@@ -93,7 +97,7 @@ function FolderMenu({ path }: PathMenuProps) {
           align="start"
         >
           <MenuPopup>
-            {folderActions(path, 16).map((folder, index) => (
+            {folderActions(path).map((folder, index) => (
               <MenuItem
                 key={folder.key}
                 current={folder.current}
@@ -113,7 +117,7 @@ function FolderMenu({ path }: PathMenuProps) {
 
 function FolderSheet({ path, menu = [] }: PathMenuProps) {
   const [shown, setShown] = useState<'folders' | 'actions' | null>(null)
-  const folders = folderActions(path, SHEET_ICON_SIZE)
+  const folders = folderActions(path)
   const run = (action: MenuAction) => {
     setShown(null)
     action.onClick()
@@ -121,7 +125,7 @@ function FolderSheet({ path, menu = [] }: PathMenuProps) {
   const actions: MenuAction = {
     key: 'actions',
     label: 'Directory actions',
-    icon: <Ellipsis size={SHEET_ICON_SIZE} />,
+    icon: <Ellipsis size={16} />,
     separatorBefore: true,
     onClick: () => setShown('actions'),
   }

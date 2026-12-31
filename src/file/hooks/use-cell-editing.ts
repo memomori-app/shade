@@ -12,10 +12,9 @@ import {
   copyCells,
   pastedCells,
 } from '@memomori-app/shade/file/lib/csv/clipboard'
-import {
-  scrollerOf,
-  scrollPastEdges,
-} from '@memomori-app/shade/file/lib/csv/drag-scroll'
+import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { nearestScroller } from '@memomori-app/shade/core/utils/nearest-scroller'
+import { scrollPastEdges } from '@memomori-app/shade/file/lib/csv/drag-scroll'
 import {
   changeText,
   deleteColumns,
@@ -173,7 +172,7 @@ export function useCellEditing({
       ? input
       : input.closest('table')?.querySelector('[data-head]')
     if (!shown || stored.whole === 'table') return
-    const scroller = stored.whole && scrollerOf(shown)
+    const scroller = stored.whole && nearestScroller(shown)
     const left = scroller ? scroller.scrollLeft : 0
     shown.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     if (scroller) scroller.scrollLeft = left
@@ -523,17 +522,14 @@ export function useCellEditing({
     selectTo(from, place)
   }
 
-  const dragToLatest = useRef(dragTo)
-  useLayoutEffect(() => {
-    dragToLatest.current = dragTo
-  })
+  const dragToLatest = useLatest(dragTo)
   const stopDrag = useRef<(() => void) | undefined>(undefined)
   useEffect(() => () => stopDrag.current?.(), [])
 
   const startDrag = (from: CellPlace, table: HTMLTableElement) => {
     stopDrag.current?.()
     dragFrom.current = from
-    const scroller = scrollerOf(table)
+    const scroller = nearestScroller(table)
     if (!scroller) return
     const stopScrolling = scrollPastEdges(scroller, table, (target) =>
       dragToLatest.current(target),

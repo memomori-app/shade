@@ -14,3 +14,17 @@ test('a drag that began in the page ends even when its row is gone', () => {
   expect(drag.active()).toBe(false)
   drag.stop()
 })
+
+test('a drag that the page cancels never counts as one', () => {
+  const drag = trackOwnDrag()
+  const cell = document.createElement('div')
+  cell.addEventListener('dragstart', (event) => event.preventDefault())
+  document.body.append(cell)
+
+  cell.dispatchEvent(
+    new DragEvent('dragstart', { bubbles: true, cancelable: true }),
+  )
+  expect(drag.active()).toBe(false)
+  cell.remove()
+  drag.stop()
+})

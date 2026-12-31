@@ -8,10 +8,10 @@ let view: EditorView
 
 afterEach(() => view.destroy())
 
-function mount(readOnly = false) {
+function mount({ readOnly = false, doc = 'one two' } = {}) {
   view = new EditorView({
     state: EditorState.create({
-      doc: 'one two',
+      doc,
       extensions: [vimKeys(), EditorState.readOnly.of(readOnly)],
     }),
     parent: document.body,
@@ -44,6 +44,20 @@ test('p in visual mode replaces the selection and keeps the register', () => {
   expect(view.state.doc.toString()).toBe('six six')
 })
 
+test('a copied line replaces the picked line without a blank one', () => {
+  mount({ doc: 'one\ntwo\nthree' })
+  type('y', 'y', 'j', 'V', 'p')
+  expect(view.state.doc.toString()).toBe('one\none\nthree')
+  type('j', 'V', 'p')
+  expect(view.state.doc.toString()).toBe('one\none\none')
+})
+
+test('p in visual mode takes the named register', () => {
+  mount({ doc: 'one\ntwo\nthree' })
+  type('"', 'a', 'y', 'y', 'j', 'y', 'y', 'j', 'V', '"', 'a', 'p')
+  expect(view.state.doc.toString()).toBe('one\ntwo\none')
+})
+
 test('a system paste in visual mode replaces the whole selection', () => {
   mount()
   type('v', 'e')
@@ -52,7 +66,7 @@ test('a system paste in visual mode replaces the whole selection', () => {
 })
 
 test('a system paste in visual mode leaves a locked text alone', () => {
-  mount(true)
+  mount({ readOnly: true })
   type('v', 'e')
   paste('three')
   expect(view.state.doc.toString()).toBe('one two')

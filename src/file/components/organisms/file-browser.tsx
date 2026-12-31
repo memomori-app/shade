@@ -11,16 +11,14 @@ import {
   ROW_HEIGHT,
   useRowLayout,
 } from '@memomori-app/shade/file/hooks/use-row-layout'
+import type { ListSort } from '@memomori-app/shade/file/components/molecules/sort-menu'
 import { UploadingRows } from '@memomori-app/shade/file/components/molecules/uploading-rows'
 import {
   FileListProvider,
   staleFileList,
   type FileListContextValue,
 } from '@memomori-app/shade/file/state/contexts/file-list-context'
-import type {
-  FileColumn,
-  SortDirection,
-} from '@memomori-app/shade/file/state/domain/columns'
+import type { FileColumn } from '@memomori-app/shade/file/state/domain/columns'
 import type { FileViewMode } from '@memomori-app/shade/file/state/domain/file-view-mode'
 import type { ListEntry } from '@memomori-app/shade/file/state/domain/list-entry'
 import type {
@@ -93,11 +91,7 @@ export function FileBrowser<Entry extends ListEntry, Field extends string>({
   list: FileListContextValue<Entry>
   entries: Entry[]
   selection: ListingSelection
-  sort?: {
-    field: Field
-    direction: SortDirection
-    onSort: (field: Field) => void
-  }
+  sort?: Omit<ListSort<Field>, 'options'>
   nameField?: Field
   columns?: readonly FileColumn<Field>[]
   pagination?: ListingPagination

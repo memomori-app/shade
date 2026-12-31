@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
+import { darkTheme, lightTheme } from '@memomori-app/shade/core/lib/theme'
 import { Shell } from '../components/shell.tsx'
 import { startTheme, THEME_KEY } from '../lib/theme.ts'
 import styles from '../style.css?url'
@@ -22,12 +23,12 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       {
         name: 'theme-color',
-        content: '#fcfcfc',
+        content: lightTheme.browserColor,
         media: '(prefers-color-scheme: light)',
       },
       {
         name: 'theme-color',
-        content: '#1a1a1a',
+        content: darkTheme.browserColor,
         media: '(prefers-color-scheme: dark)',
       },
     ],

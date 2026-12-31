@@ -7,7 +7,7 @@ import {
 } from '@memomori-app/shade/core/components/molecules/floating-button'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 
-const miniFabIconClass =
+const actionButtonClass =
   'flex items-center justify-center size-10 rounded-full bg-surface-raised text-foreground cursor-pointer border border-line shadow-floating hover:bg-surface-hover disabled:opacity-50 disabled:cursor-default'
 
 export type FloatingMenuAction = {
@@ -28,7 +28,7 @@ function Action({
       <button
         type="button"
         aria-label={label}
-        className={miniFabIconClass}
+        className={actionButtonClass}
         onClick={onClick}
         disabled={disabled}
       >
