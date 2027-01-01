@@ -71,7 +71,7 @@ test.each([
   expect(text(view)).toBe(expected)
 })
 
-test('a table comes with cells to fill', async () => {
+test('a table comes with cells to fill, from its first column on', async () => {
   const view = setup('')
   await userEvent.keyboard('/tab')
   await offered(view, 'Table')
@@ -84,6 +84,8 @@ test('a table comes with cells to fill', async () => {
       '| Cell     | Cell     | Cell     |',
     ].join('\n'),
   )
+  await userEvent.keyboard('Dinner')
+  expect(view.state.doc.line(1).text).toBe('| Dinner | Column 2 | Column 3 |')
 })
 
 test('links still complete beside the menu', async () => {
