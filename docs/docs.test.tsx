@@ -11,9 +11,10 @@ import manifest from '../package.json'
 import themeCss from '../src/core/lib/theme/styles.css?raw'
 import { Page } from './components/page.tsx'
 import { Shell } from './components/shell.tsx'
-import { readHeadings } from './headings.ts'
+import { readHeadings, readSections } from './headings.ts'
 import { loadExample, loadProps } from './lib/load.ts'
 import { headingsOf, loadPage } from './lib/pages.ts'
+import { search } from './lib/search.ts'
 import { pages } from './lib/site-map.ts'
 
 const examples = Object.entries(
@@ -104,6 +105,55 @@ test('headings leave out the comments in code', () => {
     { id: 'with-code', text: 'With code', level: 2 },
     { id: 'next', text: 'Next', level: 3 },
   ])
+})
+
+test('a page splits at its headings into the words a reader sees', () => {
+  expect(
+    readSections(
+      '# Page\n\nWhat it is.\n\n## With `code`\n\n- See [the **menu**](/core/menu.md).\n\n```sh\n## not this\n```\n\n| A | B |\n| - | - |\n| 1 | 2 |',
+    ),
+  ).toEqual([
+    { id: '', heading: '', text: 'What it is.' },
+    {
+      id: 'with-code',
+      heading: 'With code',
+      text: 'See the menu. ## not this A B 1 2',
+    },
+  ])
+})
+
+describe('search', () => {
+  const first = (query: string) => search(query)[0]?.href
+
+  test('every result leads to a heading that is there', () => {
+    const links = pages.flatMap((page) => [
+      page.path,
+      ...headingsOf(page).map(({ id }) => `${page.path}#${id}`),
+    ])
+    const found = search('a', Infinity).map(({ href }) => href)
+    expect(found.filter((href) => !links.includes(href))).toEqual([])
+  })
+
+  test.each([
+    ['dialog', '/core/dialog'],
+    ['checkboxes', '/core/checkbox'],
+    ['tooltp', '/core/tooltip'],
+    ['SearchPalette', '/core/search#searchpalette'],
+    ['palette footer', '/core/search#searchpalettefooter'],
+    ['how do I install shade', '/installation#install-the-package'],
+  ])('%s finds %s', (query, href) => {
+    expect(first(query)).toBe(href)
+  })
+
+  test('a word deep in a page is found, and shown', () => {
+    const [result] = search('what a screen reader calls it')
+    expect(result!.text).toContain('screen reader')
+  })
+
+  test('words no page holds together still find something', () => {
+    expect(first('dialog zzzz')).toBe('/core/dialog')
+    expect(search('zzzz')).toEqual([])
+  })
 })
 
 test('the colors page names every color', async () => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FileText } from 'lucide-react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
-import { Message } from '@memomori-app/shade/core/components/atoms/message'
+import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { SearchInput } from '@memomori-app/shade/core/components/molecules/search-input'
 import {
   SearchPalette,
@@ -67,7 +67,9 @@ export default function FindNote() {
             ))}
           </div>
         ) : (
-          <Message title="No matches." />
+          <div className="px-3 py-8 text-center">
+            <Text variant="description">No matches found.</Text>
+          </div>
         )}
         <SearchPaletteFooter results={found.length} />
       </SearchPalette>
