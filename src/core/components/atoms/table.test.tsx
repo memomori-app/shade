@@ -51,3 +51,27 @@ test('a hidden header still names its column', () => {
   const header = screen.getByRole('columnheader', { name: 'Actions' })
   expect(header.firstElementChild!.getBoundingClientRect().width).toBe(1)
 })
+
+test('a column hides when the table is narrow, even on a wide screen', () => {
+  const table = (width: number) => (
+    <div style={{ width }}>
+      <Table
+        label="Plants"
+        headerFrom="lg"
+        rows={['Fern']}
+        rowKey={(name) => name}
+        columns={[
+          { header: 'Name', cell: (name) => name },
+          { header: 'Watered', width: 28, from: 'lg', cell: () => 'today' },
+        ]}
+      />
+    </div>
+  )
+  const { rerender } = render(table(370))
+  expect(screen.queryByRole('columnheader')).toBeNull()
+  expect(screen.getAllByRole('cell')).toHaveLength(1)
+
+  rerender(table(700))
+  expect(screen.getAllByRole('columnheader')).toHaveLength(2)
+  expect(screen.getAllByRole('cell')).toHaveLength(2)
+})

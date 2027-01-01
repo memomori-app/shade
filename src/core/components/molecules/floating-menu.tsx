@@ -8,8 +8,8 @@ import {
 import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 import { Stack } from '@memomori-app/shade/core/components/atoms/stack'
 
-const actionButtonClass =
-  'flex items-center justify-center size-10 rounded-full bg-surface-raised text-foreground cursor-pointer border border-line shadow-floating hover:bg-surface-hover disabled:opacity-50 disabled:cursor-default'
+const actionIconClass =
+  'flex items-center justify-center size-10 rounded-full bg-surface-raised text-foreground border border-line shadow-floating group-hover/action:bg-surface-hover'
 
 export type FloatingMenuAction = {
   label: string
@@ -24,18 +24,17 @@ function Action({
   disabled,
 }: FloatingMenuAction & { disabled: boolean }) {
   return (
-    <div className="pointer-events-auto flex items-center gap-2 mr-2">
+    <button
+      type="button"
+      className="group/action pointer-events-auto mr-2 flex cursor-pointer items-center gap-2 rounded-full disabled:cursor-default disabled:opacity-50"
+      onClick={onClick}
+      disabled={disabled}
+    >
       <span className="text-sm font-medium text-on-overlay">{label}</span>
-      <button
-        type="button"
-        aria-label={label}
-        className={actionButtonClass}
-        onClick={onClick}
-        disabled={disabled}
-      >
+      <span className={actionIconClass}>
         <Icon size={18} />
-      </button>
-    </div>
+      </span>
+    </button>
   )
 }
 

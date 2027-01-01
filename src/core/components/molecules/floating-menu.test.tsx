@@ -17,7 +17,7 @@ test('an action closes the dial before it runs', () => {
     />,
   )
 
-  fireEvent.click(screen.getByRole('button', { name: 'Write' }))
+  fireEvent.click(screen.getByText('Write'))
 
   expect(calls).toEqual(['close', 'write'])
 })

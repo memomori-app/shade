@@ -265,7 +265,7 @@ export function CsvTable({
                       aria-label={`Sort by ${labelOf(column)}`}
                       onClick={toggleSort}
                       className={clsx(
-                        'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-surface-hover',
+                        'relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-surface-hover pointer-coarse:after:absolute pointer-coarse:after:-inset-2',
                         !direction && 'text-faint',
                       )}
                     >

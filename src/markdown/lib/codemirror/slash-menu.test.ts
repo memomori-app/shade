@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser'
 import { currentCompletions } from '@codemirror/autocomplete'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { fakeVisualViewport } from '@memomori-app/shade/core/test-fixtures/keyboard'
 import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
@@ -141,4 +142,19 @@ test('a row with a word that starts with the letters typed comes before loose ma
   await offered(view, 'Alert: Info')
   await userEvent.keyboard('{Backspace}h2')
   await offered(view, 'Heading 2')
+})
+
+test('the list stays above an on-screen keyboard', async () => {
+  const view = setup('milk\n')
+  const top = view.dom.getBoundingClientRect().bottom
+  const visible = top + 200
+  fakeVisualViewport().set({ height: visible })
+
+  await userEvent.keyboard('/')
+  await offered(view, 'Heading 1')
+
+  const list = document.querySelector('.cm-tooltip-autocomplete')!
+  await expect
+    .poll(() => list.getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(visible)
 })

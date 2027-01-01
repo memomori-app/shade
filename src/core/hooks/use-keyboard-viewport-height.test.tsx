@@ -1,32 +1,13 @@
-import { act, renderHook } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
+import { fakeVisualViewport } from '@memomori-app/shade/core/test-fixtures/keyboard'
 
 const LAYOUT_HEIGHT = 800
 
-class FakeViewport extends EventTarget {
-  height = LAYOUT_HEIGHT
-  offsetTop = 0
-  scale = 1
-
-  set({ height, offsetTop, scale }: Partial<FakeViewport>) {
-    if (height !== undefined) this.height = height
-    if (offsetTop !== undefined) this.offsetTop = offsetTop
-    if (scale !== undefined) this.scale = scale
-    act(() => {
-      this.dispatchEvent(new Event('resize'))
-    })
-  }
-}
-
 function setup() {
-  const viewport = new FakeViewport()
-  Object.defineProperty(window, 'visualViewport', {
-    value: viewport,
-    configurable: true,
-    writable: true,
-  })
   window.innerHeight = LAYOUT_HEIGHT
+  const viewport = fakeVisualViewport()
   return { viewport, ...renderHook(() => useKeyboardViewportHeight()) }
 }
 
