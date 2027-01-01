@@ -27,7 +27,10 @@ export function Checkbox({
       onCheckedChange={onCheckedChange}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      className="flex items-center justify-center size-4 p-0 border-[1.5px] border-muted rounded-sm bg-transparent text-on-primary cursor-pointer hover:border-selected data-[checked]:bg-primary data-[checked]:border-selected data-[indeterminate]:bg-primary data-[indeterminate]:border-selected data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+      className={clsx(
+        'relative flex items-center justify-center size-4 p-0 border-[1.5px] border-muted rounded-sm bg-transparent text-on-primary cursor-pointer hover:border-selected data-[checked]:bg-primary data-[checked]:border-selected data-[indeterminate]:bg-primary data-[indeterminate]:border-selected data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
+        !label && 'pointer-coarse:after:absolute pointer-coarse:after:-inset-2',
+      )}
     >
       <BaseCheckbox.Indicator className="flex items-center justify-center">
         {indeterminate ? (
@@ -44,7 +47,7 @@ export function Checkbox({
   return (
     <label
       className={clsx(
-        'flex items-center gap-1.5 text-sm text-muted',
+        'relative flex items-center gap-1.5 text-sm text-muted pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       )}
     >

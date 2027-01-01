@@ -82,4 +82,37 @@ describe('Button', () => {
 
     expect(onSubmit).not.toHaveBeenCalled()
   })
+
+  test.each([{ disabled: true }, { pending: true }])(
+    'a link with %o goes nowhere',
+    (state) => {
+      const onClick = vi.fn()
+      render(
+        <Button href="/notes" onClick={onClick} {...state}>
+          Open
+        </Button>,
+      )
+
+      const link = screen.getByRole('link', { name: 'Open' })
+      fireEvent.click(link)
+
+      expect(link.hasAttribute('href')).toBe(false)
+      expect(link.getAttribute('aria-disabled')).toBe('true')
+      expect(onClick).not.toHaveBeenCalled()
+    },
+  )
+
+  test('a link that turns pending keeps the focus', () => {
+    const { rerender } = render(<Button href="/notes">Open</Button>)
+    const link = screen.getByRole('link', { name: 'Open' })
+    link.focus()
+
+    rerender(
+      <Button href="/notes" pending>
+        Open
+      </Button>,
+    )
+
+    expect(document.activeElement).toBe(link)
+  })
 })

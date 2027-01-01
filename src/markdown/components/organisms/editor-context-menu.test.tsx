@@ -122,9 +122,7 @@ describe('EditorContextMenu insertions', () => {
   })
 })
 
-function tableCells() {
-  return Array.from(document.querySelectorAll<HTMLElement>('div.size-4'))
-}
+const tableSizes = () => screen.queryAllByRole('button', { name: /×/ })
 
 describe('EditorContextMenu table picker', () => {
   test('a single cell inserts a header and separator with no body row', () => {
@@ -132,10 +130,10 @@ describe('EditorContextMenu table picker', () => {
     openMenu()
     fireEvent.click(item('Table'))
 
-    fireEvent.click(tableCells()[0])
+    fireEvent.click(screen.getByRole('button', { name: '1 × 1' }))
 
     expect(insertBlock).toHaveBeenCalledWith(view, '| Column 1 |\n| -------- |')
-    expect(tableCells()).toHaveLength(0)
+    expect(tableSizes()).toHaveLength(0)
   })
 
   test('a 2x3 selection inserts one body row per extra row', () => {
@@ -143,7 +141,7 @@ describe('EditorContextMenu table picker', () => {
     openMenu()
     fireEvent.click(item('Table'))
 
-    fireEvent.click(tableCells()[5])
+    fireEvent.click(screen.getByRole('button', { name: '2 × 3' }))
 
     expect(insertBlock).toHaveBeenCalledWith(
       view,
@@ -162,7 +160,7 @@ describe('EditorContextMenu table picker', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
 
-    expect(tableCells()).toHaveLength(0)
+    expect(tableSizes()).toHaveLength(0)
     expect(insertBlock).not.toHaveBeenCalled()
   })
 })

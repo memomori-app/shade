@@ -2,7 +2,11 @@
 
 Use it to compare things of one kind. For files, use the [file browser](/file/file-browser).
 
-`from` says how wide the screen must be to show a column.
+`from` on a column hides it on smaller screens. `width` counts in steps of 4 pixels, and a
+column without one shares the room that is left.
+
+Name every column. If the words would only repeat what people see, as over a column of
+buttons, set `headerHidden`. Screen readers still read them.
 
 ## Props
 
@@ -12,7 +16,7 @@ Use it to compare things of one kind. For files, use the [file browser](/file/fi
   about={{
     label: 'What a screen reader calls it.',
     columns:
-      'The columns. Each has a cell that draws it, and may have a header, a width and an align.',
+      'The columns. Each has a cell that draws it, and may have a header, a headerHidden, a width, an align and a from.',
     rows: 'The rows.',
     rowKey: 'Gives each row a name of its own.',
     headerFrom: 'Hides the header on screens smaller than this.',

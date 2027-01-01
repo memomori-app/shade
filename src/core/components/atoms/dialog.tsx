@@ -4,6 +4,7 @@ import { XIcon } from 'lucide-react'
 import { Dialog } from '@base-ui/react/dialog'
 import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { DIALOG_BACKDROP_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
+import { stayOpenOnDoubleClick } from '@memomori-app/shade/core/lib/stay-open-on-double-click'
 import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 
 type Unstyled<T extends React.ElementType> = Omit<
@@ -11,8 +12,16 @@ type Unstyled<T extends React.ElementType> = Omit<
   'className' | 'style'
 >
 
-function DialogRoot(props: React.ComponentProps<typeof Dialog.Root>) {
-  return <Dialog.Root data-slot="dialog" {...props} />
+type DialogRootProps = React.ComponentProps<typeof Dialog.Root>
+
+function DialogRoot({ onOpenChange, ...props }: DialogRootProps) {
+  return (
+    <Dialog.Root
+      data-slot="dialog"
+      {...props}
+      onOpenChange={stayOpenOnDoubleClick(onOpenChange)}
+    />
+  )
 }
 
 const sheetClass =

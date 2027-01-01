@@ -2,8 +2,8 @@
 
 For a problem that lasts, use a [banner](/core/banner), since a toast goes away.
 
-Put `ToastProvider` around your app once, then call `useToast` anywhere inside it. A
-longer message stays longer. Outside React, call `notifyToast`.
+Put `ToastProvider` around your app once, then call `useToast` anywhere inside it. Outside
+React, call `notifyToast`.
 
 Several toasts stack, with the newest in front. Pointing at the stack or tapping it shows
 them all, and stops their time.
@@ -20,3 +20,14 @@ Set `danger`, and say what to do in the `description`. When an action returns a 
 its toast shows a spinner and stays until the promise settles.
 
 <Example name="toast/failed" />
+
+## What to pass
+
+`toast` and `notifyToast` take the same things, in this order. Only the first is needed.
+
+- The message: a text, or an object with `message`, `description`, `danger` and `key`.
+- How long it stays, in milliseconds. Leave it out, and a longer text stays longer.
+- A button, with a `label` and an `onClick`.
+- What runs when the toast goes away.
+
+`toast` returns a number. Give it to `dismissToast` to take the toast away.

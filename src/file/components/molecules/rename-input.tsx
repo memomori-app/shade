@@ -45,6 +45,7 @@ export function RenameInput({
     >
       <InlineEdit
         defaultValue={original}
+        aria-label={`Rename ${base}`}
         selectOnFocus
         onCommit={(value) => {
           const trimmed = value.trim()

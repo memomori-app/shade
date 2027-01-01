@@ -63,7 +63,7 @@ export function Select<T extends string>({
           'cursor-pointer text-sm transition-colors duration-150 select-none',
           'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
           link
-            ? 'text-muted underline underline-offset-4 hover:text-foreground data-[popup-open]:text-foreground'
+            ? 'relative text-muted underline underline-offset-4 hover:text-foreground data-[popup-open]:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5'
             : 'inline-flex h-9 items-center justify-between gap-2 rounded border border-line bg-surface-raised pl-3 pr-2 text-foreground hover:border-line-hover data-[popup-open]:border-line-hover',
           !link && widths[width],
         )}
@@ -100,7 +100,7 @@ export function Select<T extends string>({
                   key={option.value}
                   value={option.value}
                   style={{ fontFamily: option.fontFamily }}
-                  className="flex cursor-pointer items-center rounded px-2 py-1.5 outline-none select-none text-secondary data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground data-[selected]:font-medium data-[selected]:text-foreground"
+                  className="flex cursor-pointer items-center rounded px-2 py-1.5 pointer-coarse:px-2.5 pointer-coarse:py-2.5 outline-none select-none text-secondary data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground data-[selected]:font-medium data-[selected]:text-foreground"
                 >
                   <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
                 </BaseSelect.Item>

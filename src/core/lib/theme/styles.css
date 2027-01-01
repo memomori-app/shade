@@ -58,7 +58,7 @@
   --theme-danger-solid-hover: #9a2824;
   --theme-on-danger: #ffffff;
   --theme-success: light-dark(#167645, #7ac897);
-  --theme-warning: light-dark(#945f0e, #e5b562);
+  --theme-warning: light-dark(#8a580c, #e5b562);
   --theme-warning-surface: light-dark(var(--color-amber-50), #271e09);
   --theme-warning-line: light-dark(var(--color-amber-200), #645019);
   --theme-highlight: light-dark(

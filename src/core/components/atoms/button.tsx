@@ -104,16 +104,23 @@ export function ButtonBase({
     </>
   )
 
+  const off = disabled || pending
+
   if (href !== undefined)
     return (
       <a
+        role={off ? 'link' : undefined}
         data-slot="button"
-        href={href}
+        data-active={active || undefined}
+        href={off ? undefined : href}
+        tabIndex={pending ? 0 : undefined}
         download={download}
-        onClick={onClick}
+        aria-busy={pending || undefined}
+        aria-disabled={off || undefined}
+        onClick={off ? undefined : onClick}
         {...(newTab && newTabProps)}
         {...(props as ComponentProps<'a'>)}
-        className={className}
+        className={clsx(className, off && 'pointer-events-none opacity-50')}
       >
         {content}
       </a>

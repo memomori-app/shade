@@ -5,11 +5,17 @@ A picture larger than its place shrinks to fit. Click it to see it at full size.
 ## Sound
 
 You write the words for a file that fails to play. If its address runs out,
-`refreshUrl` gets a new one.
+`refreshUrl` gets a new one. Sound and video need one more package:
+
+```sh
+npm install @videojs/react
+```
 
 <Example name="image-preview/sound" height={160} />
 
 <Example name="image-preview/failed" height={200} />
+
+## Video
 
 `VideoPreview` works the same way. It also needs words for a video whose picture the
 browser can't show. Until it plays, it shows a frame from its first seconds, since many
@@ -37,6 +43,20 @@ videos start black.
   about={{
     url: 'The address of the sound.',
     failures: "What to say when the file can't play or stops loading.",
+    refreshUrl: 'Gets a new address when the old one runs out.',
+    embedded: 'Makes the player small, to sit inside a note.',
+  }}
+/>
+
+### VideoPreview
+
+<Props
+  of="VideoPreview"
+  from="file/components/organisms/video-preview"
+  about={{
+    url: 'The address of the video.',
+    failures:
+      "What to say when the video can't play, stops loading or has no picture.",
     refreshUrl: 'Gets a new address when the old one runs out.',
     embedded: 'Makes the player small, to sit inside a note.',
   }}

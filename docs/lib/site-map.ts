@@ -87,7 +87,7 @@ export const sections: { title: string; pages: Page[] }[] = [
       page(
         'patterns/states',
         'Waiting and failing',
-        'What to show before, instead of and after the content.',
+        'What to show while a list loads, when it is empty, and when it fails.',
       ),
       page(
         'patterns/writing',

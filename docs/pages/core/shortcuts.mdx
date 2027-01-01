@@ -11,6 +11,30 @@ if (shortcuts.matchesShortcut(event, 'search')) openSearch()
 
 <Example name="shortcuts/panel" />
 
+## Keys on a page
+
+`createPageShortcut` from `core/hooks/use-page-shortcut` makes a hook from your shortcuts.
+It does nothing while people type.
+
+```ts
+const usePageShortcut = createPageShortcut(shortcuts.matchesShortcut)
+
+usePageShortcut('newNote', createNote)
+```
+
+## Keys of the editor and the file browser
+
+Both bring keys of their own. To set yours, hand over your shortcuts before the first
+render.
+
+```ts
+provideShortcuts(shortcuts.shortcuts)
+```
+
+Shade then uses your keys for each action with the same name, such as `bold` or `rename`.
+`componentShortcuts` from `markdown/lib/component-shortcuts` and `fileShortcuts` from
+`file/lib/shortcuts` list the names, with the keys Shade uses when you leave one out.
+
 ## Props
 
 ### ShortcutsDialog

@@ -24,6 +24,12 @@ nobody can undo their way into the last file.
 const text = viewRef.current?.state.doc.toString()
 ```
 
+## Make your own editor
+
+`createEditorSetup` from `code/lib/codemirror/editor-setup` gives the same setup to an app
+that makes its own CodeMirror state. For notes, use `createMarkdownSetup` from
+`markdown/lib/codemirror/markdown-setup`.
+
 ## Props
 
 <Props

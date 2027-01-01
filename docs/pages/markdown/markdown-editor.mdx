@@ -9,6 +9,24 @@ It takes the same props as the [Code editor](/code/code-editor), except `languag
 Click a cell to get a bar over the table. It counts the rows and columns, and its buttons
 add one after the caret, delete the one at the caret, or delete the table.
 
+### What to pass
+
+`draw` fills the place of a block. `drawHtml` does that from HTML, as above. To draw with
+your own components, pass a function that fills the element it gets and returns a cleanup.
+Name the code fences it can draw in `fences`.
+
+`openLink` gets the link as it is written, such as `[[plants]]` or `#tag`.
+
+### Links to missing notes
+
+Add `wikilinkClass` from `markdown/lib/codemirror/live-view/wikilink-class` to
+`extensions`, and a link that leads nowhere turns red. Return `cm-live-ambiguous` for a link
+that fits several notes.
+
+```ts
+wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
+```
+
 ## Links
 
 The Link tool and its shortcut ask for a URL and an alt, the text shown for the link. The
@@ -27,6 +45,13 @@ You pick the tools, their order and their groups. `editorTools` holds the ones S
 can run. Put the toolbar after the editor, inside the element that scrolls.
 
 <Example name="markdown-editor/toolbar" height={240} wide />
+
+A tool has a `label`, an `Icon`, and a `run` that gets the editor. Copy one of Shade's to
+change a part of it, as in `{ ...editorTools.embed, run: pickFile }`. A tooltip shows the key
+of each tool. To change the keys, see
+[Shortcuts](/core/shortcuts#keys-of-the-editor-and-the-file-browser).
+
+`besideButton` leaves room on the right for a [floating button](/core/floating-button).
 
 ### Above the keyboard
 
