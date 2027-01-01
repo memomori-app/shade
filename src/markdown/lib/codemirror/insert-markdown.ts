@@ -3,6 +3,7 @@ import { startBelowTable } from '@memomori-app/shade/markdown/lib/codemirror/liv
 import {
   cellBlock,
   cellSpans,
+  readRow,
   rowOf,
   tableAt,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
@@ -62,15 +63,18 @@ export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
 export function insertTable(view: EditorView, rows: number, columns: number) {
   const cells = (text: (index: number) => string) =>
     rowOf(Array.from({ length: columns }, (_, index) => text(index)))
-  const head = cells((index) => `Column ${index + 1}`)
-  insertBlock(
-    view,
-    [
-      head,
-      cells(() => '--------'),
-      ...Array.from({ length: rows - 1 }, () => cells(() => 'Cell    ')),
-    ].join('\n'),
-  )
+  const text = [
+    cells((index) => `Column ${index + 1}`),
+    cells(() => '--------'),
+    ...Array.from({ length: rows - 1 }, () => cells(() => 'Cell    ')),
+  ].join('\n')
+  insertBlock(view, text)
+  const from = view.state.selection.main.head - text.length
+  const first = readRow(view.state.doc.lineAt(from).text, from)[0]!
+  view.dispatch({
+    selection: { anchor: first.textFrom, head: first.textTo },
+    scrollIntoView: true,
+  })
 }
 
 export function insertEmbed(view: EditorView) {
