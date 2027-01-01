@@ -132,3 +132,11 @@ test('menus given as a function are read again each time the list opens', async 
   await userEvent.keyboard('{Escape}{Backspace}/')
   await offered(view, 'Nara')
 })
+
+test('a row with a word that starts with the letters typed comes before loose matches', async () => {
+  const view = setup('')
+  await userEvent.keyboard('/a')
+  await offered(view, 'Alert: Info')
+  await userEvent.keyboard('{Backspace}h2')
+  await offered(view, 'Heading 2')
+})

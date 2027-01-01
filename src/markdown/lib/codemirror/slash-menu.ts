@@ -20,7 +20,6 @@ import type {
 } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const COMMAND_RE = /^[ \t]*[/／]([\p{L}\p{N} ]*)$/u
-const QUERY_RE = /^[\p{L}\p{N} ]*$/u
 const TABLE_SIZE = 3
 
 type TableTool = PickerTool & { picker: 'table' }
@@ -63,6 +62,16 @@ function completionsOf(menus: readonly SlashMenu[]): CompletionRow[] {
   })
 }
 
+const wordsOf = (label: string) =>
+  ` ${label.toLowerCase()}`.replace(/[^\p{L}\p{N}]+/gu, ' ')
+
+function bestFor(rows: CompletionRow[], query: string) {
+  const starting = rows.filter(({ label }) =>
+    wordsOf(label).includes(` ${query}`),
+  )
+  return starting.length > 0 ? starting : rows
+}
+
 export type SlashMenu = {
   label: string
   items: readonly (SlashTool | ToolSubmenu)[]
@@ -83,8 +92,7 @@ export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
         return null
       return {
         from: pos - query.length,
-        options: current(),
-        validFor: QUERY_RE,
+        options: bestFor(current(), query.trim().toLowerCase()),
       }
     },
   )
