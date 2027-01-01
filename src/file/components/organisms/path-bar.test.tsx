@@ -84,6 +84,21 @@ test('the narrow bar names the folder, and its menu goes to any folder above', a
   expect(openFiles).toHaveBeenCalledTimes(1)
 })
 
+test('the narrow bar puts the leading slot before the folder name', () => {
+  render(
+    <PathBar
+      path={[{ label: 'Files', href: '#files' }, { label: 'Work' }]}
+      narrow
+      leading={<button type="button">Hide</button>}
+      sort={sort}
+    />,
+  )
+
+  expect(
+    screen.getAllByRole('button').map((button) => button.textContent),
+  ).toEqual(['Hide', 'Work', ''])
+})
+
 test('on a phone the folder menu also holds the actions of the folder', async () => {
   await page.viewport(390, 844)
   const rename = vi.fn()

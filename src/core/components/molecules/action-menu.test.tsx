@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { Trash2 } from 'lucide-react'
+import { NameDialog } from '@memomori-app/shade/core/components/molecules/name-dialog'
 import { ActionMenu } from '@memomori-app/shade/core/components/molecules/action-menu'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
@@ -106,4 +108,34 @@ test('an action that throws closes the menu, so it can run again', async () => {
 
   await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull())
   await waitFor(() => expect(stray).toHaveBeenCalled())
+})
+
+test('a dialog that an action opens keeps the focus in its field', async () => {
+  function MenuWithDialog() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <ActionMenu
+          actions={[action({ label: 'New', onClick: () => setOpen(true) })]}
+          trigger={<button type="button" />}
+          triggerContent="More"
+        />
+        <NameDialog
+          open={open}
+          title="New folder"
+          onSubmit={() => {}}
+          onClose={() => setOpen(false)}
+        />
+      </>
+    )
+  }
+  render(<MenuWithDialog />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'More' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'New' }))
+  const field = await screen.findByRole('textbox')
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  await new Promise(requestAnimationFrame)
+
+  expect(document.activeElement).toBe(field)
 })

@@ -124,6 +124,7 @@ function CompactFileBar({
 
 function FolderBar({
   path = [],
+  leading,
   controls,
   menu,
   sort,
@@ -132,7 +133,10 @@ function FolderBar({
 }: PathBarProps) {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-      <PathMenu path={path} menu={menu} />
+      <div className="flex min-w-0 items-center gap-2">
+        {leading}
+        <PathMenu path={path} menu={menu} />
+      </div>
       <div className="flex shrink-0 items-center gap-1 text-muted max-lg:gap-2.5">
         {onSearch && (
           <IconButton
