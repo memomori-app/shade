@@ -19,8 +19,11 @@ export const linkAsker = Facet.define<Ask, Ask | undefined>({
 
 export function askForLink(view: EditorView) {
   const ask = view.state.facet(linkAsker)
-  if (ask && !cellBlock(view.state)) ask(view)
-  else insertInline(view, '[', '](url)')
+  if (ask && !cellBlock(view.state)) return ask(view)
+  const url = linkAt(view.state)?.url
+  if (!url) return insertInline(view, '[', '](url)')
+  view.dispatch({ selection: { anchor: url.from, head: url.to } })
+  view.focus()
 }
 
 function isBalanced(text: string, open: string, close: string) {

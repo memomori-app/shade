@@ -60,13 +60,15 @@ describe('TableSizePicker', () => {
     expect(screen.getByText('2 × 3')).toBeDefined()
   })
 
-  test('hides the preview again when the pointer leaves the grid', () => {
-    const { cell, grid } = setup()
+  test('Enter picks the size shown, also after the pointer left', async () => {
+    const { cell, grid, onSelect } = setup()
 
     fireEvent.mouseEnter(cell(1, 2))
     fireEvent.mouseLeave(grid())
+    expect(screen.getByText('2 × 3')).toBeDefined()
+    await userEvent.keyboard('{Enter}')
 
-    expect(screen.queryByText('2 × 3')).toBeNull()
+    expect(onSelect).toHaveBeenCalledWith(2, 3)
   })
 
   test('selects the 1-based size and closes on click', () => {

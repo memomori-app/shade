@@ -73,7 +73,8 @@ function highlighted(text: string, match: string): (Node | string)[] {
 }
 
 function drawRow(completion: Completion) {
-  const { label, detail = '', Icon, ...row } = completion as CompletionRow
+  const { detail = '', Icon, ...row } = completion as CompletionRow
+  const label = row.displayLabel ?? row.label
   const match = row.match?.toLowerCase() ?? ''
   const isInLabel = label.toLowerCase().includes(match)
   const el = span(`${ROW_CLASS} flex items-center gap-2 min-w-0`)

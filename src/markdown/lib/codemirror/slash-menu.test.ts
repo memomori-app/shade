@@ -5,6 +5,8 @@ import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { fakeVisualViewport } from '@memomori-app/shade/core/test-fixtures/keyboard'
 import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
+import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
@@ -31,7 +33,14 @@ function setup(doc: string, at = doc.length) {
         {},
         {
           extensions: [
-            linkCompletion(() => [{ label: 'Hut', apply: 'hut]]' }]),
+            liveView({
+              draw: drawHtml(async (source) => `<p>${source}</p>`),
+              openLink: () => {},
+            }),
+            linkCompletion(() => [
+              { label: 'Hut', apply: 'hut]]' },
+              { label: 'cabin.md', displayLabel: 'The cabin' },
+            ]),
             slashMenu([
               {
                 label: 'Heading',
@@ -52,6 +61,8 @@ function setup(doc: string, at = doc.length) {
   view.focus()
   return view
 }
+
+const LIST = '.cm-tooltip-autocomplete'
 
 const text = (view: EditorView) => view.state.doc.toString()
 
@@ -157,4 +168,24 @@ test('the list stays above an on-screen keyboard', async () => {
   await expect
     .poll(() => list.getBoundingClientRect().bottom)
     .toBeLessThanOrEqual(visible)
+})
+
+test('a formula under the line stays while the list is open', async () => {
+  const view = setup('\n$$\nx^2\n$$', 0)
+  const formula = () => view.dom.querySelector('.cm-live-block')
+  await expect.poll(formula).not.toBeNull()
+  await userEvent.keyboard('/')
+  await expect.poll(() => view.dom.querySelector(LIST)).not.toBeNull()
+  expect(formula()!.checkVisibility()).toBe(true)
+})
+
+test('a link shows the label it is given to display', async () => {
+  const view = setup('')
+  await userEvent.keyboard('[[[[')
+  await expect
+    .poll(() => view.dom.querySelector(LIST)?.textContent)
+    .toContain('The cabin')
+  expect(view.dom.querySelectorAll('.cm-note-completion')[1]?.textContent).toBe(
+    'The cabin',
+  )
 })

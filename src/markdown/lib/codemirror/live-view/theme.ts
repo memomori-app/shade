@@ -125,7 +125,7 @@ export const liveTheme = EditorView.theme({
       marginBottom: '0',
     },
   '.cm-live-block a': { cursor: 'pointer' },
-  '&:has(.cm-tooltip-autocomplete) .cm-activeLine + .cm-live-block': {
+  '&:has(.cm-tooltip-autocomplete) .cm-activeLine + .cm-live-preview': {
     display: 'none',
   },
   '.cm-live-table-scroll': {

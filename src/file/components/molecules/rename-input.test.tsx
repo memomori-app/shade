@@ -56,6 +56,14 @@ describe('RenameInput', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
+  test('an unchanged name that ends in its extension twice is a cancel', () => {
+    const { onSubmit, input } = setup({ name: 'todo.md.md' })
+
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   test('treats a blank name as a cancel', () => {
     const { onSubmit, onCancel, input } = setup()
 

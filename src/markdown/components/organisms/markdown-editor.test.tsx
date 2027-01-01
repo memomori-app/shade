@@ -1,7 +1,7 @@
 import { createRef } from 'react'
 import { render, screen } from '@testing-library/react'
 import type { EditorView } from '@codemirror/view'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
@@ -71,6 +71,24 @@ test.each([
   expect(marked(view)).toBe(expected)
   await expect.poll(() => view.hasFocus).toBe(true)
   expect(screen.queryByRole('textbox', { name: 'URL' })).toBeNull()
+})
+
+test('saving a link does not submit the form around the editor', async () => {
+  const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+  const viewRef = createRef<EditorView>()
+  render(
+    <form onSubmit={onSubmit}>
+      <MarkdownEditor doc="" viewRef={viewRef} />
+    </form>,
+  )
+  editorTools.link.run(viewRef.current!)
+  await userEvent.fill(
+    await screen.findByRole('textbox', { name: 'URL' }),
+    'https://a.b',
+  )
+  await userEvent.keyboard('{Enter}')
+  expect(viewRef.current!.state.doc.toString()).toContain('(https://a.b)')
+  expect(onSubmit).not.toHaveBeenCalled()
 })
 
 test('a selected URL goes into the URL field', async () => {
