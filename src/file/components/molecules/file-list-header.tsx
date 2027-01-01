@@ -66,8 +66,9 @@ export function FileListHeader<Field extends string>({
           onSort={onSort}
         />
       </div>
-      {columns.map(({ label, sortField, time }) => {
-        const className = clsx('shrink-0 justify-end', columnWidth(time))
+      {columns.map((column) => {
+        const { label, sortField } = column
+        const className = clsx('shrink-0 justify-end', columnWidth(column))
         return sortField === undefined ? (
           <span key={label} className={clsx(COLUMN_LABEL, className)}>
             {label}

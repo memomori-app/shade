@@ -4,8 +4,8 @@ import { rem } from '@memomori-app/shade/core/utils/rem'
 import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
 const shownFrom = {
-  sm: 'hidden sm:block',
-  lg: 'hidden lg:block',
+  sm: 'hidden @md:block',
+  lg: 'hidden @xl:block',
 }
 
 type TableColumn<Row> = {
@@ -47,13 +47,17 @@ export function Table<Row>({
   headerFrom?: 'lg'
 }) {
   return (
-    <div role="table" aria-label={label} className="-mx-2 flex flex-col">
+    <div
+      role="table"
+      aria-label={label}
+      className="@container -mx-2 flex flex-col"
+    >
       <div
         role="row"
         className={clsx(
           'items-center gap-2 px-2 pb-2',
           OVERLINE_CLASS,
-          headerFrom === 'lg' ? 'hidden lg:flex' : 'flex',
+          headerFrom === 'lg' ? 'hidden @xl:flex' : 'flex',
         )}
       >
         {columns.map((column, index) => (

@@ -7,6 +7,7 @@ import {
 import { Facet } from '@codemirror/state'
 import { EditorView, tooltips } from '@codemirror/view'
 import type { LucideIcon } from 'lucide-react'
+import { keyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 import { MARK_CLASS } from '@memomori-app/shade/core/components/atoms/highlight-match'
 import { drawIcon } from '@memomori-app/shade/markdown/lib/codemirror/draw-icon'
 
@@ -23,7 +24,7 @@ const clearOfEdges = tooltips({
     left: SIDE_SPACE,
     top: END_SPACE,
     right: document.documentElement.clientWidth - SIDE_SPACE,
-    bottom: window.innerHeight - END_SPACE,
+    bottom: (keyboardViewportHeight() ?? window.innerHeight) - END_SPACE,
   }),
 })
 

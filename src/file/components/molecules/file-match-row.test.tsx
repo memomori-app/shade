@@ -1,3 +1,4 @@
+import '../../../../test-styles.css'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { FileMatchRow } from '@memomori-app/shade/file/components/molecules/file-match-row'
@@ -34,4 +35,21 @@ test('becomes the active row when the pointer moves or it gets focus, not when i
   fireEvent.focus(row)
 
   expect(onActivate).toHaveBeenCalledTimes(2)
+})
+
+test('a long name leaves room to read the folder', () => {
+  render(
+    <div style={{ width: 330 }}>
+      <FileMatchRow
+        path="fuji/notes/the-back-of-fuji-from-the-minobu-river.md"
+        query=""
+        active={false}
+        onActivate={() => {}}
+        onOpen={() => {}}
+      />
+    </div>,
+  )
+
+  const folder = screen.getByText('fuji/notes')
+  expect(folder.clientWidth).toBeGreaterThan(folder.scrollWidth * 0.6)
 })

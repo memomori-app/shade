@@ -2,8 +2,10 @@
 
 Use it to compare things of one kind. For files, use the [file browser](/file/file-browser).
 
-`from` on a column hides it on smaller screens. `width` counts in steps of 4 pixels, and a
-column without one shares the room that is left.
+`from` on a column hides it when the table is narrower than that: 448 pixels for `sm`, 576
+for `lg`. The table's own width counts, not the screen's. Inside a cell, Tailwind's `@md:`
+and `@xl:` match them. `width` counts in steps of 4 pixels, and a column without one shares
+the room that is left.
 
 Name every column. If the words would only repeat what people see, as over a column of
 buttons, set `headerHidden`. Screen readers still read them.
@@ -19,6 +21,6 @@ buttons, set `headerHidden`. Screen readers still read them.
       'The columns. Each has a cell that draws it, and may have a header, a headerHidden, a width, an align and a from.',
     rows: 'The rows.',
     rowKey: 'Gives each row a name of its own.',
-    headerFrom: 'Hides the header on screens smaller than this.',
+    headerFrom: 'Hides the header when the table is narrower than this.',
   }}
 />

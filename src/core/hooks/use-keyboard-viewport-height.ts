@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 const MIN_KEYBOARD_HEIGHT = 60
 
-function getSnapshot(): number | null {
+export function keyboardViewportHeight(): number | null {
   const viewport = window.visualViewport
   if (!viewport || viewport.scale > 1) return null
   const visible = Math.round(viewport.height + viewport.offsetTop)
@@ -22,5 +22,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useKeyboardViewportHeight() {
-  return useSyncExternalStore(subscribe, getSnapshot, () => null)
+  return useSyncExternalStore(subscribe, keyboardViewportHeight, () => null)
 }

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { clsx } from 'clsx'
 import { Dialog } from '@base-ui/react/dialog'
 import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
 import { plural } from '@memomori-app/shade/core/utils/format'
+import { useKeyboardViewportHeight } from '@memomori-app/shade/core/hooks/use-keyboard-viewport-height'
 import { DIALOG_BACKDROP_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
 import { stayOpenOnDoubleClick } from '@memomori-app/shade/core/lib/stay-open-on-double-click'
@@ -27,17 +29,32 @@ export function SearchPalette({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
-        <Dialog.Viewport className="fixed inset-0 z-overlay flex items-start justify-center p-4 sm:pt-[12vh]">
+        <PaletteViewport>
           <Dialog.Popup
             aria-label={label}
-            className="flex flex-col w-full max-h-[70vh] rounded-lg border border-line shadow-dialog bg-surface-raised text-foreground overflow-hidden transition-all duration-200 outline-none sm:max-w-2xl data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]"
+            className="flex flex-col w-full max-h-[min(70vh,100%)] rounded-lg border border-line shadow-dialog bg-surface-raised text-foreground overflow-hidden transition-all duration-200 outline-none sm:max-w-2xl data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.98]"
           >
             <CloseOnBack />
             {children}
           </Dialog.Popup>
-        </Dialog.Viewport>
+        </PaletteViewport>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+function PaletteViewport({ children }: { children: ReactNode }) {
+  const keyboardHeight = useKeyboardViewportHeight()
+  return (
+    <Dialog.Viewport
+      className={clsx(
+        'fixed inset-0 z-overlay flex items-start justify-center p-4',
+        !keyboardHeight && 'sm:pt-[12vh]',
+      )}
+      style={keyboardHeight ? { height: keyboardHeight } : undefined}
+    >
+      {children}
+    </Dialog.Viewport>
   )
 }
 

@@ -60,7 +60,7 @@ export function FileMatchRow({
         <span className="min-w-0 truncate text-sm text-foreground">
           <Highlighted text={getBaseName(path)} query={query} />
         </span>
-        <span className="flex-1 min-w-0 truncate text-xs text-faint">
+        <span className="min-w-0 flex-auto truncate text-xs text-faint">
           {parentDirectoryPath(path)}
         </span>
         {tag}

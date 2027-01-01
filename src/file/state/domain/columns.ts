@@ -6,12 +6,14 @@ export type FileColumn<Field extends string = string> = {
   label: string
   sortField?: Field
   time?: (entry: ListEntry) => number | null
+  wideScreenOnly?: boolean
 }
 
 export const CREATED_COLUMN = {
   label: 'Created',
   sortField: 'created_at',
   time: (entry) => entry.createdAt ?? null,
+  wideScreenOnly: true,
 } as const satisfies FileColumn
 
 export const UPDATED_COLUMN = {
