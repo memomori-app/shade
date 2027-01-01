@@ -66,7 +66,7 @@ function DetailPane({
       data-detail=""
       className={clsx(
         'absolute inset-y-0 right-0 flex min-h-0 min-w-0 flex-col bg-surface',
-        beside ? 'left-75' : 'left-0',
+        beside ? 'left-80' : 'left-0',
         isCompact && 'z-floating',
         animated && isCompact && 'slide-over',
       )}
@@ -101,7 +101,7 @@ export function ListDetail({
         inert={covered}
         className={clsx(
           'relative z-1 flex min-h-0 min-w-0 flex-none flex-col overflow-hidden bg-surface',
-          open && !isCompact ? 'w-75 border-r border-line' : 'w-full',
+          open && !isCompact ? 'w-80 border-r border-line' : 'w-full',
           hidden && 'invisible',
         )}
       >
