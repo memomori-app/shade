@@ -4,6 +4,7 @@ import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
 import { plural } from '@memomori-app/shade/core/utils/format'
 import { DIALOG_BACKDROP_CLASS } from '@memomori-app/shade/core/components/atoms/scrim'
 import { CloseOnBack } from '@memomori-app/shade/core/components/atoms/close-on-back'
+import { stayOpenOnDoubleClick } from '@memomori-app/shade/core/lib/stay-open-on-double-click'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 
 export function SearchPalette({
@@ -20,9 +21,9 @@ export function SearchPalette({
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={stayOpenOnDoubleClick((next) => {
         if (!next) onClose()
-      }}
+      })}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
