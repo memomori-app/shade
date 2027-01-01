@@ -92,3 +92,19 @@ test('the action at the end closes the list and runs', async () => {
   expect(onMore).toHaveBeenCalledOnce()
   await waitFor(() => expect(screen.queryByRole('option')).toBeNull())
 })
+
+test('options that arrive while the list is open are shown', async () => {
+  const list = (names: string[]) => (
+    <Combobox
+      aria-label="Template"
+      value="Blank"
+      options={names.map((name) => ({ value: name, label: name }))}
+      onValueChange={() => {}}
+    />
+  )
+  const { rerender } = render(list(['Blank']))
+  fireEvent.click(screen.getByRole('combobox'))
+  await screen.findByRole('option', { name: 'Blank' })
+  rerender(list(['Blank', 'Meeting']))
+  await screen.findByRole('option', { name: 'Meeting' })
+})
