@@ -1,0 +1,25 @@
+<Example name="combobox/plant" />
+
+Leave out `search` while the list is short. For a plain list of words, use
+[Select](/core/select).
+
+An option that is there but can't be picked takes `disabled`, and a `description` that
+says why.
+
+## Props
+
+<Props
+  of="Combobox"
+  from="core/components/atoms/combobox"
+  about={{
+    value: 'The one picked.',
+    options:
+      'The choices, each with a value and a label. A description shows under the label, and disabled turns one gray.',
+    onValueChange: 'Runs with the new value.',
+    look: 'A box, or plain for a line of words.',
+    search:
+      'Adds a search field. Holds its label, and the words to show when nothing matches.',
+    action: 'A last line that does something else, such as adding an option.',
+    'aria-label': 'What a screen reader calls it.',
+  }}
+/>

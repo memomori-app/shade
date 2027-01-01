@@ -52,7 +52,8 @@ Leave `liveView` out to edit the source.
 screens, where the system puts its own menu there.
 
 `slashMenu` opens a list when someone types `/` on an empty line. Pass the headings and their tools in
-the order you want. The next letters narrow the list, and Enter picks.
+the order you want, or a function that returns them when they change. The next letters narrow the
+list, and Enter picks.
 
 `linkCompletion` suggests notes and files after `[[`, `![[` and `![`. You get what was typed and
 return the rows. A row takes an `Icon`, a `detail` such as the folder, and the `match` to mark.

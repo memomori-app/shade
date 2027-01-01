@@ -22,6 +22,7 @@ export function NameDialog({
   submitLabel = 'Create',
   pending = false,
   fieldError = null,
+  children,
   onSubmit,
   onClose,
 }: {
@@ -35,6 +36,7 @@ export function NameDialog({
   submitLabel?: string
   pending?: boolean
   fieldError?: string | null
+  children?: ReactNode
   onSubmit: (name: string) => void
   onClose: () => void
 }) {
@@ -77,6 +79,7 @@ export function NameDialog({
               suffix={suffix}
             />
           </Field>
+          {children}
           <DialogFooter>
             <Button variant="ghost" size="sm" type="button" onClick={onClose}>
               Cancel

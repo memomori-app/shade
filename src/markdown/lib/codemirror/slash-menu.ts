@@ -68,8 +68,12 @@ export type SlashMenu = {
   items: readonly (SlashTool | ToolSubmenu)[]
 }
 
-export function slashMenu(menus: readonly SlashMenu[]): Extension {
-  const options = completionsOf(menus)
+type SlashMenus = readonly SlashMenu[]
+
+export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
+  const fixed = typeof menus === 'function' ? [] : completionsOf(menus)
+  const current =
+    typeof menus === 'function' ? () => completionsOf(menus()) : () => fixed
   return noteCompletion.of(
     ({ state, pos }: CompletionContext): CompletionResult | null => {
       const line = state.doc.lineAt(pos)
@@ -77,7 +81,11 @@ export function slashMenu(menus: readonly SlashMenu[]): Extension {
       if (query === undefined || pos !== line.to) return null
       if (isOpaque(syntaxTree(state), line.from) || tableAt(state, pos))
         return null
-      return { from: pos - query.length, options, validFor: QUERY_RE }
+      return {
+        from: pos - query.length,
+        options: current(),
+        validFor: QUERY_RE,
+      }
     },
   )
 }

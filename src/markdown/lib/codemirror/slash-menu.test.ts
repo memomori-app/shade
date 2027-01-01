@@ -105,3 +105,30 @@ test.each([
   expect(currentCompletions(view.state)).toEqual([])
   expect(text(view)).toContain('/')
 })
+
+test('menus given as a function are read again each time the list opens', async () => {
+  let label = 'Kyoto'
+  const parent = document.createElement('div')
+  document.body.append(parent)
+  const view = new EditorView({
+    parent,
+    extensions: createMarkdownSetup(
+      {},
+      {
+        extensions: [
+          slashMenu(() => [
+            { label: 'Places', items: [{ ...editorTools.quote, label }] },
+          ]),
+        ],
+      },
+    ),
+  })
+  views.push(view)
+  view.focus()
+
+  await userEvent.keyboard('/')
+  await offered(view, 'Kyoto')
+  label = 'Nara'
+  await userEvent.keyboard('{Escape}{Backspace}/')
+  await offered(view, 'Nara')
+})
