@@ -29,6 +29,15 @@ describe('RenameInput', () => {
     expect(onSubmit).toHaveBeenCalledWith('todo.excalidraw')
   })
 
+  test('a name typed with its extension does not get it twice', () => {
+    const { onSubmit, input } = setup()
+
+    fireEvent.change(input, { target: { value: 'todo.md' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onSubmit).toHaveBeenCalledWith('todo.md')
+  })
+
   test('trims surrounding whitespace', () => {
     const { onSubmit, input } = setup()
 
