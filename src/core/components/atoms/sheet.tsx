@@ -58,7 +58,7 @@ export function SheetItem({
     props: mergeProps<'button'>(
       {
         className: clsx(
-          'flex items-center gap-3 px-3 py-3 rounded-lg text-base text-left no-underline active:bg-surface-hover disabled:opacity-60 aria-[current]:font-semibold',
+          'flex items-center gap-3 px-3 py-3 rounded-lg text-base text-left no-underline active:bg-surface-hover disabled:opacity-50 aria-[current]:font-semibold',
           danger ? 'text-danger' : 'text-foreground',
         ),
         children: (

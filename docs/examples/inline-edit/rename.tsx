@@ -14,6 +14,7 @@ export default function Rename() {
     )
   return (
     <InlineEdit
+      aria-label="Name of the note"
       defaultValue={name}
       selectOnFocus
       onCommit={(next) => {

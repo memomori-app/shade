@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.73.0",
+  "version": "0.74.0",
   "description": "The design system of MemoMori: React components for notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://shade.zerousers.com",
@@ -112,7 +112,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build.js",
     "check:package": "pnpm build && tsc -p scripts/consumer && vite build --config scripts/consumer/vite.config.ts",
-    "docs": "pnpm --dir docs dev",
+    "docs:dev": "pnpm --dir docs dev",
     "docs:build": "pnpm --dir docs build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

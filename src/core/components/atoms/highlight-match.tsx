@@ -3,7 +3,7 @@ import { jaroSimilarity } from '@memomori-app/shade/core/utils/jaro'
 const JARO_THRESHOLD = 0.75
 
 export const MARK_CLASS =
-  'bg-highlight/30 text-inherit rounded-sm p-0 font-[inherit]'
+  'bg-highlight/30 text-foreground rounded-sm p-0 font-[inherit]'
 
 function highlightWords(text: string, words: readonly string[]) {
   const wanted = words

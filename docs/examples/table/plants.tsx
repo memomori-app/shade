@@ -37,6 +37,8 @@ export default function Plants() {
             cell: (plant) => <Text numeric>{plant.pots}</Text>,
           },
           {
+            header: 'Actions',
+            headerHidden: true,
             width: 9,
             cell: ({ name }) => (
               <IconButton

@@ -132,15 +132,8 @@ test('the caret scrolls clear of the toolbar', async () => {
 test('the table picker opens above the toolbar', async () => {
   const { view } = setup()
   fireEvent.click(tool('Table'))
-  const cells = await vi.waitFor(
-    () => {
-      const found = document.querySelectorAll('div.size-4')
-      expect(found.length).toBeGreaterThan(0)
-      return found
-    },
-    { interval: 1 },
-  )
-  fireEvent.click(cells[0]!)
+  const cell = await screen.findByRole('button', { name: '1 × 1' })
+  fireEvent.click(cell)
 
   expect(view.state.doc.toString()).toBe('milk\n| Column 1 |\n| -------- |')
 })

@@ -27,6 +27,7 @@ export function Switch({
       className={clsx(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-line-strong bg-surface-active p-px transition-colors duration-150 cursor-pointer',
         'hover:bg-line-hover data-[checked]:border-selected data-[checked]:bg-primary data-[checked]:hover:bg-primary-hover',
+        'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2.5',
         'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
       )}
     >
