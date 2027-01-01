@@ -77,7 +77,7 @@ export function MenuActions({ actions }: { actions: readonly MenuAction[] }) {
       {action.separatorBefore && <MenuSeparator />}
       {action.doneLabel === undefined ? (
         <MenuItem {...itemProps(action)} onClick={action.onClick}>
-          <ItemContent {...action} />
+          <ItemContent item={action} />
         </MenuItem>
       ) : (
         <ConfirmingItem action={action} doneLabel={action.doneLabel} />
@@ -93,11 +93,10 @@ const itemProps = ({ danger, current, disabled }: MenuAction) => ({
 })
 
 function ItemContent({
-  pending,
-  icon,
-  label,
-  trailing,
-}: Pick<MenuAction, 'pending' | 'icon' | 'label' | 'trailing'>) {
+  item: { pending, icon, label, trailing },
+}: {
+  item: Pick<MenuAction, 'pending' | 'icon' | 'label' | 'trailing'>
+}) {
   return (
     <>
       {pending ? <Spinner size={16} /> : icon}
@@ -123,9 +122,9 @@ function ConfirmingItem({
       onClick={() => void run()}
     >
       {done ? (
-        <ItemContent icon={<Check size={16} />} label={doneLabel} />
+        <ItemContent item={{ icon: <Check size={16} />, label: doneLabel }} />
       ) : (
-        <ItemContent {...action} />
+        <ItemContent item={action} />
       )}
       <span role="status" className="sr-only">
         {done && doneLabel}

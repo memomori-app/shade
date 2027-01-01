@@ -36,6 +36,7 @@ export function LinkForm({
         className="flex w-xl max-w-[calc(100vw-1rem)] gap-2 p-2"
         onSubmit={(event) => {
           event.preventDefault()
+          event.stopPropagation()
           onClose()
           insertLink(view, url)
         }}
