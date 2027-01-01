@@ -1,288 +1,198 @@
-import { ViewPlugin, type ViewUpdate } from '@codemirror/view'
+import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view'
+import { nearestScroller } from '@memomori-app/shade/core/utils/nearest-scroller'
 import {
-  insertColumnAt,
-  insertRowAt,
+  deleteTable,
+  tableCommands,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
 import {
-  CELL_CLASS,
   closestAt,
-  goToCell,
-  placeOf,
   ROW_CLASS,
   SCROLL_CLASS,
   TABLE_CLASS,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import {
   activeCell,
-  gridTables,
   selectedBlock,
-  type CellPlace,
-  type Table,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
-import {
-  ADD_WIDTH,
-  HANDLE_GAP,
-  ROW_HANDLE,
-  TIGHT_HANDLE,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
+const GAP = 4
 
-type TableAxis = 'row' | 'column'
-export type TableMenuRequest = { axis: TableAxis; anchor: DOMRect }
-export type OpenTableMenu = (request: TableMenuRequest) => void
-
-type Shown = { from: number; row: number; column: number }
-type Box = { left: number; top: number; width: number; height: number }
-
-const REACH = 28
-const ADD_GAP = 10
 const svg = (path: string) =>
-  `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">${path}</svg>`
+  `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`
+const MINUS = svg('<path d="M5 12h14"/>')
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>')
-const DOTS = {
-  row: svg('<path d="M12 5h.01M12 12h.01M12 19h.01"/>'),
-  column: svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+const TRASH = svg(
+  '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+)
+
+const counted = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`
+
+type Span = { top: number; bottom: number }
+
+function shownArea(view: EditorView): Span {
+  const { dom, scrollDOM, contentDOM } = view
+  const inner = nearestScroller(contentDOM)
+  const scrollsItself = scrollDOM.scrollHeight > scrollDOM.clientHeight
+  const end = scrollsItself ? inner : nearestScroller(dom)
+  const margins = view.state
+    .facet(EditorView.scrollMargins)
+    .map((margin) => margin(view))
+  const reserved = (side: 'top' | 'bottom') =>
+    Math.max(0, ...margins.map((margin) => margin?.[side] ?? 0))
+  return {
+    top: Math.max(inner?.getBoundingClientRect().top ?? 0, 0) + reserved('top'),
+    bottom:
+      Math.min(
+        end?.getBoundingClientRect().bottom ?? window.innerHeight,
+        window.innerHeight,
+      ) - reserved('bottom'),
+  }
 }
 
-const shownAt = ({ table, row, column }: CellPlace): Shown => ({
-  from: table.from,
-  row,
-  column,
-})
-
-function clipLeft(el: Element | null): number {
-  for (let at = el; at && at !== document.body; at = at.parentElement)
-    if (getComputedStyle(at).overflowX !== 'visible')
-      return Math.max(at.getBoundingClientRect().left, 0)
-  return 0
+function barTop(table: Span, row: Span, area: Span, height: number) {
+  const space = height + GAP
+  if (table.top - space >= area.top) return table.top - space
+  if (table.bottom + space <= area.bottom) return table.bottom + GAP
+  if (row.top - space >= area.top + GAP) return area.top + GAP
+  return area.bottom - space
 }
 
-export function tableControls(openMenu?: OpenTableMenu) {
-  return ViewPlugin.define((view) => {
-    const layer = document.createElement('div')
-    layer.className = 'cm-live-table-controls'
-    layer.contentEditable = 'false'
-    let hovered: Shown | null = null
-    let placed: Shown | null = null
+export const tableControls = ViewPlugin.define((view) => {
+  const bar = document.createElement('div')
+  bar.className = 'cm-live-table-bar'
+  bar.contentEditable = 'false'
+  bar.setAttribute('role', 'toolbar')
+  bar.setAttribute('aria-label', 'Table')
+  bar.style.visibility = 'hidden'
+  bar.addEventListener('mousedown', (event) => event.preventDefault())
 
-    function control(
-      name: string,
-      label: string,
-      html: string,
-      run: () => void,
-    ) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.tabIndex = -1
-      button.className = `cm-live-table-control cm-live-table-${name}`
-      button.setAttribute('aria-label', label)
-      button.title = label
-      button.innerHTML = html
-      button.addEventListener('mousedown', (event) => event.preventDefault())
-      button.addEventListener('click', run)
-      layer.append(button)
-      return button
+  function group() {
+    const el = document.createElement('div')
+    el.className = 'cm-live-table-bar-group'
+    bar.append(el)
+    return el
+  }
+
+  function button(
+    parent: HTMLElement,
+    label: string,
+    icon: string,
+    run: (view: EditorView) => void,
+  ) {
+    const el = document.createElement('button')
+    el.type = 'button'
+    el.tabIndex = -1
+    el.setAttribute('aria-label', label)
+    el.title = label
+    el.innerHTML = icon
+    el.addEventListener('click', () => run(view))
+    parent.append(el)
+    return el
+  }
+
+  function stepper(
+    noun: string,
+    remove: (view: EditorView) => void,
+    add: (view: EditorView) => void,
+  ) {
+    const el = group()
+    const minus = button(el, `Delete ${noun}`, MINUS, remove)
+    const count = document.createElement('span')
+    el.append(count)
+    button(el, `Add ${noun}`, PLUS, add)
+    return (total: number, picked: number) => {
+      count.textContent = counted(total, noun)
+      minus.disabled = picked === total
     }
+  }
 
-    function currentTable(): Table | undefined {
-      return view.state
-        .facet(gridTables)
-        .find((table) => table.from === placed?.from)
-    }
+  const showRows = stepper(
+    'row',
+    tableCommands.deleteRow,
+    tableCommands.insertRowBelow,
+  )
+  const showColumns = stepper(
+    'column',
+    tableCommands.deleteColumn,
+    tableCommands.insertColumnRight,
+  )
+  button(group(), 'Delete table', TRASH, deleteTable)
+  view.dom.append(bar)
 
-    function choose(axis: TableAxis, button: HTMLElement) {
-      const table = currentTable()
-      if (!table || !placed) return
-      const anchor = button.getBoundingClientRect()
-      const block = selectedBlock(view.state)
-      const keeps =
-        block?.table === table &&
-        (axis === 'row'
-          ? block.top <= placed.row && placed.row <= block.bottom
-          : block.left <= placed.column && placed.column <= block.right)
-      if (!keeps)
-        goToCell(view, { table, row: placed.row, column: placed.column })
-      openMenu?.({ axis, anchor })
-    }
+  function target() {
+    const { state } = view
+    if (state.readOnly || !view.hasFocus) return null
+    const place = activeCell(state)
+    const block = selectedBlock(state)
+    return place && block && { ...place, ...block }
+  }
 
-    function addColumn() {
-      const table = currentTable()
-      if (!table || !placed) return
-      const active = activeCell(view.state)
-      insertColumnAt(view, table, {
-        row: active?.table === table ? active.row : 0,
-        column: table.columns,
-      })
-    }
+  function showCounts() {
+    const found = target()
+    if (!found) return
+    const { table, top, bottom, left, right } = found
+    showRows(table.rows.length, bottom - top + 1)
+    showColumns(table.columns, right - left + 1)
+  }
 
-    function addRow() {
-      const table = currentTable()
-      if (table) insertRowAt(view, table, { row: table.rows.length, column: 0 })
-    }
-
-    const handles = openMenu && {
-      row: control('row-handle', 'Row options', DOTS.row, () =>
-        choose('row', handles!.row),
-      ),
-      column: control('column-handle', 'Column options', DOTS.column, () =>
-        choose('column', handles!.column),
-      ),
-    }
-    const adders = {
-      row: control('add-row', 'Add row', PLUS, addRow),
-      column: control('add-column', 'Add column', PLUS, addColumn),
-    }
-    view.scrollDOM.append(layer)
-
-    function target(): Shown | null {
-      const { state } = view
-      if (state.readOnly) return null
-      if (hovered) return hovered
-      const active = view.hasFocus ? activeCell(state) : null
-      return active && shownAt(active)
-    }
-
-    function read() {
-      const shown = target()
-      const table =
-        shown &&
-        view.state.facet(gridTables).find(({ from }) => from === shown.from)
-      const row = table?.rows[shown!.row]
-      if (!shown || !row) return null
-      const line = closestAt(view, row.from, ROW_CLASS)
-      const cell = line?.querySelectorAll(`.${CELL_CLASS}`)[shown.column]
-      const grid = line?.closest(`.${TABLE_CLASS}`)
-      const clip = grid?.closest(`.${SCROLL_CLASS}`)
-      if (!line || !cell || !grid || !clip) return null
-      const origin = layer.getBoundingClientRect()
-      const box = (el: Element): Box => {
-        const { left, top, width, height } = el.getBoundingClientRect()
-        return {
-          left: left - origin.left,
-          top: top - origin.top,
-          width,
-          height,
-        }
-      }
-      return {
-        shown,
-        edge: clipLeft(view.scrollDOM) - origin.left,
-        width: view.scrollDOM.clientWidth,
-        cell: box(cell),
-        line: box(line),
-        grid: box(grid),
-        clip: box(clip),
-      }
-    }
-
-    function put(button: HTMLElement, at: Partial<Box> | null) {
-      button.style.display = at ? '' : 'none'
-      for (const side of ['left', 'top', 'width', 'height'] as const)
-        button.style[side] = at?.[side] === undefined ? '' : `${at[side]}px`
-    }
-
-    function write(found: ReturnType<typeof read>) {
-      placed = found?.shown ?? null
-      layer.style.visibility = found ? '' : 'hidden'
-      if (!found) return
-      const { cell, line, grid, clip, width, edge } = found
-      const left = Math.max(grid.left, clip.left)
-      const right = Math.min(grid.left + grid.width, clip.left + clip.width)
-      const middle = cell.left + cell.width / 2
-      if (handles) {
-        const tight = left - edge < ROW_HANDLE + HANDLE_GAP
-        handles.row.classList.toggle('cm-live-table-row-handle-tight', tight)
-        put(handles.row, {
-          left: tight ? Math.max(left, edge + TIGHT_HANDLE) : left,
-          top: line.top + line.height / 2,
-        })
-        put(
-          handles.column,
-          middle > left && middle < right
-            ? { left: middle, top: grid.top }
-            : null,
-        )
-      }
-      put(adders.row, {
-        left,
-        top: grid.top + grid.height,
-        width: right - left,
-      })
-      put(adders.column, {
-        left: Math.min(right + ADD_GAP, width - ADD_WIDTH),
-        top: grid.top,
-        height: grid.height,
-      })
-    }
-
-    const place = { key: 'cm-live-table-controls', read, write }
-    const measure = () => view.requestMeasure(place)
-
-    function hover(next: Shown | null) {
-      if (
-        next?.from === hovered?.from &&
-        next?.row === hovered?.row &&
-        next?.column === hovered?.column
-      )
-        return
-      hovered = next
-      measure()
-    }
-
-    function nearTable({ clientX, clientY }: PointerEvent) {
-      if (!hovered) return false
-      const box = closestAt(
-        view,
-        hovered.from,
-        TABLE_CLASS,
-      )?.getBoundingClientRect()
-      return (
-        box !== undefined &&
-        clientX > box.left - REACH &&
-        clientX < box.right + REACH &&
-        clientY > box.top - REACH &&
-        clientY < box.bottom + REACH
-      )
-    }
-
-    const controller = new AbortController()
-    const { signal } = controller
-    view.dom.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType === 'touch' || event.buttons) return
-        if (event.target instanceof Node && layer.contains(event.target)) return
-        const found = placeOf(view, event.target)
-        if (found) hover(shownAt(found))
-        else if (!nearTable(event)) hover(null)
-      },
-      { signal },
-    )
-    view.dom.addEventListener('pointerleave', () => hover(null), { signal })
-    view.contentDOM.addEventListener('scroll', measure, {
-      capture: true,
-      passive: true,
-      signal,
-    })
-    measure()
-
+  function read() {
+    const found = target()
+    const line =
+      found && closestAt(view, found.table.rows[found.row]!.from, ROW_CLASS)
+    const grid = line?.closest(`.${TABLE_CLASS}`)?.getBoundingClientRect()
+    const clip = line?.closest(`.${SCROLL_CLASS}`)?.getBoundingClientRect()
+    if (!line || !grid || !clip) return null
+    const area = shownArea(view)
+    if (grid.bottom <= area.top || grid.top >= area.bottom) return null
+    const origin = view.dom.getBoundingClientRect()
+    const { width, height } = bar.getBoundingClientRect()
+    const start = Math.max(grid.left, clip.left)
+    const middle = (start + Math.min(grid.right, clip.right)) / 2
     return {
-      update(update: ViewUpdate) {
-        if (update.docChanged) hovered = null
-        if (
-          update.docChanged ||
-          update.selectionSet ||
-          update.focusChanged ||
-          update.geometryChanged ||
-          update.viewportChanged ||
-          update.startState.readOnly !== update.state.readOnly
-        )
-          measure()
-      },
-      destroy() {
-        controller.abort()
-        layer.remove()
-      },
+      left: Math.max(start, middle - width / 2) - origin.left,
+      top:
+        barTop(grid, line.getBoundingClientRect(), area, height) - origin.top,
     }
+  }
+
+  function write(at: ReturnType<typeof read>) {
+    bar.style.visibility = at ? '' : 'hidden'
+    bar.style.left = `${at?.left ?? 0}px`
+    bar.style.top = `${at?.top ?? 0}px`
+  }
+
+  const place = { key: 'cm-live-table-bar', read, write }
+  const measure = () => view.requestMeasure(place)
+  const follow = () => {
+    if (target()) measure()
+  }
+  const controller = new AbortController()
+  view.dom.ownerDocument.addEventListener('scroll', follow, {
+    capture: true,
+    passive: true,
+    signal: controller.signal,
   })
-}
+  showCounts()
+  measure()
+
+  return {
+    update(update: ViewUpdate) {
+      if (
+        update.docChanged ||
+        update.selectionSet ||
+        update.focusChanged ||
+        update.geometryChanged ||
+        update.viewportChanged ||
+        update.startState.readOnly !== update.state.readOnly
+      ) {
+        showCounts()
+        measure()
+      }
+    },
+    destroy() {
+      controller.abort()
+      bar.remove()
+    },
+  }
+})

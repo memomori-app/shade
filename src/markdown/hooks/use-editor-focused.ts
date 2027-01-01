@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type RefObject } from 'react'
 import type { EditorView } from '@codemirror/view'
+import { LINK_FORM_ATTR } from '@memomori-app/shade/markdown/lib/codemirror/insert-link'
 import { TOOLBAR_ATTR } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 
 function subscribe(onChange: () => void) {
@@ -28,6 +29,7 @@ export function useEditorFocused(viewRef: RefObject<EditorView | null>) {
       return (
         activeElement !== null &&
         (activeElement === viewRef.current?.contentDOM ||
+          activeElement.closest(`[${LINK_FORM_ATTR}]`) !== null ||
           isInToolbarMenu(activeElement))
       )
     },

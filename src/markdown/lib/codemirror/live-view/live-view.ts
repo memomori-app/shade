@@ -23,10 +23,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
-import {
-  tableControls,
-  type OpenTableMenu,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
+import { tableControls } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 import { cellSelection } from '@memomori-app/shade/markdown/lib/codemirror/live-view/cell-selection'
 import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import { layoutGuard } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-guard'
@@ -40,7 +37,6 @@ import { layoutTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-vi
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
 export type { LayoutMenuRequest } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
-export type { TableMenuRequest } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 export type OpenLink = (source: string, event: MouseEvent) => void
 export type OpenProperty = (path: string, value: string) => void
 
@@ -94,7 +90,6 @@ export function liveView({
   draw,
   openLink,
   openProperty,
-  openTableMenu,
   openLayoutMenu,
   formatDate,
   fences = ['mermaid'],
@@ -105,7 +100,6 @@ export function liveView({
   draw: DrawSource
   openLink: OpenLink
   openProperty?: OpenProperty
-  openTableMenu?: OpenTableMenu
   openLayoutMenu?: OpenLayoutMenu
   formatDate?: FormatDate
   fences?: readonly string[]
@@ -128,7 +122,7 @@ export function liveView({
     embedControls(blocks),
     tableGrid(),
     cellSelection,
-    tableControls(openTableMenu),
+    tableControls,
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),
     Prec.high([layoutKeys, blockKeys(blocks), blockPairs(blocks)]),

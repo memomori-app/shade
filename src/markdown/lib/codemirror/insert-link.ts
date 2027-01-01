@@ -1,0 +1,50 @@
+import { Facet } from '@codemirror/state'
+import type { EditorView } from '@codemirror/view'
+import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
+import { cellBlock } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
+
+export const LINK_FORM_ATTR = 'data-link-form'
+
+type Ask = (view: EditorView) => void
+
+export const linkAsker = Facet.define<Ask, Ask | undefined>({
+  combine: ([ask]) => ask,
+})
+
+export function askForLink(view: EditorView) {
+  const ask = view.state.facet(linkAsker)
+  if (ask && !cellBlock(view.state)) ask(view)
+  else insertInline(view, '[', '](url)')
+}
+
+function isBalanced(text: string, open: string, close: string) {
+  let depth = 0
+  for (const char of text.replace(/\\./gs, '')) {
+    if (char === open) depth++
+    if (char === close && --depth < 0) return false
+  }
+  return depth === 0
+}
+
+const destination = (url: string) =>
+  /[\s<>]/.test(url) || !isBalanced(url, '(', ')')
+    ? `<${url.replace(/[<>]/g, encodeURIComponent)}>`
+    : url
+
+const label = (text: string) =>
+  isBalanced(text, '[', ']') ? text : text.replace(/(?<!\\)[[\]]/g, '\\$&')
+
+export function insertLink(view: EditorView, url: string, alt: string) {
+  const address = destination(url.trim())
+  const text = label(alt.trim() ? alt : url.trim())
+  const { from, to } = view.state.selection.main
+  const insert = `[${text}](${address})`
+  const caret = address ? insert.length : text ? insert.length - 1 : 1
+  view.dispatch({
+    changes: { from, to, insert },
+    selection: { anchor: from + caret },
+    scrollIntoView: true,
+    userEvent: 'input',
+  })
+  view.focus()
+}
