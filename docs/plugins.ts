@@ -3,6 +3,7 @@ import mdx from '@mdx-js/rollup'
 import type { Plugin } from 'vite'
 import { readHeadings, readUses } from './headings.ts'
 import { highlight } from './highlight.ts'
+import { toSections } from './markdown.ts'
 import { createPropsReader } from './props.ts'
 
 type Node = {
@@ -31,8 +32,8 @@ function highlightFences() {
   }
 }
 
-const QUERY = /\?(code|props|headings|uses)$/
-const ID = /^\0docs-(code|props|headings|uses):(.+)\.js$/
+const QUERY = /\?(code|props|headings|sections|uses)$/
+const ID = /^\0docs-(code|props|headings|sections|uses):(.+)\.js$/
 
 function readSources(): Plugin {
   let readProps = createPropsReader()
@@ -41,6 +42,7 @@ function readSources(): Plugin {
     code: (file: string) => highlight(readFileSync(file, 'utf8'), 'tsx'),
     props: (file: string) => readProps(file),
     headings: (file: string) => readHeadings(readFileSync(file, 'utf8')),
+    sections: (file: string) => toSections(file, readProps),
     uses: (file: string) => readUses(readFileSync(file, 'utf8')),
   }
 
@@ -60,8 +62,8 @@ function readSources(): Plugin {
       const value = await load[kind as keyof typeof load](file)
       return `export default ${JSON.stringify(value)}`
     },
-    watchChange() {
-      readProps = createPropsReader()
+    watchChange(id) {
+      if (/\.tsx?$/.test(id)) readProps = createPropsReader()
     },
   }
 }
