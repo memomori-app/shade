@@ -331,19 +331,16 @@ const control = (view: EditorView, label: string) =>
 const isShown = (view: EditorView) =>
   control(view, 'Table').checkVisibility({ visibilityProperty: true })
 
-test('the bar adds and deletes beside the caret, and counts the table', async () => {
+test('the bar adds and deletes beside the caret', async () => {
   const { view } = setup(`intro\n\n${HUTS}\n\nend`)
-  const bar = control(view, 'Table')
   expect(isShown(view)).toBe(false)
   await userEvent.click(cellEl(view, 1, 0))
-  expect(bar.textContent).toBe('3 rows2 columns')
   await userEvent.click(control(view, 'Add column'))
   await type('new')
   expect(shown(view)[1]).toEqual(['Berliner', 'new', '350'])
   await userEvent.click(control(view, 'Add row'))
   await type('mid')
   expect(shown(view)[2]).toEqual(['', 'mid', ''])
-  expect(bar.textContent).toBe('4 rows3 columns')
   await userEvent.click(control(view, 'Delete row'))
   await userEvent.click(control(view, 'Delete column'))
   expect(doc(view)).toBe(`intro\n\n${HUTS}\n\nend`)

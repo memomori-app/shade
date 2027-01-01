@@ -38,22 +38,20 @@ export function LinkForm({
     const { from, to } = view.state.selection.main
     return view.state.sliceDoc(from, to)
   })
-  const isUrl = URL_RE.test(selected)
-  const [url, setUrl] = useState(isUrl ? selected : '')
-  const [alt, setAlt] = useState(isUrl ? '' : selected)
+  const [url, setUrl] = useState(URL_RE.test(selected) ? selected : '')
 
   return (
     <Popover position={{ x, y }} side={side} label="Link" onClose={onClose}>
       <form
         {...{ [LINK_FORM_ATTR]: '' }}
-        className="flex w-xl max-w-[calc(100vw-1rem)] flex-wrap gap-2 p-2"
+        className="flex w-xl max-w-[calc(100vw-1rem)] gap-2 p-2"
         onSubmit={(event) => {
           event.preventDefault()
           onClose()
-          insertLink(view, url, alt)
+          insertLink(view, url)
         }}
       >
-        <div className="min-w-0 grow-2 basis-60">
+        <div className="min-w-0 flex-1">
           <TextField
             aria-label="URL"
             placeholder="Enter a URL"
@@ -64,15 +62,6 @@ export function LinkForm({
             spellCheck={false}
             value={url}
             onChange={(event) => setUrl(event.target.value)}
-          />
-        </div>
-        <div className="min-w-0 grow basis-32">
-          <TextField
-            aria-label="Alt"
-            placeholder="Alt"
-            autoComplete="off"
-            value={alt}
-            onChange={(event) => setAlt(event.target.value)}
           />
         </div>
         <Button type="submit">Link</Button>

@@ -34,10 +34,10 @@ const destination = (url: string) =>
 const label = (text: string) =>
   isBalanced(text, '[', ']') ? text : text.replace(/(?<!\\)[[\]]/g, '\\$&')
 
-export function insertLink(view: EditorView, url: string, alt: string) {
+export function insertLink(view: EditorView, url: string) {
   const address = destination(url.trim())
-  const text = label(alt.trim() ? alt : url.trim())
   const { from, to } = view.state.selection.main
+  const text = label(view.state.sliceDoc(from, to) || url.trim())
   const insert = `[${text}](${address})`
   const caret = address ? insert.length : text ? insert.length - 1 : 1
   view.dispatch({

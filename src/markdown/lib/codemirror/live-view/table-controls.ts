@@ -25,9 +25,6 @@ const TRASH = svg(
   '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
 )
 
-const counted = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? '' : 's'}`
-
 type Span = { top: number; bottom: number }
 
 function shownArea(view: EditorView): Span {
@@ -93,27 +90,30 @@ export const tableControls = ViewPlugin.define((view) => {
 
   function stepper(
     noun: string,
+    name: string,
     remove: (view: EditorView) => void,
     add: (view: EditorView) => void,
   ) {
     const el = group()
     const minus = button(el, `Delete ${noun}`, MINUS, remove)
-    const count = document.createElement('span')
-    el.append(count)
+    const text = document.createElement('span')
+    text.textContent = name
+    el.append(text)
     button(el, `Add ${noun}`, PLUS, add)
     return (total: number, picked: number) => {
-      count.textContent = counted(total, noun)
       minus.disabled = picked === total
     }
   }
 
-  const showRows = stepper(
+  const limitRows = stepper(
     'row',
+    'rows',
     tableCommands.deleteRow,
     tableCommands.insertRowBelow,
   )
-  const showColumns = stepper(
+  const limitColumns = stepper(
     'column',
+    'cols',
     tableCommands.deleteColumn,
     tableCommands.insertColumnRight,
   )
@@ -128,12 +128,12 @@ export const tableControls = ViewPlugin.define((view) => {
     return place && block && { ...place, ...block }
   }
 
-  function showCounts() {
+  function updateLimits() {
     const found = target()
     if (!found) return
     const { table, top, bottom, left, right } = found
-    showRows(table.rows.length, bottom - top + 1)
-    showColumns(table.columns, right - left + 1)
+    limitRows(table.rows.length, bottom - top + 1)
+    limitColumns(table.columns, right - left + 1)
   }
 
   function read() {
@@ -173,7 +173,7 @@ export const tableControls = ViewPlugin.define((view) => {
     passive: true,
     signal: controller.signal,
   })
-  showCounts()
+  updateLimits()
   measure()
 
   return {
@@ -186,7 +186,7 @@ export const tableControls = ViewPlugin.define((view) => {
         update.viewportChanged ||
         update.startState.readOnly !== update.state.readOnly
       ) {
-        showCounts()
+        updateLimits()
         measure()
       }
     },

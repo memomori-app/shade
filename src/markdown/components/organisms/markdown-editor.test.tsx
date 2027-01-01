@@ -19,7 +19,7 @@ async function ask(doc: string, selected = '') {
     name: 'URL',
   })
   await expect.poll(() => document.activeElement).toBe(url)
-  return { view, url, alt: screen.getByRole('textbox', { name: 'Alt' }) }
+  return { view, url }
 }
 
 function marked({ state }: EditorView) {
@@ -29,51 +29,44 @@ function marked({ state }: EditorView) {
 
 test.each([
   [
-    'the selection is the alt',
+    'the selection is the text',
     'my hut',
     'hut',
     'https://a.b',
-    '',
     'my [hut](https://a.b)^',
   ],
   [
-    'a link without an alt shows its URL',
+    'without a selection the link shows its URL',
     '',
     '',
     'https://a.b',
-    '',
     '[https://a.b](https://a.b)^',
   ],
   [
     'an empty URL leaves the caret where it goes',
-    '',
-    '',
-    '',
+    'my hut',
     'hut',
-    '[hut](^)',
+    '',
+    'my [hut](^)',
   ],
-  ['both can be empty', '', '', '', '', '[^]()'],
+  ['both can be empty', '', '', '', '[^]()'],
   [
     'a URL with a space or a lone bracket still links',
-    '',
-    '',
-    'a b(c',
     'x',
+    'x',
+    'a b(c',
     '[x](<a b(c>)^',
   ],
   [
-    'a lone bracket in the alt does not end it',
-    '',
-    '',
-    'u',
+    'a lone bracket in the text does not end it',
     'a]b',
+    'a]b',
+    'u',
     '[a\\]b](u)^',
   ],
-])('%s', async (_name, doc, selected, address, text, expected) => {
-  const { view, url, alt } = await ask(doc, selected)
-  if (text) await userEvent.fill(alt, text)
+])('%s', async (_name, doc, selected, address, expected) => {
+  const { view, url } = await ask(doc, selected)
   if (address) await userEvent.fill(url, address)
-  await userEvent.click(url)
   await userEvent.keyboard('{Enter}')
   expect(marked(view)).toBe(expected)
   await expect.poll(() => view.hasFocus).toBe(true)
@@ -81,9 +74,8 @@ test.each([
 })
 
 test('a selected URL goes into the URL field', async () => {
-  const { url, alt } = await ask('see https://a.b', 'https://a.b')
+  const { url } = await ask('see https://a.b', 'https://a.b')
   expect(url).toHaveProperty('value', 'https://a.b')
-  expect(alt).toHaveProperty('value', '')
 })
 
 test('Escape changes nothing and returns to the note', async () => {

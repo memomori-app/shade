@@ -6,8 +6,8 @@ tables, math and pictures in place. The text underneath stays plain Markdown.
 It takes the same props as the [Code editor](/code/code-editor), except `language`, and
 `containers` for [blocks of your own](/markdown/layout-blocks#your-own-blocks).
 
-Click a cell to get a bar over the table. It counts the rows and columns, and its buttons
-add one after the caret, delete the one at the caret, or delete the table.
+Click a cell to get a bar over the table. Its buttons add a row or
+column after the caret, delete the one at the caret, or delete the table.
 
 ### What to pass
 
@@ -29,9 +29,9 @@ wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
 
 ## Links
 
-The Link tool and its shortcut ask for a URL and an alt, the text shown for the link. The
-alt starts as the selected text, and a selected URL goes into the URL field. Both can stay
-empty: the caret then lands where the missing part goes. Without an alt, the link shows its URL.
+The Link tool and its shortcut ask for a URL. The selected text becomes the text of the link,
+and a selected URL goes into the field. Without a selection, the link shows its URL. The field
+can stay empty: the caret then lands where the missing part goes.
 
 ## Plain text
 

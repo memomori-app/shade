@@ -186,10 +186,7 @@ export const liveTheme = EditorView.theme({
     color: 'var(--theme-on-primary)',
     backgroundColor: 'var(--theme-primary)',
   },
-  '.cm-live-table-bar span': {
-    padding: '0 4px',
-    fontVariantNumeric: 'tabular-nums',
-  },
+  '.cm-live-table-bar span': { padding: '0 4px' },
   '.cm-live-table-bar button': {
     position: 'relative',
     display: 'flex',
