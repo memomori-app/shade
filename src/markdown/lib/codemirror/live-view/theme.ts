@@ -171,7 +171,7 @@ export const liveTheme = EditorView.theme({
   '.cm-live-table-bar': {
     position: 'absolute',
     display: 'flex',
-    gap: '2px',
+    gap: '4px',
     zIndex: '1',
     fontSize: '13px',
     lineHeight: '1',
@@ -183,8 +183,11 @@ export const liveTheme = EditorView.theme({
     alignItems: 'center',
     height: '28px',
     borderRadius: '6px',
-    color: 'var(--theme-on-primary)',
-    backgroundColor: 'var(--theme-primary)',
+    color: 'light-dark(var(--theme-foreground), var(--theme-on-primary))',
+    backgroundColor:
+      'light-dark(var(--theme-surface-raised), var(--theme-primary))',
+    boxShadow:
+      '0 0 0 1px light-dark(var(--theme-line-strong), transparent), var(--shadow-raised)',
   },
   '.cm-live-table-bar span': { padding: '0 4px' },
   '.cm-live-table-bar button': {
@@ -200,7 +203,8 @@ export const liveTheme = EditorView.theme({
     touchAction: 'manipulation',
   },
   '.cm-live-table-bar button:hover:not(:disabled)': {
-    backgroundColor: 'var(--theme-primary-hover)',
+    backgroundColor:
+      'light-dark(var(--theme-surface-hover), var(--theme-primary-hover))',
   },
   '.cm-live-table-bar button:disabled': { opacity: '0.4', cursor: 'default' },
   '@media (pointer: coarse)': {
