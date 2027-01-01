@@ -72,9 +72,6 @@ const IME_KEY = 229
 export const shownOption = ({ before, after }: LayoutNode) =>
   /\bdata-option="([\w-]+)"/.exec(before + after)?.[1]
 
-export const titleOption = (node: LayoutNode) =>
-  shownOption(node) ?? (node.block === 'slider' ? 'caption' : 'title')
-
 const optionOf = (words: Element) =>
   words.closest<HTMLElement>(OPTION)?.dataset.option ?? 'title'
 
@@ -1191,15 +1188,8 @@ export function editLayoutTitle(view: EditorView) {
   }
   const now = titled()
   if (!now) return
-  if (shownOption(now.node) === undefined) {
-    const option = titleOption(now.node)
-    setOption(
-      view,
-      now.node,
-      option,
-      option[0]!.toUpperCase() + option.slice(1),
-    )
-  }
+  if (shownOption(now.node) === undefined)
+    setOption(view, now.node, 'title', 'Title')
   const next = titled()
   if (next) layoutHost(view, next.active.layout)?.editTitleOf(next.node)
 }

@@ -209,7 +209,7 @@ export const expandLayout: Command = (view) => {
   const line = state.doc.lineAt(main.head)
   if (main.head !== line.to) return false
   const containers = state.facet(layoutContainers)
-  const written = containerLine(line.text.trim(), containers)
+  const written = containerLine(line.text.trim())
   if (written?.kind !== 'open' || !containerNamed(written.name, containers))
     return false
   const { layouts, raw } = state.facet(liveLayouts)
