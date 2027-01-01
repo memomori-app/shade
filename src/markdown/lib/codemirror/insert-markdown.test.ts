@@ -5,6 +5,7 @@ import {
   insertBlock,
   insertEmbed,
   insertInline,
+  insertTable,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 
 const views: EditorView[] = []
@@ -85,7 +86,7 @@ describe('insertBlock', () => {
     const editor = setup('first\nsecond\nthird', 7)
     insertBlock(editor.view, '> ')
 
-    expect(editor.doc()).toBe('first\nsecond\n> \nthird')
+    expect(editor.doc()).toBe('first\nsecond\n> \n\nthird')
     expect(editor.selection().anchor).toBe(15)
   })
 
@@ -111,6 +112,13 @@ describe('insertBlock', () => {
 
     expect(editor.doc()).toBe('  \n- ')
   })
+})
+
+test('a table does not take in the text below it', () => {
+  const editor = setup('milk\n\nbread', 5)
+  insertTable(editor.view, 1, 1)
+
+  expect(editor.doc()).toBe('milk\n| Column 1 |\n| -------- |\n\nbread')
 })
 
 describe('insertEmbed', () => {

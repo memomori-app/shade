@@ -45,7 +45,10 @@ export function insertInline(view: EditorView, before: string, after: string) {
 export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
   startBelowTable(view)
   const { from } = view.state.selection.main
-  const line = view.state.doc.lineAt(from)
+  const { doc } = view.state
+  const line = doc.lineAt(from)
+  const runsOn =
+    line.number < doc.lines && doc.line(line.number + 1).text.trim() !== ''
   const atLineStart = from === line.from && line.text === ''
   const insertAt = atLineStart ? line.from : line.to
   const newline = atLineStart ? '' : '\n'
@@ -54,7 +57,7 @@ export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
     ? insertAt + newline.length + prefix.length + 1
     : insertAt + newline.length + prefix.length
   view.dispatch({
-    changes: { from: insertAt, insert: text },
+    changes: { from: insertAt, insert: runsOn ? `${text}\n` : text },
     selection: { anchor: cursorOffset },
   })
   view.focus()

@@ -87,12 +87,7 @@ export function TableSizePicker({
             ? sizeOf(active)
             : sizeOf({ row: MAX_ROWS - 1, column: MAX_COLUMNS - 1 })}
         </div>
-        <Stack
-          ref={grid}
-          align="center"
-          onMouseLeave={() => setActive(null)}
-          onKeyDown={onKeyDown}
-        >
+        <Stack ref={grid} align="center" onKeyDown={onKeyDown}>
           {Array.from({ length: rows }, (_, row) => (
             <Flex key={row}>
               {Array.from({ length: columns }, (_, column) => (
@@ -110,7 +105,9 @@ export function TableSizePicker({
                       column <= active.column &&
                       'bg-surface-active',
                   )}
-                  onMouseEnter={() => reach({ row, column })}
+                  onMouseEnter={({ currentTarget }) =>
+                    currentTarget.focus({ preventScroll: true })
+                  }
                   onFocus={() => reach({ row, column })}
                   onClick={() => {
                     onSelect(row + 1, column + 1)

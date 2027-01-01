@@ -50,7 +50,7 @@ export function RenameInput({
         onCommit={(value) => {
           const trimmed = value.trim()
           const renamed = withExtension(trimmed, extension)
-          if (!trimmed || renamed === base) onCancel()
+          if (!trimmed || trimmed === original || renamed === base) onCancel()
           else onSubmit(renamed)
         }}
         onCancel={onCancel}

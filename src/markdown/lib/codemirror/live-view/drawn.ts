@@ -4,6 +4,7 @@ import { WidgetType, type EditorView } from '@codemirror/view'
 import { boundedCache } from '@memomori-app/shade/core/utils/bounded-cache'
 
 export const BLOCK_CLASS = 'cm-live-block'
+export const PREVIEW_CLASS = 'cm-live-preview'
 
 export const INTERACTIVE =
   'a, button, input, select, textarea, summary, video, audio, iframe, canvas, [role="button"], [role="slider"], .media-skin, [data-embedded-reader]'
@@ -117,11 +118,12 @@ export class DrawnWidget extends WidgetType {
     readonly round: number,
     readonly draw: DrawSource,
     readonly indent = 0,
+    readonly isPreview = false,
   ) {
     super()
   }
 
-  eq(other: DrawnWidget) {
+  private drawsSame(other: DrawnWidget) {
     return (
       other.source === this.source &&
       other.kind === this.kind &&
@@ -130,10 +132,21 @@ export class DrawnWidget extends WidgetType {
     )
   }
 
+  eq(other: DrawnWidget) {
+    return this.drawsSame(other) && other.isPreview === this.isPreview
+  }
+
+  updateDOM(el: HTMLElement, _view: EditorView, from: DrawnWidget) {
+    if (!this.drawsSame(from)) return false
+    el.classList.toggle(PREVIEW_CLASS, this.isPreview)
+    return true
+  }
+
   toDOM(view: EditorView) {
     const inline = this.kind === 'inline'
     const el = document.createElement(inline ? 'span' : 'div')
     el.className = inline ? 'cm-live-drawn' : BLOCK_CLASS
+    if (this.isPreview) el.classList.add(PREVIEW_CLASS)
     if (this.indent > 0) el.style.paddingInlineStart = `${this.indent}ch`
     const erase = this.draw(el, this.source, this.kind, this.round)
     const observer = observerFor(view)

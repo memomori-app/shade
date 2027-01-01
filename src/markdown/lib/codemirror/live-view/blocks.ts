@@ -472,8 +472,16 @@ export function drawnBlockField(
         shown.flatMap((block) => {
           const { from, to, kind, source, indent, table } = block
           if (table) return []
-          const widget = new DrawnWidget(source, kind, round, draw, indent)
-          if (!showsSource(state, block))
+          const isPreview = showsSource(state, block)
+          const widget = new DrawnWidget(
+            source,
+            kind,
+            round,
+            draw,
+            indent,
+            isPreview,
+          )
+          if (!isPreview)
             return [Decoration.replace({ widget, block: true }).range(from, to)]
           return kind === 'image'
             ? [Decoration.widget({ widget, block: true, side: 1 }).range(to)]

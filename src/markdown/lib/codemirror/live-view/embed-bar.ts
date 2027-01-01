@@ -37,6 +37,7 @@ type Written = {
   link: string | null
   width: number | null
   isVisual: boolean
+  hasCaption: boolean
   resized: (width: number | null) => string
 }
 type Embed = Written & Span
@@ -45,12 +46,13 @@ function readEmbed(text: string): Written | null {
   const inner = EMBED_LINE_RE.exec(text)?.[1]
   const target = inner?.split('|', 1)[0]
   if (inner && target) {
-    const { path, size } = parseWikiTarget(inner)
+    const { path, size, display } = parseWikiTarget(inner)
     const extension = getExtension(path).toLowerCase()
     return {
       link: IMAGE_EXTENSIONS.has(extension) ? null : `[[${target}]]`,
       width: size?.width ?? null,
       isVisual: VISUALS.has(extension),
+      hasCaption: display !== null && !size,
       resized: (width) => `![[${target}${width ? `|${width}` : ''}]]`,
     }
   }
@@ -61,6 +63,7 @@ function readEmbed(text: string): Written | null {
     link: null,
     width: Number(WIDTH_RE.exec(attributes)?.[1]) || null,
     isVisual: true,
+    hasCaption: false,
     resized(width) {
       const kept = attributes.replace(SIZE_RE, '').trim()
       const next = [kept, width && `width=${width}`].filter(Boolean).join(' ')
@@ -134,6 +137,7 @@ export const embedBar = (
           ],
         },
         {
+          isHidden: ({ hasCaption }) => hasCaption,
           items: SIZES.map(([label, size]) => ({
             label,
             run: (view, _event, embed) =>

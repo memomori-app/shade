@@ -119,6 +119,22 @@ test.each([
   expect(view.hasFocus).toBe(true)
 })
 
+test('an embed with a caption offers no size, since the size would replace it', async () => {
+  const { view } = setup('intro\n\n![[hut.jpg|In winter]]\n\nend', 'hut')
+  const bar = await shownBar(view, 'Embed')
+  const shown = [...bar.querySelectorAll('button')].filter((button) =>
+    button.checkVisibility(),
+  )
+  expect(shown.map((button) => button.ariaLabel)).toEqual(['Delete embed'])
+})
+
+test('without a URL field of its own, Edit selects the URL', async () => {
+  const { view } = setup('a [hut](https://a.b) b', 'hut')
+  expect(await press(view, 'Link', 'Edit')).toBe('a [hut](https://a.b) b')
+  const { from, to } = view.state.selection.main
+  expect(view.state.sliceDoc(from, to)).toBe('https://a.b')
+})
+
 test('the picture bar lies on the picture and leaves its text clear', async () => {
   const { view } = setup('intro\n\n![[hut.jpg]]\n\nend', 'hut')
   await vi.waitFor(() => {
