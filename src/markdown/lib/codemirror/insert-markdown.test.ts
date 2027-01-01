@@ -86,7 +86,7 @@ describe('insertBlock', () => {
     const editor = setup('first\nsecond\nthird', 7)
     insertBlock(editor.view, '> ')
 
-    expect(editor.doc()).toBe('first\nsecond\n> \nthird')
+    expect(editor.doc()).toBe('first\nsecond\n> \n\nthird')
     expect(editor.selection().anchor).toBe(15)
   })
 

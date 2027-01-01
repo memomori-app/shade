@@ -42,20 +42,13 @@ export function insertInline(view: EditorView, before: string, after: string) {
   view.focus()
 }
 
-export function insertBlock(
-  view: EditorView,
-  prefix: string,
-  suffix?: string,
-  endsAtBlankLine = false,
-) {
+export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
   startBelowTable(view)
   const { from } = view.state.selection.main
   const { doc } = view.state
   const line = doc.lineAt(from)
   const runsOn =
-    endsAtBlankLine &&
-    line.number < doc.lines &&
-    doc.line(line.number + 1).text.trim() !== ''
+    line.number < doc.lines && doc.line(line.number + 1).text.trim() !== ''
   const atLineStart = from === line.from && line.text === ''
   const insertAt = atLineStart ? line.from : line.to
   const newline = atLineStart ? '' : '\n'
@@ -78,7 +71,7 @@ export function insertTable(view: EditorView, rows: number, columns: number) {
     cells(() => '--------'),
     ...Array.from({ length: rows - 1 }, () => cells(() => 'Cell    ')),
   ].join('\n')
-  insertBlock(view, text, undefined, true)
+  insertBlock(view, text)
   const from = view.state.selection.main.head - text.length
   const first = readRow(view.state.doc.lineAt(from).text, from)[0]!
   view.dispatch({

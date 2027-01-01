@@ -123,14 +123,23 @@ export class DrawnWidget extends WidgetType {
     super()
   }
 
-  eq(other: DrawnWidget) {
+  private drawsSame(other: DrawnWidget) {
     return (
       other.source === this.source &&
       other.kind === this.kind &&
       other.indent === this.indent &&
-      other.round === this.round &&
-      other.isPreview === this.isPreview
+      other.round === this.round
     )
+  }
+
+  eq(other: DrawnWidget) {
+    return this.drawsSame(other) && other.isPreview === this.isPreview
+  }
+
+  updateDOM(el: HTMLElement, _view: EditorView, from: DrawnWidget) {
+    if (!this.drawsSame(from)) return false
+    el.classList.toggle(PREVIEW_CLASS, this.isPreview)
+    return true
   }
 
   toDOM(view: EditorView) {
