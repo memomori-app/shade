@@ -13,6 +13,7 @@ export default function Counts() {
     <div className="flex h-60 w-full flex-col">
       <MarkdownEditor
         doc={'# Balcony garden\n\nWater the ferns on Monday. 土を替える。'}
+        label="Balcony garden"
         onMount={setView}
         lineWrapping
         className="min-h-0 flex-1"

@@ -15,6 +15,7 @@ export function InlineEdit({
   placeholder,
   size = 'default',
   fill = false,
+  'aria-label': ariaLabel,
 }: {
   defaultValue?: string
   onCommit: (value: string) => void
@@ -24,6 +25,7 @@ export function InlineEdit({
   placeholder?: string
   size?: keyof typeof sizes
   fill?: boolean
+  'aria-label'?: string
 }) {
   const [value, setValue] = useState(defaultValue)
   const [committed, setCommitted] = useState(false)
@@ -70,6 +72,7 @@ export function InlineEdit({
       }}
       disabled={disabled}
       placeholder={placeholder}
+      aria-label={ariaLabel}
       className={clsx(
         'min-w-0 max-w-full rounded border border-line-strong bg-surface-raised text-foreground',
         sizes[size],

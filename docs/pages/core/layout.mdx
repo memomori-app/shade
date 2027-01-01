@@ -15,9 +15,18 @@ Use these in place of `div`s with flex classes, so gaps stay the same everywhere
 ## A grid
 
 `Grid` has columns of the same width. Pass a number, or `{ min: 36 }` to fit as many as the
-page has room for.
+page has room for. Widths count in steps of 4 pixels.
 
 <Example name="layout/grid" />
+
+To set the columns one by one, pass a list. `auto` is as wide as what it holds, and `fill`
+takes the rest. `columns`, `gap` and `rowGap` can change with the
+[screen size](/foundations/spacing#screen-sizes).
+
+```tsx
+<Grid columns={['auto', 'fill']} gap={3} rowGap={1} />
+<Grid columns={{ base: 1, lg: [56, 'fill'] }} gap={4} />
+```
 
 ## The middle
 
@@ -31,6 +40,18 @@ page has room for.
 rest stays in place.
 
 <Example name="layout/scroll" height={220} wide />
+
+## Keep to them
+
+Shade has a rule for [Oxlint](https://oxc.rs/docs/guide/usage/linter) that finds classes
+which `Flex`, `Stack`, `Center` or `Text` could replace. Turn it on in `.oxlintrc.json`.
+
+```json
+{
+  "jsPlugins": ["@memomori-app/shade/oxlint-plugin"],
+  "rules": { "shade/use-shade": "error" }
+}
+```
 
 ## Props
 

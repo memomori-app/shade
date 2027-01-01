@@ -8,9 +8,22 @@ picked.
 
 ## Other states
 
-It also shows the wait, the empty folder, the failure and the files on their way up.
+It also shows a folder that is loading, empty or broken, and files as they upload.
 
 <Example name="file-browser/states" height={380} wide />
+
+## Entries
+
+An entry is any object with the fields of `ListEntry`. One whose `kind` is `directory` is a
+folder.
+
+`renderThumbnail`, `renderIcon` and `renderMark` in `list` draw what only your app knows.
+Write them outside your component. A new function draws every row again.
+
+## Keys
+
+`fileShortcuts` from `file/lib/shortcuts` lists the keys of the browser. To change them, see
+[Shortcuts](/core/shortcuts#keys-of-the-editor-and-the-file-browser).
 
 ## Props
 
@@ -19,7 +32,8 @@ It also shows the wait, the empty folder, the failure and the files on their way
   from="file/components/organisms/file-browser"
   about={{
     listing: 'Names the folder. A new name clears what the last one left.',
-    labels: 'The words for the wait, the failure and the count.',
+    labels:
+      'What it says while it loads, when it fails, and how many entries there are.',
     ready: 'Says that the entries belong to this folder.',
     list: 'What a row can do: open, pick, rename, and the actions in its menu.',
     entries: 'The files and folders.',
@@ -31,9 +45,9 @@ It also shows the wait, the empty folder, the failure and the files on their way
     pagination: 'How to load more.',
     viewMode: 'A list or a grid.',
     onGridColumns: 'Runs with how many columns the grid has.',
-    isLoading: 'Shows the wait.',
+    isLoading: 'Shows a skeleton.',
     isPlaceholder: 'Fades the old entries while new ones load.',
-    isError: 'Shows the failure.',
+    isError: 'Says that the folder failed to load.',
     onRetry: 'Adds a button that tries again.',
   }}
 />

@@ -1,10 +1,10 @@
-<Example name="status-bar/counts" wide />
+<Example name="status-bar/counts" height={240} wide />
 
-Put it after the part that scrolls, in a column, so it stays in place. What scrolls fades
-out above it.
+Put the bar under the part that scrolls, in a column, so it stays in place.
 
-It keeps clear of the bar at the bottom of a phone. Set `--safe-bottom: 0px` on the part
-that scrolls, so a floating button or a toolbar inside doesn't add that space again.
+On a phone it leaves room for the bar at the bottom of the screen. Set `--safe-bottom: 0px`
+on the part that scrolls. Without it, a floating button or a toolbar inside leaves the same
+room again.
 
 ## Counts
 

@@ -29,3 +29,25 @@ test('each cell lines up with its header, however long the row', () => {
   expect(rows).toHaveLength(2)
   for (const row of rows) expect(lefts(row)).toEqual(lefts(header))
 })
+
+test('a hidden header still names its column', () => {
+  render(
+    <Table
+      label="Plants"
+      rows={['Fern']}
+      rowKey={(name) => name}
+      columns={[
+        { header: 'Name', cell: (name) => name },
+        {
+          header: 'Actions',
+          headerHidden: true,
+          width: 9,
+          cell: () => <button type="button">Remove</button>,
+        },
+      ]}
+    />,
+  )
+
+  const header = screen.getByRole('columnheader', { name: 'Actions' })
+  expect(header.firstElementChild!.getBoundingClientRect().width).toBe(1)
+})

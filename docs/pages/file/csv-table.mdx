@@ -10,6 +10,19 @@ changed in the text, and `changeText` applies it. You keep the text and the undo
 
 <Example name="csv-table/edit" height={300} wide />
 
+### What the editor holds
+
+- `write` gets the text the table showed, and the changes to make in it. Your own text may
+  be newer, if someone else edits the file too. Return the new text. Its third argument has
+  `typing` for a keystroke, and `newStep` when undo should stop before the change.
+- `undo` and `redo` return the new text, or `undefined` when nothing is left.
+- `matchesShortcut` comes from [createShortcuts](/core/shortcuts). Give it an `undo` and a
+  `redo`.
+- `menus` fill the right-click menu. Each tool names a `command`, such as
+  `insertRowAbove`.
+
+Only the cells that people change are written again. The rest of the file stays as it was.
+
 ## Props
 
 <Props

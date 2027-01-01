@@ -10,6 +10,7 @@ const shownFrom = {
 
 type TableColumn<Row> = {
   header?: string
+  headerHidden?: boolean
   width?: number
   align?: 'end'
   from?: keyof typeof shownFrom
@@ -26,6 +27,7 @@ function columnProps({
       width ? 'shrink-0' : 'min-w-0 flex-1',
       align === 'end' && 'pr-1 text-right',
       from && shownFrom[from],
+      'relative',
     ),
     style: width ? { width: rem(width) } : undefined,
   }
@@ -56,7 +58,11 @@ export function Table<Row>({
       >
         {columns.map((column, index) => (
           <div key={index} role="columnheader" {...columnProps(column)}>
-            {column.header}
+            {column.headerHidden ? (
+              <span className="sr-only">{column.header}</span>
+            ) : (
+              column.header
+            )}
           </div>
         ))}
       </div>
