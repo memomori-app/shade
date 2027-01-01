@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { NameDialog } from '@memomori-app/shade/core/components/molecules/name-dialog'
 import {
   stripExtension,
@@ -10,6 +11,7 @@ export function CreateFileDialog({
   defaultFileName,
   fieldError = null,
   pending = false,
+  children,
   onSubmit,
   onClose,
 }: {
@@ -18,6 +20,7 @@ export function CreateFileDialog({
   defaultFileName: string
   fieldError?: string | null
   pending?: boolean
+  children?: ReactNode
   onSubmit: (fileName: string) => void
   onClose: () => void
 }) {
@@ -33,6 +36,8 @@ export function CreateFileDialog({
       fieldError={fieldError}
       onClose={onClose}
       onSubmit={(name) => onSubmit(withExtension(name, extension))}
-    />
+    >
+      {children}
+    </NameDialog>
   )
 }

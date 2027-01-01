@@ -111,6 +111,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Picks one thing, or many from a list.',
       ),
       page(
+        'core/combobox',
+        'Combobox',
+        'Picks one thing from a long list, with a search.',
+      ),
+      page(
         'core/dialog',
         'Dialog',
         'Asks for something over the page. On a phone it rises from the bottom.',

@@ -20,7 +20,6 @@ import type {
 } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const COMMAND_RE = /^[ \t]*[/／]([\p{L}\p{N} ]*)$/u
-const QUERY_RE = /^[\p{L}\p{N} ]*$/u
 const TABLE_SIZE = 3
 
 type TableTool = PickerTool & { picker: 'table' }
@@ -63,13 +62,25 @@ function completionsOf(menus: readonly SlashMenu[]): CompletionRow[] {
   })
 }
 
+const wordsOf = (label: string) =>
+  ` ${label.toLowerCase()}`.replace(/[^\p{L}\p{N}]+/gu, ' ')
+
+function bestFor(rows: CompletionRow[], query: string) {
+  const starting = rows.filter(({ label }) =>
+    wordsOf(label).includes(` ${query}`),
+  )
+  return starting.length > 0 ? starting : rows
+}
+
 export type SlashMenu = {
   label: string
   items: readonly (SlashTool | ToolSubmenu)[]
 }
 
-export function slashMenu(menus: readonly SlashMenu[]): Extension {
-  const options = completionsOf(menus)
+type SlashMenus = readonly SlashMenu[]
+
+export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
+  const read = typeof menus === 'function' ? menus : () => menus
   return noteCompletion.of(
     ({ state, pos }: CompletionContext): CompletionResult | null => {
       const line = state.doc.lineAt(pos)
@@ -77,7 +88,10 @@ export function slashMenu(menus: readonly SlashMenu[]): Extension {
       if (query === undefined || pos !== line.to) return null
       if (isOpaque(syntaxTree(state), line.from) || tableAt(state, pos))
         return null
-      return { from: pos - query.length, options, validFor: QUERY_RE }
+      return {
+        from: pos - query.length,
+        options: bestFor(completionsOf(read()), query.trim().toLowerCase()),
+      }
     },
   )
 }
