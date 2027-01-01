@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { afterEach, expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { act, render, screen } from '@testing-library/react'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import {
@@ -126,4 +127,30 @@ test('a long unbroken line cannot push the dialog past the edge of a phone', asy
   expect(
     screen.getByRole('button', { name: 'Copy' }).getBoundingClientRect().right,
   ).toBeLessThanOrEqual(360 - 24)
+})
+
+test('double-clicking the button that opens a dialog leaves the dialog open', async () => {
+  function Opener() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Write</Button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent>
+            <DialogTitle>New note</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </>
+    )
+  }
+  render(<Opener />)
+
+  await userEvent.dblClick(screen.getByRole('button', { name: 'Write' }))
+  expect(screen.getByRole('dialog', { name: 'New note' })).toBeVisible()
+
+  await userEvent.click(document.body, {
+    position: { x: 5, y: 5 },
+    force: true,
+  })
+  await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
 })
