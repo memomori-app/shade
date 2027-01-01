@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 import { clsx } from 'clsx'
 import { ChevronLeft, Ellipsis, Search } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
@@ -36,6 +36,7 @@ export type PathBarProps = {
   actions?: ReactNode
   compactActions?: ReactNode
   menu?: MenuAction[]
+  compactMenuRef?: Ref<HTMLButtonElement>
   sort?: ListSort
   narrow?: boolean
   onSearch?: () => void
@@ -63,12 +64,14 @@ function BackLink({ to }: { to: Crumb }) {
 
 function CompactMenu({
   label,
+  ref,
   ...menu
 }: {
   actions: MenuAction[]
   title?: string
   description?: ReactNode
   label: string
+  ref?: Ref<HTMLButtonElement>
 }) {
   if (menu.actions.length === 0) return null
   return (
@@ -76,6 +79,7 @@ function CompactMenu({
       {...menu}
       trigger={
         <button
+          ref={ref}
           type="button"
           aria-label={label}
           className={clsx(BAR_ICON, '-mr-3')}
@@ -92,6 +96,7 @@ function CompactFileBar({
   controls,
   compactActions,
   menu = [],
+  compactMenuRef,
 }: PathBarProps & { file: PathBarFile }) {
   const back = path.at(-1)
 
@@ -106,6 +111,7 @@ function CompactFileBar({
         {controls}
         {compactActions}
         <CompactMenu
+          ref={compactMenuRef}
           actions={menu}
           title={getBaseName(file.fileName) || 'Untitled'}
           description={description}

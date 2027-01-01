@@ -99,6 +99,11 @@ export const sections: { title: string; pages: Page[] }[] = [
   {
     title: 'Atoms',
     pages: [
+      page(
+        'core/bubble',
+        'Bubble',
+        'Says something about one thing on the page, and points at it.',
+      ),
       page('core/button', 'Button', 'Runs an action, or opens a link.'),
       page(
         'core/checkbox',
