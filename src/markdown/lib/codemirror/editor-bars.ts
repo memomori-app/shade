@@ -1,3 +1,4 @@
+import { completionStatus } from '@codemirror/autocomplete'
 import { Facet, type EditorState, type Extension } from '@codemirror/state'
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view'
 import type { LucideIcon } from 'lucide-react'
@@ -93,6 +94,7 @@ type Built = {
 const barHost = ViewPlugin.define((view) => {
   const built = new Map<Bar<unknown>, Built>()
   let pressed = false
+  let found: { bar: Bar<unknown>; target: unknown } | null = null
 
   function build(bar: Bar<unknown>): Built {
     const el = document.createElement('div')
@@ -153,6 +155,7 @@ const barHost = ViewPlugin.define((view) => {
   function current() {
     const { state } = view
     if (state.readOnly || !view.hasFocus) return null
+    if (completionStatus(state) === 'active') return null
     for (const bar of state.facet(editorBars)) {
       const target = bar.find(state)
       if (target) return { bar, target }
@@ -161,7 +164,6 @@ const barHost = ViewPlugin.define((view) => {
   }
 
   function read() {
-    const found = current()
     if (!found || (pressed && found.bar.waitsForPointer)) return null
     const { bar, target } = found
     const place = bar.place(view, target)
@@ -198,7 +200,7 @@ const barHost = ViewPlugin.define((view) => {
 
   const place = { key: 'cm-editor-bar', read, write }
   function refresh() {
-    const found = current()
+    found = current()
     if (found) built.get(found.bar)?.update?.(found.target)
     view.requestMeasure(place)
   }
@@ -209,7 +211,7 @@ const barHost = ViewPlugin.define((view) => {
   ownerDocument.addEventListener(
     'scroll',
     () => {
-      if (current()) view.requestMeasure(place)
+      if (found) view.requestMeasure(place)
     },
     { capture: true, passive: true, signal },
   )
@@ -240,15 +242,7 @@ const barHost = ViewPlugin.define((view) => {
         update.startState.facet(editorBars) !== update.state.facet(editorBars)
       )
         sync()
-      if (
-        update.docChanged ||
-        update.selectionSet ||
-        update.focusChanged ||
-        update.geometryChanged ||
-        update.viewportChanged ||
-        update.transactions.length > 0
-      )
-        refresh()
+      refresh()
     },
     destroy() {
       controller.abort()

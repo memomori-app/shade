@@ -1,45 +1,53 @@
-import { WidgetType } from '@codemirror/view'
+import { syntaxTree } from '@codemirror/language'
+import { WidgetType, type EditorView } from '@codemirror/view'
 import { Check, Copy } from 'lucide-react'
+import {
+  COPIED_MS,
+  COPY_FAILED_MESSAGE,
+} from '@memomori-app/shade/core/hooks/use-copy-to-clipboard'
+import { notifyToast } from '@memomori-app/shade/core/state/contexts/toast-context'
 import { drawIcon } from '@memomori-app/shade/markdown/lib/codemirror/draw-icon'
 
-const COPIED_MS = 2000
 const ICON_SIZE = 14
 
+function codeAt({ state }: EditorView, pos: number) {
+  let node = syntaxTree(state).resolveInner(pos, -1)
+  while (node.name !== 'FencedCode' && node.parent) node = node.parent
+  return node
+    .getChildren('CodeText')
+    .map(({ from, to }) => state.sliceDoc(from, to))
+    .join('')
+}
+
 export class CopyCodeWidget extends WidgetType {
-  constructor(readonly code: string) {
-    super()
+  eq() {
+    return true
   }
 
-  eq(other: CopyCodeWidget) {
-    return other.code === this.code
-  }
-
-  toDOM() {
+  toDOM(view: EditorView) {
     const button = document.createElement('button')
     button.type = 'button'
     button.tabIndex = -1
     button.className = 'cm-live-copy'
     button.contentEditable = 'false'
-    const copy = drawIcon(Copy, ICON_SIZE)
-    const check = drawIcon(Check, ICON_SIZE)
-    const show = (icon: HTMLElement, label: string) => {
-      button.replaceChildren(icon)
+    const show = (icon: typeof Copy, label: string) => {
+      button.replaceChildren(drawIcon(icon, ICON_SIZE))
       button.setAttribute('aria-label', label)
       button.title = label
     }
-    show(copy, 'Copy code')
+    show(Copy, 'Copy code')
     let timer: ReturnType<typeof setTimeout> | undefined
     button.addEventListener('mousedown', (event) => event.preventDefault())
     button.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(this.code)
-      } catch (error) {
-        console.warn('Failed to copy code', error)
+        await navigator.clipboard.writeText(codeAt(view, view.posAtDOM(button)))
+      } catch {
+        notifyToast({ message: COPY_FAILED_MESSAGE, danger: true })
         return
       }
-      show(check, 'Copied')
+      show(Check, 'Copied')
       clearTimeout(timer)
-      timer = setTimeout(() => show(copy, 'Copy code'), COPIED_MS)
+      timer = setTimeout(() => show(Copy, 'Copy code'), COPIED_MS)
     })
     return button
   }

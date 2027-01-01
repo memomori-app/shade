@@ -5,6 +5,7 @@ import { parseWikiTarget } from '@memomori-app/charon/wiki-target'
 import {
   getExtension,
   IMAGE_EXTENSIONS,
+  VIDEO_EXTENSIONS,
 } from '@memomori-app/shade/core/utils/path'
 import {
   boxAt,
@@ -19,10 +20,9 @@ const SIZES: readonly (readonly [label: string, width: number | null])[] = [
   ['Medium', 500],
   ['Full', null],
 ]
-const FILMS = ['.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v', '.ogv']
 const VISUALS = new Set([
   ...IMAGE_EXTENSIONS,
-  ...FILMS,
+  ...VIDEO_EXTENSIONS,
   '.excalidraw',
   '.geojson',
 ])
@@ -98,10 +98,11 @@ function drawnBlock(view: EditorView, { from, to }: Span) {
 }
 
 function drawnBox(block: Element) {
-  const drawn = [...block.querySelectorAll('img, video, iframe, svg, canvas')]
-    .map((el) => el.getBoundingClientRect())
-    .find(({ width }) => width > MIN_DRAWN_WIDTH)
-  return drawn ?? block.getBoundingClientRect()
+  for (const el of block.querySelectorAll('img, video, iframe, svg, canvas')) {
+    const box = el.getBoundingClientRect()
+    if (box.width > MIN_DRAWN_WIDTH) return box
+  }
+  return block.getBoundingClientRect()
 }
 
 export function embedBar(

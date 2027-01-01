@@ -196,6 +196,14 @@ export const inBlock = (
   place.column >= left &&
   place.column <= right
 
+export function tablePlace(state: EditorState): (CellPlace & CellBlock) | null {
+  const place = activeCell(state)
+  const block = selectedBlock(state)
+  return place && block && { ...place, ...block }
+}
+
+export const rowOf = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
+
 export function selectedBlock(state: EditorState): CellBlock | null {
   const place = activeCell(state)
   if (!place) return null

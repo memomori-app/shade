@@ -10,18 +10,11 @@ import {
   SCROLL_CLASS,
   TABLE_CLASS,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
-import {
-  activeCell,
-  selectedBlock,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
+import { tablePlace } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
 export const tableControls = editorBar({
   label: 'Table',
-  find(state) {
-    const place = activeCell(state)
-    const block = selectedBlock(state)
-    return place && block && { ...place, ...block }
-  },
+  find: tablePlace,
   build(group) {
     const [deleteRow] = group([
       { label: 'Delete row', Icon: Minus, run: tableCommands.deleteRow },

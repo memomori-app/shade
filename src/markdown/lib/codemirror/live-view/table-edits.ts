@@ -6,10 +6,9 @@ import {
 } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import {
-  activeCell,
   readRow,
   rowEdges,
-  selectedBlock,
+  tablePlace,
   tableAt,
   type Align,
   type CellBlock,
@@ -92,10 +91,8 @@ type Place = Pick<CellPlace, 'row' | 'column'>
 const onTable =
   (edit: (view: EditorView, block: CellPlace & CellBlock) => void) =>
   (view: EditorView) => {
-    const place = activeCell(view.state)
-    const block = selectedBlock(view.state)
-    if (place && block && !view.state.readOnly)
-      edit(view, { ...place, ...block })
+    const place = tablePlace(view.state)
+    if (place && !view.state.readOnly) edit(view, place)
   }
 
 function editCells(
@@ -135,12 +132,6 @@ function rewriteColumns(
     place,
     { from },
   )
-}
-
-export function insertColumnAt(view: EditorView, table: Table, place: Place) {
-  rewriteColumns(view, table, place, (cells, blank) => {
-    cells.splice(place.column, 0, blank)
-  })
 }
 
 export function insertRowAt(view: EditorView, table: Table, place: Place) {
@@ -231,9 +222,12 @@ function withFullRows(
 }
 
 const insertColumn = (after: boolean) =>
-  onTable((view, { table, row, left, right }) =>
-    insertColumnAt(view, table, { row, column: after ? right + 1 : left }),
-  )
+  onTable((view, { table, row, left, right }) => {
+    const column = after ? right + 1 : left
+    rewriteColumns(view, table, { row, column }, (cells, blank) => {
+      cells.splice(column, 0, blank)
+    })
+  })
 
 const moveColumn = (offset: number) =>
   onTable((view, block) => {

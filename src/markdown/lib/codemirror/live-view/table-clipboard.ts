@@ -7,13 +7,12 @@ import {
   cellBlock,
   escapePipes,
   readRow,
+  rowOf,
   selectedBlock,
   shownCells,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
 const DELIMITER_RE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
-
-const rowOf = (cells: string[]) => `| ${cells.join(' | ')} |`
 
 function copyCells(text: string, state: EditorState): string {
   const block = cellBlock(state)

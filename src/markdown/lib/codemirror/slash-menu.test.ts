@@ -3,7 +3,6 @@ import { userEvent } from 'vitest/browser'
 import { currentCompletions } from '@codemirror/autocomplete'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { Heading, LayoutGrid } from 'lucide-react'
 import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
@@ -35,13 +34,11 @@ function setup(doc: string, at = doc.length) {
             slashMenu([
               {
                 label: 'Heading',
-                Icon: Heading,
                 items: [editorTools.heading1, editorTools.heading2],
               },
-              { label: 'Insert', tools: [editorTools.table] },
+              { label: 'Insert', items: [editorTools.table] },
               {
                 label: 'Container',
-                Icon: LayoutGrid,
                 items: [layoutTools.grid, layoutTools.alert],
               },
             ]),

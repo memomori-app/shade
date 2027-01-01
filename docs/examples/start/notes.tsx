@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { renderToHtml } from '@memomori-app/charon/parser'
-import { Heading, List, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { ScrollRegion } from '@memomori-app/shade/core/components/atoms/scroll-region'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
@@ -55,9 +55,9 @@ const extensions = [
   liveView({ draw: drawHtml(renderToHtml), openLink: () => {} }),
   selectionBar([bold, italic, highlight, link]),
   slashMenu([
-    { label: 'Heading', Icon: Heading, items: [heading1, heading2] },
-    { label: 'List', Icon: List, items: [bulletList, taskList] },
-    { label: 'Insert', tools: [editorTools.table, editorTools.divider] },
+    { label: 'Heading', items: [heading1, heading2] },
+    { label: 'List', items: [bulletList, taskList] },
+    { label: 'Insert', items: [editorTools.table, editorTools.divider] },
   ]),
 ]
 

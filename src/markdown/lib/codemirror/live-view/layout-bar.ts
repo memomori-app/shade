@@ -1,3 +1,4 @@
+import type { EditorView } from '@codemirror/view'
 import { Minus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { editorBar } from '@memomori-app/shade/markdown/lib/codemirror/editor-bars'
 import {
@@ -15,6 +16,11 @@ import { layoutHost } from '@memomori-app/shade/markdown/lib/codemirror/live-vie
 export type LayoutMenuRequest = { anchor: DOMRect }
 export type OpenLayoutMenu = (request: LayoutMenuRequest) => void
 
+const thenFocus = (edit: (view: EditorView) => void) => (view: EditorView) => {
+  edit(view)
+  view.focus()
+}
+
 export const layoutBar = (openMenu?: OpenLayoutMenu) =>
   editorBar({
     label: 'Container',
@@ -24,19 +30,13 @@ export const layoutBar = (openMenu?: OpenLayoutMenu) =>
         {
           label: 'Delete',
           Icon: Minus,
-          run(view) {
-            deletePart(view)
-            view.focus()
-          },
+          run: thenFocus(deletePart),
         },
         '',
         {
           label: 'Add',
           Icon: Plus,
-          run(view) {
-            addPart(view)
-            view.focus()
-          },
+          run: thenFocus((view) => addPart(view)),
         },
       ])
       if (openMenu)
@@ -54,10 +54,7 @@ export const layoutBar = (openMenu?: OpenLayoutMenu) =>
         {
           label: 'Delete container',
           Icon: Trash2,
-          run(view) {
-            deleteBlock(view)
-            view.focus()
-          },
+          run: thenFocus(deleteBlock),
         },
       ])
       const [minus] = parts.buttons

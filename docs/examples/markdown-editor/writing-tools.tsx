@@ -1,5 +1,4 @@
 import { renderToHtml } from '@memomori-app/charon/parser'
-import { Heading, LayoutGrid, List } from 'lucide-react'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
@@ -33,18 +32,15 @@ const extensions = [
   slashMenu([
     {
       label: 'Heading',
-      Icon: Heading,
       items: [editorTools.heading1, editorTools.heading2],
     },
     {
       label: 'List',
-      Icon: List,
       items: [editorTools.bulletList, editorTools.taskList],
     },
-    { label: 'Insert', tools: [editorTools.table, editorTools.codeBlock] },
+    { label: 'Insert', items: [editorTools.table, editorTools.codeBlock] },
     {
       label: 'Container',
-      Icon: LayoutGrid,
       items: Object.values(layoutTools),
     },
   ]),

@@ -272,8 +272,7 @@ const HTML_RE = /<(?!br\s*\/?>)[a-z][\w-]*(\s[^>]*)?>/i
 const ATTRIBUTES_RE = /^\{[^{}\n]+\}/
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
 
-const copyCode = (code: string) =>
-  Decoration.widget({ widget: new CopyCodeWidget(code), side: 1 })
+const COPY_CODE = Decoration.widget({ widget: new CopyCodeWidget(), side: 1 })
 
 type Built = {
   decorations: DecorationSet
@@ -535,11 +534,8 @@ function decorate(
   function fencedCode(node: SyntaxNode) {
     styleLines(node, CODE_LINE)
     const { to: end } = doc.lineAt(node.from)
-    const code = node
-      .getChildren('CodeText')
-      .map(({ from, to }) => state.sliceDoc(from, to))
-      .join('')
-    if (code) found.push(copyCode(code).range(end))
+    if (node.getChildren('CodeText').some(({ from, to }) => to > from))
+      found.push(COPY_CODE.range(end))
     if (revealed(node.from, node.to)) return
     for (const name of ['CodeMark', 'CodeInfo'])
       for (const { from, to } of node.getChildren(name)) hide(from, to)

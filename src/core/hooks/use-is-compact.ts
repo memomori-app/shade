@@ -10,6 +10,10 @@ export function isCompactViewport() {
   return compact.getSnapshot()
 }
 
+export function isTouchDevice() {
+  return touchDevice.getSnapshot()
+}
+
 export function useIsCompact() {
   return useSyncExternalStore(compact.subscribe, compact.getSnapshot)
 }

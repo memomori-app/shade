@@ -16,7 +16,7 @@ import { noteCompletion } from '@memomori-app/shade/markdown/lib/codemirror/note
 import type {
   PickerTool,
   Tool,
-  ToolMenu,
+  ToolSubmenu,
 } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const COMMAND_RE = /^[ \t]*[/／]([\p{L}\p{N} ]*)$/u
@@ -34,7 +34,7 @@ const runOf = (tool: SlashTool) =>
     ? (view: EditorView) => insertTable(view, TABLE_SIZE, TABLE_SIZE)
     : tool.run
 
-function toolsIn({ items }: ToolMenu): Tool[] {
+function toolsIn({ items }: SlashMenu): SlashTool[] {
   return items.flatMap((item) =>
     'items' in item
       ? item.items.map((tool) => ({
@@ -47,10 +47,8 @@ function toolsIn({ items }: ToolMenu): Tool[] {
 
 function completionsOf(menus: readonly SlashMenu[]): SlashCompletion[] {
   return menus.flatMap((menu, rank) => {
-    const tools: readonly SlashTool[] =
-      'tools' in menu ? menu.tools : toolsIn(menu)
     const section = { name: menu.label, rank }
-    return tools.map(
+    return toolsIn(menu).map(
       (tool, index): SlashCompletion => ({
         label: tool.label,
         Icon: tool.Icon,
@@ -68,9 +66,10 @@ function completionsOf(menus: readonly SlashMenu[]): SlashCompletion[] {
   })
 }
 
-export type SlashMenu =
-  | ToolMenu
-  | { label: string; tools: readonly SlashTool[] }
+export type SlashMenu = {
+  label: string
+  items: readonly (SlashTool | ToolSubmenu)[]
+}
 
 const rowTheme = EditorView.baseTheme({
   [`.cm-tooltip.cm-tooltip-autocomplete > ul > li:has(> .${ROW_CLASS})`]: {
