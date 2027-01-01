@@ -51,10 +51,28 @@ Leave `liveView` out to edit the source.
 `selectionBar` adds one over selected text, with the tools you pass. It stays off on touch
 screens, where the system puts its own menu there.
 
-`slashMenu` opens a list when someone types `/` on an empty line. Pass the headings and their tools in the
-order you want. The next letters narrow the list, and Enter picks.
+`slashMenu` opens a list when someone types `/` on an empty line. Pass the headings and their tools in
+the order you want. The next letters narrow the list, and Enter picks.
 
 `editorTools` holds the tools Shade can run. A tool has a `label`, an `Icon`, and a `run` that
 gets the editor. Copy one to change a part of it, as in
 `{ ...editorTools.embed, run: pickFile }`. To change the keys of a tool, see
 [Shortcuts](/core/shortcuts#keys-of-the-editor-and-the-file-browser).
+
+## With a toolbar
+
+`EditorToolbar` takes the same tools, in groups. Put it after the editor, inside the element
+that scrolls. A tooltip shows the key of each tool.
+
+<Example name="markdown-editor/toolbar" height={240} wide />
+
+`besideButton` leaves room on the right for a [floating button](/core/floating-button).
+
+### Above the keyboard
+
+On a phone, `docked` makes the toolbar one row across the bottom. `end` holds a button
+that stays at the end of the row. Show the toolbar while `useEditorFocused` from
+`markdown/hooks/use-editor-focused` is true, so it is only there while someone writes. It stays
+true while a menu of the toolbar is open. Leave out the pickers, which take the focus from the editor.
+
+<Example name="markdown-editor/docked-toolbar" height={240} />

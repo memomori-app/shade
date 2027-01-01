@@ -65,6 +65,7 @@
     "./core/utils/jaro": null,
     "./core/utils/html-table": null,
     "./core/utils/trimmed-change": null,
+    "./markdown/lib/codemirror/toolbar-space": null,
     "./markdown/components/molecules/insert-picker": null,
     "./markdown/components/molecules/link-form": null,
     "./markdown/components/molecules/layout-items": null,

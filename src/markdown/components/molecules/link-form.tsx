@@ -5,6 +5,7 @@ import { Popover } from '@memomori-app/shade/core/components/atoms/popover'
 import { TextField } from '@memomori-app/shade/core/components/atoms/text-field'
 import {
   insertLink,
+  LINK_FORM_ATTR,
   urlToAsk,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-link'
 import { linkAt } from '@memomori-app/shade/markdown/lib/codemirror/links'
@@ -31,6 +32,7 @@ export function LinkForm({
   return (
     <Popover position={position} side="bottom" label="Link" onClose={onClose}>
       <form
+        {...{ [LINK_FORM_ATTR]: '' }}
         className="flex w-xl max-w-[calc(100vw-1rem)] gap-2 p-2"
         onSubmit={(event) => {
           event.preventDefault()
@@ -48,6 +50,7 @@ export function LinkForm({
             autoComplete="off"
             spellCheck={false}
             value={url}
+            onFocus={(event) => event.target.select()}
             onChange={(event) => setUrl(event.target.value)}
           />
         </div>

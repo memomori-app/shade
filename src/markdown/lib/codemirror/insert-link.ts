@@ -7,6 +7,8 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/links'
 import { cellBlock } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
+export const LINK_FORM_ATTR = 'data-link-form'
+
 const URL_RE = /^https?:\/\/\S+$/
 
 type Ask = (view: EditorView) => void
