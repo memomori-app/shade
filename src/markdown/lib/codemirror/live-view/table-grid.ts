@@ -256,7 +256,7 @@ const gridField = StateField.define<Grid>({
   ],
 })
 
-export function placeOf(view: EditorView, target: EventTarget | null) {
+function placeOf(view: EditorView, target: EventTarget | null) {
   if (!(target instanceof Element)) return null
   const el = target.closest(`.${CELL_CLASS}`)
   const row = el?.closest(`.${ROW_CLASS}`)
@@ -270,7 +270,7 @@ export function placeOf(view: EditorView, target: EventTarget | null) {
   }
 }
 
-export function goToCell(view: EditorView, place: CellPlace) {
+function goToCell(view: EditorView, place: CellPlace) {
   const cell = cellAt(place)
   if (!cell || isUnpadded(cell)) {
     if (!view.state.readOnly) fillRow(view, place)

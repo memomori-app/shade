@@ -54,6 +54,9 @@ screens, where the system puts its own menu there.
 `slashMenu` opens a list when someone types `/` on an empty line. Pass the headings and their tools in
 the order you want. The next letters narrow the list, and Enter picks.
 
+`linkCompletion` suggests notes and files after `[[`, `![[` and `![`. You get what was typed and
+return the rows. A row takes an `Icon`, a `detail` such as the folder, and the `match` to mark.
+
 `editorTools` holds the tools Shade can run. A tool has a `label`, an `Icon`, and a `run` that
 gets the editor. Copy one to change a part of it, as in
 `{ ...editorTools.embed, run: pickFile }`. To change the keys of a tool, see

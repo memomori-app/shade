@@ -25,46 +25,47 @@ export const layoutBar = (openMenu?: OpenLayoutMenu) =>
   editorBar({
     label: 'Container',
     find: layoutPlace,
-    build(group) {
-      const parts = group([
-        {
-          label: 'Delete',
-          Icon: Minus,
-          run: thenFocus(deletePart),
-        },
-        '',
-        {
-          label: 'Add',
-          Icon: Plus,
-          run: thenFocus((view) => addPart(view)),
-        },
-      ])
-      if (openMenu)
-        group([
+    groups: [
+      {
+        isHidden: ({ block }) => block.part === undefined,
+        items: [
+          {
+            label: 'Delete',
+            Icon: Minus,
+            run: thenFocus(deletePart),
+            isDisabled: ({ block }) => partsOf(block).length < 2,
+          },
+          ({ block }) => `${block.part}s`,
+          {
+            label: 'Add',
+            Icon: Plus,
+            run: thenFocus((view) => addPart(view)),
+          },
+        ],
+      },
+      {
+        isHidden: () => !openMenu,
+        items: [
           {
             label: 'Layout options',
             Icon: SlidersHorizontal,
             run: (_view, { currentTarget }) =>
-              openMenu({
+              openMenu?.({
                 anchor: (currentTarget as Element).getBoundingClientRect(),
               }),
           },
-        ])
-      group([
-        {
-          label: 'Delete container',
-          Icon: Trash2,
-          run: thenFocus(deleteBlock),
-        },
-      ])
-      const [minus] = parts.buttons
-      const [name] = parts.texts
-      return ({ block }) => {
-        parts.el.style.display = block.part === undefined ? 'none' : ''
-        name!.textContent = `${block.part}s`
-        minus!.disabled = partsOf(block).length < 2
-      }
-    },
+        ],
+      },
+      {
+        items: [
+          {
+            label: 'Delete container',
+            Icon: Trash2,
+            run: thenFocus(deleteBlock),
+          },
+        ],
+      },
+    ],
     place(view) {
       const { active } = view.state.facet(liveLayouts)
       const box = active && layoutHost(view, active.layout)?.blockBox()

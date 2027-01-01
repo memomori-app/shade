@@ -3,6 +3,7 @@ import { type ChangeSpec, type EditorState, type Line } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 
 import { startBelowTable } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
+import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 import {
   cellBlock,
   cellSpans,
@@ -107,14 +108,7 @@ function marksAround(
   const { mark, node: name } = INLINE_MARKS[style]
   if (name === null) return highlightAround(state, span)
   const tree = ensureSyntaxTree(state, span.to, PARSE_MS) ?? syntaxTree(state)
-  for (
-    let node: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(
-      span.from,
-      1,
-    );
-    node;
-    node = node.parent
-  ) {
+  for (const node of enclosingNodes(tree, span.from, 1)) {
     if (node.name !== name || node.to < span.to) continue
     const { firstChild: open, lastChild: close } = node
     if (open && close && open.from !== close.from)

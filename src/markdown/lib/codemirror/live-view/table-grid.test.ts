@@ -329,7 +329,9 @@ const control = (view: EditorView, label: string) =>
   view.dom.querySelector<HTMLElement>(`[aria-label="${label}"]`)!
 
 const isShown = (view: EditorView) =>
-  control(view, 'Table').checkVisibility({ visibilityProperty: true })
+  [...view.dom.querySelectorAll('[aria-label="Table"]')].some((bar) =>
+    bar.checkVisibility({ visibilityProperty: true }),
+  )
 
 test('the bar adds and deletes beside the caret', async () => {
   const { view } = setup(`intro\n\n${HUTS}\n\nend`)

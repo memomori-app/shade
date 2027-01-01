@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view'
 import { isEscaped } from '@memomori-app/charon/source-scan'
 import { WIKILINK_RE } from '@memomori-app/charon/syntax'
 import { refLabel } from '@memomori-app/charon/wiki-target'
+import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 import { isOpaque } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { unescapePipes } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
@@ -13,14 +14,7 @@ export type WrittenLink = Span & { text: string; url: Span | null }
 function markdownLink(state: EditorState, { from, to }: Span) {
   const tree = syntaxTree(state)
   for (const side of [1, -1] as const)
-    for (
-      let node: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(
-        from,
-        side,
-      );
-      node;
-      node = node.parent
-    ) {
+    for (const node of enclosingNodes(tree, from, side)) {
       if (node.name !== 'Link' || node.to < to) continue
       const [open, close, start] = node.getChildren('LinkMark')
       if (!open || !close || !start) continue

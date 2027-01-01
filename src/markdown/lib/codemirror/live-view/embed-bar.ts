@@ -1,6 +1,7 @@
 import { Prec, type EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import { Trash2 } from 'lucide-react'
+import { EMBED_LINE_RE } from '@memomori-app/charon/syntax'
 import { parseWikiTarget } from '@memomori-app/charon/wiki-target'
 import {
   getExtension,
@@ -26,7 +27,6 @@ const VISUALS = new Set([
   '.excalidraw',
   '.geojson',
 ])
-const EMBED_RE = /^!\[\[([^\]|]+)(\|[^\]]*)?\]\]$/
 const IMAGE_RE =
   /^(!\[[^\]]*\]\(\S*?(?:\s+(?:"[^"]*"|'[^']*'))?\))(?:\{([^{}]*)\})?$/
 const SIZE_RE = /(?:^|\s+)(?:width|height)=(?:"[^"]*"|'[^']*'|\S+)/g
@@ -42,13 +42,14 @@ type Written = {
 type Embed = Written & Span
 
 function readEmbed(text: string): Written | null {
-  const embed = EMBED_RE.exec(text)
-  if (embed) {
-    const [, target = '', size = ''] = embed
-    const extension = getExtension(parseWikiTarget(target).path).toLowerCase()
+  const inner = EMBED_LINE_RE.exec(text)?.[1]
+  const target = inner?.split('|', 1)[0]
+  if (inner && target) {
+    const { path, size } = parseWikiTarget(inner)
+    const extension = getExtension(path).toLowerCase()
     return {
       link: IMAGE_EXTENSIONS.has(extension) ? null : `[[${target}]]`,
-      width: parseWikiTarget(target + size).size?.width ?? null,
+      width: size?.width ?? null,
       isVisual: VISUALS.has(extension),
       resized: (width) => `![[${target}${width ? `|${width}` : ''}]]`,
     }
@@ -105,59 +106,51 @@ function drawnBox(block: Element) {
   return block.getBoundingClientRect()
 }
 
-export function embedBar(
+function rewrite(view: EditorView, { from, to }: Span, insert: string) {
+  view.dispatch({
+    changes: { from, to, insert },
+    selection: { anchor: from + insert.length },
+    userEvent: insert ? 'input' : 'delete',
+  })
+  view.focus()
+}
+
+export const embedBar = (
   field: BlockField,
   openLink: (source: string, event: MouseEvent) => void,
-) {
-  const rewrite = (view: EditorView, edit: (embed: Embed) => string) => {
-    const embed = embedIn(view.state, field)
-    if (!embed) return
-    const { from, to } = embed
-    const insert = edit(embed)
-    view.dispatch({
-      changes: { from, to, insert },
-      selection: { anchor: from + insert.length },
-      userEvent: insert ? 'input' : 'delete',
-    })
-    view.focus()
-  }
-  return Prec.high(
+) =>
+  Prec.high(
     editorBar<Embed>({
       label: 'Embed',
       find: (state) => embedIn(state, field),
-      build(group) {
-        const open = group([
-          {
-            label: 'Open',
-            run({ state }, event) {
-              const link = embedIn(state, field)?.link
-              if (link) openLink(link, event)
+      groups: [
+        {
+          isHidden: ({ link }) => !link,
+          items: [
+            {
+              label: 'Open',
+              run: (_view, event, { link }) => link && openLink(link, event),
             },
-          },
-        ])
-        const sizes = group(
-          SIZES.map(([label, width]) => ({
+          ],
+        },
+        {
+          items: SIZES.map(([label, size]) => ({
             label,
-            run: (view) => rewrite(view, ({ resized }) => resized(width)),
+            run: (view, _event, embed) =>
+              rewrite(view, embed, embed.resized(size)),
+            isPressed: ({ width }) => width === size,
           })),
-        )
-        group([
-          {
-            label: 'Delete embed',
-            Icon: Trash2,
-            run: (view) => rewrite(view, () => ''),
-          },
-        ])
-        return ({ link, width }) => {
-          open.el.style.display = link ? '' : 'none'
-          sizes.buttons.forEach((button, index) =>
-            button.setAttribute(
-              'aria-pressed',
-              String(SIZES[index]![1] === width),
-            ),
-          )
-        }
-      },
+        },
+        {
+          items: [
+            {
+              label: 'Delete embed',
+              Icon: Trash2,
+              run: (view, _event, embed) => rewrite(view, embed, ''),
+            },
+          ],
+        },
+      ],
       place(view, embed) {
         const block = drawnBlock(view, embed)
         if (block && embed.isVisual) return { box: drawnBox(block), over: true }
@@ -170,4 +163,3 @@ export function embedBar(
       },
     }),
   )
-}

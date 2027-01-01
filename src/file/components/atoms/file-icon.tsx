@@ -81,6 +81,9 @@ const ICONS_BY_EXTENSION = new Map(
   ),
 )
 
+export const fileIconFor = (extension: string): LucideIcon =>
+  ICONS_BY_EXTENSION.get(extension.toLowerCase()) ?? File
+
 export function FileIcon({
   extension,
   size,
@@ -88,6 +91,6 @@ export function FileIcon({
   extension: string
   size: number
 }) {
-  const Icon = ICONS_BY_EXTENSION.get(extension.toLowerCase()) ?? File
+  const Icon = fileIconFor(extension)
   return <Icon size={size} />
 }

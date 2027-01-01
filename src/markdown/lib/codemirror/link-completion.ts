@@ -1,18 +1,22 @@
 import {
   startCompletion,
-  type Completion,
   type CompletionContext,
   type CompletionResult,
 } from '@codemirror/autocomplete'
 import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
-import { noteCompletion } from '@memomori-app/shade/markdown/lib/codemirror/note-completion'
+import {
+  noteCompletion,
+  type CompletionRow,
+} from '@memomori-app/shade/markdown/lib/codemirror/note-completion'
+
+export type LinkOption = CompletionRow
 
 export type LinkTrigger = { kind: 'embed' | 'link' | 'image'; query: string }
 
 export type LinkOptions = (
   trigger: LinkTrigger,
-) => Completion[] | Promise<Completion[]>
+) => LinkOption[] | Promise<LinkOption[]>
 
 function detectTrigger(
   lineText: string,
@@ -22,20 +26,12 @@ function detectTrigger(
 
   const embedMatch = before.match(/!\[\[([^\]]*)$/)
   if (embedMatch) {
-    return {
-      kind: 'embed',
-      from: embedMatch.index! + 3,
-      query: embedMatch[1]!,
-    }
+    return { kind: 'embed', from: embedMatch.index! + 3, query: embedMatch[1]! }
   }
 
   const imageMatch = before.match(/!\[([^\][]*)$/)
   if (imageMatch) {
-    return {
-      kind: 'image',
-      from: imageMatch.index! + 2,
-      query: imageMatch[1]!,
-    }
+    return { kind: 'image', from: imageMatch.index! + 2, query: imageMatch[1]! }
   }
 
   const linkMatch = before.match(/(?<!!)\[\[([^\]]*)$/)

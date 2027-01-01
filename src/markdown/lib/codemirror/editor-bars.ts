@@ -13,22 +13,24 @@ type Lines = { top: number; bottom: number }
 export type Box = Lines & { left: number; right: number }
 type Place = { box: Box; line?: Lines; over?: boolean }
 
-export type BarButton = {
+type BarButton<T> = {
   label: string
   Icon?: LucideIcon
-  run: (view: EditorView, event: MouseEvent) => void
+  run: (view: EditorView, event: MouseEvent, target: T) => void
+  isDisabled?: (target: T) => boolean
+  isHidden?: (target: T) => boolean
+  isPressed?: (target: T) => boolean
 }
 
-export type BarGroup = (items: readonly (BarButton | string)[]) => {
-  el: HTMLElement
-  buttons: readonly HTMLButtonElement[]
-  texts: readonly HTMLElement[]
+export type BarGroup<T> = {
+  items: readonly (BarButton<T> | ((target: T) => string))[]
+  isHidden?: (target: T) => boolean
 }
 
-export type Bar<T> = {
+type Bar<T> = {
   label: string
   find: (state: EditorState) => T | null
-  build: (group: BarGroup) => ((target: T) => void) | void
+  groups: readonly BarGroup<T>[]
   place: (view: EditorView, target: T) => Place | null
   waitsForPointer?: boolean
 }
@@ -86,9 +88,11 @@ export function boxAt(view: EditorView, from: number, to: number): Box | null {
   }
 }
 
-type Built = {
-  el: HTMLElement
-  update: ((target: unknown) => void) | void
+type Update = (target: unknown) => void
+type Built = { el: HTMLElement; update: Update }
+
+const setShown = (el: HTMLElement, shown: boolean) => {
+  el.style.display = shown ? '' : 'none'
 }
 
 const barHost = ViewPlugin.define((view) => {
@@ -96,60 +100,83 @@ const barHost = ViewPlugin.define((view) => {
   let pressed = false
   let found: { bar: Bar<unknown>; target: unknown } | null = null
 
-  function build(bar: Bar<unknown>): Built {
+  function drawText(read: (target: unknown) => string): Built {
+    const el = document.createElement('span')
+    el.className = 'cm-editor-bar-text'
+    return {
+      el,
+      update(target) {
+        el.textContent = read(target)
+      },
+    }
+  }
+
+  function drawButton(item: BarButton<unknown>): Built {
+    const { label, Icon, run, isDisabled, isHidden, isPressed } = item
+    const el = document.createElement('button')
+    el.type = 'button'
+    el.tabIndex = -1
+    if (Icon) {
+      el.className = 'cm-editor-bar-icon'
+      el.setAttribute('aria-label', label)
+      el.title = label
+      el.append(drawIcon(Icon, ICON_SIZE))
+    } else el.textContent = label
+    el.addEventListener('click', (event) => {
+      if (found) run(view, event, found.target)
+    })
+    return {
+      el,
+      update(target) {
+        if (isDisabled) el.disabled = isDisabled(target)
+        if (isHidden) setShown(el, !isHidden(target))
+        if (isPressed) el.setAttribute('aria-pressed', `${isPressed(target)}`)
+      },
+    }
+  }
+
+  function drawGroup({ items, isHidden }: BarGroup<unknown>): Built {
+    const el = document.createElement('div')
+    el.className = 'cm-editor-bar-group'
+    const drawn = items.map((item) =>
+      typeof item === 'function' ? drawText(item) : drawButton(item),
+    )
+    el.append(...drawn.map((item) => item.el))
+    return {
+      el,
+      update(target) {
+        if (isHidden) setShown(el, !isHidden(target))
+        for (const item of drawn) item.update(target)
+      },
+    }
+  }
+
+  function build({ label, groups }: Bar<unknown>): Built {
     const el = document.createElement('div')
     el.className = 'cm-editor-bar'
     el.contentEditable = 'false'
     el.setAttribute('role', 'toolbar')
-    el.setAttribute('aria-label', bar.label)
+    el.setAttribute('aria-label', label)
     el.style.visibility = 'hidden'
     el.addEventListener('mousedown', (event) => event.preventDefault())
-
-    const group: BarGroup = (items) => {
-      const box = document.createElement('div')
-      box.className = 'cm-editor-bar-group'
-      const buttons: HTMLButtonElement[] = []
-      const texts: HTMLElement[] = []
-      for (const item of items) {
-        if (typeof item === 'string') {
-          const text = document.createElement('span')
-          text.className = 'cm-editor-bar-text'
-          text.textContent = item
-          texts.push(text)
-          box.append(text)
-          continue
-        }
-        const { label, Icon, run } = item
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.tabIndex = -1
-        if (Icon) {
-          button.className = 'cm-editor-bar-icon'
-          button.setAttribute('aria-label', label)
-          button.title = label
-          button.append(drawIcon(Icon, ICON_SIZE))
-        } else button.textContent = label
-        button.addEventListener('click', (event) => run(view, event))
-        buttons.push(button)
-        box.append(button)
-      }
-      el.append(box)
-      return { el: box, buttons, texts }
-    }
-
-    const update = bar.build(group)
+    const drawn = groups.map(drawGroup)
+    el.append(...drawn.map((group) => group.el))
     view.dom.append(el)
-    return { el, update }
+    return {
+      el,
+      update(target) {
+        for (const group of drawn) group.update(target)
+      },
+    }
   }
 
-  function sync() {
+  function dropRemoved() {
     const bars = view.state.facet(editorBars)
     for (const [bar, { el }] of built)
       if (!bars.includes(bar)) {
         el.remove()
         built.delete(bar)
       }
-    for (const bar of bars) if (!built.has(bar)) built.set(bar, build(bar))
   }
 
   function current() {
@@ -201,7 +228,11 @@ const barHost = ViewPlugin.define((view) => {
   const place = { key: 'cm-editor-bar', read, write }
   function refresh() {
     found = current()
-    if (found) built.get(found.bar)?.update?.(found.target)
+    if (found) {
+      const { bar, target } = found
+      if (!built.has(bar)) built.set(bar, build(bar))
+      built.get(bar)!.update(target)
+    }
     view.requestMeasure(place)
   }
 
@@ -232,7 +263,6 @@ const barHost = ViewPlugin.define((view) => {
       },
       { signal },
     )
-  sync()
   refresh()
 
   return {
@@ -241,7 +271,7 @@ const barHost = ViewPlugin.define((view) => {
       if (
         update.startState.facet(editorBars) !== update.state.facet(editorBars)
       )
-        sync()
+        dropRemoved()
       refresh()
     },
     destroy() {

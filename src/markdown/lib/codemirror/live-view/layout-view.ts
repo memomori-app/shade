@@ -435,6 +435,7 @@ class LayoutHost {
     }
     if (this.stage) this.placeAcross(this.stage)
     let changed = false
+    let stageMoved = false
     if (lines && isInRow(hole.el, drawn)) hole.mirror(lines)
     for (let i = 0; i < MAX_FITS; i++) {
       const height = lines
@@ -468,9 +469,11 @@ class LayoutHost {
         this.above -
         scrollDOM.getBoundingClientRect().top +
         scrollDOM.scrollTop
-      this.stage.style.top = `${top}px`
+      const { style } = this.stage
+      if (style.top !== `${top}px`) stageMoved = true
+      style.top = `${top}px`
     }
-    placeBars(this.view)
+    if (changed || stageMoved) placeBars(view)
     return changed
   }
 

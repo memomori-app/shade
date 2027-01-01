@@ -24,9 +24,7 @@ export const selectionBar = (tools: readonly Tool[]) =>
       label: 'Selection',
       waitsForPointer: true,
       find: selectedText,
-      build(group) {
-        group(tools)
-      },
+      groups: [{ items: tools }],
       place(view, { from, to, head }) {
         const box = boxAt(view, from, to)
         const line = view.coordsAtPos(head, head === to ? -1 : 1)

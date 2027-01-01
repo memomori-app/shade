@@ -92,9 +92,7 @@ const PROPERTY_KEY_LINE = Decoration.line({
 const PROPERTY_DASH_LINE = Decoration.line({
   class: 'cm-live-property-dash-line',
 })
-const PROPERTY_VALUE_DECO = Decoration.mark({
-  class: 'cm-live-property-value',
-})
+const PROPERTY_VALUE_DECO = Decoration.mark({ class: 'cm-live-property-value' })
 const HEADING_LINES: Record<string, Decoration> = {
   '1': Decoration.line({ class: 'cm-live-heading cm-live-h1' }),
   '2': Decoration.line({ class: 'cm-live-heading cm-live-h2' }),

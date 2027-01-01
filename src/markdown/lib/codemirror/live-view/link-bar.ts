@@ -15,23 +15,19 @@ export const linkBar = (
   editorBar({
     label: 'Link',
     find: (state) => (state.selection.main.empty ? linkAt(state) : null),
-    build(group) {
-      const [, edit] = group([
-        {
-          label: 'Open',
-          run({ state }, event) {
-            const link = linkAt(state)
-            if (link)
-              openLink(unescapePipes(state.sliceDoc(link.from, link.to)), event)
+    groups: [
+      {
+        items: [
+          {
+            label: 'Open',
+            run: ({ state }, event, { from, to }) =>
+              openLink(unescapePipes(state.sliceDoc(from, to)), event),
           },
-        },
-        { label: 'Edit', run: askForLink },
-        { label: 'Remove', run: removeLink },
-      ]).buttons
-      return ({ url }) => {
-        edit!.style.display = url ? '' : 'none'
-      }
-    },
+          { label: 'Edit', run: askForLink, isHidden: ({ url }) => !url },
+          { label: 'Remove', run: removeLink },
+        ],
+      },
+    ],
     place(view, { from, to }) {
       const box = boxAt(view, from, to)
       return box && { box }
