@@ -2,7 +2,11 @@ import { useState } from 'react'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { ChevronsUpDown } from 'lucide-react'
 import { clsx } from 'clsx'
-import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
+import {
+  fieldTriggerClass,
+  popupMotionClass,
+  surfaceClass,
+} from '@memomori-app/shade/core/components/atoms/surface'
 import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 
 const widths = {
@@ -64,7 +68,7 @@ export function Select<T extends string>({
           'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
           link
             ? 'relative text-muted underline underline-offset-4 hover:text-foreground data-[popup-open]:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5'
-            : 'inline-flex h-9 items-center justify-between gap-2 rounded border border-line bg-surface-raised pl-3 pr-2 text-foreground hover:border-line-hover data-[popup-open]:border-line-hover',
+            : fieldTriggerClass,
           !link && widths[width],
         )}
       >
@@ -91,7 +95,8 @@ export function Select<T extends string>({
           <BaseSelect.Popup
             className={clsx(
               surfaceClass(),
-              'min-w-[max(var(--anchor-width),10rem)] origin-[var(--transform-origin)] p-1 text-sm transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none',
+              popupMotionClass,
+              'min-w-[max(var(--anchor-width),10rem)] p-1 text-sm data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[starting-style]:opacity-100 data-[side=none]:data-[starting-style]:transition-none',
             )}
           >
             <BaseSelect.List className="max-h-[var(--available-height)] overflow-y-auto">

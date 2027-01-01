@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { clsx } from 'clsx'
-import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
+import {
+  fieldTriggerClass,
+  popupMotionClass,
+  surfaceClass,
+} from '@memomori-app/shade/core/components/atoms/surface'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { useCloseOnBack } from '@memomori-app/shade/core/hooks/use-close-on-back'
 
 const looks = {
-  box: 'h-9 w-full min-w-40 justify-between rounded border border-line bg-surface-raised pl-3 pr-2 hover:border-line-hover data-[popup-open]:border-line-hover',
+  box: clsx(fieldTriggerClass, 'w-full min-w-40'),
   plain:
     'relative min-w-0 max-w-full justify-end rounded hover:underline underline-offset-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-3',
 }
@@ -77,7 +81,8 @@ export function Combobox<T extends string>({
             }
             className={clsx(
               surfaceClass(),
-              'flex max-h-[min(var(--available-height),24rem)] w-max max-w-[min(var(--available-width),24rem)] min-w-[max(var(--anchor-width),16rem)] origin-[var(--transform-origin)] flex-col text-sm transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0',
+              popupMotionClass,
+              'flex max-h-[min(var(--available-height),24rem)] w-max max-w-[min(var(--available-width),24rem)] min-w-[max(var(--anchor-width),16rem)] flex-col text-sm',
             )}
           >
             <div

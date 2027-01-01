@@ -80,9 +80,7 @@ export type SlashMenu = {
 type SlashMenus = readonly SlashMenu[]
 
 export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
-  const fixed = typeof menus === 'function' ? [] : completionsOf(menus)
-  const current =
-    typeof menus === 'function' ? () => completionsOf(menus()) : () => fixed
+  const read = typeof menus === 'function' ? menus : () => menus
   return noteCompletion.of(
     ({ state, pos }: CompletionContext): CompletionResult | null => {
       const line = state.doc.lineAt(pos)
@@ -92,7 +90,7 @@ export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
         return null
       return {
         from: pos - query.length,
-        options: bestFor(current(), query.trim().toLowerCase()),
+        options: bestFor(completionsOf(read()), query.trim().toLowerCase()),
       }
     },
   )
