@@ -9,8 +9,8 @@ import { OVERLINE_CLASS } from '@memomori-app/shade/core/components/atoms/text'
 
 export const COLUMN_LABEL = `flex items-center gap-1 select-none ${OVERLINE_CLASS}`
 
-export const columnWidth = (time: FileColumn['time']) =>
-  time ? 'w-28' : 'w-24'
+export const columnWidth = ({ time, wideScreenOnly }: FileColumn) =>
+  clsx(time ? 'w-28' : 'w-24', wideScreenOnly && 'max-[64rem]:hidden')
 
 function SortIndicator<Field extends string>({
   field,

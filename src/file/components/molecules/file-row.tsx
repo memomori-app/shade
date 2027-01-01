@@ -221,19 +221,19 @@ function FileRowInner({
           {active && wide && !editing && !previewOpen && (
             <RowHoverActions actions={actions} selected={selected} />
           )}
-          {columns.map(({ label, time }) => (
+          {columns.map((column) => (
             <span
-              key={label}
+              key={column.label}
               className={clsx(
                 'shrink-0 truncate text-sm text-muted text-right',
-                wide ? columnWidth(time) : 'w-0',
+                wide ? columnWidth(column) : 'w-0',
               )}
             >
-              {time ? (
-                upload && time === primaryTime ? (
+              {column.time ? (
+                upload && column.time === primaryTime ? (
                   'Uploading'
                 ) : (
-                  <Timestamp at={time(entry)} empty="—" />
+                  <Timestamp at={column.time(entry)} empty="—" />
                 )
               ) : upload ? (
                 `${upload.percent}%`
