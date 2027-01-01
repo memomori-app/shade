@@ -1,10 +1,5 @@
 import { EditorView } from '@codemirror/view'
 
-export const ROW_HANDLE = 14
-export const HANDLE_GAP = 2
-export const TIGHT_HANDLE = 8
-export const ADD_WIDTH = 16
-
 export const liveTheme = EditorView.theme({
   '.cm-gutters': { display: 'none' },
   '.cm-scroller:has(> .cm-gutters)': {
@@ -101,6 +96,24 @@ export const liveTheme = EditorView.theme({
     fontSize: '0.875em',
     backgroundColor: 'var(--charon-code-background)',
   },
+  '.cm-line.cm-live-code:has(> .cm-live-copy)': { position: 'relative' },
+  '.cm-live-copy': {
+    position: 'absolute',
+    top: '4px',
+    right: '4px',
+    display: 'grid',
+    placeItems: 'center',
+    width: '28px',
+    height: '28px',
+    borderRadius: '6px',
+    color: 'var(--charon-counters)',
+    cursor: 'pointer',
+    zIndex: '1',
+  },
+  '.cm-live-copy:hover': {
+    color: 'var(--charon-body)',
+    backgroundColor: 'color-mix(in oklch, currentColor 10%, transparent)',
+  },
   '.cm-live-block': {
     display: 'flow-root',
     cursor: 'text',
@@ -112,6 +125,9 @@ export const liveTheme = EditorView.theme({
       marginBottom: '0',
     },
   '.cm-live-block a': { cursor: 'pointer' },
+  '&:has(.cm-tooltip-autocomplete) .cm-activeLine + .cm-live-block': {
+    display: 'none',
+  },
   '.cm-live-table-scroll': {
     marginInline: '-0.5em',
     paddingInline: '0.5em',
@@ -173,64 +189,6 @@ export const liveTheme = EditorView.theme({
   },
   '&.cm-live-selects-in-cells .cm-selectionLayer:not(.cm-live-cell-selection) > .cm-selectionBackground, &.cm-live-picks-cells .cm-selectionLayer, &.cm-live-picks-cells .cm-cursorLayer, &.cm-live-caret-clipped .cm-cursorLayer':
     { display: 'none' },
-  '.cm-live-table-controls': {
-    position: 'absolute',
-    insetInlineStart: '0',
-    top: '0',
-    width: '0',
-    height: '0',
-    zIndex: '1',
-  },
-  '.cm-live-table-control': {
-    position: 'absolute',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '0',
-    borderRadius: '4px',
-    color: 'var(--charon-counters)',
-    cursor: 'pointer',
-    touchAction: 'manipulation',
-  },
-  '.cm-live-table-control::before': {
-    content: '""',
-    position: 'absolute',
-    inset: '-4px',
-  },
-  '.cm-live-table-control:hover': {
-    color: 'var(--charon-body)',
-    backgroundColor: 'var(--theme-surface-hover)',
-  },
-  '.cm-live-table-row-handle, .cm-live-table-column-handle': {
-    border: '1px solid var(--theme-line)',
-    backgroundColor: 'var(--theme-surface)',
-  },
-  '.cm-live-table-row-handle': {
-    width: `${ROW_HANDLE}px`,
-    height: '22px',
-    transform: `translate(calc(-100% - ${HANDLE_GAP}px), -50%)`,
-  },
-  '.cm-live-table-column-handle': {
-    width: '22px',
-    height: '14px',
-    transform: 'translate(-50%, calc(-100% - 2px))',
-  },
-  '.cm-live-table-add-row': { height: '16px', marginTop: '3px' },
-  '.cm-live-table-add-column': { width: `${ADD_WIDTH}px` },
-  '@media (pointer: coarse)': {
-    '.cm-live-table-row-handle': { height: '30px' },
-    '.cm-live-table-column-handle': { width: '34px', height: '20px' },
-    '.cm-live-table-add-row': { height: '24px' },
-  },
-  '.cm-live-table-row-handle.cm-live-table-row-handle-tight': {
-    width: `${TIGHT_HANDLE}px`,
-    border: '0',
-    borderRadius: '0 4px 4px 0',
-    backgroundColor: 'var(--theme-surface-hover)',
-    transform: 'translate(-100%, -50%)',
-  },
-  '.cm-live-table-row-handle-tight::before': { inset: '-6px -10px -6px 0' },
-  '.cm-live-table-row-handle-tight svg': { flexShrink: '0' },
   '.cm-live-cell-center': { textAlign: 'center' },
   '.cm-live-cell-right': { textAlign: 'right' },
   '&.cm-focused .cm-live-cell-active::after': {

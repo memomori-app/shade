@@ -1,0 +1,107 @@
+import { afterEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { currentCompletions } from '@codemirror/autocomplete'
+import { EditorState } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
+import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
+import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
+import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
+import { layoutTools } from '@memomori-app/shade/markdown/lib/layout-tools'
+
+const views: EditorView[] = []
+
+afterEach(() => {
+  for (const view of views.splice(0)) {
+    view.dom.parentElement?.remove()
+    view.destroy()
+  }
+})
+
+function setup(doc: string, at = doc.length) {
+  const parent = document.createElement('div')
+  document.body.append(parent)
+  const view = new EditorView({
+    parent,
+    state: EditorState.create({
+      doc,
+      selection: { anchor: at },
+      extensions: createMarkdownSetup(
+        {},
+        {
+          extensions: [
+            linkCompletion(() => [{ label: 'Hut', apply: 'hut]]' }]),
+            slashMenu([
+              {
+                label: 'Heading',
+                items: [editorTools.heading1, editorTools.heading2],
+              },
+              { label: 'Insert', items: [editorTools.table] },
+              {
+                label: 'Container',
+                items: [layoutTools.grid, layoutTools.alert],
+              },
+            ]),
+          ],
+        },
+      ),
+    }),
+  })
+  views.push(view)
+  view.focus()
+  return view
+}
+
+const text = (view: EditorView) => view.state.doc.toString()
+
+async function offered(view: EditorView, first: string) {
+  await expect.poll(() => currentCompletions(view.state)[0]?.label).toBe(first)
+  await new Promise((resolve) => setTimeout(resolve, 100))
+}
+
+test.each([
+  ['/', 'Heading 1', 'milk\n# '],
+  ['/h2', 'Heading 2', 'milk\n## '],
+  ['/war', 'Alert: Warning', 'milk\n\n::: alert {type=warning}\n\n:::'],
+])('%s and Enter insert %s', async (typed, label, expected) => {
+  const view = setup('milk\n')
+  await userEvent.keyboard(typed)
+  await offered(view, label)
+  await userEvent.keyboard('{Enter}')
+  expect(text(view)).toBe(expected)
+})
+
+test('a table comes with cells to fill', async () => {
+  const view = setup('')
+  await userEvent.keyboard('/tab')
+  await offered(view, 'Table')
+  await userEvent.keyboard('{Enter}')
+  expect(text(view)).toBe(
+    [
+      '| Column 1 | Column 2 | Column 3 |',
+      '| -------- | -------- | -------- |',
+      '| Cell     | Cell     | Cell     |',
+      '| Cell     | Cell     | Cell     |',
+    ].join('\n'),
+  )
+})
+
+test('links still complete beside the menu', async () => {
+  const view = setup('see ')
+  await userEvent.keyboard('[[[[')
+  await offered(view, 'Hut')
+  await userEvent.keyboard('{Enter}')
+  expect(text(view)).toBe('see [[hut]]')
+})
+
+test.each([
+  ['after words', 'and', undefined],
+  ['in a code block', '```\n\n```', 4],
+  ['in front matter', '---\n\n---\n', 4],
+])('/ %s is only a slash', async (_name, doc, at) => {
+  const view = setup(doc, at)
+  await userEvent.keyboard('/')
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(currentCompletions(view.state)).toEqual([])
+  expect(text(view)).toContain('/')
+})

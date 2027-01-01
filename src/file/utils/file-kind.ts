@@ -1,6 +1,7 @@
 import {
   IMAGE_EXTENSIONS,
   getExtension,
+  VIDEO_EXTENSIONS,
 } from '@memomori-app/shade/core/utils/path'
 
 export const EXTENSIONS = {
@@ -9,7 +10,7 @@ export const EXTENSIONS = {
   table: ['.csv', '.tsv'],
   map: ['.geojson'],
   image: [...IMAGE_EXTENSIONS],
-  video: ['.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v', '.ogv'],
+  video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],
   pdf: ['.pdf'],
   ebook: ['.epub', '.mobi', '.azw', '.azw3', '.fb2', '.fbz', '.cbz'],

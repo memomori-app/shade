@@ -3,27 +3,12 @@ import type { EditorView } from '@codemirror/view'
 import { EmojiPicker } from '@memomori-app/shade/core/components/molecules/emoji-picker'
 import { TableSizePicker } from '@memomori-app/shade/core/components/molecules/table-size-picker'
 import {
-  insertBlock,
   insertInline,
+  insertTable,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 import type { PickerTool } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 export type OpenPicker = { kind: PickerTool['picker']; x: number; y: number }
-
-function generateTable(rows: number, cols: number) {
-  const header =
-    '| ' +
-    Array.from({ length: cols }, (_, i) => `Column ${i + 1}`).join(' | ') +
-    ' |'
-  const separator =
-    '| ' + Array.from({ length: cols }, () => '--------').join(' | ') + ' |'
-  const dataRow =
-    '| ' + Array.from({ length: cols }, () => 'Cell').join('     | ') + '     |'
-  const dataRows = Array.from({ length: rows - 1 }, () => dataRow).join('\n')
-  return dataRows
-    ? `${header}\n${separator}\n${dataRows}`
-    : `${header}\n${separator}`
-}
 
 export function InsertPicker({
   picker,
@@ -53,8 +38,7 @@ export function InsertPicker({
       position={picker}
       side={side}
       onSelect={(rows, cols) => {
-        if (viewRef.current)
-          insertBlock(viewRef.current, generateTable(rows, cols))
+        if (viewRef.current) insertTable(viewRef.current, rows, cols)
       }}
       onClose={onClose}
     />

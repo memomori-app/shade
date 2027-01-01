@@ -9,6 +9,7 @@ import {
   type InlineStyle,
 } from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
 import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
+import { askForLink } from '@memomori-app/shade/markdown/lib/codemirror/insert-link'
 import {
   cmBinding,
   type ComponentShortcutId,
@@ -48,7 +49,7 @@ export const editCommands: Record<EditCommand, Edit> = {
   quote: toggleQuote,
   codeBlock: insertCodeBlock,
   divider: insertDivider,
-  link: around('[', '](url)'),
+  link: askForLink,
   image: around('![', '](url)'),
   wikilink: around('[[', ']]'),
 }

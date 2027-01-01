@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
-import { EditorState } from '@codemirror/state'
+import { EditorState, StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { vimKeys } from '@memomori-app/shade/code/lib/codemirror/vim-keys'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
@@ -10,10 +10,7 @@ import {
   insertBlock,
   insertEmbed,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
-import {
-  liveView,
-  type TableMenuRequest,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
+import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import { tableTools } from '@memomori-app/shade/markdown/lib/table-tools'
 
 const views: EditorView[] = []
@@ -35,7 +32,6 @@ function setup(
   parent.style.width = `${width}px`
   document.body.appendChild(parent)
   const openLink = vi.fn()
-  const openTableMenu = vi.fn<(request: TableMenuRequest) => void>()
   const draw = vi.fn((el: HTMLElement, source: string) => {
     el.textContent = `drawn ${source}`
   })
@@ -47,13 +43,13 @@ function setup(
         vimKeys(vim),
         createMarkdownSetup(
           { readOnly },
-          { extensions: liveView({ draw, openLink, openTableMenu }) },
+          { extensions: liveView({ draw, openLink }) },
         ),
       ],
     }),
   })
   views.push(view)
-  return { view, draw, openLink, openTableMenu }
+  return { view, draw, openLink }
 }
 
 const cellEl = (view: EditorView, row: number, column: number) =>
@@ -332,28 +328,83 @@ test('deleting the header promotes the first row, since a table needs one', () =
 const control = (view: EditorView, label: string) =>
   view.dom.querySelector<HTMLElement>(`[aria-label="${label}"]`)!
 
-test('the controls add rows and columns, and the handles ask for a menu', async () => {
-  const { view, openTableMenu } = setup(`intro\n\n${HUTS}\n\nend`)
-  await userEvent.click(cellEl(view, 1, 0))
-  await userEvent.click(control(view, 'Column options'))
-  expect(openTableMenu).toHaveBeenCalledWith(
-    expect.objectContaining({ axis: 'column' }),
+const isShown = (view: EditorView) =>
+  [...view.dom.querySelectorAll('[aria-label="Table"]')].some((bar) =>
+    bar.checkVisibility({ visibilityProperty: true }),
   )
+
+test('the bar adds and deletes beside the caret', async () => {
+  const { view } = setup(`intro\n\n${HUTS}\n\nend`)
+  expect(isShown(view)).toBe(false)
+  await userEvent.click(cellEl(view, 1, 0))
   await userEvent.click(control(view, 'Add column'))
   await type('new')
-  expect(shown(view)[1]).toEqual(['Berliner', '350', 'new'])
+  expect(shown(view)[1]).toEqual(['Berliner', 'new', '350'])
   await userEvent.click(control(view, 'Add row'))
-  await type('last')
-  expect(shown(view).at(-1)).toEqual(['last', '', ''])
+  await type('mid')
+  expect(shown(view)[2]).toEqual(['', 'mid', ''])
+  await userEvent.click(control(view, 'Delete row'))
+  await userEvent.click(control(view, 'Delete column'))
+  expect(doc(view)).toBe(`intro\n\n${HUTS}\n\nend`)
+  await userEvent.click(control(view, 'Delete table'))
+  expect(doc(view)).toBe('intro\n\n\n\nend')
+  await expect.poll(() => isShown(view)).toBe(false)
+})
+
+test('the last row and column can only go with the whole table', async () => {
+  const { view } = setup('intro\n\n| a |\n| --- |')
+  await userEvent.click(cellEl(view, 0, 0))
+  expect(control(view, 'Delete row')).toHaveProperty('disabled', true)
+  expect(control(view, 'Delete column')).toHaveProperty('disabled', true)
+})
+
+test.each([
+  ['at the start of a note', HUTS, 0],
+  ['below text', `intro\n\n${HUTS}`, 0],
+  ['in a long table', `${HUTS}${'\n| a | b |'.repeat(40)}`, 20],
+  ['at the top of a long table', `${HUTS}${'\n| a | b |'.repeat(40)}`, 0],
+])(
+  'the bar stays on screen and off the row being edited %s',
+  async (_name, text, row) => {
+    const { view } = setup(text)
+    const parent = view.dom.parentElement!
+    parent.style.height = '300px'
+    view.dom.style.height = '100%'
+    await userEvent.click(cellEl(view, row, 0))
+    await expect.poll(() => isShown(view)).toBe(true)
+    await vi.waitFor(() => {
+      const bar = control(view, 'Table').getBoundingClientRect()
+      const edited = cellEl(view, row, 0).getBoundingClientRect()
+      const area = parent.getBoundingClientRect()
+      expect(bar.top).toBeGreaterThanOrEqual(area.top)
+      expect(bar.bottom).toBeLessThanOrEqual(area.bottom)
+      expect(bar.bottom <= edited.top || bar.top >= edited.bottom).toBe(true)
+    })
+  },
+)
+
+test('the bar stays clear of a header that covers the top of the note', async () => {
+  const { view } = setup(`${HUTS}${'\n| a | b |'.repeat(40)}`)
+  view.dom.parentElement!.style.height = '300px'
+  view.dom.style.height = '100%'
+  view.dispatch({
+    effects: StateEffect.appendConfig.of(
+      EditorView.scrollMargins.of(() => ({ top: 60 })),
+    ),
+  })
+  await userEvent.click(cellEl(view, 20, 0))
+  await vi.waitFor(() => {
+    expect(isShown(view)).toBe(true)
+    expect(control(view, 'Table').getBoundingClientRect().top).toBeGreaterThan(
+      view.dom.getBoundingClientRect().top + 60,
+    )
+  })
 })
 
 test('a locked note shows the table without controls and takes no edits', async () => {
   const { view } = setup(HUTS, { readOnly: true })
   await userEvent.click(cellEl(view, 1, 1))
-  await userEvent.hover(cellEl(view, 1, 0))
-  expect(
-    control(view, 'Add row').checkVisibility({ visibilityProperty: true }),
-  ).toBe(false)
+  expect(isShown(view)).toBe(false)
   deleteRow.run(view)
   expect(doc(view)).toBe(HUTS)
 })
@@ -422,45 +473,6 @@ test('typing in a cell holding a single space keeps a space on both sides', asyn
   await type('80')
   expect(doc(view)).toContain('\n| Greizer | 80 |')
 })
-
-test.each([
-  [0, 8],
-  [8, 8],
-  [16, 14],
-])(
-  'with a %ipx margin, a %ipx wide row handle sits on screen beside the middle of its row',
-  async (margin, width) => {
-    const { view, openTableMenu } = setup(HUTS)
-    const parent = view.dom.parentElement!
-    view.scrollDOM.style.padding = '0'
-    view.contentDOM.style.padding = `20px 0 20px ${margin}px`
-    view.contentDOM
-      .querySelectorAll<HTMLElement>('.cm-line')
-      .forEach((line) => {
-        line.style.paddingInline = '0'
-      })
-    await userEvent.click(cellEl(view, 1, 1))
-    const handle = view.dom.querySelector('.cm-live-table-row-handle')!
-    const middle = (el: Element) => {
-      const { top, bottom } = el.getBoundingClientRect()
-      return (top + bottom) / 2
-    }
-    await expect
-      .poll(() => Math.abs(middle(handle) - middle(cellEl(view, 1, 1))))
-      .toBeLessThan(2)
-    const { left, right } = handle.getBoundingClientRect()
-    expect(right - left).toBe(width)
-    expect(left).toBeGreaterThanOrEqual(parent.getBoundingClientRect().left)
-    if (margin)
-      expect(right).toBeLessThanOrEqual(
-        cellEl(view, 1, 0).getBoundingClientRect().left + 1,
-      )
-    await userEvent.click(handle)
-    expect(openTableMenu).toHaveBeenCalledWith(
-      expect.objectContaining({ axis: 'row' }),
-    )
-  },
-)
 
 test.each(['$x$', ':tada:', '![[hut.png]]', '![[hut.png|120]]', '<b>x</b>'])(
   'a cell holding only %s stays a cell of its own',

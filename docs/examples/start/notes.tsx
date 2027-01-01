@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react'
 import type { EditorView } from '@codemirror/view'
 import { renderToHtml } from '@memomori-app/charon/parser'
-import { Bold, Heading, Italic, List, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { ScrollRegion } from '@memomori-app/shade/core/components/atoms/scroll-region'
 import { SidePanelRow } from '@memomori-app/shade/core/components/atoms/side-panel-row'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
-import { EditorToolbar } from '@memomori-app/shade/markdown/components/organisms/editor-toolbar'
 
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
+import { selectionBar } from '@memomori-app/shade/markdown/lib/codemirror/selection-bar'
+import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const garden = `# Garden
@@ -39,17 +40,26 @@ const start = [
   { id: 2, text: ferry },
 ]
 
-const tools = [
-  [editorTools.undo, editorTools.redo],
-  [
-    { ...editorTools.bold, Icon: Bold },
-    { ...editorTools.italic, Icon: Italic },
-    { ...editorTools.heading2, Icon: Heading },
-    { ...editorTools.taskList, Icon: List },
-  ],
-]
+const {
+  bold,
+  italic,
+  highlight,
+  link,
+  heading1,
+  heading2,
+  bulletList,
+  taskList,
+} = editorTools
 
-const live = liveView({ draw: drawHtml(renderToHtml), openLink: () => {} })
+const extensions = [
+  liveView({ draw: drawHtml(renderToHtml), openLink: () => {} }),
+  selectionBar([bold, italic, highlight, link]),
+  slashMenu([
+    { label: 'Heading', items: [heading1, heading2] },
+    { label: 'List', items: [bulletList, taskList] },
+    { label: 'Insert', items: [editorTools.table, editorTools.divider] },
+  ]),
+]
 
 const titleOf = (text: string) => text.split('\n')[0]?.replace(/^#+ /, '')
 
@@ -123,15 +133,10 @@ export default function Notes() {
                   viewRef={viewRef}
                   lineWrapping
                   grow
-                  extensions={live}
+                  extensions={extensions}
                   className="pt-4"
                 />
               </div>
-              <EditorToolbar
-                label="Formatting"
-                viewRef={viewRef}
-                groups={tools}
-              />
             </div>
           </ScrollRegion>
         )}

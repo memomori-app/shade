@@ -15,18 +15,18 @@ import {
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 
 const insertInline = vi.fn()
-const insertBlock = vi.fn()
+const insertTable = vi.fn()
 const insertEmbed = vi.fn()
 
 vi.mock('@memomori-app/shade/markdown/lib/codemirror/insert-markdown', () => ({
   insertInline: (...args: unknown[]) => insertInline(...args),
-  insertBlock: (...args: unknown[]) => insertBlock(...args),
+  insertTable: (...args: unknown[]) => insertTable(...args),
   insertEmbed: (...args: unknown[]) => insertEmbed(...args),
 }))
 
 beforeEach(() => {
   insertInline.mockReset()
-  insertBlock.mockReset()
+  insertTable.mockReset()
   insertEmbed.mockReset()
 })
 
@@ -132,25 +132,18 @@ describe('EditorContextMenu table picker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '1 × 1' }))
 
-    expect(insertBlock).toHaveBeenCalledWith(view, '| Column 1 |\n| -------- |')
+    expect(insertTable).toHaveBeenCalledWith(view, 1, 1)
     expect(tableSizes()).toHaveLength(0)
   })
 
-  test('a 2x3 selection inserts one body row per extra row', () => {
+  test('a 2x3 selection inserts a table of that size', () => {
     const { view, openMenu, item } = setup()
     openMenu()
     fireEvent.click(item('Table'))
 
     fireEvent.click(screen.getByRole('button', { name: '2 × 3' }))
 
-    expect(insertBlock).toHaveBeenCalledWith(
-      view,
-      [
-        '| Column 1 | Column 2 | Column 3 |',
-        '| -------- | -------- | -------- |',
-        '| Cell     | Cell     | Cell     |',
-      ].join('\n'),
-    )
+    expect(insertTable).toHaveBeenCalledWith(view, 2, 3)
   })
 
   test('inserts nothing when the picker is dismissed without a choice', () => {
@@ -161,7 +154,7 @@ describe('EditorContextMenu table picker', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
 
     expect(tableSizes()).toHaveLength(0)
-    expect(insertBlock).not.toHaveBeenCalled()
+    expect(insertTable).not.toHaveBeenCalled()
   })
 })
 

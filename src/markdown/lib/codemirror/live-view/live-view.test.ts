@@ -1018,3 +1018,26 @@ test('punctuation beside a link or styled text never wraps apart from it', () =>
     }
   }
 })
+
+test.each([
+  ['```js\nwater(fern)\n\nsing()\n```', 'water(fern)\n\nsing()'],
+  ['- a\n\n  ```js\n  water(fern)\n    sing()\n  ```', 'water(fern)\n  sing()'],
+  ['> ```\n> water(fern)\n> sing()\n> ```', 'water(fern)\nsing()'],
+])(
+  'the code block %j hides its language and copies its code',
+  async (doc, code) => {
+    const { view } = setup(`${doc}\n\nend`)
+    const copied = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockResolvedValue(undefined)
+    expect(shown(view)).not.toContain('js')
+    view.dom.querySelector<HTMLElement>('[aria-label="Copy code"]')!.click()
+    expect(copied).toHaveBeenCalledExactlyOnceWith(code)
+    await vi.waitFor(() =>
+      expect(view.dom.querySelector('[aria-label="Copied"]')).not.toBeNull(),
+    )
+    putCaret(view, 'water')
+    await vi.waitFor(() => expect(shown(view)).toContain('```'))
+    copied.mockRestore()
+  },
+)

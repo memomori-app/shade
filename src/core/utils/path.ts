@@ -1,3 +1,13 @@
+export const VIDEO_EXTENSIONS = new Set([
+  '.mp4',
+  '.mov',
+  '.webm',
+  '.mkv',
+  '.avi',
+  '.m4v',
+  '.ogv',
+])
+
 export const IMAGE_EXTENSIONS = new Set([
   '.png',
   '.jpg',

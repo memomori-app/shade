@@ -123,33 +123,4 @@ export const layoutTheme = EditorView.theme({
     textAlign: 'left',
     cursor: 'pointer',
   },
-  [`${LIVE}-tools`]: {
-    position: 'absolute',
-    zIndex: '2',
-    display: 'flex',
-    gap: '2px',
-    padding: '1px',
-    border: '1px solid var(--theme-line)',
-    borderRadius: '6px',
-    backgroundColor: 'var(--theme-surface)',
-    transform: 'translateX(-100%)',
-  },
-  [`${LIVE}-tool`]: {
-    display: 'grid',
-    placeItems: 'center',
-    width: '22px',
-    height: '20px',
-    borderRadius: '4px',
-    color: 'var(--charon-counters)',
-    cursor: 'pointer',
-    touchAction: 'manipulation',
-  },
-  [`${LIVE}-tool[hidden]`]: { display: 'none' },
-  [`${LIVE}-tool:hover`]: {
-    color: 'var(--charon-body)',
-    backgroundColor: 'var(--theme-surface-hover)',
-  },
-  '@media (pointer: coarse)': {
-    [`${LIVE}-tool`]: { width: '36px', height: '30px' },
-  },
 })

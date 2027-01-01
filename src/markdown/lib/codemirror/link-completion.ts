@@ -1,18 +1,22 @@
 import {
-  autocompletion,
   startCompletion,
-  type Completion,
   type CompletionContext,
   type CompletionResult,
 } from '@codemirror/autocomplete'
 import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import {
+  noteCompletion,
+  type CompletionRow,
+} from '@memomori-app/shade/markdown/lib/codemirror/note-completion'
+
+export type LinkOption = CompletionRow
 
 export type LinkTrigger = { kind: 'embed' | 'link' | 'image'; query: string }
 
 export type LinkOptions = (
   trigger: LinkTrigger,
-) => Completion[] | Promise<Completion[]>
+) => LinkOption[] | Promise<LinkOption[]>
 
 function detectTrigger(
   lineText: string,
@@ -72,11 +76,5 @@ function bracketTrigger(): Extension {
 }
 
 export function linkCompletion(options: LinkOptions): Extension {
-  return [
-    autocompletion({
-      override: [linkCompletionSource(options)],
-      activateOnTyping: true,
-    }),
-    bracketTrigger(),
-  ]
+  return [noteCompletion.of(linkCompletionSource(options)), bracketTrigger()]
 }
