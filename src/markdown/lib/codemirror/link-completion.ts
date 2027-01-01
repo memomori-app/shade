@@ -1,5 +1,4 @@
 import {
-  autocompletion,
   startCompletion,
   type Completion,
   type CompletionContext,
@@ -7,6 +6,7 @@ import {
 } from '@codemirror/autocomplete'
 import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { noteCompletion } from '@memomori-app/shade/markdown/lib/codemirror/note-completion'
 
 export type LinkTrigger = { kind: 'embed' | 'link' | 'image'; query: string }
 
@@ -22,12 +22,20 @@ function detectTrigger(
 
   const embedMatch = before.match(/!\[\[([^\]]*)$/)
   if (embedMatch) {
-    return { kind: 'embed', from: embedMatch.index! + 3, query: embedMatch[1]! }
+    return {
+      kind: 'embed',
+      from: embedMatch.index! + 3,
+      query: embedMatch[1]!,
+    }
   }
 
   const imageMatch = before.match(/!\[([^\][]*)$/)
   if (imageMatch) {
-    return { kind: 'image', from: imageMatch.index! + 2, query: imageMatch[1]! }
+    return {
+      kind: 'image',
+      from: imageMatch.index! + 2,
+      query: imageMatch[1]!,
+    }
   }
 
   const linkMatch = before.match(/(?<!!)\[\[([^\]]*)$/)
@@ -72,11 +80,5 @@ function bracketTrigger(): Extension {
 }
 
 export function linkCompletion(options: LinkOptions): Extension {
-  return [
-    autocompletion({
-      override: [linkCompletionSource(options)],
-      activateOnTyping: true,
-    }),
-    bracketTrigger(),
-  ]
+  return [noteCompletion.of(linkCompletionSource(options)), bracketTrigger()]
 }

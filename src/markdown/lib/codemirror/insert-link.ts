@@ -1,9 +1,13 @@
-import { Facet } from '@codemirror/state'
+import { Facet, type EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
+import {
+  linkAt,
+  urlOf,
+} from '@memomori-app/shade/markdown/lib/codemirror/links'
 import { cellBlock } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
-export const LINK_FORM_ATTR = 'data-link-form'
+const URL_RE = /^https?:\/\/\S+$/
 
 type Ask = (view: EditorView) => void
 
@@ -34,8 +38,25 @@ const destination = (url: string) =>
 const label = (text: string) =>
   isBalanced(text, '[', ']') ? text : text.replace(/(?<!\\)[[\]]/g, '\\$&')
 
+export function urlToAsk(state: EditorState) {
+  const link = linkAt(state)
+  if (link?.url) return urlOf(state, link)
+  const { from, to } = state.selection.main
+  const selected = state.sliceDoc(from, to)
+  return URL_RE.test(selected) ? selected : ''
+}
+
 export function insertLink(view: EditorView, url: string) {
   const address = destination(url.trim())
+  const link = linkAt(view.state)
+  if (link?.url) {
+    view.dispatch({
+      changes: { ...link.url, insert: address },
+      userEvent: 'input',
+    })
+    view.focus()
+    return
+  }
   const { from, to } = view.state.selection.main
   const text = label(view.state.sliceDoc(from, to) || url.trim())
   const insert = `[${text}](${address})`

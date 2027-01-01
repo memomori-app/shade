@@ -58,6 +58,22 @@ export function insertBlock(view: EditorView, prefix: string, suffix?: string) {
   view.focus()
 }
 
+const row = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
+
+export function insertTable(view: EditorView, rows: number, columns: number) {
+  const cells = (text: (index: number) => string) =>
+    row(Array.from({ length: columns }, (_, index) => text(index)))
+  const head = cells((index) => `Column ${index + 1}`)
+  insertBlock(
+    view,
+    [
+      head,
+      cells(() => '--------'),
+      ...Array.from({ length: rows - 1 }, () => cells(() => 'Cell    ')),
+    ].join('\n'),
+  )
+}
+
 export function insertEmbed(view: EditorView) {
   const { state } = view
   const { head, empty } = state.selection.main

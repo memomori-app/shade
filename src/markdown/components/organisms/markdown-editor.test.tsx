@@ -84,3 +84,11 @@ test('Escape changes nothing and returns to the note', async () => {
   await expect.poll(() => view.hasFocus).toBe(true)
   expect(view.state.doc.toString()).toBe('my hut')
 })
+
+test('in a link the field changes its URL and keeps the rest', async () => {
+  const { view, url } = await ask('my [hut](<https://a b> "x") now', 'hut')
+  expect(url).toHaveProperty('value', 'https://a b')
+  await userEvent.fill(url, 'https://c.d')
+  await userEvent.keyboard('{Enter}')
+  expect(view.state.doc.toString()).toBe('my [hut](https://c.d "x") now')
+})

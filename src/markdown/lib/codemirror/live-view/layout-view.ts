@@ -25,13 +25,13 @@ import {
 } from '@memomori-app/charon/layout-controls'
 import type { UnknownOption } from '@memomori-app/charon/containers'
 import { CONTENT_CLASS } from '@memomori-app/charon/syntax'
+import { placeBars } from '@memomori-app/shade/markdown/lib/codemirror/editor-bars'
 import {
   drawingRound,
   INTERACTIVE,
   type DrawSource,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import {
-  addPart,
   editLayout,
   setOption,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-edits'
@@ -55,9 +55,6 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { findAnchorForLine } from '@memomori-app/shade/markdown/lib/scroll-sync'
 
-export type LayoutMenuRequest = { anchor: DOMRect }
-export type OpenLayoutMenu = (request: LayoutMenuRequest) => void
-
 const LAYOUT_CLASS = 'cm-live-layout'
 const ACTIVE_CLASS = 'cm-live-layout-active'
 const FRAME_CLASS = 'cm-live-layout-frame'
@@ -68,17 +65,9 @@ const TOGGLE = '[data-toggle]'
 const OPTION = '[data-option]'
 const SLOT_ATTR = 'data-live-slot'
 const SETTLED_MS = 160
-const TOOLS_GAP = 4
 const MAX_FITS = 4
 const MAX_LINES = 5000
 const IME_KEY = 229
-
-const svg = (path: string) =>
-  `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${path}</svg>`
-const PLUS = svg('<path d="M12 5v14M5 12h14"/>')
-const OPTIONS = svg(
-  '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
-)
 
 export const shownOption = ({ before, after }: LayoutNode) =>
   /\bdata-option="([\w-]+)"/.exec(before + after)?.[1]
@@ -167,7 +156,6 @@ class EditedLines {
 class LayoutHost {
   readonly el = document.createElement('div')
   readonly drawn = document.createElement('div')
-  readonly tools = document.createElement('div')
   readonly warning = document.createElement('button')
   layout!: Layout
   active: ActiveLayout | null = null
@@ -187,24 +175,10 @@ class LayoutHost {
   constructor(
     readonly view: EditorView,
     readonly draw: DrawSource,
-    openMenu: OpenLayoutMenu | undefined,
   ) {
     this.el.className = LAYOUT_CLASS
     this.el.contentEditable = 'false'
     this.drawn.className = `${CONTENT_CLASS} cm-live-layout-drawn`
-    this.tools.className = 'cm-live-layout-tools'
-    this.tools.append(
-      this.tool('Add', PLUS, () => {
-        addPart(view)
-        view.focus()
-      }),
-    )
-    if (openMenu)
-      this.tools.append(
-        this.tool('Layout options', OPTIONS, (button) =>
-          openMenu({ anchor: button.getBoundingClientRect() }),
-        ),
-      )
     this.warning.type = 'button'
     this.warning.className = 'cm-live-layout-warning'
     this.warning.addEventListener('mousedown', (event) =>
@@ -232,23 +206,6 @@ class LayoutHost {
     )
   }
 
-  private tool(
-    label: string,
-    html: string,
-    run: (button: HTMLElement) => void,
-  ) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.tabIndex = -1
-    button.className = 'cm-live-layout-tool'
-    button.setAttribute('aria-label', label)
-    button.title = label
-    button.innerHTML = html
-    button.addEventListener('mousedown', (event) => event.preventDefault())
-    button.addEventListener('click', () => run(button))
-    return button
-  }
-
   update(layout: Layout, active: ActiveLayout | null, round: number) {
     const { view } = this
     const wasActive = this.active
@@ -271,11 +228,7 @@ class LayoutHost {
       this.reveal(active!.piece)
     this.warn()
     this.box.classList.toggle(ACTIVE_CLASS, active !== null)
-    if (active) this.box.append(this.tools)
-    else {
-      this.tools.remove()
-      this.el.style.height = ''
-    }
+    if (!active) this.el.style.height = ''
   }
 
   private warn() {
@@ -321,7 +274,7 @@ class LayoutHost {
     const scrolled = [...this.nodes.keys()]
       .flatMap((el) => [el, ...el.children])
       .map((el) => [el, el.scrollLeft] as const)
-    box.append(this.drawn, this.tools)
+    box.append(this.drawn)
     this.showing = Date.now()
     queueMicrotask(() => {
       for (const [el, left] of scrolled) if (left) el.scrollLeft = left
@@ -517,7 +470,7 @@ class LayoutHost {
         scrollDOM.scrollTop
       this.stage.style.top = `${top}px`
     }
-    this.placeTools()
+    placeBars(this.view)
     return changed
   }
 
@@ -530,20 +483,11 @@ class LayoutHost {
     stage.style.width = `${content.width - left - parseFloat(paddingRight)}px`
   }
 
-  private placeTools() {
+  blockBox(): DOMRect | undefined {
     const at = this.active && blockOf(this.active.piece.parent)
-    const block = [...this.nodes].find(([, node]) => node === at)?.[0]
-    if (!at || !block) return
-    const [add] = this.tools.children
-    ;(add as HTMLElement).hidden = at.part === undefined
-    const box = block.getBoundingClientRect()
-    const origin = this.box.getBoundingClientRect()
-    const { scrollDOM } = this.view
-    const room =
-      box.top - scrollDOM.getBoundingClientRect().top + scrollDOM.scrollTop
-    const above = Math.min(room, this.tools.offsetHeight + TOOLS_GAP)
-    this.tools.style.top = `${box.top - origin.top - above}px`
-    this.tools.style.left = `${box.right - origin.left}px`
+    return [...this.nodes]
+      .find(([, node]) => node === at)?.[0]
+      .getBoundingClientRect()
   }
 
   private nearestSlot({ clientX: x, clientY: y, target }: MouseEvent) {
@@ -838,7 +782,6 @@ class LayoutWidget extends WidgetType {
     readonly active: ActiveLayout | null,
     readonly round: number,
     readonly draw: DrawSource,
-    readonly openMenu: OpenLayoutMenu | undefined,
   ) {
     super()
   }
@@ -868,7 +811,7 @@ class LayoutWidget extends WidgetType {
       floating.update(this.layout, this.active, this.round)
       return floating.el
     }
-    const host = new LayoutHost(view, this.draw, this.openMenu)
+    const host = new LayoutHost(view, this.draw)
     all.set(id, host)
     latest.set(id, host)
     hostOf.set(host.el, host)
@@ -1152,10 +1095,7 @@ export function leaveLayout(
   })
 }
 
-export function layoutView(
-  draw: DrawSource,
-  openMenu?: OpenLayoutMenu,
-): Extension {
+export function layoutView(draw: DrawSource): Extension {
   function build(state: EditorState): Drawn {
     const { layouts, active, raw } = state.facet(liveLayouts)
     const round = state.field(drawingRound)
@@ -1164,7 +1104,7 @@ export function layoutView(
     for (const layout of layouts) {
       if (layout.id === raw) continue
       const at = active?.layout === layout ? active : null
-      const widget = new LayoutWidget(layout, at, round, draw, openMenu)
+      const widget = new LayoutWidget(layout, at, round, draw)
       wrappers.push(frame.range(layout.from, layout.to))
       const { from, to } = at?.shown ?? { from: layout.to + 1, to: 0 }
       decorations.push(

@@ -30,6 +30,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { readFrontmatter } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
+import { CopyCodeWidget } from '@memomori-app/shade/markdown/lib/codemirror/live-view/copy-code'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
 import {
   definitionOf,
@@ -91,7 +92,9 @@ const PROPERTY_KEY_LINE = Decoration.line({
 const PROPERTY_DASH_LINE = Decoration.line({
   class: 'cm-live-property-dash-line',
 })
-const PROPERTY_VALUE_DECO = Decoration.mark({ class: 'cm-live-property-value' })
+const PROPERTY_VALUE_DECO = Decoration.mark({
+  class: 'cm-live-property-value',
+})
 const HEADING_LINES: Record<string, Decoration> = {
   '1': Decoration.line({ class: 'cm-live-heading cm-live-h1' }),
   '2': Decoration.line({ class: 'cm-live-heading cm-live-h2' }),
@@ -268,6 +271,9 @@ function keepPunctuation(doc: Text, hiddenRanges: Span[]): DecorationSet {
 const HTML_RE = /<(?!br\s*\/?>)[a-z][\w-]*(\s[^>]*)?>/i
 const ATTRIBUTES_RE = /^\{[^{}\n]+\}/
 const MARKED_RE = /(==|\+\+)(?=\S)(.+?)(?<=\S)\1/g
+
+const copyCode = (code: string) =>
+  Decoration.widget({ widget: new CopyCodeWidget(code), side: 1 })
 
 type Built = {
   decorations: DecorationSet
@@ -526,6 +532,19 @@ function decorate(
     found.push(bullet.range(node.from, node.to))
   }
 
+  function fencedCode(node: SyntaxNode) {
+    styleLines(node, CODE_LINE)
+    const { to: end } = doc.lineAt(node.from)
+    const code = node
+      .getChildren('CodeText')
+      .map(({ from, to }) => state.sliceDoc(from, to))
+      .join('')
+    if (code) found.push(copyCode(code).range(end))
+    if (revealed(node.from, node.to)) return
+    for (const name of ['CodeMark', 'CodeInfo'])
+      for (const { from, to } of node.getChildren(name)) hide(from, to)
+  }
+
   function frontmatter(node: SyntaxNode) {
     const end = doc.lineAt(node.to - 1).to
     styleLines({ from: node.from, to: end }, FRONTMATTER_LINE)
@@ -641,10 +660,7 @@ function decorate(
           return false
         }
         case 'FencedCode':
-          styleLines(node, CODE_LINE)
-          if (!revealed(node.from, node.to))
-            for (const { from, to } of node.getChildren('CodeMark'))
-              hide(from, to)
+          fencedCode(node)
           return false
         case 'HorizontalRule':
           if (!revealed(node.from, node.to))

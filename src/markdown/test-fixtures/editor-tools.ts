@@ -1,4 +1,4 @@
-import { Columns3, Heading, List, Rows3 } from 'lucide-react'
+import { Columns3, Rows3 } from 'lucide-react'
 import { editorTools as tools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import { tableTools as table } from '@memomori-app/shade/markdown/lib/table-tools'
 
@@ -9,33 +9,6 @@ export const insertGroup = [
   tools.table,
   tools.wikilink,
   tools.embed,
-]
-
-export const toolbarGroups = [
-  [tools.undo, tools.redo],
-  [
-    tools.bold,
-    tools.italic,
-    tools.strikethrough,
-    tools.highlight,
-    tools.inlineCode,
-  ],
-  [
-    {
-      label: 'Heading',
-      Icon: Heading,
-      items: [tools.heading1, tools.heading2, tools.heading3],
-    },
-    {
-      label: 'List',
-      Icon: List,
-      items: [tools.bulletList, tools.numberedList, tools.taskList],
-    },
-    tools.quote,
-    tools.codeBlock,
-    tools.divider,
-  ],
-  insertGroup,
 ]
 
 export const tableMenus = [

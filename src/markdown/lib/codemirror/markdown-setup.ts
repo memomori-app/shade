@@ -25,7 +25,6 @@ import { freshDocument } from '@memomori-app/shade/code/lib/codemirror/sync-anno
 import { editKeys } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
 import { layoutWarnings } from '@memomori-app/shade/markdown/lib/codemirror/layout-warnings'
 import { layoutSyntax } from '@memomori-app/shade/markdown/lib/codemirror/layout-syntax'
-import { toolbarSpace } from '@memomori-app/shade/markdown/lib/codemirror/toolbar-space'
 
 const FENCE_ALIASES: Record<string, string> = {
   d3: 'javascript',
@@ -104,7 +103,6 @@ export const noteExtensions = (
   LINE_HEIGHT,
   formatKind.of('markdown'),
   extensions,
-  toolbarSpace,
   layoutWarnings(containers),
   FRONTMATTER_FOLD,
   FOLD_DEFAULTS,

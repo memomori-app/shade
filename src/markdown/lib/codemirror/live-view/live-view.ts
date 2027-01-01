@@ -23,20 +23,23 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live-view/references'
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import { linkBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/link-bar'
+import { embedBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/embed-bar'
 import { tableControls } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 import { cellSelection } from '@memomori-app/shade/markdown/lib/codemirror/live-view/cell-selection'
 import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
 import { layoutGuard } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-guard'
 import { layoutKeys } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-keys'
 import {
-  layoutView,
+  layoutBar,
   type OpenLayoutMenu,
-} from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-bar'
+import { layoutView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
 import { layoutContainers } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
 import { layoutTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-theme'
 import { liveTheme } from '@memomori-app/shade/markdown/lib/codemirror/live-view/theme'
 
-export type { LayoutMenuRequest } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
+export type { LayoutMenuRequest } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-bar'
 export type OpenLink = (source: string, event: MouseEvent) => void
 export type OpenProperty = (path: string, value: string) => void
 
@@ -118,11 +121,14 @@ export function liveView({
     drawingRound,
     layoutContainers.of(containers),
     blocks,
-    layoutView(draw, openLayoutMenu),
+    layoutView(draw),
     embedControls(blocks),
     tableGrid(),
     cellSelection,
+    embedBar(blocks, openLink),
+    linkBar(openLink),
     tableControls,
+    layoutBar(openLayoutMenu),
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),
     Prec.high([layoutKeys, blockKeys(blocks), blockPairs(blocks)]),
