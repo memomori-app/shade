@@ -9,6 +9,15 @@ import { Text } from '@memomori-app/shade/core/components/atoms/text'
 import { useIsCompact } from '@memomori-app/shade/core/hooks/use-is-compact'
 import type { MenuAction } from '@memomori-app/shade/core/lib/menu-action'
 
+function focusLeftMenu() {
+  const active = document.activeElement
+  return (
+    active !== null &&
+    active !== document.body &&
+    !active.closest('[role="menu"]')
+  )
+}
+
 export function ActionMenu({
   actions,
   title,
@@ -40,7 +49,9 @@ export function ActionMenu({
           align={side === 'right' ? 'end' : 'start'}
           collisionPadding={8}
         >
-          <MenuPopup finalFocus={() => triggerRef.current !== null}>
+          <MenuPopup
+            finalFocus={() => triggerRef.current !== null && !focusLeftMenu()}
+          >
             {isCompact && title && (
               <>
                 <div className="max-w-60 px-2.5 py-2 wrap-anywhere">

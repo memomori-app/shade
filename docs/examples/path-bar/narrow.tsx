@@ -16,7 +16,7 @@ export default function NarrowBar() {
   const [field, setField] = useState('name')
 
   return (
-    <div className="flex w-75 max-w-full">
+    <div className="flex w-80 max-w-full">
       <PathBar
         narrow
         path={path}

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { describeProps } from './describe-props.ts'
+import { readSections } from './headings.ts'
 import { markdownPath, pages, type Page } from './lib/site-map.ts'
 import { createPropsReader } from './props.ts'
 
@@ -50,7 +51,11 @@ function exampleOf(attributes: string) {
   return `\`\`\`tsx\n${readFileSync(file, 'utf8').trimEnd()}\n\`\`\``
 }
 
-export function toMarkdown(page: Page, readProps: ReadProps) {
+export function toMarkdown(
+  page: Page,
+  readProps: ReadProps,
+  toExample = exampleOf,
+) {
   const source = readFileSync(resolve(root, `pages/${page.file}.mdx`), 'utf8')
   const body = source
     .split(FENCE)
@@ -62,7 +67,7 @@ export function toMarkdown(page: Page, readProps: ReadProps) {
             .replaceAll(
               /^<([A-Z]\w*)\b([\s\S]*?)\/>$/gm,
               (_, component: string, attributes: string) => {
-                if (component === 'Example') return exampleOf(attributes)
+                if (component === 'Example') return toExample(attributes)
                 if (component === 'Props') return propsOf(attributes, readProps)
                 if (component === 'Tokens') return listOf(aboutOf(attributes))
                 if (component === 'Playground') return ''
@@ -76,6 +81,13 @@ export function toMarkdown(page: Page, readProps: ReadProps) {
     .replaceAll(/\n{3,}/g, '\n\n')
     .trimEnd()
     .concat('\n')
+}
+
+export function toSections(file: string, readProps: ReadProps) {
+  const page = pages.find(
+    (page) => resolve(root, `pages/${page.file}.mdx`) === file,
+  )
+  return page ? readSections(toMarkdown(page, readProps, () => '')) : []
 }
 
 export function markdownPages(): Plugin {

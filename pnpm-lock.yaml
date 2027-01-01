@@ -371,6 +371,9 @@ importers:
       lucide-react:
         specifier: 1.77.0
         version: 1.77.0(@types/react@19.2.18)(react@19.2.8)
+      minisearch:
+        specifier: ^7.3.0
+        version: 7.3.0
       react:
         specifier: 19.2.8
         version: 19.2.8
@@ -3227,6 +3230,9 @@ packages:
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
+
+  minisearch@7.3.0:
+    resolution: {integrity: sha512-dFOn261UbRa6cNNnqBCclMQhxfsCKj1RoiYADll9z38mk0Usk791AASyc3iznUCXTmzRu7W0Gpd+tQJ6hlzKdQ==}
 
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
@@ -7012,6 +7018,8 @@ snapshots:
 
   minimist@1.2.8:
     optional: true
+
+  minisearch@7.3.0: {}
 
   mrmime@2.0.1: {}
 

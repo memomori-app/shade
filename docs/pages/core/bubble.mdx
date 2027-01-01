@@ -1,0 +1,24 @@
+<Example name="bubble/locked" />
+
+Use it when the answer is a button that is already on the page. If there is nothing to
+point at, use a [toast](/core/toast).
+
+It leaves the focus where it was, so people can keep typing. Escape or a click outside
+closes it.
+
+## Props
+
+<Props
+  of="Bubble"
+  from="core/components/atoms/bubble"
+  about={{
+    open: 'Shows it.',
+    anchor: 'What it points at.',
+    side: 'Opens it above or below. It switches sides when there is no room.',
+    duration:
+      'How long it stays, in milliseconds. Resting the pointer on it stops the clock.',
+    action: 'A button at its end.',
+    children: 'What it says.',
+    onClose: 'Runs when it closes.',
+  }}
+/>
