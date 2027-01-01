@@ -33,6 +33,12 @@ export function stripExtension(fileName: string): string {
   return lastDot > 0 ? fileName.slice(0, lastDot) : fileName
 }
 
+export function withExtension(name: string, extension: string): string {
+  return name.toLowerCase().endsWith(extension.toLowerCase())
+    ? name
+    : name + extension
+}
+
 export function getLinkDisplayName(path: string): string {
   return stripExtension(getBaseName(path))
 }

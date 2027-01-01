@@ -90,3 +90,12 @@ test('an image that fails to load ends its skeleton', async () => {
   expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
   await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
 })
+
+test('a damaged image says so instead of showing a broken picture', async () => {
+  render(<ImagePreview url="data:image/png;base64,AAAA" fileName="photo.png" />)
+
+  expect((await screen.findByRole('alert')).textContent).toContain(
+    'This image can’t be shown.',
+  )
+  expect(screen.queryByRole('img')).toBeNull()
+})

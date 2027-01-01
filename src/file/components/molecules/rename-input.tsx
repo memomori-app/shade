@@ -5,6 +5,7 @@ import {
   getBaseName,
   getExtension,
   stripExtension,
+  withExtension,
 } from '@memomori-app/shade/core/utils/path'
 
 export function RenameInput({
@@ -47,8 +48,9 @@ export function RenameInput({
         selectOnFocus
         onCommit={(value) => {
           const trimmed = value.trim()
-          if (!trimmed || trimmed === original) onCancel()
-          else onSubmit(trimmed + extension)
+          const renamed = withExtension(trimmed, extension)
+          if (!trimmed || renamed === base) onCancel()
+          else onSubmit(renamed)
         }}
         onCancel={onCancel}
         fill={fill}

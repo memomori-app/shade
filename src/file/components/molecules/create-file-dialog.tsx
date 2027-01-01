@@ -1,10 +1,8 @@
 import { NameDialog } from '@memomori-app/shade/core/components/molecules/name-dialog'
-import { stripExtension } from '@memomori-app/shade/core/utils/path'
-
-function composeFileName(name: string, extension: string) {
-  if (name.toLowerCase().endsWith(extension.toLowerCase())) return name
-  return `${name}${extension}`
-}
+import {
+  stripExtension,
+  withExtension,
+} from '@memomori-app/shade/core/utils/path'
 
 export function CreateFileDialog({
   title,
@@ -34,7 +32,7 @@ export function CreateFileDialog({
       pending={pending}
       fieldError={fieldError}
       onClose={onClose}
-      onSubmit={(name) => onSubmit(composeFileName(name, extension))}
+      onSubmit={(name) => onSubmit(withExtension(name, extension))}
     />
   )
 }

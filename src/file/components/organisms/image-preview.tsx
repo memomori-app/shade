@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { clsx } from 'clsx'
+import { Message } from '@memomori-app/shade/core/components/atoms/message'
 import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 import {
   ImageSkeleton,
@@ -21,6 +22,7 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
   const [shrunk, setShrunk] = useState(false)
   const [measured, setMeasured] = useState<ImageSize>()
   const [settled, setSettled] = useState(!url)
+  const [failed, setFailed] = useState(false)
 
   const observeFit = useCallback((image: HTMLImageElement | null) => {
     if (!image) return
@@ -37,6 +39,17 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
   const zoomable = actualSize || shrunk
   const toggleSize = () => {
     if (zoomable) setActualSize(!actualSize)
+  }
+
+  if (failed) {
+    return (
+      <Message
+        fill
+        role="alert"
+        title="This image can’t be shown."
+        description="The file may be damaged. Download it to check."
+      />
+    )
   }
 
   return (
@@ -66,7 +79,7 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
           tabIndex={zoomable ? 0 : undefined}
           aria-pressed={zoomable ? actualSize : undefined}
           onLoad={() => setSettled(true)}
-          onError={() => setSettled(true)}
+          onError={() => setFailed(true)}
           onClick={toggleSize}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return
