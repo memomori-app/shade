@@ -9,6 +9,7 @@ import {
 } from '@memomori-app/shade/file/test-fixtures/model'
 import {
   binaryStl,
+  obj,
   textStl,
   threeMf,
 } from '@memomori-app/shade/file/test-fixtures/model-files'
@@ -58,6 +59,7 @@ test.each([
   ['text STL', textStl()],
   ['binary STL', binaryStl()],
   ['3MF', threeMf()],
+  ['OBJ', obj()],
 ])('a tall board in a %s file stands up, lit', async (_format, bytes) => {
   const at = await pictured(bytes)
 
@@ -66,8 +68,11 @@ test.each([
   expect(at(50, 50)[0]).toBeGreaterThan(60)
 })
 
-test('a 3MF file keeps its colors', async () => {
-  const [red, green] = (await pictured(threeMf()))(50, 50)
+test.each([
+  ['3MF', threeMf()],
+  ['OBJ', obj({ color: '1 0.1 0.1' })],
+])('a %s file keeps its colors', async (_format, bytes) => {
+  const [red, green] = (await pictured(bytes))(50, 50)
 
   expect(red).toBeGreaterThan(green * 2)
 })

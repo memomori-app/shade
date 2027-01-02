@@ -1,6 +1,7 @@
 import {
   type AnimationClip,
   DoubleSide,
+  LineSegments,
   Loader,
   LoadingManager,
   type Material,
@@ -9,6 +10,7 @@ import {
   MeshStandardMaterial,
   type MeshStandardMaterialParameters,
   type Object3D,
+  Points,
 } from 'three'
 import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { glbExtensions } from '@memomori-app/shade/file/lib/glb'
@@ -23,7 +25,7 @@ export type ModelFile = { scene: Object3D; animations: AnimationClip[] }
 const UNPAINTED = 0xa8adb4
 
 const READERS: Record<ModelFormat, (bytes: ArrayBuffer) => Promise<ModelFile>> =
-  { glb: readGlb, stl: readStl, '3mf': read3mf }
+  { glb: readGlb, stl: readStl, '3mf': read3mf, obj: readObj }
 
 export async function readModel(bytes: ArrayBuffer): Promise<ModelFile> {
   const format = modelFormat(bytes)
@@ -99,6 +101,21 @@ async function read3mf(bytes: ArrayBuffer): Promise<ModelFile> {
     part.material = painted.get(from)!
   })
   return upright(scene)
+}
+
+async function readObj(bytes: ArrayBuffer): Promise<ModelFile> {
+  const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js')
+  const scene = new OBJLoader().parse(new TextDecoder().decode(bytes))
+  const plain = paint({ color: UNPAINTED })
+  const colored = paint({ vertexColors: true })
+  scene.traverse((part) => {
+    if (part instanceof Mesh)
+      part.material = part.geometry.hasAttribute('color') ? colored : plain
+    else if (part instanceof Points || part instanceof LineSegments)
+      for (const material of [part.material].flat())
+        if (!material.vertexColors) material.color.set(UNPAINTED)
+  })
+  return { scene, animations: [] }
 }
 
 function paint(look: MeshStandardMaterialParameters) {

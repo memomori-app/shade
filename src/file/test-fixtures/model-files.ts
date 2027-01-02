@@ -47,6 +47,15 @@ export function binaryStl(header = '', extra = 0): ArrayBuffer {
   return bytes
 }
 
+export function obj({ color = '' } = {}): ArrayBuffer {
+  const lines = [
+    '# a board',
+    ...CORNERS.map(([x, y]) => `v ${x} ${y} 0 ${color}`),
+    ...TRIANGLES.map((triangle) => `f ${triangle.map((c) => c + 1).join(' ')}`),
+  ]
+  return encode(lines.join('\n')).buffer
+}
+
 export function threeMf(): ArrayBuffer {
   const vertices = CORNERS.map(([x, z]) => `<vertex x="${x}" y="0" z="${z}"/>`)
   const triangles = TRIANGLES.map(
