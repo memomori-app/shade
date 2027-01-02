@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { findCells, matchFrom } from '@memomori-app/shade/file/lib/csv/find'
+import { findCells, matchIndex } from '@memomori-app/shade/file/lib/csv/find'
 import type { CellPlace } from '@memomori-app/shade/file/lib/csv/selection'
 
 export function useCellFind({
@@ -22,10 +22,11 @@ export function useCellFind({
   )
   const start = origin ?? from ?? { row: 0, column: 0 }
   const { row, column } = start
-  const { match, current } = useMemo(() => {
-    const match = matchFrom(matches, { row, column }, 0)
-    return { match, current: match ? matches.indexOf(match) : -1 }
-  }, [matches, row, column])
+  const current = useMemo(
+    () => matchIndex(matches, { row, column }, 0),
+    [matches, row, column],
+  )
+  const match = matches[current]
 
   return {
     typed,
@@ -37,7 +38,7 @@ export function useCellFind({
       : null,
     search: setTyped,
     step: (by: -1 | 1) =>
-      setOrigin(matchFrom(matches, match ?? start, by) ?? null),
+      setOrigin(matches[matchIndex(matches, match ?? start, by)] ?? null),
     reset: () => setOrigin(null),
   }
 }

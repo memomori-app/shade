@@ -125,10 +125,9 @@ export function rowSpan(text: string, delimiter: Delimiter, row: number): Span {
 export function placeOfChange(
   before: string,
   after: string,
-  delimiter: Delimiter,
+  rows: readonly RowSource[],
 ) {
   const { from } = trimmedChange(before, after, 0)
-  const rows = readRows(after, delimiter)
   const row = Math.max(
     0,
     rows.findLastIndex((row) => row.from <= from),

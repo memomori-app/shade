@@ -13,6 +13,7 @@ import {
   pastedCells,
 } from '@memomori-app/shade/file/lib/csv/clipboard'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { caretAt } from '@memomori-app/shade/core/utils/caret-at'
 import { nearestScroller } from '@memomori-app/shade/core/utils/nearest-scroller'
 import { scrollPastEdges } from '@memomori-app/shade/file/lib/csv/drag-scroll'
 import {
@@ -95,16 +96,12 @@ function placeOf(target: EventTarget): CellPlace | null {
     : null
 }
 
-function caretAt({ clientX, clientY }: MouseEvent): number | undefined {
-  const caret = document.caretPositionFromPoint?.(clientX, clientY)
-  if (caret)
-    return caret.offsetNode.nodeType === Node.TEXT_NODE
-      ? caret.offset
-      : undefined
-  const at = document.caretRangeFromPoint?.(clientX, clientY)
-  return at?.startContainer.nodeType === Node.TEXT_NODE
-    ? at.startOffset
-    : undefined
+function offsetAt(
+  { clientX, clientY }: MouseEvent,
+  isWanted: (node: Node) => boolean,
+): number | undefined {
+  const caret = caretAt(clientX, clientY)
+  return caret && isWanted(caret.node) ? caret.offset : undefined
 }
 
 function rowsInView(input: HTMLTextAreaElement): number {
@@ -112,14 +109,6 @@ function rowsInView(input: HTMLTextAreaElement): number {
   const head = input.closest('table')?.tHead?.offsetHeight ?? 0
   const view = nearestScroller(input)?.clientHeight ?? 0
   return Math.max(1, Math.floor((view - head) / row) - 1)
-}
-
-function textOffsetAt(
-  input: HTMLTextAreaElement,
-  { clientX, clientY }: MouseEvent,
-): number | undefined {
-  const caret = document.caretPositionFromPoint?.(clientX, clientY)
-  return caret?.offsetNode === input ? caret.offset : undefined
 }
 
 export function useCellEditing({
@@ -149,14 +138,15 @@ export function useCellEditing({
       ? inputRef.current?.selectionStart
       : undefined
 
-  const rowCount = (of: string) => readRows(of, delimiter).length
+  const rowsMoved = (before: string, after: readonly unknown[]) =>
+    rows.sorted && readRows(before, delimiter).length !== after.length
 
   useLayoutEffect(() => {
     const before = own.current
     own.current = text
     if (!stored || before === text) return
     if (rows.sorted) {
-      if (rowCount(before) !== rowCount(text)) setSelection(null)
+      if (rowsMoved(before, readRows(text, delimiter))) setSelection(null)
       return
     }
     const follow = (place: CellPlace) => ({
@@ -415,9 +405,9 @@ export function useCellEditing({
         own.current = next
         onWritten(next)
         if (next === before) return
-        if (rows.sorted && rowCount(before) !== rowCount(next))
-          return setSelection(null)
-        const { row, column } = placeOfChange(before, next, delimiter)
+        const nextRows = readRows(next, delimiter)
+        if (rowsMoved(before, nextRows)) return setSelection(null)
+        const { row, column } = placeOfChange(before, next, nextRows)
         setSelection(cellSelection({ row: rows.shown(row), column }))
       })
 
@@ -567,7 +557,7 @@ export function useCellEditing({
     const input = inputRef.current
     const from = textDragFrom.current
     if (!input || from === null || event.target !== input) return false
-    const to = textOffsetAt(input, event)
+    const to = offsetAt(event, (node) => node === input)
     if (to === undefined) return true
     input.setSelectionRange(
       Math.min(from, to),
@@ -640,7 +630,7 @@ export function useCellEditing({
       startDrag(place, event.currentTarget)
       if (event.target === inputRef.current) return
       event.preventDefault()
-      const caret = caretAt(event)
+      const caret = offsetAt(event, (node) => node.nodeType === Node.TEXT_NODE)
       textDragFrom.current = caret ?? rows.cell(place).length
       goTo(place, caret)
     },

@@ -18,7 +18,7 @@ export const shortcutRank = { selection: -1, page: 0, menu: 1 } as const
 const bindings: Binding[] = []
 
 function dispatch(event: KeyboardEvent) {
-  if (event.defaultPrevented || overlayIsOpen()) return
+  if (event.defaultPrevented) return
   const field = isEditingTarget(event) ? (event.target as Node) : null
   let winner: (() => void) | undefined
   let winnerRank = -Infinity
@@ -30,7 +30,7 @@ function dispatch(event: KeyboardEvent) {
     winner = current
     winnerRank = rank
   }
-  if (!winner) return
+  if (!winner || overlayIsOpen()) return
   event.preventDefault()
   winner()
 }

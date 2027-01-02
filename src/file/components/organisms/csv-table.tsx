@@ -18,7 +18,9 @@ import {
   nextSort,
   orderAfterDelete,
   orderAfterInsert,
+  shownRow,
   sortRows,
+  sourceRow,
   type Sort,
 } from '@memomori-app/shade/file/lib/csv/sort'
 import type { CsvEditor } from '@memomori-app/shade/file/lib/csv/editor'
@@ -43,6 +45,8 @@ const SORT_BUTTON_CH = 3
 const BLANK_COLUMN_CH = 12
 const MIN_COLUMN_WIDTH = 48
 const MAX_COLUMN_WIDTH = 1200
+const FOUND_CELL =
+  'data-found:outline-2 data-found:-outline-offset-2 data-found:outline-selected'
 
 type Fit = {
   rows: string[][]
@@ -55,12 +59,14 @@ export function CsvTable({
   editor,
   autoFocus = false,
   find,
+  endInset,
 }: {
   content: string
   delimiter: Delimiter
   editor?: CsvEditor
   autoFocus?: boolean
   find?: { focusSignal: number; onClose: () => void }
+  endInset?: string
 }) {
   const deferred = useDeferredValue(content)
   const [written, setWritten] = useState<string | null>(null)
@@ -84,10 +90,8 @@ export function CsvTable({
     setSort({ ...sort, order: sortRows(rows, sort.column, sort.direction) })
   const reorder = (order: (current: number[]) => number[]) =>
     setSort(sort && { ...sort, order: order(sort.order) })
-  const sourceRow = (row: number) =>
-    sort && row > 0 ? (sort.order[row - 1] ?? row) : row
   const cellAt = ({ row, column }: CellPlace) =>
-    rows[sourceRow(row)]?.[column] ?? ''
+    rows[sourceRow(sort?.order, row)]?.[column] ?? ''
 
   const [fit, setFit] = useState<Fit | null>(null)
   if (!fit || fit.rows !== rows || fit.widths.length !== columnCount) {
@@ -111,9 +115,8 @@ export function CsvTable({
       count: rows.length,
       columns: columnCount,
       cell: cellAt,
-      source: sourceRow,
-      shown: (source) =>
-        sort && source > 0 ? sort.order.indexOf(source) + 1 : source,
+      source: (row) => sourceRow(sort?.order, row),
+      shown: (source) => shownRow(sort?.order, source),
       sorted: sort !== null,
     },
     editor,
@@ -286,7 +289,10 @@ export function CsvTable({
                 }
                 {...cellEdits(headerEdits, column)}
                 data-found={foundIn(0) === column || undefined}
-                className="relative border-y border-l border-line p-0 text-left font-semibold data-found:outline-2 data-found:-outline-offset-2 data-found:outline-selected"
+                className={clsx(
+                  FOUND_CELL,
+                  'relative border-y border-l border-line p-0 text-left font-semibold',
+                )}
               >
                 {editable ? (
                   <div className="flex h-8 items-center gap-1 pr-1 pl-2">
@@ -340,7 +346,7 @@ export function CsvTable({
       </thead>
       <tbody>
         {items.map((item, index) => {
-          const source = sourceRow(item.index + 1)
+          const source = sourceRow(sort?.order, item.index + 1)
           const cells = rows[source]
           const gap = item.start - (items[index - 1]?.end ?? 0)
           return (
@@ -366,10 +372,11 @@ export function CsvTable({
   )
 
   return (
-    <>
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       <div
         ref={scrollRef}
         className="w-full flex-1 min-h-0 overflow-auto bg-surface"
+        style={{ paddingBottom: find ? undefined : endInset }}
       >
         <div
           className="relative text-sm"
@@ -397,26 +404,24 @@ export function CsvTable({
         </div>
       </div>
       {find && (
-        <div className="shrink-0">
-          <div className="py-2">
-            <FindBar
-              label="Find in the table"
-              defaultQuery={finding.typed}
-              focusSignal={find.focusSignal}
-              progress={finding.progress}
-              onType={finding.search}
-              onSubmit={(_, backward) => finding.step(backward ? -1 : 1)}
-              onStep={finding.step}
-              onClose={() => {
-                finding.reset()
-                editing.resume(match)
-                find.onClose()
-              }}
-            />
-          </div>
+        <div className="shrink-0 py-2" style={{ marginBottom: endInset }}>
+          <FindBar
+            label="Find in the table"
+            defaultQuery={finding.typed}
+            focusSignal={find.focusSignal}
+            progress={finding.progress}
+            onType={finding.search}
+            onSubmit={(_, backward) => finding.step(backward ? -1 : 1)}
+            onStep={finding.step}
+            onClose={() => {
+              finding.reset()
+              editing.resume(match)
+              find.onClose()
+            }}
+          />
         </div>
       )}
-    </>
+    </div>
   )
 }
 
@@ -491,7 +496,8 @@ const Row = memo(function Row({
             {...cellEdits(edits, column)}
             data-found={found === column || undefined}
             className={clsx(
-              'data-found:outline-2 data-found:-outline-offset-2 data-found:outline-selected scroll-mt-8.5 border-b border-l border-line px-2 whitespace-nowrap',
+              FOUND_CELL,
+              'scroll-mt-8.5 border-b border-l border-line px-2 whitespace-nowrap',
               input ? 'relative' : 'truncate',
               isNumeric(value) && 'text-right tabular-nums',
             )}
