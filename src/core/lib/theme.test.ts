@@ -5,10 +5,16 @@ import {
   getColorScheme,
   lightTheme,
   subscribeTheme,
+  systemColorScheme,
 } from '@memomori-app/shade/core/lib/theme'
 
 const storageKey = 'sample-theme'
-const { getThemePreference, setThemePreference, startTheme } = createThemes({
+const {
+  getThemePreference,
+  nextThemePreference,
+  setThemePreference,
+  startTheme,
+} = createThemes({
   themes: [lightTheme, darkTheme],
   storageKey,
 })
@@ -35,4 +41,14 @@ test('a stored theme that no longer exists falls back to the system', () => {
   localStorage.setItem(storageKey, 'gone')
   startTheme()()
   expect(getThemePreference()).toBe('system')
+})
+
+test('a theme button goes from system to the colors not on screen, the other ones and back', () => {
+  const start = systemColorScheme()
+  const other = start === 'light' ? 'dark' : 'light'
+  const steps = [1, 2, 3].map(() => {
+    setThemePreference(nextThemePreference())
+    return getThemePreference()
+  })
+  expect(steps).toEqual([other, start, 'system'])
 })

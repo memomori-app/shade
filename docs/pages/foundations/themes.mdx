@@ -11,13 +11,29 @@ import {
   lightTheme,
 } from '@memomori-app/shade/core/lib/theme'
 
-export const { startTheme, setThemePreference, getTheme } = createThemes({
-  themes: [lightTheme, darkTheme],
-  storageKey: 'theme',
-})
+export const { startTheme, setThemePreference, nextThemePreference } =
+  createThemes({
+    themes: [lightTheme, darkTheme],
+    storageKey: 'theme',
+  })
 ```
 
 `setThemePreference` takes `'light'`, `'dark'` or `'system'`.
+
+`nextThemePreference` returns the next step for a button that goes through all of them.
+After `'system'` come the colors the computer does not show, so the first click always
+changes the page.
+
+```tsx
+<IconButton
+  label="Switch between light, dark and system"
+  onClick={() => setThemePreference(nextThemePreference())}
+>
+  <SunMoon />
+</IconButton>
+```
+
+The choice is on the root as `data-theme-preference`, for the button's icon.
 
 ## Your own colors
 
