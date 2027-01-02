@@ -1,8 +1,13 @@
 import {
   type AnimationClip,
   DoubleSide,
+  Loader,
+  LoadingManager,
+  type Material,
   Mesh,
+  type MeshPhongMaterial,
   MeshStandardMaterial,
+  type MeshStandardMaterialParameters,
   type Object3D,
 } from 'three'
 import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
@@ -18,7 +23,7 @@ export type ModelFile = { scene: Object3D; animations: AnimationClip[] }
 const UNPAINTED = 0xa8adb4
 
 const READERS: Record<ModelFormat, (bytes: ArrayBuffer) => Promise<ModelFile>> =
-  { glb: readGlb, stl: readStl }
+  { glb: readGlb, stl: readStl, '3mf': read3mf }
 
 export async function readModel(bytes: ArrayBuffer): Promise<ModelFile> {
   const format = modelFormat(bytes)
@@ -63,16 +68,49 @@ async function readStl(bytes: ArrayBuffer): Promise<ModelFile> {
   // Many programs write empty normals.
   geometry.computeVertexNormals()
   const vertexColors = geometry.hasAttribute('color')
-  const mesh = new Mesh(
-    geometry,
-    new MeshStandardMaterial({
-      color: vertexColors ? 0xffffff : UNPAINTED,
-      vertexColors,
-      roughness: 0.6,
-      side: DoubleSide,
-    }),
-  )
-  // STL points up along Z.
-  mesh.rotation.x = -Math.PI / 2
-  return { scene: mesh, animations: [] }
+  const color = vertexColors ? 0xffffff : UNPAINTED
+  return upright(new Mesh(geometry, paint({ color, vertexColors })))
+}
+
+async function read3mf(bytes: ArrayBuffer): Promise<ModelFile> {
+  const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js')
+  const manager = new LoadingManager()
+  let loading = false
+  manager.onStart = () => (loading = true)
+  const loaded = new Promise<void>((resolve) => (manager.onLoad = resolve))
+  const scene = new ThreeMFLoader(manager).parse(bytes)
+  if (loading) await loaded
+
+  // The loader paints for lamps, and the viewer lights a model with a room.
+  const painted = new Map<Material, Material>()
+  scene.traverse((part) => {
+    if (!(part instanceof Mesh)) return
+    const from = part.material as MeshPhongMaterial
+    if (!painted.has(from)) {
+      const { name, map, vertexColors, flatShading, transparent, opacity } =
+        from
+      const color =
+        name === Loader.DEFAULT_MATERIAL_NAME ? UNPAINTED : from.color
+      painted.set(
+        from,
+        paint({ color, map, vertexColors, flatShading, transparent, opacity }),
+      )
+    }
+    part.material = painted.get(from)!
+  })
+  return upright(scene)
+}
+
+function paint(look: MeshStandardMaterialParameters) {
+  return new MeshStandardMaterial({
+    roughness: 0.6,
+    side: DoubleSide,
+    ...look,
+  })
+}
+
+// 3D printing formats point up along Z.
+function upright(scene: Object3D): ModelFile {
+  scene.rotation.x = -Math.PI / 2
+  return { scene, animations: [] }
 }

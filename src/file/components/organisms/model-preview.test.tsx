@@ -10,6 +10,7 @@ import {
 import {
   binaryStl,
   textStl,
+  threeMf,
 } from '@memomori-app/shade/file/test-fixtures/model-files'
 import '../../../../test-styles.css'
 
@@ -54,14 +55,21 @@ test('a picture of a model shows it in its own color, in the middle', async () =
 })
 
 test.each([
-  ['text', textStl()],
-  ['binary', binaryStl()],
-])('a tall board in a %s STL file stands up, lit', async (_format, bytes) => {
+  ['text STL', textStl()],
+  ['binary STL', binaryStl()],
+  ['3MF', threeMf()],
+])('a tall board in a %s file stands up, lit', async (_format, bytes) => {
   const at = await pictured(bytes)
 
   for (const y of [25, 50, 75]) expect(at(50, y)[3]).toBe(255)
   for (const x of [25, 75]) expect(at(x, 50)[3]).toBe(0)
   expect(at(50, 50)[0]).toBeGreaterThan(60)
+})
+
+test('a 3MF file keeps its colors', async () => {
+  const [red, green] = (await pictured(threeMf()))(50, 50)
+
+  expect(red).toBeGreaterThan(green * 2)
 })
 
 test('a link that ran out is signed again', async () => {

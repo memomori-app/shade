@@ -1,3 +1,5 @@
+import { strToU8, zipSync } from 'three/addons/libs/fflate.module.js'
+
 const CORNERS = [
   [0, 0],
   [1, 0],
@@ -43,4 +45,21 @@ export function binaryStl(header = '', extra = 0): ArrayBuffer {
     }),
   )
   return bytes
+}
+
+export function threeMf(): ArrayBuffer {
+  const vertices = CORNERS.map(([x, z]) => `<vertex x="${x}" y="0" z="${z}"/>`)
+  const triangles = TRIANGLES.map(
+    ([a, b, c]) => `<triangle v1="${a}" v2="${b}" v3="${c}"/>`,
+  )
+  return new Uint8Array(
+    zipSync({
+      '_rels/.rels': strToU8(
+        '<Relationships><Relationship Target="/3D/3dmodel.model" Id="r" Type="t"/></Relationships>',
+      ),
+      '3D/3dmodel.model': strToU8(
+        `<model><resources><basematerials id="2"><base name="red" displaycolor="#FF1414"/></basematerials><object id="1" pid="2" pindex="0"><mesh><vertices>${vertices.join('')}</vertices><triangles>${triangles.join('')}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`,
+      ),
+    }),
+  ).buffer
 }
