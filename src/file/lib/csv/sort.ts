@@ -31,6 +31,16 @@ export function sortRows(
     .map(({ row }) => row)
 }
 
+export const sourceRow = (
+  order: readonly number[] | undefined,
+  shown: number,
+) => (shown > 0 ? (order?.[shown - 1] ?? shown) : shown)
+
+export const shownRow = (
+  order: readonly number[] | undefined,
+  source: number,
+) => (order && source > 0 ? order.indexOf(source) + 1 : source)
+
 type SortCell = { text: string; number: number | null }
 
 function compareCells(a: SortCell, b: SortCell): number {

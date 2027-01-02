@@ -1,17 +1,5 @@
 import { useEffect, useRef } from 'react'
-
-type Caret = { node: Node; offset: number }
-
-function caretAt(x: number, y: number): Caret | null {
-  if (document.caretPositionFromPoint) {
-    const caret = document.caretPositionFromPoint(x, y)
-    return caret && { node: caret.offsetNode, offset: caret.offset }
-  }
-  const range = document.caretRangeFromPoint?.(x, y)
-  return range
-    ? { node: range.startContainer, offset: range.startOffset }
-    : null
-}
+import { caretAt, type Caret } from '@memomori-app/shade/core/utils/caret-at'
 
 function nearestCaret(element: HTMLElement, x: number, y: number) {
   const { left, top, right, bottom } = element.getBoundingClientRect()

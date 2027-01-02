@@ -23,6 +23,16 @@ changed in the text, and `changeText` applies it. You keep the text and the undo
 
 Only the cells that people change are written again. The rest of the file stays as it was.
 
+Lines of CSV pasted in an empty cell fill the cells around it, so you can paste a whole file
+into an empty table.
+
+## Find in the table
+
+The browser's own search misses the rows that are out of sight. Pass `find` to show a bar
+under the table that searches every row. It goes away when you leave `find` out.
+
+<Example name="csv-table/find" height={320} wide />
+
 ## Props
 
 <Props
@@ -32,5 +42,10 @@ Only the cells that people change are written again. The rest of the file stays 
     content: 'The text of the file.',
     delimiter: 'What sits between two cells, a comma or a tab.',
     editor: 'Lets people edit. Leave it out to show the table alone.',
+    autoFocus:
+      'Puts the caret in the first row in sight when `editor` appears, such as after a click on a lock.',
+    endInset:
+      'Room to leave at the bottom, as a CSS length, so that a floating button never covers the last row.',
+    find: 'Shows the find bar. Change `focusSignal` to move the focus back to it. `onClose` runs when people close it.',
   }}
 />

@@ -1,10 +1,6 @@
 export const EDITING_SELECTOR =
   '.cm-editor, input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]'
 
-export function blocksPageShortcut(event: KeyboardEvent): boolean {
-  return event.defaultPrevented || belongsToFocus(event)
-}
-
 export function belongsToFocus(event: KeyboardEvent): boolean {
   return isEditingTarget(event) || overlayIsOpen()
 }
