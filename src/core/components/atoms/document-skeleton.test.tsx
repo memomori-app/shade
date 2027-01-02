@@ -7,7 +7,7 @@ function nextFrame() {
   return new Promise((resolve) => requestAnimationFrame(resolve))
 }
 
-function fadeStart(root: Element) {
+async function fadeStart(root: Element) {
   const fade = root
     .getAnimations({ subtree: true })
     .find(
@@ -15,20 +15,18 @@ function fadeStart(root: Element) {
         animation instanceof CSSAnimation &&
         animation.animationName === 'skeleton-enter',
     )!
-  const now = Number(document.timeline.currentTime)
-  return Number(fade.startTime ?? now) + fade.effect!.getTiming().delay!
+  while (fade.startTime === null) await nextFrame()
+  return Number(fade.startTime) + fade.effect!.getTiming().delay!
 }
 
 describe('DocumentSkeleton', () => {
   test('a skeleton that takes over from another keeps its fade, so the swap does not blink', async () => {
     const { container, rerender } = render(<DocumentSkeleton key="suspense" />)
-    const shownAt = fadeStart(container)
-    await nextFrame()
-    await nextFrame()
+    const shownAt = await fadeStart(container)
+    for (let frame = 0; frame < 6; frame++) await nextFrame()
 
     rerender(<DocumentSkeleton key="editor" variant="code" />)
-    await nextFrame()
 
-    expect(Math.abs(fadeStart(container) - shownAt)).toBeLessThan(50)
+    expect(Math.abs((await fadeStart(container)) - shownAt)).toBeLessThan(50)
   })
 })

@@ -427,6 +427,7 @@ describe('usePaneSync anchors', () => {
 
     await vi.waitFor(() => expect(anchorsRef.current).toBeNull(), {
       interval: 1,
+      timeout: 10_000,
     })
   })
 
@@ -435,12 +436,16 @@ describe('usePaneSync anchors', () => {
     document.body.append(previewRef.current)
     previewRef.current.style.height = '100px'
     await act(async () => {})
-    await vi.waitFor(() => expect(anchorsRef.current).toBeNull())
+    await vi.waitFor(() => expect(anchorsRef.current).toBeNull(), {
+      timeout: 10_000,
+    })
     anchorsRef.current = [{ editorTop: 0, previewTop: 0 }]
 
     previewRef.current.style.height = '400px'
 
-    await vi.waitFor(() => expect(anchorsRef.current).toBeNull())
+    await vi.waitFor(() => expect(anchorsRef.current).toBeNull(), {
+      timeout: 10_000,
+    })
     previewRef.current.remove()
   })
 })

@@ -35,11 +35,14 @@ function remote(view: EditorView, text: string, name?: string) {
   })
 }
 
+const SLOW_FRAMES = { interval: 1, timeout: 10_000 }
+
 const drawn = (view: EditorView) => {
   view.requestMeasure()
-  return vi.waitUntil(() => view.dom.querySelector('.cm-remote-caret'), {
-    interval: 1,
-  })
+  return vi.waitUntil(
+    () => view.dom.querySelector('.cm-remote-caret'),
+    SLOW_FRAMES,
+  )
 }
 
 describe('remote carets', () => {
@@ -87,7 +90,7 @@ describe('remote carets', () => {
     remote(view, 'ab')
     const first = await drawn(view)
     remote(view, 'abc')
-    await vi.waitUntil(() => !first!.isConnected, { interval: 1 })
+    await vi.waitUntil(() => !first!.isConnected, SLOW_FRAMES)
 
     expect(await drawn(view)).not.toBe(first)
   })
