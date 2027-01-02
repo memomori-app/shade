@@ -393,4 +393,90 @@ describe('editing a CSV table', () => {
     await userEvent.click(page.getByRole('button', { name: 'Sort by height' }))
     expect(picked()).toEqual([])
   })
+
+  test('undo goes back to the cell it changes', async () => {
+    const { text } = setup(WIDE)
+    await click(1, 0)
+    await userEvent.keyboard('{End}!')
+    await userEvent.keyboard('{Control>}{End}{/Control}')
+    expect(place()).toBe('column 19, row 100')
+    await userEvent.keyboard('{Control>}z{/Control}')
+    expect(text()).toBe(WIDE)
+    expect(place()).toBe('column 0, row 1')
+    await userEvent.click(
+      page.getByRole('button', { name: 'Sort by column 1' }).first(),
+    )
+    await click(3, 0)
+    const { value } = focused()
+    await userEvent.keyboard('{End}?{Control>}{End}z{/Control}')
+    expect(place()).toBe('column 0, row 3')
+    expect(focused().value).toBe(value)
+  })
+
+  test('undoing a deleted row while sorted leaves no cell picked, since the rows move', async () => {
+    const { text } = setup(PEAKS)
+    await userEvent.click(page.getByRole('button', { name: 'Sort by height' }))
+    await userEvent.click(cell(1, 0), { button: 'right' })
+    await choose('Row', 'Delete row')
+    await userEvent.keyboard('{Control>}z{/Control}')
+    expect(text()).toBe(PEAKS)
+    expect(document.querySelector('td textarea')).toBeNull()
+  })
+
+  test('the page keys go as far as the rows in view', async () => {
+    setup(WIDE)
+    await click(1, 1)
+    await userEvent.keyboard('{PageDown}')
+    expect(place()).toBe('column 1, row 9')
+    await userEvent.keyboard('{PageUp}{PageUp}')
+    expect(place()).toBe('Header, column 2')
+  })
+
+  test('dragging over the text of a cell selects it from the first press', async () => {
+    setup('a\nsome longer words here\n')
+    const { left, top } = cell(1, 0).getBoundingClientRect()
+    mouse('mouseDown', cell(1, 0), left + 9, top + 14)
+    expect(focused().value).toBe('some longer words here')
+    mouse('mouseMove', focused(), left + 60, top + 14)
+    const { selectionStart, selectionEnd } = focused()
+    expect(selectionStart).toBe(0)
+    expect(selectionEnd).toBeGreaterThan(3)
+    fireEvent.mouseUp(window)
+  })
+
+  const pasteText = (text: string) => {
+    const data = new DataTransfer()
+    data.setData('text/plain', text)
+    clipboard('paste', data)
+  }
+
+  test('lines of CSV fill an empty cell and those around it, but stay text inside other text', async () => {
+    const { text } = setup('')
+    await click(0, 0)
+    pasteText('peak,height\n"Fuji, Shizuoka",3776\n')
+    expect(text()).toBe('peak,height\n"Fuji, Shizuoka",3776')
+    await click(1, 1)
+    pasteText('1,2\n3,4')
+    expect(text()).toBe('peak,height\n"Fuji, Shizuoka",3776')
+  })
+
+  test('one copied cell that looks like lines of CSV pastes as one cell', async () => {
+    const { text } = setup('a\n"Ueno, Tokyo\nUmeda, Osaka"\n')
+    await click(1, 0)
+    await userEvent.keyboard('{Escape}')
+    const copied = clipboard('copy')
+    await userEvent.keyboard('{Enter}{Enter}{Escape}')
+    expect(place()).toBe('a, row 2')
+    clipboard('paste', copied)
+    expect(text()).toBe(
+      'a\n"Ueno, Tokyo\nUmeda, Osaka"\n"Ueno, Tokyo\nUmeda, Osaka"\n',
+    )
+  })
+
+  test('Tab widens a table that is only a header, so a new file fills in from left to right', async () => {
+    const { text } = setup('')
+    await click(0, 0)
+    await userEvent.keyboard('peak{Tab}height{Enter}Fuji{Tab}3776')
+    expect(text()).toBe('peak,height\nFuji,3776')
+  })
 })

@@ -122,6 +122,25 @@ export function rowSpan(text: string, delimiter: Delimiter, row: number): Span {
   return { from, to }
 }
 
+export function placeOfChange(
+  before: string,
+  after: string,
+  delimiter: Delimiter,
+) {
+  const { from } = trimmedChange(before, after, 0)
+  const rows = readRows(after, delimiter)
+  const row = Math.max(
+    0,
+    rows.findLastIndex((row) => row.from <= from),
+  )
+  const cells = rows[row]?.cells ?? []
+  const column = Math.max(
+    0,
+    cells.findLastIndex((cell) => cell.from <= from),
+  )
+  return { row, column }
+}
+
 export function setCellIn(
   text: string,
   delimiter: Delimiter,

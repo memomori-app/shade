@@ -22,6 +22,9 @@ const usePageShortcut = createPageShortcut(shortcuts.matchesShortcut)
 usePageShortcut('newNote', createNote)
 ```
 
+Pass the `ref` of an element as the fourth argument, and the shortcut also runs while people
+type in the fields inside it.
+
 ## Keys of the editor and the file browser
 
 Both bring keys of their own. To set yours, hand over your shortcuts before the first

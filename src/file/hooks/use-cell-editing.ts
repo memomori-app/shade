@@ -24,6 +24,7 @@ import {
   moveColumns,
   moveRows,
   moveSlice,
+  placeOfChange,
   rowSpan,
   setCellIn,
   setCells,
@@ -40,9 +41,11 @@ import type {
 } from '@memomori-app/shade/file/lib/csv/editor'
 import {
   blockOf,
+  clamp,
   clampSelection,
   inBlock,
   range,
+  same,
   type CellPlace,
   type CellSelection,
 } from '@memomori-app/shade/file/lib/csv/selection'
@@ -54,6 +57,7 @@ type ShownRows = {
   columns: number
   cell: (place: CellPlace) => string
   source: (row: number) => number
+  shown: (source: number) => number
   sorted: boolean
 }
 
@@ -103,8 +107,20 @@ function caretAt({ clientX, clientY }: MouseEvent): number | undefined {
     : undefined
 }
 
-const same = (a: CellPlace, b: CellPlace) =>
-  a.row === b.row && a.column === b.column
+function rowsInView(input: HTMLTextAreaElement): number {
+  const row = input.closest('tr')?.offsetHeight ?? 1
+  const head = input.closest('table')?.tHead?.offsetHeight ?? 0
+  const view = nearestScroller(input)?.clientHeight ?? 0
+  return Math.max(1, Math.floor((view - head) / row) - 1)
+}
+
+function textOffsetAt(
+  input: HTMLTextAreaElement,
+  { clientX, clientY }: MouseEvent,
+): number | undefined {
+  const caret = document.caretPositionFromPoint?.(clientX, clientY)
+  return caret?.offsetNode === input ? caret.offset : undefined
+}
 
 export function useCellEditing({
   text,
@@ -122,6 +138,7 @@ export function useCellEditing({
   const own = useRef(text)
   const quiet = useRef(false)
   const dragFrom = useRef<CellPlace | null>(null)
+  const textDragFrom = useRef<number | null>(null)
   const [stored, setSelection] = useState<CellSelection | null>(null)
   const selection =
     stored && editor ? clampSelection(stored, rows.count, rows.columns) : null
@@ -132,13 +149,14 @@ export function useCellEditing({
       ? inputRef.current?.selectionStart
       : undefined
 
+  const rowCount = (of: string) => readRows(of, delimiter).length
+
   useLayoutEffect(() => {
     const before = own.current
     own.current = text
     if (!stored || before === text) return
     if (rows.sorted) {
-      const count = (of: string) => readRows(of, delimiter).length
-      if (count(before) !== count(text)) setSelection(null)
+      if (rowCount(before) !== rowCount(text)) setSelection(null)
       return
     }
     const follow = (place: CellPlace) => ({
@@ -285,13 +303,15 @@ export function useCellEditing({
     shiftSelection(0, by)
   }
 
-  const addColumn = (at: number) => {
+  const addColumn = (at: number, tabbedFrom?: number) => {
     if (!block) return
     edit(insertColumn(at))
     onColumnsChanged((columns) => {
       columns.splice(at, 0, undefined as never)
     })
-    setSelection(cellSelection({ row: block.top, column: at }))
+    setSelection(
+      cellSelection({ row: block.top, column: at }, undefined, tabbedFrom),
+    )
   }
 
   const removeColumns = () => {
@@ -330,6 +350,8 @@ export function useCellEditing({
       goTo({ row, column: column + 1 }, undefined, from)
     else if (row + 1 < rows.count)
       goTo({ row: row + 1, column: 0 }, undefined, 0)
+    else if (row === 0 && (draft?.value ?? rows.cell({ row, column })))
+      addColumn(column + 1, from)
     else addRow(row + 1, 0, 0)
   }
 
@@ -386,11 +408,17 @@ export function useCellEditing({
 
     const step = (run: () => string | undefined) =>
       handle(() => {
+        const before = draft?.base ?? text
         setDraft(null)
         const next = run()
         if (next === undefined) return
         own.current = next
         onWritten(next)
+        if (next === before) return
+        if (rows.sorted && rowCount(before) !== rowCount(next))
+          return setSelection(null)
+        const { row, column } = placeOfChange(before, next, delimiter)
+        setSelection(cellSelection({ row: rows.shown(row), column }))
       })
 
     if (editor.matchesShortcut(event.nativeEvent, 'undo'))
@@ -414,6 +442,18 @@ export function useCellEditing({
       const whole =
         input.selectionStart === 0 && input.selectionEnd === input.value.length
       return whole ? handle(selectAll) : undefined
+    }
+
+    const jump = (row: number, column = anchor.column) =>
+      handle(() => goTo({ row: clamp(row, rows.count), column }))
+    if (!shiftKey && !altKey) {
+      const last = rows.columns - 1
+      if (mod && key === 'Home') return jump(0, 0)
+      if (mod && key === 'End') return jump(rows.count, last)
+      if (event.metaKey && key === 'ArrowUp') return jump(0)
+      if (event.metaKey && key === 'ArrowDown') return jump(rows.count)
+      if (!mod && key === 'PageUp') return jump(head.row - rowsInView(input))
+      if (!mod && key === 'PageDown') return jump(head.row + rowsInView(input))
     }
 
     if (!typing) {
@@ -479,7 +519,8 @@ export function useCellEditing({
 
   const onPaste = (event: ClipboardEvent) => {
     if (!block || !selection) return
-    const cells = pastedCells(event.clipboardData)
+    const isEmpty = (draft?.value ?? rows.cell(selection.anchor)) === ''
+    const cells = pastedCells(event.clipboardData, isEmpty || !selection.typing)
     const start = { row: block.top, column: block.left }
     if (cells) {
       event.preventDefault()
@@ -520,6 +561,20 @@ export function useCellEditing({
     if (from.column < 0 ? head?.row === place.row : head && same(head, place))
       return
     selectTo(from, place)
+  }
+
+  const dragText = (event: MouseEvent) => {
+    const input = inputRef.current
+    const from = textDragFrom.current
+    if (!input || from === null || event.target !== input) return false
+    const to = textOffsetAt(input, event)
+    if (to === undefined) return true
+    input.setSelectionRange(
+      Math.min(from, to),
+      Math.max(from, to),
+      to < from ? 'backward' : 'forward',
+    )
+    return true
   }
 
   const dragToLatest = useLatest(dragTo)
@@ -581,14 +636,17 @@ export function useCellEditing({
         startDrag(from, event.currentTarget)
         return
       }
+      textDragFrom.current = null
       startDrag(place, event.currentTarget)
       if (event.target === inputRef.current) return
       event.preventDefault()
-      goTo(place, caretAt(event))
+      const caret = caretAt(event)
+      textDragFrom.current = caret ?? rows.cell(place).length
+      goTo(place, caret)
     },
     onMouseMove(event: MouseEvent) {
       if (event.buttons !== 1) stopDrag.current?.()
-      else dragTo(event.target)
+      else if (!dragText(event)) dragTo(event.target)
     },
     onContextMenu(event: MouseEvent) {
       const place = placeOf(event.target)
@@ -605,6 +663,10 @@ export function useCellEditing({
     block,
     commands,
     clear: () => select(null),
+    resume: (place?: CellPlace) => {
+      const back = place ?? selection?.anchor
+      if (editor && back) select(cellSelection(back))
+    },
     tableEvents: editor ? tableEvents : undefined,
     inputEvents: {
       onType: type,

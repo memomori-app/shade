@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, fireEvent, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   createPageShortcut,
@@ -213,5 +213,22 @@ describe('usePageShortcut', () => {
     })
     expect(onSelectAll).not.toHaveBeenCalled()
     expect(event.defaultPrevented).toBe(false)
+  })
+
+  test('a shortcut with an element also runs from the fields inside it', () => {
+    const find = vi.fn()
+    const table = document.createElement('div')
+    const inside = table.appendChild(document.createElement('input'))
+    const outside = document.createElement('input')
+    document.body.append(table, outside)
+    const within = { current: table }
+    renderHook(() => usePageShortcut('selectAll', find, undefined, within))
+    const press = (target: Element) =>
+      fireEvent.keyDown(target, { key: 'a', metaKey: true })
+
+    press(outside)
+    expect(find).not.toHaveBeenCalled()
+    press(inside)
+    expect(find).toHaveBeenCalledOnce()
   })
 })

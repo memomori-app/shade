@@ -1,5 +1,8 @@
 export type CellPlace = { row: number; column: number }
 
+export const same = (a: CellPlace, b: CellPlace) =>
+  a.row === b.row && a.column === b.column
+
 export type CellSelection = {
   anchor: CellPlace
   head: CellPlace
@@ -31,7 +34,7 @@ export const inBlock = (
 export const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index)
 
-const clamp = (value: number, length: number) =>
+export const clamp = (value: number, length: number) =>
   Math.max(0, Math.min(value, length - 1))
 
 export function clampSelection(
