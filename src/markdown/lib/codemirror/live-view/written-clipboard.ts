@@ -1,5 +1,6 @@
 import { EditorState, Transaction, type ChangeSpec } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { leadingSpace } from '@memomori-app/shade/markdown/lib/codemirror/leading-space'
 import { tableAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import {
   prefixLength,
@@ -9,13 +10,14 @@ import {
 
 const prefixOf = (state: EditorState, block: WrittenBlock, pos: number) =>
   block.kind === 'indented'
-    ? /^[ \t]*/.exec(state.doc.lineAt(pos).text)![0]
+    ? leadingSpace(state.doc.lineAt(pos).text)
     : block.prefix
 
 function prefixAt(state: EditorState, pos: number) {
   if (tableAt(state, pos)) return ''
   const block = writtenBlocks(state, pos).find(
-    ({ kind, from }) => kind !== 'html' && from <= pos,
+    ({ kind, from }) =>
+      kind !== 'html' && (from < pos || (kind === 'indented' && from === pos)),
   )
   return block ? prefixOf(state, block, pos) : ''
 }

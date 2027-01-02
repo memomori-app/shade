@@ -491,12 +491,19 @@ describe('Tab and Shift+Tab nest list items', () => {
     ['- [ ] a\n- [ ] b‸', '- [ ] a\n  - [ ] b‸'],
     ['> - a\n> - b‸', '> - a\n>   - b‸'],
     ['- a\n- b‸\n  - c\n\n  text', '- a\n  - b‸\n    - c\n\n    text'],
+    ['- a\n\t- b\n\t- c‸', '- a\n\t- b\n\t  - c‸'],
   ])('%j', async (before, after) => {
     const view = await open(before)
     await userEvent.keyboard('{Tab}')
     expect(caret(view)).toBe(after)
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
     expect(caret(view)).toBe(before)
+  })
+
+  test('an item that Enter adds under one with a tab nests too', async () => {
+    const view = await open('- a\n\t- b‸')
+    await userEvent.keyboard('{Enter}c{Tab}')
+    expect(caret(view)).toBe('- a\n\t- b\n      - c‸')
   })
 
   test('the first item has nothing to nest under', async () => {
@@ -576,6 +583,21 @@ test('bold over a whole note leaves its code alone', async () => {
   editCommands.bold(view)
   expect(text(view)).toBe(`**one**\n\n${code}\n\n**two**`)
 })
+
+test.each([
+  ['the whole note', 0, 21],
+  ['its marker and text', 0, 11],
+  ['nothing, before the marker', 0, 0],
+])(
+  'lines pasted over %s of a note that starts with a quote stay out of the quote',
+  async (_, anchor, head) => {
+    const view = await open('> Old quote\n\nOld text')
+    view.focus()
+    view.dispatch({ selection: { anchor, head } })
+    paste(view, '# Plan\n\nFirst')
+    expect(text(view)).toMatch(/^# Plan\n\nFirst/)
+  },
+)
 
 test('a locked note is not changed by any of the keys', async () => {
   for (const { doc } of cases) {

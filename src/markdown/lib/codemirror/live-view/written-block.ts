@@ -1,6 +1,7 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
 import { Facet, type EditorState, type Line } from '@codemirror/state'
 import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
+import { leadingSpace } from '@memomori-app/shade/markdown/lib/codemirror/leading-space'
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
 const PARSE_MS = 50
@@ -45,7 +46,7 @@ export function prefixLength(text: string, prefix: string): number {
   const quotes = prefix.split('>').length - 1
   const { length } = prefix.slice(prefix.lastIndexOf('>') + 1)
   const at = quotePrefix(text, quotes)
-  const indent = /^[ \t]*/.exec(text.slice(at))![0].length
+  const indent = leadingSpace(text.slice(at)).length
   return at + Math.min(indent, quotes ? Math.max(0, length - 1) : length)
 }
 

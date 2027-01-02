@@ -17,8 +17,13 @@ import {
   insertLayout,
   layoutPlace,
   movePart,
+  setOption,
   withOption,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-edits'
+import {
+  liveLayouts,
+  partsOf,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 
 const views: EditorView[] = []
@@ -320,6 +325,18 @@ test('an unknown option is named above its block, and a click shows it in the te
   await vi.waitFor(() =>
     expect(view.dom.querySelector('.cm-layout-unknown')).toBeNull(),
   )
+})
+
+test('a title typed without title="" is kept when one is added', async () => {
+  const view = await setup('top\n\n::: steps\n::: step Best title\na\n:::\n:::')
+  expect(view.dom.querySelector('.layout-title')).toBeNull()
+  expect(
+    view.dom.querySelector('.cm-live-layout-warning')!.textContent,
+  ).toContain('step has no option “best”')
+  const { layouts } = view.state.facet(liveLayouts)
+  const step = partsOf(layouts[0]!.node)[0]!
+  setOption(view, step, 'title', 'Pack')
+  expect(text(view)).toContain('::: step Best title title="Pack"')
 })
 
 const OWN: Containers = {

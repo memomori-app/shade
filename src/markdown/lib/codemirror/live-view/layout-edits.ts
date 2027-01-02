@@ -40,11 +40,13 @@ export function withOption(
   line: string,
   name: string,
   value: string | null,
+  isWordText = false,
 ): string {
   const plain = line.trimEnd().replace(BRACED_RE, '$1 $2').trimEnd()
   const indent = plain.length - plain.trimStart().length
   const [first, ...others] = writtenOptions(plain.trimStart()).filter(
-    (option) => option.name === name,
+    (option) =>
+      option.name === name && !(isWordText && option.value === undefined),
   )
   const text = value === null ? '' : ` ${optionText(name, value)}`
   if (!first) return plain + text
@@ -70,12 +72,15 @@ export function editLayout(view: EditorView, spec: TransactionSpec) {
 
 export function setOption(
   view: EditorView,
-  { from, openTo }: LayoutNode,
+  { from, openTo, unknown }: LayoutNode,
   name: string,
   value: string | null,
 ) {
   const line = view.state.sliceDoc(from, openTo)
-  const insert = withOption(line, name, value)
+  const isWordText = unknown.some(
+    ({ option, needsValue }) => needsValue && option === name,
+  )
+  const insert = withOption(line, name, value, isWordText)
   if (insert === line) return
   editLayout(view, {
     changes: { from, to: openTo, insert },

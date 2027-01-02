@@ -10,7 +10,13 @@ import type { Containers, UnknownOption } from '@memomori-app/charon/containers'
 
 const CHECK_AFTER_MS = 400
 
-export function warningOf({ container, option, known }: UnknownOption) {
+export function warningOf({
+  container,
+  option,
+  known,
+  needsValue,
+}: UnknownOption) {
+  if (needsValue) return `${container} needs ${option}="…" with a value.`
   const taken = known.length
     ? `It takes ${known.join(', ')}.`
     : 'It takes no options.'

@@ -8,6 +8,7 @@ import {
 import { EditorView, keymap, type Command } from '@codemirror/view'
 import { moveLineDown, moveLineUp } from '@codemirror/commands'
 import { indentUnit } from '@codemirror/language'
+import { leadingSpace } from '@memomori-app/shade/markdown/lib/codemirror/leading-space'
 import type {
   Block,
   BlockField,
@@ -47,6 +48,9 @@ const edit = (
   })
   return true
 }
+
+const eraseSpan = (view: EditorView, from: number, to: number) =>
+  edit(view, 'delete.backward', { from, to }, from)
 
 const place = (view: EditorView, anchor: number) => {
   view.dispatch({
@@ -104,7 +108,7 @@ const breakLine: Command = (view) => {
   const start = textStart(line, block)
   const indent = isOpening
     ? ''
-    : /^[ \t]*/.exec(state.sliceDoc(start, Math.max(start, main.from)))![0]
+    : leadingSpace(state.sliceDoc(start, Math.max(start, main.from)))
   const insert = `\n${block.prefix}${indent}`
   return edit(
     view,
@@ -141,23 +145,13 @@ const eraseBefore: Command = (view) => {
     const before = state.doc.line(line.number - 1)
     const isTitle = CALLOUT_RE.test(before.text)
     if (isTitle && head < line.to) return true
-    return edit(
-      view,
-      'delete.backward',
-      { from: before.to, to: head },
-      before.to,
-    )
+    return eraseSpan(view, before.to, head)
   }
   if (!block) {
     const before = head === line.from && closedBefore(state, head)
     if (!before || tableAt(state, head)) return false
     if (line.text.trim()) return place(view, (before.content ?? before).to)
-    return edit(
-      view,
-      'delete.backward',
-      { from: before.to, to: line.to },
-      before.to,
-    )
+    return eraseSpan(view, before.to, line.to)
   }
   const start = textStart(line, block)
   if (!block.isFenced || !block.content || line.from <= block.from) return false
@@ -170,12 +164,7 @@ const eraseBefore: Command = (view) => {
   if (isFirst && !isClosing) {
     if (state.sliceDoc(content.from, content.to).trim()) return true
     if (block.kind === 'frontmatter') return true
-    return edit(
-      view,
-      'delete.backward',
-      { from: block.from, to: block.to },
-      block.from,
-    )
+    return eraseSpan(view, block.from, block.to)
   }
   if (isClosing) {
     const isBlank = !state.sliceDoc(textStart(before, block), before.to).trim()
@@ -188,12 +177,7 @@ const eraseBefore: Command = (view) => {
     )
   }
   if (!block.prefix) return false
-  return edit(
-    view,
-    'delete.backward',
-    { from: before.to, to: start },
-    before.to,
-  )
+  return eraseSpan(view, before.to, start)
 }
 
 const eraseAfter: Command = (view) => {
@@ -242,7 +226,7 @@ const toLineStart =
       const inner = isText ? line.from : textStart(line, block)
       const start = isText
         ? line.from + BLOCK_RE.exec(line.text)![0].length
-        : inner + /^[ \t]*/.exec(state.sliceDoc(inner, line.to))![0].length
+        : inner + leadingSpace(state.sliceDoc(inner, line.to)).length
       const head =
         moved.head < start && range.head > start
           ? start
