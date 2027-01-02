@@ -370,6 +370,28 @@ export function useCellEditing({
       whole: 'table',
     })
 
+  const targetOf = (
+    key: string,
+    toEdge: boolean,
+    { row, column }: CellPlace,
+  ): CellPlace | null => {
+    const by = toEdge ? Infinity : 1
+    const moved = {
+      ArrowUp: { row: row - by, column },
+      ArrowDown: { row: row + by, column },
+      ArrowLeft: { row, column: column - by },
+      ArrowRight: { row, column: column + by },
+      Home: { row: toEdge ? 0 : row, column: 0 },
+      End: { row: toEdge ? Infinity : row, column: Infinity },
+    }[key]
+    return moved
+      ? {
+          row: clamp(moved.row, rows.count),
+          column: clamp(moved.column, rows.columns),
+        }
+      : null
+  }
+
   const moveLine = (
     event: KeyboardEvent<HTMLTextAreaElement>,
     { row, column }: CellPlace,
@@ -434,14 +456,22 @@ export function useCellEditing({
       return whole ? handle(selectAll) : undefined
     }
 
+    const extendTo = (to: CellPlace, whole?: CellSelection['whole']) =>
+      select({
+        anchor,
+        head: to,
+        typing: false,
+        whole: whole === 'rows' ? whole : undefined,
+      })
+
     const jump = (row: number, column = anchor.column) =>
       handle(() => goTo({ row: clamp(row, rows.count), column }))
     if (!shiftKey && !altKey) {
       const last = rows.columns - 1
       if (mod && key === 'Home') return jump(0, 0)
       if (mod && key === 'End') return jump(rows.count, last)
-      if (event.metaKey && key === 'ArrowUp') return jump(0)
-      if (event.metaKey && key === 'ArrowDown') return jump(rows.count)
+      if (typing && mod && key === 'ArrowUp') return jump(0)
+      if (typing && mod && key === 'ArrowDown') return jump(rows.count)
       if (!mod && key === 'PageUp') return jump(head.row - rowsInView(input))
       if (!mod && key === 'PageDown') return jump(head.row + rowsInView(input))
     }
@@ -449,29 +479,26 @@ export function useCellEditing({
     if (!typing) {
       if (key === 'Enter' || key === 'F2') return handle(() => goTo(anchor))
       if (key === 'Backspace' || key === 'Delete') return handle(() => fill(''))
-      const arrow = {
-        ArrowUp: [-1, 0],
-        ArrowDown: [1, 0],
-        ArrowLeft: [0, -1],
-        ArrowRight: [0, 1],
-      }[key]
-      if (!arrow || mod || altKey) return
-      const to = {
-        row: head.row + arrow[0]!,
-        column: head.column + arrow[1]!,
-      }
+      if (altKey) return
+      const from = whole === 'table' && !shiftKey ? anchor : head
+      const to = targetOf(key, mod, from)
+      if (!to) return
       return handle(() => {
-        if (shiftKey)
-          select({
-            anchor,
-            head: to,
-            typing: false,
-            whole: arrow[0] && whole === 'rows' ? whole : undefined,
-          })
+        if (shiftKey) extendTo(to, to.row !== head.row ? whole : undefined)
         else goTo(to)
       })
     }
 
+    if (shiftKey && !mod && !altKey) {
+      const to = targetOf(key, false, anchor)
+      if (!to || key === 'Home' || key === 'End' || same(to, anchor)) return
+      const { selectionStart, selectionEnd, selectionDirection, value } = input
+      const isBefore = key === 'ArrowUp' || key === 'ArrowLeft'
+      const caret =
+        selectionDirection === 'backward' ? selectionStart : selectionEnd
+      if (caret === (isBefore ? 0 : value.length)) handle(() => extendTo(to))
+      return
+    }
     if (mod || altKey || shiftKey) return
     const { selectionStart, selectionEnd, value } = input
     const collapsed = selectionStart === selectionEnd
@@ -615,6 +642,10 @@ export function useCellEditing({
       const place = placeOf(event.target)
       if (!place) return
       const isRow = place.column < 0
+      if (isRow && place.row === 0 && !event.shiftKey) {
+        event.preventDefault()
+        return selectAll()
+      }
       const extended = event.shiftKey ? selection?.anchor : undefined
       if (isRow || (extended && !same(extended, place))) {
         event.preventDefault()
