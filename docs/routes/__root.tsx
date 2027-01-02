@@ -12,8 +12,10 @@ import styles from '../style.css?url'
 
 const applySavedTheme = `try {
   const theme = localStorage.getItem('${THEME_KEY}')
-  if (theme === 'light' || theme === 'dark')
+  if (theme === 'light' || theme === 'dark') {
     document.documentElement.style.colorScheme = theme
+    document.documentElement.dataset.themePreference = theme
+  }
 } catch {}`
 
 export const Route = createRootRoute({

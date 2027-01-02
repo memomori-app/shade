@@ -6,7 +6,8 @@ import {
 
 export const THEME_KEY = 'shade-docs-theme'
 
-export const { startTheme, setThemePreference, getTheme } = createThemes({
-  themes: [lightTheme, darkTheme],
-  storageKey: THEME_KEY,
-})
+export const { startTheme, setThemePreference, nextThemePreference } =
+  createThemes({
+    themes: [lightTheme, darkTheme],
+    storageKey: THEME_KEY,
+  })

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { Menu, Moon, Search, Sun } from 'lucide-react'
+import { Menu, Monitor, Moon, Search, Sun } from 'lucide-react'
 import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { Kbd } from '@memomori-app/shade/core/components/atoms/kbd'
@@ -17,7 +17,7 @@ import { useSearchShortcut } from '@memomori-app/shade/core/hooks/use-search-sho
 import { sections } from '../lib/site-map.ts'
 import { useInBrowser } from '../lib/in-browser.ts'
 import { useLink } from '../lib/link.ts'
-import { getTheme, setThemePreference } from '../lib/theme.ts'
+import { nextThemePreference, setThemePreference } from '../lib/theme.ts'
 import { SearchDialog } from './search-dialog.tsx'
 
 const REPOSITORY = 'https://github.com/memomori-app/shade'
@@ -25,8 +25,7 @@ const REPOSITORY = 'https://github.com/memomori-app/shade'
 const isSearchKey = (event: KeyboardEvent) =>
   (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
 
-const switchTheme = () =>
-  setThemePreference(getTheme().id === 'dark' ? 'light' : 'dark')
+const switchTheme = () => setThemePreference(nextThemePreference())
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = useLocation({ select: (location) => location.pathname })
@@ -106,9 +105,13 @@ function Tools() {
       <IconButton label="GitHub" href={REPOSITORY} newTab>
         <GitHubMark />
       </IconButton>
-      <IconButton label="Switch between light and dark" onClick={switchTheme}>
-        <Sun className="absolute stroke-[light-dark(transparent,currentColor)]" />
-        <Moon className="stroke-[light-dark(currentColor,transparent)]" />
+      <IconButton
+        label="Switch between light, dark and system"
+        onClick={switchTheme}
+      >
+        <Monitor className="in-data-[theme-preference=dark]:hidden in-data-[theme-preference=light]:hidden" />
+        <Sun className="hidden in-data-[theme-preference=light]:block" />
+        <Moon className="hidden in-data-[theme-preference=dark]:block" />
       </IconButton>
     </Flex>
   )

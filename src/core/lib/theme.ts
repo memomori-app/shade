@@ -110,6 +110,18 @@ export function createThemes<Id extends string>({
     applyTheme(preference)
   }
 
+  function nextThemePreference(): Preference {
+    const system = systemColorScheme()
+    const onScreen = (theme: Theme<Id>) => Number(theme.colorScheme === system)
+    const steps: Preference[] = [
+      'system',
+      ...[...themes]
+        .sort((a, b) => onScreen(a) - onScreen(b))
+        .map((theme) => theme.id),
+    ]
+    return steps[(steps.indexOf(getThemePreference()) + 1) % steps.length]!
+  }
+
   function startTheme(): () => void {
     applyTheme(readThemePreference())
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -134,6 +146,7 @@ export function createThemes<Id extends string>({
     getThemePreference,
     getTheme,
     setThemePreference,
+    nextThemePreference,
     startTheme,
   }
 }
