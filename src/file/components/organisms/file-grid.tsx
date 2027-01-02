@@ -3,7 +3,10 @@ import { clsx } from 'clsx'
 import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { FileCard } from '@memomori-app/shade/file/components/molecules/file-card'
 import { useVirtualRows } from '@memomori-app/shade/core/hooks/use-virtual-rows'
-import { useRevealPreview } from '@memomori-app/shade/file/hooks/use-reveal-preview'
+import {
+  useRevealPreview,
+  type Revealed,
+} from '@memomori-app/shade/file/hooks/use-reveal-preview'
 import {
   entryKey,
   isDirectoryEntry,
@@ -28,8 +31,10 @@ type Track = { columns: number; width: number }
 export function FileGrid({
   entries,
   onColumnsChange,
+  revealed,
 }: {
   entries: ListEntry[]
+  revealed?: Revealed
   onColumnsChange?: (columns: number) => void
 }) {
   const [track, setTrack] = useState<Track | null | undefined>(undefined)
@@ -79,6 +84,7 @@ export function FileGrid({
               : folderRows + Math.floor((index - folderCount) / columns),
           )
       : undefined,
+    revealed,
   )
 
   useEffect(() => {

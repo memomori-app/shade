@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.87.0",
+  "version": "0.88.0",
   "description": "The design system of MemoMori: React components for notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://shade.zerousers.com",
@@ -81,7 +81,6 @@
     "./file/components/atoms/upload-line": null,
     "./file/components/molecules/crumb-actions-menu": null,
     "./file/components/molecules/path-menu": null,
-    "./file/components/molecules/sort-menu": null,
     "./file/components/molecules/uploading-rows": null,
     "./file/hooks/use-drop-target": null,
     "./file/hooks/use-row-layout": null,

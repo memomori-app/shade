@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { FileBrowser } from '@memomori-app/shade/file/components/organisms/file-browser'
 import {
   CREATED_COLUMN,
@@ -146,4 +146,56 @@ describe('FileBrowser renderers', () => {
 
     expect(screen.getByAltText('photos/beach.jpg')).toBeDefined()
   })
+})
+
+test('switching between list and grid stays at the top, and a newly previewed file is still shown', async () => {
+  const style = document.createElement('style')
+  style.textContent =
+    '[data-file-grid]{display:grid;grid-template-columns:repeat(3,1fr)}[data-index]{position:absolute;top:0}'
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+  const entries = Array.from({ length: 200 }, (_, i) =>
+    fileEntry(`note-${i}.md`),
+  )
+  const browser = (viewMode: 'list' | 'grid', previewId: string) => (
+    <div
+      data-testid="pane"
+      style={{ height: 600, width: 700, overflowY: 'auto' }}
+    >
+      <FileBrowser
+        labels={{
+          loading: 'Loading',
+          error: { title: 'Failed' },
+          count: String,
+        }}
+        listing="notes"
+        ready
+        list={{
+          selected: new Set(),
+          selecting: false,
+          previewId,
+          onOpen: () => {},
+          getActions: () => [],
+        }}
+        entries={entries}
+        selection={{ count: 0, onClear: () => {}, actions: [] }}
+        emptyState="Nothing here"
+        viewMode={viewMode}
+      />
+    </div>
+  )
+  const rows = () =>
+    waitFor(() => expect(document.querySelector('[data-index]')).not.toBeNull())
+  const { rerender } = render(browser('list', entries[9].id))
+  await rows()
+  const pane = screen.getByTestId('pane')
+  expect(pane.scrollTop).toBe(0)
+
+  rerender(browser('grid', entries[9].id))
+  await rows()
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  expect(pane.scrollTop).toBe(0)
+
+  rerender(browser('grid', entries[150].id))
+  await waitFor(() => expect(pane.scrollTop).toBeGreaterThan(1000))
 })
