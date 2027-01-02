@@ -669,6 +669,11 @@ class LayoutHost {
         event.stopPropagation()
         const { key, isComposing, keyCode } = event
         if (isComposing || keyCode === IME_KEY) return
+        if (key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault()
+          selection?.selectAllChildren(words)
+          return
+        }
         if (!['Enter', 'Escape', 'ArrowDown', 'Tab'].includes(key)) return
         event.preventDefault()
         const { from } = node
