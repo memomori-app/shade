@@ -1,0 +1,75 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import { CalendarView } from '@memomori-app/shade/file/components/organisms/calendar-view'
+import { ics, vevent } from '@memomori-app/shade/file/test-fixtures/calendar'
+
+function show(content: string, pageSize?: number) {
+  return render(
+    <CalendarView
+      content={content}
+      pageSize={pageSize}
+      now={Date.UTC(2027, 0, 4)}
+      timeZone="Asia/Tokyo"
+    />,
+  )
+}
+
+const day = (title: string, date: string, ...lines: string[]) =>
+  vevent(
+    `UID:${title}`,
+    `SUMMARY:${title}`,
+    `DTSTART;VALUE=DATE:${date}`,
+    ...lines,
+  )
+const button = (name: string) => screen.getByRole('button', { name })
+
+test('the list starts at today, and older events come a page at a time', () => {
+  show(
+    ics(
+      day('Oldest', '20260101'),
+      day('Older', '20260201'),
+      day('Old', '20260301'),
+      day('Now', '20270104'),
+    ),
+    2,
+  )
+  expect(screen.getByText('Now')).toBeTruthy()
+  expect(screen.queryByText('Old')).toBeNull()
+
+  fireEvent.click(button('Show earlier events'))
+  expect(screen.getByText('Older')).toBeTruthy()
+  expect(screen.queryByText('Oldest')).toBeNull()
+
+  fireEvent.click(button('Show more earlier events'))
+  expect(screen.getByText('Oldest')).toBeTruthy()
+  expect(screen.queryByRole('button')).toBeNull()
+})
+
+test('a calendar that is over shows its last events', () => {
+  show(ics(day('First', '20190101'), day('Last', '20190201')))
+  expect(screen.getByText('Last')).toBeTruthy()
+  expect(screen.getByText('No upcoming events.')).toBeTruthy()
+})
+
+test('notes written as HTML show as text, and only web links can be clicked', () => {
+  const { container } = show(
+    ics(
+      day(
+        'Review',
+        '20270105',
+        'DESCRIPTION:<p>Bring <b>two</b></p><img src=x onerror=alert(1)><a href="https://example.com/a">Photos</a> <a href="javascript:alert(1)">Trap</a>',
+      ),
+    ),
+  )
+  expect(container.textContent).toContain('Bring two')
+  expect(container.querySelector('img')).toBeNull()
+  expect([...container.querySelectorAll('a')].map((link) => link.href)).toEqual(
+    ['https://example.com/a'],
+  )
+})
+
+test('a bad event is counted while the others show', () => {
+  show(ics(day('Good', '20270105'), day('Bad', '20271345')))
+  expect(screen.getByRole('alert').textContent).toBe('1 event can’t be read.')
+  expect(screen.getByText('Good')).toBeTruthy()
+})

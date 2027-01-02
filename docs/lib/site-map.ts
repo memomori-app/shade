@@ -317,6 +317,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Shows a CSV file as a table, and edits it cell by cell.',
       ),
       page(
+        'file/calendar-view',
+        'Calendar',
+        'Lists the events of an ICS file by day, in the time zone of the reader.',
+      ),
+      page(
         'markdown/editor-menus',
         'Editor menus',
         'The right-click menu of the editor, and the menu on a table.',

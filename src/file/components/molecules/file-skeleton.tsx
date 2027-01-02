@@ -22,6 +22,7 @@ const ON_SURFACE: ReadonlySet<FileSkeletonKind> = new Set([
   'drawing',
   'table',
   'map',
+  'calendar',
 ])
 
 export function FileSkeleton({
@@ -67,6 +68,7 @@ function KindSkeleton({
     case 'pdf':
       return <PdfSkeleton />
     case 'markdown':
+    case 'calendar':
       return <DocumentSkeleton />
     case 'code':
       return <DocumentSkeleton variant="code" />

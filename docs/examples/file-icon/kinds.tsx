@@ -3,9 +3,8 @@ import { Flex } from '@memomori-app/shade/core/components/atoms/flex'
 import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 
-const extensions = '.md .png .pdf .epub .ts .json .csv .mp3 .mp4 .zip'.split(
-  ' ',
-)
+const extensions =
+  '.md .png .pdf .epub .ts .json .csv .ics .mp3 .mp4 .zip'.split(' ')
 
 export default function Kinds() {
   return (

@@ -10,6 +10,7 @@ export const EXTENSIONS = {
   drawing: ['.excalidraw'],
   table: ['.csv', '.tsv'],
   map: ['.geojson', '.gpx'],
+  calendar: ['.ics'],
   image: [...IMAGE_EXTENSIONS],
   video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],

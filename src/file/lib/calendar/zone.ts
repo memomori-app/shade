@@ -1,0 +1,181 @@
+import { DAY_MS } from '@memomori-app/shade/core/utils/format'
+import type { Component } from '@memomori-app/shade/file/lib/calendar/lines'
+import {
+  readRule,
+  repeat,
+} from '@memomori-app/shade/file/lib/calendar/recurrence'
+import { readTime } from '@memomori-app/shade/file/lib/calendar/time'
+
+export type Zone = {
+  name: string | null
+  known: boolean
+  toInstant: (wall: number) => number
+  toWall: (instant: number) => number
+}
+
+const MAX_OFFSETS = 20_000
+
+const wallFormats = new Map<string, Intl.DateTimeFormat | null>()
+
+function wallFormat(id: string): Intl.DateTimeFormat | null {
+  const known = wallFormats.get(id)
+  if (known !== undefined) return known
+  let format: Intl.DateTimeFormat | null = null
+  try {
+    format = new Intl.DateTimeFormat('en-US', {
+      timeZone: id,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    })
+  } catch {
+    format = null
+  }
+  wallFormats.set(id, format)
+  return format
+}
+
+function readWall(instant: number, id: string): number {
+  const at: Record<string, number> = {}
+  for (const { type, value } of wallFormat(id)!.formatToParts(instant))
+    at[type] = Number(value)
+  return Date.UTC(
+    at.year!,
+    at.month! - 1,
+    at.day,
+    at.hour,
+    at.minute,
+    at.second,
+  )
+}
+
+const offsets = new Map<string, number>()
+
+function offsetAtMidnight(day: number, id: string): number {
+  const key = `${id} ${day}`
+  const known = offsets.get(key)
+  if (known !== undefined) return known
+  const midnight = day * DAY_MS
+  const offset = readWall(midnight, id) - midnight
+  if (offsets.size >= MAX_OFFSETS) offsets.clear()
+  offsets.set(key, offset)
+  return offset
+}
+
+export function toWall(instant: number, id: string): number {
+  const day = Math.floor(instant / DAY_MS)
+  const offset = offsetAtMidnight(day, id)
+  return offset === offsetAtMidnight(day + 1, id)
+    ? instant + offset
+    : readWall(instant, id)
+}
+
+const UTC: Zone = {
+  name: null,
+  known: true,
+  toInstant: (wall) => wall,
+  toWall: (instant) => instant,
+}
+
+export function namedZone(id: string): Zone | null {
+  if (/^(etc\/)?(utc|gmt|z|zulu)$/i.test(id)) return UTC
+  if (!wallFormat(id)) return null
+  const offsetAt = (instant: number) => toWall(instant, id) - instant
+  return {
+    name: id.split('/').at(-1)!.replaceAll('_', ' '),
+    known: true,
+    toInstant: (wall) => wall - offsetAt(wall - offsetAt(wall)),
+    toWall: (instant) => toWall(instant, id),
+  }
+}
+
+function readOffset(value = ''): number {
+  const [, sign, hours, minutes, seconds] =
+    /^([+-])(\d\d)(\d\d)(\d\d)?$/.exec(value.trim()) ?? []
+  const size =
+    Number(hours ?? 0) * 3600 + Number(minutes ?? 0) * 60 + Number(seconds ?? 0)
+  return (sign === '-' ? -size : size) * 1000
+}
+
+function writtenZone(id: string, { children }: Component): Zone | null {
+  const observances = children.flatMap(({ properties }) => {
+    const valueOf = (name: string) =>
+      properties.find((property) => property.name === name)?.value
+    const start = readTime(valueOf('DTSTART') ?? '')
+    if (!start) return []
+    const until = readTime(readRule(valueOf('RRULE') ?? '')?.until ?? '')
+    return {
+      start: start.wall,
+      offset: readOffset(valueOf('TZOFFSETTO')),
+      rule: readRule(valueOf('RRULE') ?? ''),
+      until: until ? until.wall + DAY_MS : Infinity,
+      dates: properties
+        .filter(({ name }) => name === 'RDATE')
+        .flatMap(({ value }) => value.split(','))
+        .flatMap((date) => readTime(date)?.wall ?? []),
+    }
+  })
+  if (!observances.length) return null
+
+  const changesByYear = new Map<number, { at: number; offset: number }[]>()
+  const changesIn = (year: number) => {
+    const known = changesByYear.get(year)
+    if (known) return known
+    const now = Date.UTC(year + 1, 0, 1)
+    const changes = observances
+      .flatMap(({ start, offset, rule, until, dates }) => {
+        const times = rule
+          ? repeat(rule, start, { until, now, limit: 3 }).times
+          : [start]
+        return [...times, ...dates].map((at) => ({ at, offset }))
+      })
+      .sort((a, b) => a.at - b.at)
+    changesByYear.set(year, changes)
+    return changes
+  }
+  const offsetAt = (wall: number) => {
+    const changes = changesIn(new Date(wall).getUTCFullYear())
+    return (changes.findLast(({ at }) => at <= wall) ?? changes[0]!).offset
+  }
+  return {
+    name: id,
+    known: true,
+    toInstant: (wall) => wall - offsetAt(wall),
+    toWall: (instant) => instant + offsetAt(instant + offsetAt(instant)),
+  }
+}
+
+export function zoneFinder(calendars: Component[], readerZone: string) {
+  const reader = namedZone(readerZone) ?? UTC
+  const written = new Map(
+    calendars
+      .filter(({ name }) => name === 'VTIMEZONE')
+      .map((component) => [
+        component.properties.find(({ name }) => name === 'TZID')?.value.trim(),
+        component,
+      ]),
+  )
+  const found = new Map<string, Zone>()
+
+  function find(id: string): Zone {
+    const place = /[a-z_]+\/[a-z_]+(?:\/[a-z_]+)?$/i.exec(id)?.[0]
+    const component = written.get(id)
+    return (
+      (place && namedZone(place)) ||
+      (component && writtenZone(id, component)) ||
+      namedZone(id) || { ...reader, name: id, known: false }
+    )
+  }
+
+  return (id: string | undefined, utc: boolean): Zone => {
+    if (utc) return UTC
+    if (!id) return { ...reader, name: null }
+    const zone = found.get(id) ?? find(id)
+    found.set(id, zone)
+    return zone
+  }
+}

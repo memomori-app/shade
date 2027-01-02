@@ -7,6 +7,7 @@ test.each([
   ['budget.csv', 'table'],
   ['walk.geojson', 'map'],
   ['walk.GPX', 'map'],
+  ['invite.ics', 'calendar'],
   ['IMG_1.JPG', 'image'],
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],

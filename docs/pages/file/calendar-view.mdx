@@ -1,0 +1,35 @@
+<Example name="calendar-view/show" wide />
+
+Pass the text of an ICS file. The list starts at today, and a button shows the events
+before it. An event with notes, links or people opens with a click.
+
+- Times are in the time zone of the reader. When the event has another one, its own time
+  shows below.
+- Repeating events show on each of their dates, up to a year ahead. Dates that the file
+  leaves out, moves or cancels are followed.
+- Events that can't be read are counted above the list. The others still show.
+
+The list does not scroll by itself. Put it in a
+[scroll region](/core/layout) when it needs one.
+
+## One event
+
+A file with one event, such as an invitation, shows a card. When the event repeats, the card
+shows the next date and the others come below.
+
+<Example name="calendar-view/invitation" wide />
+
+## Props
+
+<Props
+  of="CalendarView"
+  from="file/components/organisms/calendar-view"
+  about={{
+    content: 'The text of the file.',
+    pageSize:
+      'How many events to show at first, and how many each button adds.',
+    now: 'The time to count as now, in milliseconds. It is the real time when you leave it out.',
+    timeZone:
+      'The time zone of the reader, such as `Asia/Tokyo`. It is the one of the device when you leave it out.',
+  }}
+/>

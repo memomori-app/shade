@@ -1,6 +1,7 @@
 import {
   Book,
   Box,
+  CalendarDays,
   Component,
   File,
   FileArchive,
@@ -66,6 +67,7 @@ const ICON_GROUPS: [LucideIcon, string[]][] = [
   [FileTerminal, ['.sh', '.bash', '.zsh', '.fish', '.ps1', '.bat']],
   [Table, EXTENSIONS.table],
   [MapIcon, EXTENSIONS.map],
+  [CalendarDays, EXTENSIONS.calendar],
   [FileSpreadsheet, ['.xls', '.xlsx', '.ods']],
   [FileMusic, EXTENSIONS.audio],
   [Film, EXTENSIONS.video],
