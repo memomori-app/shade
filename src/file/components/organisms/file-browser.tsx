@@ -11,6 +11,7 @@ import {
   ROW_HEIGHT,
   useRowLayout,
 } from '@memomori-app/shade/file/hooks/use-row-layout'
+import type { Revealed } from '@memomori-app/shade/file/hooks/use-reveal-preview'
 import type { ListSort } from '@memomori-app/shade/file/components/molecules/sort-menu'
 import { UploadingRows } from '@memomori-app/shade/file/components/molecules/uploading-rows'
 import {
@@ -105,6 +106,7 @@ export function FileBrowser<Entry extends ListEntry, Field extends string>({
 }) {
   const pending = isLoading || isPlaceholder
   const layout = useRowLayout(list.narrow)
+  const revealed = useMemo<Revealed>(() => ({}), [listing])
   const settled: FileListContextValue<Entry> = {
     ...list,
     selectionActions: selection.actions,
@@ -174,9 +176,13 @@ export function FileBrowser<Entry extends ListEntry, Field extends string>({
             {viewMode === 'list' && header}
             {uploadingRows}
             {viewMode === 'grid' ? (
-              <FileGrid entries={entries} onColumnsChange={onGridColumns} />
+              <FileGrid
+                entries={entries}
+                onColumnsChange={onGridColumns}
+                revealed={revealed}
+              />
             ) : (
-              <FileList key={listing} entries={entries} />
+              <FileList key={listing} entries={entries} revealed={revealed} />
             )}
             {pagination && (
               <LoadMore

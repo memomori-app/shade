@@ -5,7 +5,10 @@ import {
   ROW_HEIGHT,
   useRowLayout,
 } from '@memomori-app/shade/file/hooks/use-row-layout'
-import { useRevealPreview } from '@memomori-app/shade/file/hooks/use-reveal-preview'
+import {
+  useRevealPreview,
+  type Revealed,
+} from '@memomori-app/shade/file/hooks/use-reveal-preview'
 import {
   entryKey,
   type ListEntry,
@@ -18,7 +21,13 @@ import {
 
 type ActiveRow = { key: string | null; index: number }
 
-export function FileList({ entries }: { entries: ListEntry[] }) {
+export function FileList({
+  entries,
+  revealed,
+}: {
+  entries: ListEntry[]
+  revealed?: Revealed
+}) {
   const { onOpen, narrow } = useFileList()
   const height = ROW_HEIGHT[useRowLayout(narrow)]
   const {
@@ -37,10 +46,13 @@ export function FileList({ entries }: { entries: ListEntry[] }) {
     ),
   })
 
-  useRevealPreview(entries, items ? scrollToIndex : undefined)
+  useRevealPreview(entries, items ? scrollToIndex : undefined, revealed)
 
   const previewOpen = usePreviewOpen()
-  const [activeRow, setActiveRow] = useState<ActiveRow>({ key: null, index: 0 })
+  const [activeRow, setActiveRow] = useState<ActiveRow>({
+    key: null,
+    index: 0,
+  })
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
   const [focusedRow, setFocusedRow] = useState<HTMLElement | null>(null)
   const active = useMemo(
