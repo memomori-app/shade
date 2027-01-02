@@ -24,7 +24,10 @@ import {
 } from '@memomori-app/shade/file/state/domain/list-entry'
 import { dropAttributes } from '@memomori-app/shade/file/hooks/use-drop-target'
 import { columnWidth } from '@memomori-app/shade/file/components/atoms/column-header'
-import { DEFAULT_COLUMNS } from '@memomori-app/shade/file/state/domain/columns'
+import {
+  DEFAULT_COLUMNS,
+  primaryTime,
+} from '@memomori-app/shade/file/state/domain/columns'
 import { uploadText } from '@memomori-app/shade/file/state/domain/upload'
 import {
   openEntryFromClick,
@@ -65,7 +68,7 @@ function FileRowInner({
   const wide = layout === 'wide'
   const directory = isDirectoryEntry(entry)
   const columns = list.columns ?? DEFAULT_COLUMNS
-  const primaryTime = columns.findLast((column) => column.time)?.time
+  const time = primaryTime(columns)
 
   const drag = editing ? undefined : list.getRowDrag?.(entry)
   const canRename = !entry.deletedAt && list.onStartRename !== undefined
@@ -88,9 +91,9 @@ function FileRowInner({
     uploadText(upload)
   ) : (
     <>
-      {primaryTime && (
+      {time && (
         <>
-          <Timestamp at={primaryTime(entry)} empty="—" /> ·{' '}
+          <Timestamp at={time(entry)} empty="—" /> ·{' '}
         </>
       )}
       {entryMeta(entry)}
@@ -230,7 +233,7 @@ function FileRowInner({
               )}
             >
               {column.time ? (
-                upload && column.time === primaryTime ? (
+                upload && column.time === time ? (
                   'Uploading'
                 ) : (
                   <Timestamp at={column.time(entry)} empty="—" />

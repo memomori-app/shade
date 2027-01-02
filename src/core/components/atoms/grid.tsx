@@ -68,7 +68,7 @@ type GridProps = Omit<ComponentProps<'div'>, 'className' | 'style'> & {
   as?: ElementType
   columns: Responsive<Columns>
   gap?: Responsive<Gap>
-  rowGap?: Responsive<Gap>
+  rowGap?: Responsive<Gap | 0>
   align?: keyof typeof alignments
   fill?: boolean
 }

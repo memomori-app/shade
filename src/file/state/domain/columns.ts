@@ -29,6 +29,12 @@ export const SORTED_SIZE_COLUMN = {
   sortField: 'size',
 } as const satisfies FileColumn
 
+export function primaryTime(
+  columns: readonly FileColumn[],
+): FileColumn['time'] {
+  return columns.findLast((column) => column.time)?.time
+}
+
 export const DEFAULT_COLUMNS: readonly FileColumn[] = [
   UPDATED_COLUMN,
   SIZE_COLUMN,
