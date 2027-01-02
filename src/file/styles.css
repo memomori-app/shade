@@ -15,3 +15,25 @@
   border-radius: var(--radius-lg);
   pointer-events: none;
 }
+
+.canvas-frame[data-dragging] {
+  cursor: grabbing;
+
+  * {
+    cursor: grabbing !important;
+  }
+}
+
+.canvas-card:not([data-active]) {
+  & > * {
+    pointer-events: none;
+  }
+
+  & :is(a, button, summary) {
+    pointer-events: auto;
+  }
+}
+
+[data-canvas-background='cover'] img {
+  object-fit: cover !important;
+}

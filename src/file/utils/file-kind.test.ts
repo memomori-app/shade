@@ -8,6 +8,7 @@ test.each([
   ['walk.geojson', 'map'],
   ['walk.GPX', 'map'],
   ['invite.ics', 'calendar'],
+  ['plan.canvas', 'canvas'],
   ['IMG_1.JPG', 'image'],
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],

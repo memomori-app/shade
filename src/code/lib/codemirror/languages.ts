@@ -15,6 +15,7 @@ function sameAs(name: string, extension: string, builtin: string) {
 const extraLanguages: LanguageDescription[] = [
   sameAs('GeoJSON', 'geojson', 'JSON'),
   sameAs('GPX', 'gpx', 'XML'),
+  sameAs('JSON Canvas', 'canvas', 'JSON'),
   LanguageDescription.of({
     name: 'Elixir',
     extensions: ['ex', 'exs', 'heex'],

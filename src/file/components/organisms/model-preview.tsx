@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { clsx } from 'clsx'
 import { Pause, Play, ZoomIn, ZoomOut } from 'lucide-react'
-import { IconButton } from '@memomori-app/shade/core/components/atoms/icon-button'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@memomori-app/shade/core/components/atoms/tooltip'
+import { ViewButton } from '@memomori-app/shade/file/components/atoms/view-button'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
 import { RotateIcon } from '@memomori-app/shade/file/components/atoms/rotate-icon'
 import { ModelSkeleton } from '@memomori-app/shade/file/components/atoms/model-skeleton'
@@ -235,15 +230,6 @@ function ModelCanvas({
         </div>
       )}
     </div>
-  )
-}
-
-function ViewButton(props: Omit<ComponentProps<typeof IconButton>, 'size'>) {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={<IconButton {...props} size="sm" />} />
-      <TooltipContent>{props.label}</TooltipContent>
-    </Tooltip>
   )
 }
 

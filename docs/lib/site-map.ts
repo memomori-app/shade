@@ -322,6 +322,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Lists the events of an ICS file by day, in the time zone of the reader.',
       ),
       page(
+        'file/canvas-view',
+        'Canvas',
+        'Shows a JSON Canvas file as a board of cards to move and zoom.',
+      ),
+      page(
         'markdown/editor-menus',
         'Editor menus',
         'The right-click menu of the editor, and the menu on a table.',

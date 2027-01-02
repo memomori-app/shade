@@ -1,0 +1,45 @@
+<Example name="canvas-view/show" wide />
+
+Pass the text of a [JSON Canvas](https://jsoncanvas.org) file, the format of Obsidian's
+whiteboards. Cards, groups and arrows show as the file places them. Readers can't change them.
+
+- Drag or scroll to move the board. Pinch, or hold <kbd>Ctrl</kbd> or <kbd>⌘</kbd> and scroll,
+  to zoom. The arrow keys, <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> work too.
+- Click a card to scroll it or select its text. <kbd>Esc</kbd> lets go of it.
+- Text that is not valid JSON leaves the last board in place and says so. Cards that can't be
+  read are counted above the board.
+
+The board fills its parent, so give the parent a height.
+
+## What the cards show
+
+You draw the text and the files. `renderText` gets Markdown as it is in the file, and
+`renderFile` gets a path. Keep both functions stable, with `useCallback`, so that the cards
+don't draw again when the component around them does.
+
+Only cards near the view are in the page. Far out, where text is too small to read, a large
+board shows plain text or empty cards instead of calling your functions.
+
+## Inside a page
+
+Pass `embedded` when the board is a part of a page that scrolls. The wheel and one finger then
+scroll the page, as they do over a map.
+
+## Props
+
+<Props
+  of="CanvasView"
+  from="file/components/organisms/canvas-view"
+  about={{
+    content: 'The text of the file.',
+    name: 'The name of the file, read aloud by screen readers.',
+    embedded: 'Leaves the wheel and one-finger scrolling to the page.',
+    renderText: 'Draws a text card. It gets the Markdown of the card.',
+    renderFile:
+      'Draws a file card, and the picture behind a group. It gets `file`, the path, and `subpath`, such as `#Heading`.',
+    fileHref:
+      'The address of a file, for its name above the card. Return `undefined` for a file that does not exist.',
+    onOpenFile:
+      'Opens a file when its name is clicked. The browser follows the address when you leave it out.',
+  }}
+/>

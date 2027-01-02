@@ -11,6 +11,7 @@ export const EXTENSIONS = {
   table: ['.csv', '.tsv'],
   map: ['.geojson', '.gpx'],
   calendar: ['.ics'],
+  canvas: ['.canvas'],
   image: [...IMAGE_EXTENSIONS],
   video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],

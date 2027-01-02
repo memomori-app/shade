@@ -23,6 +23,7 @@ const ON_SURFACE: ReadonlySet<FileSkeletonKind> = new Set([
   'table',
   'map',
   'calendar',
+  'canvas',
 ])
 
 export function FileSkeleton({
@@ -90,6 +91,7 @@ function KindSkeleton({
           <CsvSkeleton />
         </div>
       )
+    case 'canvas':
     case 'map':
       return (
         <div
