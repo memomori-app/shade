@@ -155,7 +155,7 @@ const TreeNode = memo(function TreeNode({
             <TreeEmptyRow depth={depth + 1}>{LOAD_FAILED}</TreeEmptyRow>
           )}
           {data?.length === 0 && !isCreatingHere && (
-            <TreeEmptyRow depth={depth + 1}>empty</TreeEmptyRow>
+            <TreeEmptyRow depth={depth + 1}>no directories</TreeEmptyRow>
           )}
           {data?.map((child) => (
             <TreeNode

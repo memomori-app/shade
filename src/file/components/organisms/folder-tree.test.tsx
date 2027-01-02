@@ -33,5 +33,5 @@ test('a directory that cannot load says so instead of looking empty', () => {
   fireEvent.click(screen.getByText('Garden'))
 
   expect(screen.getByText("Couldn't load directories.")).toBeTruthy()
-  expect(screen.queryByText('empty')).toBeNull()
+  expect(screen.queryByText('no directories')).toBeNull()
 })

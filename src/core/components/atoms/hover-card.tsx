@@ -51,12 +51,12 @@ export function HoverCard({
           sideOffset={6}
           collisionPadding={12}
           collisionAvoidance={{ side: 'none', fallbackAxisSide: 'none' }}
-          className="z-overlay data-[anchor-hidden]:invisible"
+          className="pointer-events-none z-overlay data-[anchor-hidden]:invisible data-[side=top]:flex data-[side=top]:h-dvh data-[side=top]:items-end"
         >
           <PreviewCard.Popup
             className={clsx(
               surfaceClass(),
-              'flex max-h-(--available-height) w-[min(36rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
+              'data-open:pointer-events-auto flex max-h-(--available-height) w-[min(36rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
               'origin-(--transform-origin) transition-[opacity,scale] duration-150 data-[starting-style]:opacity-0 data-[starting-style]:scale-98 data-[ending-style]:opacity-0',
             )}
             onPointerDown={selection.onPointerDown}

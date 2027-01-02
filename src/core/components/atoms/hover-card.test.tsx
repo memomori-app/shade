@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { HoverCard } from '@memomori-app/shade/core/components/atoms/hover-card'
+import '../../../../test-styles.css'
 
 afterEach(() => {
   window.getSelection()?.removeAllRanges()
@@ -90,6 +91,18 @@ test('content that loads in keeps the card on the side where it opened', async (
 
   grow(3000)
   await frames()
+
+  expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(top)
+})
+
+test('a card above its link never covers the link while content loads in', async () => {
+  const top = 500
+  const { popup, grow } = setup({ top })
+  await waitFor(() =>
+    expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(top),
+  )
+
+  grow(300)
 
   expect(popup.getBoundingClientRect().bottom).toBeLessThanOrEqual(top)
 })
