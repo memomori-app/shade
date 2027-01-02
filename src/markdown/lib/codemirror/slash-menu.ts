@@ -9,6 +9,7 @@ import type { EditorView } from '@codemirror/view'
 import { askForEmoji } from '@memomori-app/shade/markdown/lib/codemirror/insert-emoji'
 import { insertTable } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 import { isOpaque } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
+import { literalAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import { tableAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import {
   noteCompletion,
@@ -102,6 +103,7 @@ export function slashMenu(menus: SlashMenus | (() => SlashMenus)): Extension {
       if (!typed) return null
       const from = pos - typed[1]!.length
       if (isOpaque(syntaxTree(state), command ? line.from : from)) return null
+      if (literalAt(state, pos)) return null
       const query = typed[1]!.trim().toLowerCase()
       if (command)
         return { from, options: bestFor(completionsOf(read()), query) }

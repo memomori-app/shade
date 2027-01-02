@@ -66,6 +66,23 @@ gets the editor. Copy one to change a part of it, as in
 `{ ...editorTools.embed, run: pickFile }`. To change the keys of a tool, see
 [Shortcuts](/core/shortcuts#keys-of-the-editor-and-the-file-browser).
 
+## Keys inside a block
+
+A block here is a code block, math, a quote, a callout, HTML, the properties or a
+part of a container.
+
+| Key                    | What it does                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `Ctrl+A`               | Selects the text of the block, then the block around it, then the whole note  |
+| `Enter`                | Starts a line in the same block. In code and math it never starts a list item |
+| `Tab`, `Shift+Tab`     | Indents code at the caret. Moves a list item in or out with its sub-items     |
+| `Home`                 | Goes to the first letter, then to the start of the line                       |
+| `Backspace`, `Delete`  | Joins two lines without their `>` or `-`, and never breaks the code fence     |
+| `ArrowUp`, `ArrowDown` | Leaves a block that starts or ends the note, on a new line                    |
+
+Code and math take text as it is: no formatting keys, no `/` menu and no note
+links. Text pasted in a quote or in a list's code block stays inside it.
+
 ## With a toolbar
 
 `EditorToolbar` takes the same tools, in groups. Put it after the editor, inside the element
