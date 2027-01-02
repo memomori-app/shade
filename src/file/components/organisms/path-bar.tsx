@@ -20,6 +20,7 @@ import {
   SortMenu,
   type ListSort,
 } from '@memomori-app/shade/file/components/molecules/sort-menu'
+import { NameTag } from '@memomori-app/shade/file/components/atoms/name-tag'
 import { PathBarTitle } from '@memomori-app/shade/file/components/molecules/path-bar-title'
 import { SelectionToolbar } from '@memomori-app/shade/file/components/molecules/selection-toolbar'
 import type { ListingSelection } from '@memomori-app/shade/file/state/domain/listing'
@@ -103,7 +104,10 @@ function CompactFileBar({
   return (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
       {back && !file.editing ? (
-        <BackLink to={back} />
+        <div className="flex min-w-0 items-center">
+          <BackLink to={back} />
+          <NameTag>{file.tag}</NameTag>
+        </div>
       ) : (
         <PathBarTitle {...file} />
       )}

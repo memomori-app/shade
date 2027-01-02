@@ -1,0 +1,121 @@
+<Example name="notebook/run" height={500} wide />
+
+Click a cell to edit it. Shift+Enter runs it and goes to the next one, Ctrl+Enter or
+Cmd+Enter runs it and stays, and Escape closes it.
+
+These parts draw a notebook and report what people do. Your app keeps the cells, runs the
+code and draws the results, so any language works.
+
+## Leave things out
+
+A cell shows only what you give it. Without `onRun` it has no run button, without `onEdit`
+a click does nothing, and without `onAdd`, `onMove`, `onChangeKind` and `onDelete` it has
+no menu. That makes a notebook to read.
+
+## Load the editor late
+
+`NotebookCellEditor` brings in CodeMirror and the cell does not. Load it with `lazy` from
+React, and a notebook that is only read stays small.
+
+## Files
+
+Put `NotebookFiles` in the `footer` of a cell to show which files it read and made.
+
+<Example name="notebook/files" height={160} />
+
+## Props
+
+### Notebook
+
+<Props
+  of="Notebook"
+  from="code/components/organisms/notebook"
+  about={{
+    toolbar: 'Goes above the cells and stays while they scroll.',
+    side: 'A panel beside the cells, or below them in a narrow place.',
+    children: 'The cells.',
+  }}
+/>
+
+### NotebookToolbar
+
+<Props
+  of="NotebookToolbar"
+  from="code/components/molecules/notebook-toolbar"
+  about={{
+    running: 'Turns Run all into Stop.',
+    status: 'Says what is happening, such as how many cells are left.',
+    disabled: 'Fades Run all, for a notebook without cells.',
+    onRunAll: 'Runs every cell.',
+    onStop: 'Stops the run.',
+  }}
+/>
+
+### NotebookCell
+
+<Props
+  of="NotebookCell"
+  from="code/components/organisms/notebook-cell"
+  about={{
+    kind: 'Code or text. Only code has a run button and a number.',
+    children: 'The code or the text, drawn for reading.',
+    editor: 'Takes the place of the children while the cell is edited.',
+    results: 'What the code gave.',
+    footer: 'Goes under the results.',
+    count: 'The number of the run that gave the results.',
+    state: 'Whether the cell runs, or waits for others.',
+    foldCode: 'Hides the code until someone opens it.',
+    foldResults: 'Hides the results until someone opens them.',
+    onRun: 'Runs the cell.',
+    onStop: 'Stops the run.',
+    onEdit: 'Runs on a click in the cell, with the place of the click.',
+    onAdd: 'Adds a cell below this one.',
+    onMove: 'Moves the cell up (-1) or down (1).',
+    onChangeKind: 'Turns code into text, or text into code.',
+    onDelete: 'Deletes the cell.',
+  }}
+/>
+
+### NotebookCellEditor
+
+<Props
+  of="NotebookCellEditor"
+  from="code/components/organisms/notebook-cell-editor"
+  about={{
+    source: 'The code or the text.',
+    fileName: 'Picks the language.',
+    label: 'Names the editor for a screen reader.',
+    lineWrapping: 'Breaks a long line instead of scrolling.',
+    caretAt:
+      'Where the click was, from `onEdit`. The caret goes there, or to the end when you leave it out.',
+    extensions:
+      'CodeMirror extensions to add. They are read once, when the editor opens.',
+    onChange: 'Runs with the new text on every change.',
+    onRun: 'Runs on the run keys, and says whether to go to the next cell.',
+    onClose: 'Runs on Escape.',
+  }}
+/>
+
+### NotebookAddCell
+
+<Props
+  of="NotebookAddCell"
+  from="code/components/molecules/notebook-add-cell"
+  about={{ onAdd: 'Adds a cell at the end.' }}
+/>
+
+### NotebookFiles
+
+<Props
+  of="NotebookFiles"
+  from="code/components/molecules/notebook-files"
+  about={{
+    read: 'The files the cell read.',
+    made: 'The files the cell made.',
+    seconds: 'How long the cell took.',
+    redraws:
+      'Says in the tooltip that a change to the file runs the cell again.',
+    onOpen: 'Opens a file that the cell read.',
+    onDownload: 'Downloads a file that the cell made.',
+  }}
+/>

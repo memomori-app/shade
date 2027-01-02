@@ -7,6 +7,13 @@ folder and a way back.
 
 <Example name="path-bar/file" height={160} />
 
+## With a tag
+
+`tag` on the file puts a short word after its name. On a small screen it follows the way
+back.
+
+<Example name="path-bar/tag" height={160} />
+
 ## In a narrow column
 
 `narrow` shows only the name of the folder. The path and the ways to sort go in menus.
@@ -20,7 +27,7 @@ folder and a way back.
   from="file/components/organisms/path-bar"
   about={{
     path: 'The folders. Each has a label, and an href or an onClick. Give one a directory to let people drop files on it.',
-    file: 'The open file, with its name and what runs when it is renamed.',
+    file: 'The open file, with its name, a tag after it, and what runs when it is renamed.',
     menu: 'The actions of the folder or the file.',
     compactMenuRef: 'The menu button of a file on a small screen.',
     actions: 'Buttons on the right.',

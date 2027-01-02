@@ -362,6 +362,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'Edits a note, as plain text or as a live preview.',
       ),
       page(
+        'code/notebook',
+        'Notebook',
+        'Cells of code and text that people run and edit.',
+      ),
+      page(
         'file/path-bar',
         'Path bar',
         'The top of a page of files: where you are, and what you can do there.',
