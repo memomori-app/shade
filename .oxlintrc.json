@@ -71,6 +71,7 @@
                   "**/markdown/**",
                   "@memomori-app/charon/**",
                   "!@memomori-app/charon/delimited",
+                  "!@memomori-app/charon/model-source",
                   "@codemirror/**",
                   "@iizukak/codemirror-*",
                   "@replit/codemirror-*",
@@ -79,7 +80,7 @@
                   "prettier",
                   "prettier/**"
                 ],
-                "message": "Shade's file domain builds on core and Charon's CSV parser."
+                "message": "Shade's file domain builds on core and Charon's file parsers."
               }
             ]
           }

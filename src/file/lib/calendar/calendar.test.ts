@@ -322,6 +322,20 @@ describe('repeating events', () => {
     expect(calendar.cutAfter).toBe(true)
   })
 
+  test('an event with endless dates of its own shows the first ones', () => {
+    const dates = Array.from({ length: 100_000 }, (_, index) =>
+      written(Date.UTC(1990, 0, 1) + index * 3_600_000),
+    )
+    const calendar = read(
+      ics(
+        vevent('UID:a', 'DTSTART:20270104T090000', `RDATE:${dates.join(',')}`),
+      ),
+    )
+    expect(all(calendar).length).toBeGreaterThan(10_000)
+    expect(all(calendar).length).toBeLessThan(100_000)
+    expect(calendar.cutAfter).toBe(true)
+  })
+
   test('a thousand birthdays all show this year', () => {
     const calendar = read(
       ics(

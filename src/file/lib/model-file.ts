@@ -14,12 +14,15 @@ import {
   PointsMaterial,
 } from 'three'
 import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
-import { glbExtensions } from '@memomori-app/shade/file/lib/glb'
-import { ModelError } from '@memomori-app/shade/file/lib/model-error'
 import {
+  checkPly,
+  checkStl,
+  checkThreeMf,
   modelFormat,
   type ModelFormat,
-} from '@memomori-app/shade/file/lib/model-format'
+} from '@memomori-app/charon/model-source'
+import { glbExtensions } from '@memomori-app/shade/file/lib/glb'
+import { ModelError } from '@memomori-app/shade/file/lib/model-error'
 
 export type ModelFile = { scene: Object3D; animations: AnimationClip[] }
 
@@ -29,7 +32,7 @@ const READERS: Record<ModelFormat, (bytes: ArrayBuffer) => Promise<ModelFile>> =
   { glb: readGlb, stl: readStl, '3mf': read3mf, obj: readObj, ply: readPly }
 
 export async function readModel(bytes: ArrayBuffer): Promise<ModelFile> {
-  const format = modelFormat(bytes)
+  const format = modelFormat(new Uint8Array(bytes))
   if (!format) throw new ModelError('unreadable')
   try {
     return await READERS[format](bytes)
@@ -42,7 +45,13 @@ async function readGlb(bytes: ArrayBuffer): Promise<ModelFile> {
   const extensions = glbExtensions(bytes)
   if (!extensions) throw new Error('The GLB file is cut off')
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
-  const loader = new GLTFLoader()
+  const inside = new Map<string, string>()
+  const manager = new LoadingManager()
+  manager.setURLModifier((url) => {
+    if (!inside.has(url)) inside.set(url, insideUrl(url))
+    return inside.get(url)!
+  })
+  const loader = new GLTFLoader(manager)
   let draco: DRACOLoader | undefined
   try {
     if (extensions.has('KHR_draco_mesh_compression')) {
@@ -62,11 +71,27 @@ async function readGlb(bytes: ArrayBuffer): Promise<ModelFile> {
     return await loader.parseAsync(bytes, '')
   } finally {
     draco?.dispose()
+    for (const [from, url] of inside) if (from !== url) URL.revokeObjectURL(url)
   }
+}
+
+// A model is someone else's file, so it may not open addresses. Its data: parts
+// become blob: ones, since the security policy lets no data: address be fetched.
+function insideUrl(url: string) {
+  if (url.startsWith('blob:')) return url
+  const data = /^data:([^,]*?)(;base64)?,/i.exec(url)
+  if (!data) throw new Error('The model keeps some of its parts in other files')
+  const [start, type, base64] = data
+  const text = decodeURIComponent(url.slice(start.length))
+  const bytes = base64
+    ? Uint8Array.from(atob(text), (char) => char.charCodeAt(0))
+    : text
+  return URL.createObjectURL(new Blob([bytes], { type }))
 }
 
 async function readStl(bytes: ArrayBuffer): Promise<ModelFile> {
   const { STLLoader } = await import('three/addons/loaders/STLLoader.js')
+  checkStl(new Uint8Array(bytes))
   const geometry = new STLLoader().parse(bytes)
   // Many programs write empty normals.
   geometry.computeVertexNormals()
@@ -76,7 +101,11 @@ async function readStl(bytes: ArrayBuffer): Promise<ModelFile> {
 }
 
 async function read3mf(bytes: ArrayBuffer): Promise<ModelFile> {
-  const { ThreeMFLoader } = await import('three/addons/loaders/3MFLoader.js')
+  const [{ ThreeMFLoader }, { unzipSync }] = await Promise.all([
+    import('three/addons/loaders/3MFLoader.js'),
+    import('three/addons/libs/fflate.module.js'),
+  ])
+  checkThreeMf(new Uint8Array(bytes), unzipSync)
   const manager = new LoadingManager()
   let loading = false
   manager.onStart = () => (loading = true)
@@ -121,6 +150,7 @@ async function readObj(bytes: ArrayBuffer): Promise<ModelFile> {
 
 async function readPly(bytes: ArrayBuffer): Promise<ModelFile> {
   const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js')
+  checkPly(new Uint8Array(bytes))
   const geometry = new PLYLoader().parse(bytes)
   const vertexColors = geometry.hasAttribute('color')
   const color = vertexColors ? 0xffffff : UNPAINTED

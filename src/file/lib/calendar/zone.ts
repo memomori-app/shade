@@ -18,15 +18,18 @@ export type Zone = {
 const MAX_OFFSETS = 20_000
 const MAX_OBSERVANCES = 100
 const MAX_DATES = 100
+const OBSERVANCE_WORK = 20
 
-const wallFormats = new Map<string, Intl.DateTimeFormat | null>()
+const MAX_FORMATS = 600
+
+const wallFormats = new Map<string, Intl.DateTimeFormat>()
 
 function wallFormat(id: string): Intl.DateTimeFormat | null {
-  const known = wallFormats.get(id)
-  if (known !== undefined) return known
-  let format: Intl.DateTimeFormat | null = null
+  const key = id.toLowerCase()
+  const known = wallFormats.get(key)
+  if (known) return known
   try {
-    format = new Intl.DateTimeFormat('en-US', {
+    const format = new Intl.DateTimeFormat('en-US', {
       timeZone: id,
       hourCycle: 'h23',
       year: 'numeric',
@@ -36,11 +39,12 @@ function wallFormat(id: string): Intl.DateTimeFormat | null {
       minute: 'numeric',
       second: 'numeric',
     })
+    if (wallFormats.size >= MAX_FORMATS) wallFormats.clear()
+    wallFormats.set(key, format)
+    return format
   } catch {
-    format = null
+    return null
   }
-  wallFormats.set(id, format)
-  return format
 }
 
 function readWall(instant: number, id: string): number {
@@ -132,10 +136,15 @@ function writtenZone(
     })
   if (!observances.length) return null
 
+  const starts = observances
+    .map(({ start, offset }) => ({ at: start, offset }))
+    .sort((a, b) => a.at - b.at)
   const changesByYear = new Map<number, { at: number; offset: number }[]>()
   const changesIn = (year: number) => {
     const known = changesByYear.get(year)
     if (known) return known
+    work.left -= observances.length * OBSERVANCE_WORK
+    if (work.left <= 0) return starts
     const now = Date.UTC(year + 1, 0, 1)
     const changes = observances
       .flatMap(({ start, offset, rule, until, dates }) => {

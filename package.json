@@ -129,7 +129,6 @@
       "./file/hooks/use-cell-editing": null,
       "./file/lib/glb": null,
       "./file/lib/model-file": null,
-      "./file/lib/model-format": null,
       "./file/lib/csv/clipboard": null,
       "./file/lib/csv/drag-scroll": null,
       "./file/lib/csv/number": null,

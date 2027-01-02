@@ -11,8 +11,10 @@ const FREQUENCIES = [
   'YEARLY',
 ] as const
 const YEAR_DAYS = 366
+const MAX_NTH = 53
 const MAX_INTERVAL = 1_000_000
 const MAX_WORK = 3_000_000
+const TIME_WORK = 3
 
 type Frequency = (typeof FREQUENCIES)[number]
 
@@ -71,11 +73,17 @@ export function readRule(value: string): Rule | null {
     count: positive('COUNT'),
     until: parts.get('UNTIL') ?? null,
     weekStart: Math.max(0, WEEKDAYS.indexOf(parts.get('WKST') ?? 'MO')),
-    weekdays: list('BYDAY').flatMap((written) => {
-      const day = WEEKDAYS.indexOf(written.slice(-2))
-      const nth = Number(written.slice(0, -2))
-      return day < 0 || !Number.isInteger(nth) ? [] : [{ day, nth }]
-    }),
+    weekdays: [
+      ...new Map(
+        list('BYDAY').flatMap((written): [string, Weekday][] => {
+          const day = WEEKDAYS.indexOf(written.slice(-2))
+          const nth = Number(written.slice(0, -2))
+          return day < 0 || !Number.isInteger(nth) || Math.abs(nth) > MAX_NTH
+            ? []
+            : [[`${nth} ${day}`, { day, nth }]]
+        }),
+      ).values(),
+    ],
     months: numbers('BYMONTH', 1, 12),
     monthDays: numbers('BYMONTHDAY', -31, 31),
     yearDays: numbers('BYYEARDAY', -YEAR_DAYS, YEAR_DAYS),
@@ -230,7 +238,7 @@ export function repeat(
   const timesIn = (index: number) => {
     const [first, length] = period.span(index)
     const times: number[] = []
-    for (let day = first; day < first + length; day++) {
+    for (let day = first; day < first + length && work.left > 0; day++) {
       work.left -= 1 + rule.weekdays.length
       const month = monthOf(day * DAY_MS)
       if (rule.months.length && !rule.months.includes(mod(month, 12) + 1)) {
@@ -238,7 +246,7 @@ export function repeat(
         continue
       }
       if (!matches(rule, day)) continue
-      work.left -= rule.hours.length * rule.minutes.length
+      work.left -= TIME_WORK * rule.hours.length * rule.minutes.length
       for (const hour of rule.hours)
         for (const minute of rule.minutes)
           times.push(
@@ -260,25 +268,23 @@ export function repeat(
   }
 
   const current = Math.max(0, Math.floor(period.near(now)))
-  const later: number[] = [start]
+  const before: number[] = []
+  const after: number[] = []
+  const add = (time: number) => (time < now ? before : after).push(time)
+  add(start)
   for (const time of from(rule.count === null ? current : 0)) {
-    if (later.length === rule.count) break
-    later.push(time)
+    if (before.length + after.length === rule.count) break
+    if (after.length > limit) break
+    add(time)
   }
-  let before = later.filter((time) => time < now)
-  const after = later.filter((time) => time >= now)
   if (rule.count === null)
     for (
-      let index = current - 1;
+      let index = Math.min(current - 1, end);
       index >= 0 && before.length <= limit && work.left > 0;
       index--
     )
-      before = [
-        ...timesIn(index).filter(
-          (time) => time > start && time <= last && time < now,
-        ),
-        ...before,
-      ]
+      for (const time of timesIn(index))
+        if (time > start && time <= last && time < now) before.push(time)
   before.sort((a, b) => a - b)
   const spent = work.left <= 0
   return {
@@ -287,6 +293,6 @@ export function repeat(
     cutAfter:
       spent ||
       after.length > limit ||
-      (until > horizon && later.length !== rule.count),
+      (until > horizon && before.length + after.length !== rule.count),
   }
 }

@@ -69,8 +69,8 @@ export type ParsedCalendar =
   | { ok: false; error: string; empty: boolean }
 
 const MAX_REPEATS = 400
-const MIN_REPEATS = 10
 const MAX_TOTAL_REPEATS = 50_000
+const DATE_WORK = 50
 const LINK_PROPERTIES = new Set([
   'URL',
   'CONFERENCE',
@@ -158,7 +158,7 @@ export function parseCalendar(
   const repeating = series.filter(({ event }) => event.repeats).length
   const limit = Math.min(
     MAX_REPEATS,
-    Math.max(MIN_REPEATS, Math.floor(MAX_TOTAL_REPEATS / repeating)),
+    Math.max(1, Math.floor(MAX_TOTAL_REPEATS / repeating)),
   )
   const occurrences: Occurrence[] = []
   const repeatsOf = new Map<string, CalendarEvent['repeats']>()
@@ -207,16 +207,21 @@ function timeOf({ params, value }: Property, zoneOf: ZoneOf): Time | null {
   return time && { ...time, zone: zoneOf(params.TZID, time.utc) }
 }
 
-function timesOf(properties: Property[], name: string, zoneOf: ZoneOf): Time[] {
+function timesOf(
+  properties: Property[],
+  name: string,
+  { zoneOf, work }: { zoneOf: ZoneOf; work: Work },
+): Time[] {
   return properties
     .filter((property) => property.name === name)
     .flatMap((property) =>
-      property.value
-        .split(',')
-        .flatMap(
-          (value) =>
-            timeOf({ ...property, value: value.split('/')[0]! }, zoneOf) ?? [],
-        ),
+      property.value.split(',').flatMap((value) => {
+        work.left -= DATE_WORK
+        if (work.left <= 0) return []
+        return (
+          timeOf({ ...property, value: value.split('/')[0]! }, zoneOf) ?? []
+        )
+      }),
     )
 }
 
@@ -328,18 +333,25 @@ function startsOf(
         work,
       })
     : { times: [start.wall], cutBefore: false, cutAfter: false }
-  const removed = new Set(timesOf(properties, 'EXDATE', zoneOf).map(keyOf))
+  const removed = new Set(
+    timesOf(properties, 'EXDATE', { zoneOf, work }).map(keyOf),
+  )
   const skipped = (key: string) => removed.has(key) || skip?.has(key)
   const starts = new Map<string, Time>()
   for (const time of [
     ...found.times.map((wall) => ({ ...start, wall })),
-    ...timesOf(properties, 'RDATE', zoneOf),
+    ...timesOf(properties, 'RDATE', { zoneOf, work }),
   ]) {
     const key = keyOf(time)
     if (!skipped(key) && !skipped(`day ${dayOf(time.wall)}`))
       starts.set(key, time)
   }
-  return { ...found, starts: [...starts.values()] }
+  const spent = work.left <= 0
+  return {
+    starts: [...starts.values()],
+    cutBefore: found.cutBefore || spent,
+    cutAfter: found.cutAfter || spent,
+  }
 }
 
 function lastWall(until: string | null, start: Time): number | null {
