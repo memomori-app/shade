@@ -26,6 +26,7 @@ const VISUALS = new Set([
   ...VIDEO_EXTENSIONS,
   '.excalidraw',
   '.geojson',
+  '.gpx',
 ])
 const IMAGE_RE =
   /^(!\[[^\]]*\]\(\S*?(?:\s+(?:"[^"]*"|'[^']*'))?\))(?:\{([^{}]*)\})?$/

@@ -6,6 +6,7 @@ test.each([
   ['board.excalidraw', 'drawing'],
   ['budget.csv', 'table'],
   ['walk.geojson', 'map'],
+  ['walk.GPX', 'map'],
   ['IMG_1.JPG', 'image'],
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],

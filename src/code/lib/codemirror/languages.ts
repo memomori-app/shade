@@ -3,7 +3,18 @@ import type { Extension } from '@codemirror/state'
 import { languages as builtinLanguages } from '@codemirror/language-data'
 import { getBaseName } from '@memomori-app/shade/core/utils/path'
 
+function sameAs(name: string, extension: string, builtin: string) {
+  return LanguageDescription.of({
+    name,
+    extensions: [extension],
+    load: () =>
+      LanguageDescription.matchLanguageName(builtinLanguages, builtin)!.load(),
+  })
+}
+
 const extraLanguages: LanguageDescription[] = [
+  sameAs('GeoJSON', 'geojson', 'JSON'),
+  sameAs('GPX', 'gpx', 'XML'),
   LanguageDescription.of({
     name: 'Elixir',
     extensions: ['ex', 'exs', 'heex'],

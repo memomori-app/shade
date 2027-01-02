@@ -8,7 +8,7 @@ export const EXTENSIONS = {
   markdown: ['.md', '.markdown'],
   drawing: ['.excalidraw'],
   table: ['.csv', '.tsv'],
-  map: ['.geojson'],
+  map: ['.geojson', '.gpx'],
   image: [...IMAGE_EXTENSIONS],
   video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],
