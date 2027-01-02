@@ -15,6 +15,8 @@ type MarkdownNode = {
 
 export type FormatKind = 'markdown' | 'text' | 'drawing'
 
+export type TidyLine = (line: string) => string
+
 export type FormatTarget = { kind: FormatKind; fileName: string }
 
 export type Formatter = {
@@ -103,6 +105,7 @@ export function formatterFor({
 export async function formatWith(
   source: string,
   formatter: Formatter,
+  tidyLayoutLine: TidyLine = (line) => line,
 ): Promise<string> {
   const [standalone, plugins] = await Promise.all([
     import('prettier/standalone'),
@@ -114,7 +117,7 @@ export async function formatWith(
     proseWrap: 'preserve',
   }
   if (formatter.parser !== 'markdown') return standalone.format(source, options)
-  return shieldLayouts(source, (text) =>
+  return shieldLayouts(source, tidyLayoutLine, (text) =>
     formatShieldingSubscripts(standalone, text, options),
   )
 }
@@ -125,6 +128,7 @@ const FENCE_LINE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}|~{3,})(.*)$/
 
 async function shieldLayouts(
   source: string,
+  tidy: TidyLine,
   format: (text: string) => Promise<string>,
 ) {
   let nonce = 0
@@ -144,7 +148,7 @@ async function shieldLayouts(
     }
     const [, before = '', text] = LAYOUT_LINE.exec(line) ?? []
     if (text === undefined) return line
-    kept.push(text)
+    kept.push(tidy(text))
     return `${before}<!--layout${nonce}n${kept.length - 1}-->`
   })
   if (kept.length === 0) return format(source)

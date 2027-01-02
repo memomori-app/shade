@@ -576,7 +576,7 @@ class LayoutHost {
     if (node) {
       const name = toggle.dataset.toggle!
       const isOn = (node.options[name] ?? 'false') !== 'false'
-      setOption(view, node, name, isOn ? null : true)
+      setOption(view, node, name, isOn ? null : 'true')
       return
     }
     const words = target.closest(`.${TITLE_CLASS}`)

@@ -77,7 +77,7 @@ async function offered(view: EditorView, first: string) {
 test.each([
   ['/', 'Heading 1', 'milk\n# '],
   ['/h2', 'Heading 2', 'milk\n## '],
-  ['/war', 'Alert: Warning', 'milk\n\n::: alert {type="warning"}\nText\n:::'],
+  ['/war', 'Alert: Warning', 'milk\n\n::: alert type="warning"\nText\n:::'],
 ])('%s and Enter insert %s', async (typed, label, expected) => {
   const view = setup('milk\n')
   await userEvent.keyboard(typed)

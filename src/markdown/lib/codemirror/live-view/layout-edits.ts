@@ -6,6 +6,8 @@ import {
 import type { EditorView } from '@codemirror/view'
 import {
   containerNamed,
+  optionText,
+  writtenOptions,
   type Containers,
 } from '@memomori-app/charon/containers'
 import { parseBlocks } from '@memomori-app/shade/markdown/lib/codemirror/live-view/blocks'
@@ -21,8 +23,6 @@ import {
   type LayoutPiece,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
 
-const OPTION_RE =
-  /([a-z][\w-]*)(?:=(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s"']+))?/gi
 const TITLES: Readonly<Record<string, string | undefined>> = {
   steps: 'Step',
   accordion: 'Panel',
@@ -34,27 +34,25 @@ const NUMBERED: Readonly<Record<string, string | undefined>> = {
   slider: 'Slide',
 }
 
-const written = (name: string, value: string | true) =>
-  value === true ? name : `${name}="${value.replace(/["\\]/g, '\\$&')}"`
-
-const OPENING_RE = /^(\s*:{3,}[ \t]*[a-z][\w-]*)[ \t]*(?:\{(.*)\})?\s*$/i
+const BRACED_RE = /^(\s*:{3,}[ \t]*[a-z][\w-]*)[ \t]*\{(.*)\}\s*$/i
 
 export function withOption(
   line: string,
   name: string,
-  value: string | true | null,
+  value: string | null,
 ): string {
-  const [, head, options = ''] = OPENING_RE.exec(line) ?? []
-  if (head === undefined) return line
-  let found = false
-  const kept = [...options.matchAll(OPTION_RE)].flatMap(([text, key]) => {
-    if (key!.toLowerCase() !== name) return [text]
-    if (found || value === null) return []
-    found = true
-    return [written(name, value)]
-  })
-  if (!found && value !== null) kept.push(written(name, value))
-  return kept.length ? `${head} {${kept.join(' ')}}` : head
+  const plain = line.trimEnd().replace(BRACED_RE, '$1 $2').trimEnd()
+  const indent = plain.length - plain.trimStart().length
+  const [first, ...others] = writtenOptions(plain.trimStart()).filter(
+    (option) => option.name === name,
+  )
+  const text = value === null ? '' : ` ${optionText(name, value)}`
+  if (!first) return plain + text
+  return [first, ...others].reduceRight((all, option) => {
+    const before = all.slice(0, indent + option.from).trimEnd()
+    const after = all.slice(indent + option.to)
+    return before + (option === first ? text : '') + after
+  }, plain)
 }
 
 export function editLayout(view: EditorView, spec: TransactionSpec) {
@@ -74,7 +72,7 @@ export function setOption(
   view: EditorView,
   { from, openTo }: LayoutNode,
   name: string,
-  value: string | true | null,
+  value: string | null,
 ) {
   const line = view.state.sliceDoc(from, openTo)
   const insert = withOption(line, name, value)
@@ -87,7 +85,7 @@ export function setOption(
 
 function partText(block: string, part: string, number: number) {
   const title = TITLES[block]
-  const options = title ? ` {title="${title} ${number}"}` : ''
+  const options = title ? ` title="${title} ${number}"` : ''
   const named = NUMBERED[block]
   return `::: ${part}${options}\n${named ? `${named} ${number}` : 'Text'}`
 }
@@ -95,10 +93,10 @@ function partText(block: string, part: string, number: number) {
 export function layoutText(block: string, containers?: Containers) {
   const part = containerNamed(block, containers)?.part?.name
   if (part === undefined) {
-    const title = block === 'spoiler' ? ' {title="Spoiler"}' : ''
+    const title = block === 'spoiler' ? ' title="Spoiler"' : ''
     return `::: ${block}${title}\nText\n:::`
   }
-  const options = block === 'stack' ? ' {direction="horizontal"}' : ''
+  const options = block === 'stack' ? ' direction="horizontal"' : ''
   const parts = [1, 2, 3].map(
     (number) => `${partText(block, part, number)}\n:::`,
   )

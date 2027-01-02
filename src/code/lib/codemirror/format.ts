@@ -14,6 +14,7 @@ import {
   formatterFor,
   type FormatKind,
   type FormatTarget,
+  type TidyLine,
 } from '@memomori-app/shade/code/lib/formatter'
 import { editorFile } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
 import { codeBinding } from '@memomori-app/shade/code/lib/component-shortcuts'
@@ -21,6 +22,10 @@ import { notifyToast } from '@memomori-app/shade/core/state/contexts/toast-conte
 
 export const formatKind = Facet.define<FormatKind, FormatKind>({
   combine: (kinds) => kinds[0] ?? 'text',
+})
+
+export const layoutLineFormat = Facet.define<TidyLine, TidyLine | undefined>({
+  combine: ([tidy]) => tidy,
 })
 
 const lock = new Compartment()
@@ -104,7 +109,11 @@ export async function formatEditorDocument(
   })
   let formatted: string
   try {
-    formatted = await formatWith(source, formatter)
+    formatted = await formatWith(
+      source,
+      formatter,
+      view.state.facet(layoutLineFormat),
+    )
   } finally {
     view.dispatch({ effects: lock.reconfigure([]) })
   }

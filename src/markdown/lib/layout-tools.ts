@@ -95,7 +95,7 @@ export const layoutTool = (
 })
 
 const alertTool = (label: string, Icon: LucideIcon, type: string) =>
-  layoutTool(label, Icon, 'alert', `::: alert {type="${type}"}\nText\n:::`)
+  layoutTool(label, Icon, 'alert', `::: alert type="${type}"\nText\n:::`)
 
 const alertTools = [
   alertTool('Info', Info, 'info'),
@@ -174,7 +174,7 @@ export const layoutToggle = (
   label,
   Icon: Check,
   checked: on,
-  run: (view) => setOption(view, node, option, on ? null : true),
+  run: (view) => setOption(view, node, option, on ? null : 'true'),
 })
 
 function blockOptions(block: LayoutNode): LayoutItem[] {

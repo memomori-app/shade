@@ -37,7 +37,7 @@ const containers: Containers = {
 
 const note = `Click the ticket or its title and type.
 
-::: ticket {title="Near bank"}
+::: ticket title="Near bank"
 One coin, **both** ways.
 :::
 
@@ -49,12 +49,7 @@ This app turned the slider off, so it stays text.
 const renderer = createRenderer({ containers })
 const groups = [
   [
-    layoutTool(
-      'Ticket',
-      Ticket,
-      'ticket',
-      '::: ticket {title="Ticket"}\n\n:::',
-    ),
+    layoutTool('Ticket', Ticket, 'ticket', '::: ticket title="Ticket"\n\n:::'),
     layoutTools.grid,
   ],
 ]

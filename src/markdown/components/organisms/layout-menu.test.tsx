@@ -83,7 +83,7 @@ test('the options menu sets an option and leaves the caret in its part', async (
   await userEvent.click(
     await screen.findByRole('menuitemcheckbox', { name: 'Large' }),
   )
-  expect(text(view)).toContain('::: grid {gap="large"}\n')
+  expect(text(view)).toContain('::: grid gap="large"\n')
   await waitFor(() => expect(view.hasFocus).toBe(true))
   await userEvent.keyboard('X')
   expect(text(view)).toContain('Xtwo')
@@ -103,7 +103,7 @@ test('a part is moved and deleted from the options menu', async () => {
 test('a tap opens the options and their lists on a phone', async () => {
   await page.viewport(390, 800)
   const view = await setup(
-    '::: steps\n::: step {title=A}\none\n:::\n:::',
+    '::: steps\n::: step title="A"\none\n:::\n:::',
     'one',
   )
   await openOptions()
@@ -111,20 +111,20 @@ test('a tap opens the options and their lists on a phone', async () => {
   await userEvent.click(
     await screen.findByRole('menuitemcheckbox', { name: 'Number' }),
   )
-  expect(text(view)).toContain('::: steps {marker="number"}\n')
+  expect(text(view)).toContain('::: steps marker="number"\n')
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   await waitFor(() => expect(view.hasFocus).toBe(true))
 })
 
 test('an alert changes its type', async () => {
   await page.viewport(1200, 800)
-  const view = await setup('::: alert {type=warning}\nWait.\n:::', 'Wait')
+  const view = await setup('::: alert type="warning"\nWait.\n:::', 'Wait')
   await openOptions()
   await userEvent.hover(await screen.findByRole('menuitem', { name: 'Type' }))
   await userEvent.click(
     await screen.findByRole('menuitemcheckbox', { name: 'Danger' }),
   )
-  expect(text(view)).toBe('::: alert {type="danger"}\nWait.\n:::')
+  expect(text(view)).toBe('::: alert type="danger"\nWait.\n:::')
 })
 
 test('a right-click on a part that is not open offers its actions', async () => {

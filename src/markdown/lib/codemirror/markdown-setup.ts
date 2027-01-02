@@ -23,8 +23,14 @@ import {
   createEditorSetup,
   type EditorSettings,
 } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
-import { formatKind } from '@memomori-app/shade/code/lib/codemirror/format'
-import type { Containers } from '@memomori-app/charon/containers'
+import {
+  formatKind,
+  layoutLineFormat,
+} from '@memomori-app/shade/code/lib/codemirror/format'
+import {
+  tidyContainerLine,
+  type Containers,
+} from '@memomori-app/charon/containers'
 import { matchCodeLanguage } from '@memomori-app/shade/code/lib/codemirror/languages'
 import { freshDocument } from '@memomori-app/shade/code/lib/codemirror/sync-annotation'
 import { editKeys } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
@@ -120,6 +126,7 @@ export const noteExtensions = (
   EDIT_KEYS,
   LINE_HEIGHT,
   formatKind.of('markdown'),
+  layoutLineFormat.of(tidyContainerLine),
   extensions,
   toolbarSpace,
   layoutWarnings(containers),

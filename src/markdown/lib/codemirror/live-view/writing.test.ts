@@ -176,7 +176,7 @@ const BLOCKS: Record<string, Case> = {
     all: 'title: one\ntags: two',
   },
   'an alert': {
-    doc: '::: alert {type="info"}\non‸e\n\ntwo\n:::',
+    doc: '::: alert type="info"\non‸e\n\ntwo\n:::',
     all: 'one\n\ntwo',
   },
   'a column': {
@@ -188,15 +188,15 @@ const BLOCKS: Record<string, Case> = {
     all: 'one',
   },
   'a step': {
-    doc: '::: steps\n::: step {title="First"}\non‸e\n:::\n:::',
+    doc: '::: steps\n::: step title="First"\non‸e\n:::\n:::',
     all: 'one',
   },
   'a tab': {
-    doc: '::: tabs\n::: tab {title="First"}\non‸e\n:::\n:::',
+    doc: '::: tabs\n::: tab title="First"\non‸e\n:::\n:::',
     all: 'one',
   },
   'an accordion panel': {
-    doc: '::: accordion\n::: panel {title="First"}\non‸e\n:::\n:::',
+    doc: '::: accordion\n::: panel title="First"\non‸e\n:::\n:::',
     all: 'one',
   },
   'a slide': {

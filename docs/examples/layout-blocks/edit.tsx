@@ -35,21 +35,21 @@ Longer and quieter.
 :::
 
 ::: steps
-::: step {title="Pack" done}
+::: step title="Pack" done="true"
 Only what fits.
 :::
-::: step {title="Take the train"}
+::: step title="Take the train"
 From platform 4.
 :::
 :::
 
 ::: tabs
-::: tab {title="Food"}
+::: tab title="Food"
 | Shop | Price |
 | ---- | ----- |
 | Ito  | 900   |
 :::
-::: tab {title="Baths"}
+::: tab title="Baths"
 The old one closes at nine.
 :::
 :::

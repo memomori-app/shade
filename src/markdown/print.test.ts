@@ -24,7 +24,7 @@ test('a slider and a row that scrolls sideways print whole, at full size', async
   onTestFinished(page.remove)
   page.body.innerHTML = `<div class="charon">${await renderToHtml(
     [
-      '::: slider {height=small}',
+      '::: slider height="small"',
       ...['one', 'two', 'three'].flatMap((slide) => [
         '::: slide',
         slide,
@@ -32,7 +32,7 @@ test('a slider and a row that scrolls sideways print whole, at full size', async
       ]),
       ':::',
       '',
-      '::: stack {direction=horizontal wrap=false}',
+      '::: stack direction="horizontal" wrap="false"',
       ...['four', 'five', 'six'].flatMap((item) => [
         '::: item',
         `${item} `.repeat(30),

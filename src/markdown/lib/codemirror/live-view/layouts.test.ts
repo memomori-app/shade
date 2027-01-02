@@ -7,6 +7,7 @@ import type { Containers } from '@memomori-app/charon/containers'
 import { escapeHtml } from '@memomori-app/charon/html'
 import { createRenderer } from '@memomori-app/charon/parser'
 import '../../../../../test-styles.css'
+import { formatEditorDocument } from '@memomori-app/shade/code/lib/codemirror/format'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { blockInsertion } from '@memomori-app/shade/markdown/lib/codemirror/file-drop-line'
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
@@ -228,7 +229,7 @@ test('typing a block name and Enter makes the block', async () => {
   const view = await setup('a\n\n|', {})
   await press('::: tabs{Enter}')
   expect(marked(view)).toBe(
-    'a\n\n::: tabs\n::: tab {title="Tab 1"}\nText|\n:::\n::: tab {title="Tab 2"}\nText\n:::\n::: tab {title="Tab 3"}\nText\n:::\n:::',
+    'a\n\n::: tabs\n::: tab title="Tab 1"\nText|\n:::\n::: tab title="Tab 2"\nText\n:::\n::: tab title="Tab 3"\nText\n:::\n:::',
   )
   await press('hello')
   expect(view.dom.querySelector('[role=tablist]')).not.toBeNull()
@@ -236,7 +237,7 @@ test('typing a block name and Enter makes the block', async () => {
 })
 
 test('a layout typed by hand is drawn once the caret leaves its lines', async () => {
-  const view = await setup('::: grid {x}\n::: col\none\n:::\n|\n')
+  const view = await setup('::: grid x="true"\n::: col\none\n:::\n|\n')
   await press(':::')
   expect(view.dom.querySelector('.cm-live-layout')).toBeNull()
   await press('{Enter}')
@@ -260,7 +261,7 @@ test('parts are added, moved and deleted with the caret in place', async () => {
 
 test('a hidden tab opens when the caret goes into it, and a tab click moves the caret', async () => {
   const doc =
-    '::: tabs\n::: tab {title=A}\nfirst\n:::\n::: tab {title=B}\nsecond\n:::\n:::'
+    '::: tabs\n::: tab title="A"\nfirst\n:::\n::: tab title="B"\nsecond\n:::\n:::'
   const view = await setup(doc, { caret: 'first' })
   view.dispatch({ selection: { anchor: doc.indexOf('second') } })
   const tabs = () =>
@@ -277,27 +278,25 @@ test('a hidden tab opens when the caret goes into it, and a tab click moves the 
 })
 
 test('a title is edited in place', async () => {
-  const view = await setup(
-    '::: steps\n::: step {title="Pack"}\nbag\n:::\n:::\n',
-  )
+  const view = await setup('::: steps\n::: step title="Pack"\nbag\n:::\n:::\n')
   clickOn(view, 'Pack', 3)
   await press('{End} "it"{Enter}')
-  expect(text(view)).toContain('::: step {title="Pack \\"it\\""}\nbag')
+  expect(text(view)).toContain('::: step title="Pack \\"it\\""\nbag')
   expect(marked(view)).toContain('|bag')
   expect(view.dom.querySelector('.layout-title')!.textContent).toBe('Pack "it"')
 })
 
 test('selecting all in a title stays in the title', async () => {
   const view = await setup(
-    '::: steps\n::: step {title="Step 1"}\nbag\n:::\n:::\n',
+    '::: steps\n::: step title="Step 1"\nbag\n:::\n:::\n',
   )
   clickOn(view, 'Step 1', 3)
   await press('{Control>}a{/Control}Pack{Enter}')
-  expect(text(view)).toContain('::: step {title="Pack"}\nbag')
+  expect(text(view)).toContain('::: step title="Pack"\nbag')
 })
 
 test('an unknown option is named above its block, and a click shows it in the text', async () => {
-  const view = await setup('top\n\n::: grid\n::: col {spam=2}\na\n:::\n:::')
+  const view = await setup('top\n\n::: grid\n::: col spam="2"\na\n:::\n:::')
   const warning = view.dom.querySelector<HTMLElement>(
     '.cm-live-layout-warning',
   )!
@@ -305,7 +304,7 @@ test('an unknown option is named above its block, and a click shows it in the te
     'col has no option “spam”. It takes span, align.',
   )
   warning.click()
-  expect(line(view)).toBe('::: col {spam=2}')
+  expect(line(view)).toBe('::: col spam="2"')
   await vi.waitFor(() =>
     expect(view.dom.querySelector('.cm-layout-unknown')!.textContent).toBe(
       'spam',
@@ -348,9 +347,9 @@ test('a block of the app is drawn and edited like the built-in ones', async () =
   expect(text(view)).toContain('rice\n:::\n::: stage\nwash\n:::\n:::')
   clickOn(view, 'Stage')
   await press('Rinse{Enter}')
-  expect(text(view)).toContain('::: stage {title="Rinse"}\nrice')
+  expect(text(view)).toContain('::: stage title="Rinse"\nrice')
   view.dom.querySelector<HTMLElement>('[data-toggle]')!.click()
-  expect(text(view)).toContain('::: stage {title="Rinse" done}\nrice')
+  expect(text(view)).toContain('::: stage title="Rinse" done="true"\nrice')
   expect(view.dom.querySelector('[data-toggle]')!.textContent).toBe('yes')
 })
 
@@ -358,7 +357,7 @@ test('a click on a mark finishes the step, and one on a box ticks the task', asy
   const doc = '::: steps\n::: step\n- [ ] one\n- [ ] two\n:::\n:::\n'
   const view = await setup(doc)
   view.dom.querySelector<HTMLElement>('.layout-mark')!.click()
-  expect(text(view)).toContain('::: step {done}\n')
+  expect(text(view)).toContain('::: step done="true"\n')
   view.dom.querySelector<HTMLElement>('.layout-mark')!.click()
   expect(text(view)).toBe(doc)
   const box = view.dom
@@ -411,7 +410,7 @@ test('drawn embeds of other parts stay in place while one part changes', async (
 
 test('a nested layout is edited in the innermost part', async () => {
   const doc =
-    '::: grid\n::: col\n::: tabs\n::: tab {title=T}\ndeep\n:::\n:::\n:::\n::: col\nb\n:::\n:::'
+    '::: grid\n::: col\n::: tabs\n::: tab title="T"\ndeep\n:::\n:::\n:::\n::: col\nb\n:::\n:::'
   const view = await setup(doc)
   clickOn(view, 'deep', 2)
   await press('X')
@@ -451,20 +450,34 @@ test('typing in an added part replaces its first text', async () => {
   expect(text(view)).toContain('::: col\nMilk\n:::')
 })
 
-test('an option is added, replaced and removed in the full form', () => {
-  expect(withOption('::: grid', 'col', '3')).toBe('::: grid {col="3"}')
-  expect(withOption('::: step {title="a b" done}', 'done', null)).toBe(
-    '::: step {title="a b"}',
+test('an option is added, replaced and removed, and braces go', () => {
+  expect(withOption('::: grid', 'col', '3')).toBe('::: grid col="3"')
+  expect(withOption('::: step title="a b" done="true"', 'done', null)).toBe(
+    '::: step title="a b"',
   )
-  expect(withOption('  ::: tab {title=A}', 'title', 'B "c"')).toBe(
-    '  ::: tab {title="B \\"c\\""}',
+  expect(withOption('  ::: tab title="A"', 'title', 'B "c"')).toBe(
+    '  ::: tab title="B \\"c\\""',
   )
+  expect(withOption('::: grid gap="small"', 'gap', null)).toBe('::: grid')
   expect(withOption('::: grid {gap=small}', 'gap', null)).toBe('::: grid')
+  expect(withOption('::: step {title="a {b}" done}', 'done', null)).toBe(
+    '::: step title="a {b}"',
+  )
+  expect(withOption('::: tab Food', 'title', 'Food')).toBe(
+    '::: tab Food title="Food"',
+  )
+})
+
+test('Format writes the options of a layout without braces', async () => {
+  const view = await setup(
+    '::: steps\n::: step {title=A done}\none\n:::\n:::\n',
+  )
+  await formatEditorDocument(view)
+  expect(text(view)).toContain('::: step title="A" done="true"\n')
 })
 
 test('alerts and spoilers are edited in place', async () => {
-  const doc =
-    'top\n\n::: alert\nnote\n:::\n\n::: spoiler {title="Who?"}\nme\n:::'
+  const doc = 'top\n\n::: alert\nnote\n:::\n\n::: spoiler title="Who?"\nme\n:::'
   const view = await setup(doc)
   expect(view.dom.querySelector('blockquote.callout-info')).not.toBeNull()
   clickOn(view, 'note', 2)
@@ -475,7 +488,7 @@ test('alerts and spoilers are edited in place', async () => {
   spoiler.querySelector<HTMLElement>('summary')!.click()
   await vi.waitFor(() => clickOn(view, 'me', 1))
   await press('X')
-  expect(text(view)).toContain('::: spoiler {title="Who?"}\nmXe\n:::')
+  expect(text(view)).toContain('::: spoiler title="Who?"\nmXe\n:::')
 })
 
 test('a layout longer than the screen keeps its place and its shape', async () => {
@@ -520,7 +533,7 @@ test('a layout longer than the screen keeps its place and its shape', async () =
 })
 
 test('scrolling to a place in a closed tab opens the tab', async () => {
-  const doc = `top\n\n::: tabs\n::: tab {title=A}\none\n:::\n::: tab {title=B}\ntwo\n:::\n:::`
+  const doc = `top\n\n::: tabs\n::: tab title="A"\none\n:::\n::: tab title="B"\ntwo\n:::\n:::`
   const view = await setup(doc, { readOnly: true })
   view.dispatch({ effects: EditorView.scrollIntoView(doc.indexOf('two')) })
   const two = [...view.dom.querySelectorAll('.layout-tab')][1]!
@@ -551,7 +564,7 @@ async function compose(...steps: string[]) {
 test.each([
   ['an empty column', '::: grid\n::: col\n|\n:::\n:::'],
   ['an empty line above text', '::: grid\n::: col\n|\nmore\n:::\n:::'],
-  ['a filled step', '::: steps\n::: step {title="A"}\nword|\n:::\n:::'],
+  ['a filled step', '::: steps\n::: step title="A"\nword|\n:::\n:::'],
   ['an empty alert', '::: alert\n|\n:::'],
 ])('an input method can compose Japanese in %s', async (_, doc) => {
   const view = await setup(doc)
