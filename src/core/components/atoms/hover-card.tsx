@@ -5,7 +5,7 @@ import { useContainedSelection } from '@memomori-app/shade/core/hooks/use-contai
 import { useHeldWhileClosed } from '@memomori-app/shade/core/hooks/use-held-while-closed'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 
-const ROOM_BELOW = 400
+const ROOM_BELOW = 560
 
 type Anchor = React.ComponentProps<typeof PreviewCard.Positioner>['anchor']
 
@@ -56,7 +56,7 @@ export function HoverCard({
           <PreviewCard.Popup
             className={clsx(
               surfaceClass(),
-              'flex max-h-(--available-height) w-[min(30rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
+              'flex max-h-(--available-height) w-[min(36rem,calc(100vw-1.5rem))] flex-col overflow-hidden print:hidden',
               'origin-(--transform-origin) transition-[opacity,scale] duration-150 data-[starting-style]:opacity-0 data-[starting-style]:scale-98 data-[ending-style]:opacity-0',
             )}
             onPointerDown={selection.onPointerDown}
