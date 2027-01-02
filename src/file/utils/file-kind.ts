@@ -1,6 +1,7 @@
 import {
   IMAGE_EXTENSIONS,
   getExtension,
+  MODEL_EXTENSIONS,
   VIDEO_EXTENSIONS,
 } from '@memomori-app/shade/core/utils/path'
 
@@ -12,6 +13,7 @@ export const EXTENSIONS = {
   image: [...IMAGE_EXTENSIONS],
   video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],
+  model: [...MODEL_EXTENSIONS],
   pdf: ['.pdf'],
   ebook: ['.epub', '.mobi', '.azw', '.azw3', '.fb2', '.fbz', '.cbz'],
 }

@@ -15,6 +15,7 @@ const KINDS: FileSkeletonKind[] = [
   'image',
   'video',
   'audio',
+  'model',
   'pdf',
   'ebook',
 ]

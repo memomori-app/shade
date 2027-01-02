@@ -1,5 +1,6 @@
 import {
   Book,
+  Box,
   Component,
   File,
   FileArchive,
@@ -68,6 +69,7 @@ const ICON_GROUPS: [LucideIcon, string[]][] = [
   [FileSpreadsheet, ['.xls', '.xlsx', '.ods']],
   [FileMusic, EXTENSIONS.audio],
   [Film, EXTENSIONS.video],
+  [Box, EXTENSIONS.model],
   [FileArchive, ['.zip', '.tar', '.gz', '.tgz', '.rar', '.7z', '.bz2', '.xz']],
   [FileType, ['.ttf', '.otf', '.woff', '.woff2']],
   [FileDiff, ['.diff', '.patch']],

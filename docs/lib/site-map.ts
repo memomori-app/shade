@@ -333,8 +333,8 @@ export const sections: { title: string; pages: Page[] }[] = [
       ),
       page(
         'file/image-preview',
-        'Image, audio and video',
-        'Shows a picture, or plays a sound or a video.',
+        'Image, audio, video and 3D',
+        'Shows a picture or a 3D model, or plays a sound or a video.',
       ),
       page(
         'markdown/layout-blocks',

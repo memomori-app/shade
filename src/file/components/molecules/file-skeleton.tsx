@@ -6,6 +6,7 @@ import {
   ImageSkeleton,
   type ImageSize,
 } from '@memomori-app/shade/file/components/atoms/image-skeleton'
+import { ModelSkeleton } from '@memomori-app/shade/file/components/atoms/model-skeleton'
 import { PdfSkeleton } from '@memomori-app/shade/file/components/atoms/pdf-skeleton'
 import {
   AudioSkeleton,
@@ -61,6 +62,8 @@ function KindSkeleton({
       return <VideoSkeleton />
     case 'audio':
       return <AudioSkeleton />
+    case 'model':
+      return <ModelSkeleton />
     case 'pdf':
       return <PdfSkeleton />
     case 'markdown':

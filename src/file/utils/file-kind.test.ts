@@ -10,6 +10,7 @@ test.each([
   ['IMG_1.JPG', 'image'],
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],
+  ['chair.GLB', 'model'],
   ['paper.pdf', 'pdf'],
   ['novel.epub', 'ebook'],
   ['main.go', undefined],

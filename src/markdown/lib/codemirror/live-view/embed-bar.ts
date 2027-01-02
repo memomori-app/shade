@@ -6,6 +6,7 @@ import { parseWikiTarget } from '@memomori-app/charon/wiki-target'
 import {
   getExtension,
   IMAGE_EXTENSIONS,
+  MODEL_EXTENSIONS,
   VIDEO_EXTENSIONS,
 } from '@memomori-app/shade/core/utils/path'
 import {
@@ -24,6 +25,7 @@ const SIZES: readonly (readonly [label: string, width: number | null])[] = [
 const VISUALS = new Set([
   ...IMAGE_EXTENSIONS,
   ...VIDEO_EXTENSIONS,
+  ...MODEL_EXTENSIONS,
   '.excalidraw',
   '.geojson',
   '.gpx',

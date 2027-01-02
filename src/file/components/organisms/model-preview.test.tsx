@@ -1,0 +1,89 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { expect, test, vi } from 'vitest'
+import { ModelPreview } from '@memomori-app/shade/file/components/organisms/model-preview'
+import { modelPicture } from '@memomori-app/shade/file/lib/model-view'
+import { modelFailures } from '@memomori-app/shade/file/test-fixtures/media-failures'
+import {
+  modelBytes,
+  modelUrl,
+} from '@memomori-app/shade/file/test-fixtures/model'
+import '../../../../test-styles.css'
+
+function show(props: Partial<Parameters<typeof ModelPreview>[0]> = {}) {
+  render(
+    <div style={{ display: 'flex', width: 480, height: 320 }}>
+      <ModelPreview
+        url={modelUrl()}
+        fileName="chair.glb"
+        failures={modelFailures}
+        {...props}
+      />
+    </div>,
+  )
+}
+
+async function drawn() {
+  const model = await screen.findByRole('application')
+  await waitFor(() => expect(model.getAttribute('aria-busy')).toBe('false'), {
+    timeout: 10_000,
+  })
+  return { model, canvas: model.querySelector('canvas')! }
+}
+
+test('a picture of a model shows it in its own color, in the middle', async () => {
+  const image = new Image()
+  image.src = await modelPicture(modelBytes(), { width: 100, height: 100 })
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')!
+  context.drawImage(image, 0, 0)
+
+  const [red, green, , alpha] = context.getImageData(50, 50, 1, 1).data
+  expect(alpha).toBe(255)
+  expect(red).toBeGreaterThan(green * 2)
+  expect(context.getImageData(1, 1, 1, 1).data[3]).toBe(0)
+})
+
+test('a link that ran out is signed again', async () => {
+  const refreshUrl = vi.fn(async () => modelUrl())
+  show({ url: '/gone-model-link', refreshUrl })
+
+  await drawn()
+  expect(refreshUrl).toHaveBeenCalledTimes(1)
+})
+
+test('a model that stops loading can be tried again', async () => {
+  const refreshUrl = vi
+    .fn<() => Promise<string | undefined>>()
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValue(modelUrl())
+  show({ url: 'blob:gone', refreshUrl })
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+  await drawn()
+})
+
+test('a broken model says so, without a retry that could not help', async () => {
+  show({ url: URL.createObjectURL(new Blob(['not a model at all, sorry'])) })
+
+  expect(await screen.findByText(modelFailures.unreadable.title)).toBeTruthy()
+  expect(screen.queryByRole('button')).toBeNull()
+})
+
+test('the wheel scrolls the note around a model, and zooms with Ctrl', async () => {
+  show({ embedded: true })
+  const { canvas } = await drawn()
+  const wheel = (ctrlKey: boolean) =>
+    fireEvent.wheel(canvas, { deltaY: 100, ctrlKey })
+
+  expect(wheel(false)).toBe(true)
+  expect(wheel(true)).toBe(false)
+})
+
+test('only a model that moves can be paused', async () => {
+  show({ url: modelUrl({ animated: true }) })
+  await drawn()
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Pause' }))
+  expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+})

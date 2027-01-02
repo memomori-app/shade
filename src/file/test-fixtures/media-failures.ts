@@ -10,3 +10,15 @@ export const mediaFailures = {
     playSoundOnly: 'Play sound only',
   },
 }
+
+export const modelFailures = {
+  unreadable: {
+    title: 'This model can’t be shown.',
+    description: 'Download it to open in a 3D app.',
+  },
+  unavailable: { title: 'The model stopped loading.' },
+  'no-webgl': {
+    title: 'This browser can’t draw 3D models.',
+    description: 'Turn on WebGL to see this file.',
+  },
+}
