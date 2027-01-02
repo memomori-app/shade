@@ -149,3 +149,17 @@ test.each([
   expect(marked(view)).toBe(after.replace('^', '😀^'))
   await expect.poll(() => view.hasFocus).toBe(true)
 })
+
+test('Escape in the emoji picker returns to the note', async () => {
+  const viewRef = createRef<EditorView>()
+  render(<MarkdownEditor doc="" viewRef={viewRef} extensions={emojiMenu} />)
+  const view = viewRef.current!
+  view.focus()
+  await userEvent.keyboard('/emo')
+  await userEvent.click(await screen.findByRole('option', { name: 'Emoji' }))
+  const search = await screen.findByRole('searchbox')
+  await expect.poll(() => document.activeElement).toBe(search)
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(() => view.hasFocus).toBe(true)
+  expect(view.state.doc.toString()).toBe('')
+})

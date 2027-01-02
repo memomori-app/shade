@@ -15,7 +15,7 @@ export function EmojiPicker({
 }) {
   return (
     <Popover position={position} side={side} label="Emoji" onClose={onClose}>
-      <div className="emoji-picker w-72 h-88 flex flex-col overflow-hidden rounded-md">
+      <div className="emoji-picker w-72 h-88 max-h-(--available-height) flex flex-col overflow-hidden rounded-md">
         <BaseEmojiPicker.Root
           emojibaseUrl={`${import.meta.env.BASE_URL}emojibase`}
           onEmojiSelect={(emoji) => {
@@ -23,9 +23,7 @@ export function EmojiPicker({
             onClose()
           }}
         >
-          <BaseEmojiPicker.Search
-            ref={(el) => el?.focus({ preventScroll: true })}
-          />
+          <BaseEmojiPicker.Search />
           <BaseEmojiPicker.Viewport>
             <BaseEmojiPicker.Loading>
               <Spinner size={16} />
