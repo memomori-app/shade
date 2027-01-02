@@ -60,6 +60,10 @@ once someone types `/e` after a space. Picking it opens the [emoji picker](/core
 `linkCompletion` suggests notes and files after `[[`, `![[` and `![`. You get what was typed and
 return the rows. A row takes an `Icon`, a `detail` such as the folder, and the `match` to mark.
 
+`emojiCompletion` suggests emoji after `:` and two letters, as in `:ta`, and puts the picked one
+in the text. It waits for a space before the `:`, so times and labels stay as they are. Pass it after
+`linkCompletion`.
+
 `editorTools` holds the tools Shade can run. A tool has a `label`, an `Icon`, and a `run` that
 gets the editor. Copy one to change a part of it, as in
 `{ ...editorTools.embed, run: pickFile }`. To change the keys of a tool, see
