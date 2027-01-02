@@ -23,7 +23,7 @@ export function useVirtualRows({
   getItemKey,
 }: {
   count: number
-  estimateSize: number
+  estimateSize: number | ((index: number) => number)
   overscan?: number
   getItemKey?: (index: number) => string | number
 }): VirtualRows {
@@ -61,7 +61,8 @@ export function useVirtualRows({
   const virtualizer = useVirtualizer({
     count,
     getScrollElement: () => anchor?.element ?? null,
-    estimateSize: () => estimateSize,
+    estimateSize:
+      typeof estimateSize === 'number' ? () => estimateSize : estimateSize,
     scrollMargin: anchor?.margin ?? 0,
     overscan,
     getItemKey,

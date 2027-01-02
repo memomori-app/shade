@@ -9,12 +9,14 @@ export function ImageThumbnail({
   blurhash,
   fallbackExtension,
   fallbackIconSize,
+  fit = 'contain',
   alt,
 }: {
   thumbnailUrl: string | null
   blurhash: string | null
   fallbackExtension: string
   fallbackIconSize?: number
+  fit?: 'contain' | 'cover'
   alt: string
 }) {
   const [outcome, setOutcome] = useState<'loaded' | 'failed' | null>(null)
@@ -58,7 +60,8 @@ export function ImageThumbnail({
             onLoad={() => setOutcome('loaded')}
             onError={() => setOutcome('failed')}
             className={clsx(
-              'absolute inset-0 w-full h-full object-contain transition-opacity duration-200',
+              'absolute inset-0 w-full h-full transition-opacity duration-200',
+              fit === 'cover' ? 'object-cover' : 'object-contain',
               loaded ? 'opacity-100' : 'opacity-0',
             )}
           />
