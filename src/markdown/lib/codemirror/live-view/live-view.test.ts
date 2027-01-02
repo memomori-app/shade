@@ -1,14 +1,22 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { undo } from '@codemirror/commands'
-import { Compartment, EditorState, StateEffect } from '@codemirror/state'
+import {
+  Compartment,
+  EditorState,
+  StateEffect,
+  type Extension,
+} from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import {
   settingEffects,
   type EditorSettings,
 } from '@memomori-app/shade/code/lib/codemirror/editor-setup'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
-import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
+import {
+  plainReferences,
+  wikilinkClass,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
 import {
   drawHtml,
@@ -31,11 +39,13 @@ function setup(
     settings,
     formatDate,
     embedSource,
+    extensions = [],
   }: {
     readOnly?: boolean
     settings?: EditorSettings
     formatDate?: (written: string) => string
     embedSource?: 'caret' | 'editable'
+    extensions?: Extension
   } = {},
 ) {
   const parent = document.createElement('div')
@@ -52,6 +62,7 @@ function setup(
         { readOnly, ...settings },
         {
           extensions: [
+            extensions,
             liveView({
               draw: drawHtml(render),
               openLink,
@@ -553,6 +564,18 @@ test('a wikilink takes the class its app gives it, and changes when the app does
 
   view.dispatch({ effects: classes.reconfigure(missing('plan')) })
   expect(broken()).toEqual(['plan'])
+})
+
+test('a note that stands alone shows wikilinks and tags as written, and still opens web links', () => {
+  const { view, openLink } = setup(
+    'intro [[plan|Our plan]] #later [site](https://a.test)',
+    { extensions: plainReferences.of(true) },
+  )
+  expect(shown(view)).toBe('intro [[plan|Our plan]] #later site')
+  const links = view.dom.querySelectorAll('.cm-live-link')
+  expect(links).toHaveLength(1)
+  click(links[0]!)
+  expect(openLink).toHaveBeenCalledOnce()
 })
 
 test('a link in angle brackets hides them until the caret enters', async () => {

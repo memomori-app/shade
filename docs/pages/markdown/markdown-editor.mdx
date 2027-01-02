@@ -24,6 +24,11 @@ that fits several notes.
 wikilinkClass.of((target) => (exists(target) ? null : 'cm-live-broken'))
 ```
 
+### Notes that stand alone
+
+Add `plainReferences.of(true)` from the same file when a note has no other notes to open.
+Wikilinks and tags then stay as written.
+
 ## Links
 
 The Link tool and its shortcut ask for a URL. The selected text becomes the text of the link,

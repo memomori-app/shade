@@ -7,6 +7,7 @@ import { refLabel } from '@memomori-app/charon/wiki-target'
 import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 import { isOpaque } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
+import { plainReferences } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { unescapePipes } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 
 export type WrittenLink = Span & { text: string; url: Span | null }
@@ -34,6 +35,7 @@ function markdownLink(state: EditorState, { from, to }: Span) {
 }
 
 function wikiLink(state: EditorState, { from, to }: Span) {
+  if (state.facet(plainReferences)) return null
   const line = state.doc.lineAt(from)
   for (const match of line.text.matchAll(WIKILINK_RE)) {
     const start = line.from + match.index

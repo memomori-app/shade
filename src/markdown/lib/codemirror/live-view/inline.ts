@@ -33,7 +33,10 @@ import {
   tableAt,
   unescapePipes,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
-import { wikilinkClass } from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
+import {
+  plainReferences,
+  wikilinkClass,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/wikilink-class'
 import { readFrontmatter } from '@memomori-app/shade/markdown/lib/codemirror/live-view/properties'
 import { CopyCodeWidget } from '@memomori-app/shade/markdown/lib/codemirror/live-view/copy-code'
 import { inlineTokens } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline-tokens'
@@ -85,6 +88,7 @@ const STYLED_DECOS: Record<string, Decoration> = {
 }
 
 const MARK_DECO = Decoration.mark({ class: 'cm-live-mark' })
+const PLAIN_DECO = Decoration.mark({ class: 'cm-live-plain' })
 const INS_DECO = Decoration.mark({ class: 'cm-live-ins' })
 const QUOTE_LINE = Decoration.line({ class: 'cm-live-quote' })
 const CODE_LINE = Decoration.line({ class: CODE_CLASS })
@@ -362,6 +366,7 @@ function decorate(
   }
   const round = state.field(drawingRound)
   const classOf = state.facet(wikilinkClass)
+  const plain = state.facet(plainReferences)
   const draw = (from: number, to: number, definition = '') => {
     const written = state.sliceDoc(from, to)
     const source =
@@ -416,6 +421,7 @@ function decorate(
       const to = line.from + token.to
       const open = revealed(from, to)
       if (token.kind === 'tag') {
+        if (plain) continue
         mark(linkMark(open ? null : token.text, TAG_CLASS), from, to)
         continue
       }
@@ -455,6 +461,10 @@ function decorate(
     if (line.text.includes('[[')) {
       for (const { match, from, to } of matchesOf(WIKILINK_RE)) {
         if (isEscaped(line.text, match.index)) continue
+        if (plain) {
+          mark(PLAIN_DECO, from, to)
+          continue
+        }
         const target = unescapePipes(match[1]!)
         const source = unescapePipes(match[0])
         const label = refLabel(target)

@@ -73,6 +73,11 @@ export const liveTheme = EditorView.theme({
       'color-mix(in srgb, var(--charon-mark-background, Mark) 75%, black)',
   },
   '.cm-live-unbroken': { whiteSpace: 'nowrap' },
+  '.cm-line span:has(> .cm-live-plain)': {
+    color: 'inherit',
+    fontWeight: 'inherit',
+    textDecoration: 'none',
+  },
   '.cm-live-link': { cursor: 'pointer', fontWeight: '500' },
   '.cm-live-link, .cm-live-link *': {
     color: 'var(--charon-links)',
