@@ -45,6 +45,7 @@ import {
   type Span,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
+export const CODE_CLASS = 'cm-live-code'
 export const LINK_CLASS = 'cm-live-link'
 export const LINK_ATTR = 'data-live-link'
 export const PROPERTY_ATTR = 'data-live-property'
@@ -81,7 +82,7 @@ const STYLED_DECOS: Record<string, Decoration> = {
 const MARK_DECO = Decoration.mark({ class: 'cm-live-mark' })
 const INS_DECO = Decoration.mark({ class: 'cm-live-ins' })
 const QUOTE_LINE = Decoration.line({ class: 'cm-live-quote' })
-const CODE_LINE = Decoration.line({ class: 'cm-live-code' })
+const CODE_LINE = Decoration.line({ class: CODE_CLASS })
 const FRONTMATTER_LINE = Decoration.line({ class: 'cm-live-frontmatter' })
 const FRONTMATTER_BROKEN_LINE = Decoration.line({
   class: 'cm-live-frontmatter-broken',

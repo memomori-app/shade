@@ -25,6 +25,7 @@ import { footnoteOpener } from '@memomori-app/shade/markdown/lib/codemirror/live
 import { revealTracking } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { linkBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/link-bar'
 import { embedBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/embed-bar'
+import { codeBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/code-bar'
 import { tableControls } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 import { cellSelection } from '@memomori-app/shade/markdown/lib/codemirror/live-view/cell-selection'
 import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
@@ -128,6 +129,7 @@ export function liveView({
     embedBar(blocks, openLink),
     linkBar(openLink),
     tableControls,
+    codeBar,
     layoutBar(openLayoutMenu),
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),
