@@ -164,6 +164,22 @@ test('the container bar adds and deletes the part at the caret', async () => {
   expect(await press(view, 'Container', 'Delete container')).toBe('')
 })
 
+test.each([
+  ['a code block', 'a\n\n```js\nwater\n```\n\nb', 'a\n\n\n\nb'],
+  ['an empty one', 'a\n\n```water\n```\n\nb', 'a\n\n\n\nb'],
+  ['one in a quote', '> a\n> ```\n> water\n> ```\n> b', '> a\n> \n> b'],
+  ['one of two', '```\nsalt\n```\n```\nwater\n```', '```\nsalt\n```\n'],
+  [
+    'one in a column',
+    '::: grid\n::: col\none\n\n```\nwater\n```\n:::\n:::',
+    '::: grid\n::: col\none\n\n\n:::\n:::',
+  ],
+])('the trash on %s deletes that block alone', async (_name, doc, expected) => {
+  const { view } = setup(doc, 'water')
+  expect(await press(view, 'Code block', 'Delete code block')).toBe(expected)
+  expect(view.hasFocus).toBe(true)
+})
+
 test('selected words in a cell get the selection bar in place of the table bar', async () => {
   const { view } = setup('| Hut |\n| --- |\n| Berliner |', 'Berliner', 8)
   expect(await press(view, 'Selection', 'Bold')).toContain('| **Berliner** |')
@@ -171,10 +187,9 @@ test('selected words in a cell get the selection bar in place of the table bar',
   await shownBar(view, 'Table')
 })
 
-test('selected code has no selection bar', async () => {
+test('selected code keeps the code block bar', async () => {
   const { view } = setup('```\nwater\n```', 'water', 5)
-  await new Promise(requestAnimationFrame)
-  expect(bars(view)).toEqual([])
+  await shownBar(view, 'Code block')
 })
 
 test('no bar comes back while open suggestions are looked up again', async () => {

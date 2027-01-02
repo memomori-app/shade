@@ -1,4 +1,3 @@
-import { syntaxTree } from '@codemirror/language'
 import { WidgetType, type EditorView } from '@codemirror/view'
 import { Check, Copy } from 'lucide-react'
 import {
@@ -7,18 +6,13 @@ import {
 } from '@memomori-app/shade/core/hooks/use-copy-to-clipboard'
 import { notifyToast } from '@memomori-app/shade/core/state/contexts/toast-context'
 import { drawIcon } from '@memomori-app/shade/markdown/lib/codemirror/draw-icon'
-import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
+import { codeBlockAt } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 
 const ICON_SIZE = 14
 
 function codeAt({ state }: EditorView, pos: number) {
-  for (const node of enclosingNodes(syntaxTree(state), pos, -1))
-    if (node.name === 'FencedCode')
-      return node
-        .getChildren('CodeText')
-        .map(({ from, to }) => state.sliceDoc(from, to))
-        .join('')
-  return ''
+  const texts = codeBlockAt(state, pos)?.getChildren('CodeText') ?? []
+  return texts.map(({ from, to }) => state.sliceDoc(from, to)).join('')
 }
 
 export class CopyCodeWidget extends WidgetType {
