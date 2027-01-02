@@ -38,7 +38,10 @@ const extensions = [
       label: 'List',
       items: [editorTools.bulletList, editorTools.taskList],
     },
-    { label: 'Insert', items: [editorTools.table, editorTools.codeBlock] },
+    {
+      label: 'Insert',
+      items: [editorTools.emoji, editorTools.table, editorTools.codeBlock],
+    },
     {
       label: 'Container',
       items: Object.values(layoutTools),

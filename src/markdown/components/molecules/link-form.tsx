@@ -3,20 +3,13 @@ import type { EditorView } from '@codemirror/view'
 import { Button } from '@memomori-app/shade/core/components/atoms/button'
 import { Popover } from '@memomori-app/shade/core/components/atoms/popover'
 import { TextField } from '@memomori-app/shade/core/components/atoms/text-field'
+import { belowCaret } from '@memomori-app/shade/markdown/lib/codemirror/caret-place'
 import {
   insertLink,
   LINK_FORM_ATTR,
   urlToAsk,
 } from '@memomori-app/shade/markdown/lib/codemirror/insert-link'
 import { linkAt } from '@memomori-app/shade/markdown/lib/codemirror/links'
-
-const GAP = 4
-
-function placeFor(view: EditorView) {
-  const caret = view.coordsAtPos(view.state.selection.main.from)
-  const { left, top } = caret ?? view.dom.getBoundingClientRect()
-  return { x: left, y: (caret?.bottom ?? top) + GAP }
-}
 
 export function LinkForm({
   view,
@@ -25,7 +18,7 @@ export function LinkForm({
   view: EditorView
   onClose: () => void
 }) {
-  const [position] = useState(() => placeFor(view))
+  const [position] = useState(() => belowCaret(view))
   const [editing] = useState(() => !!linkAt(view.state)?.url)
   const [url, setUrl] = useState(() => urlToAsk(view.state))
 

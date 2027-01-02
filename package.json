@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/shade",
-  "version": "0.81.0",
+  "version": "0.82.0",
   "description": "The design system of MemoMori: React components for notes, files and editors, styled with Tailwind.",
   "license": "MIT",
   "homepage": "https://shade.zerousers.com",
@@ -27,6 +27,8 @@
     "./markdown/lib/codemirror/format-markdown": null,
     "./markdown/lib/codemirror/draw-icon": null,
     "./markdown/lib/codemirror/editor-bars": null,
+    "./markdown/lib/codemirror/caret-place": null,
+    "./markdown/lib/codemirror/insert-emoji": null,
     "./markdown/lib/codemirror/insert-link": null,
     "./markdown/lib/codemirror/insert-markdown": null,
     "./markdown/lib/codemirror/links": null,

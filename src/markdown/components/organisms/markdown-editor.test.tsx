@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
+import { slashMenu } from '@memomori-app/shade/markdown/lib/codemirror/slash-menu'
 import { editorTools } from '@memomori-app/shade/markdown/lib/editor-tools'
 import '../../../../test-styles.css'
 
@@ -108,4 +109,43 @@ test('in a link the field changes its URL and keeps the rest', async () => {
   expect(url).toHaveProperty('value', 'https://a b')
   await userEvent.keyboard('https://c.d{Enter}')
   expect(view.state.doc.toString()).toBe('my [hut](https://c.d "x") now')
+})
+
+const emojiMenu = slashMenu([
+  { label: 'Insert', items: [editorTools.table, editorTools.emoji] },
+])
+
+const TABLE = '| a | b |\n| --- | --- |\n| milk ^ | c |'
+
+test.each([
+  ['on an empty line', '^', '^'],
+  ['in a sentence', 'so ^ good', 'so ^ good'],
+  ['in a list', '- ^', '- ^'],
+  ['in Japanese, without a space', '牛乳^', '牛乳^'],
+  ['in a table cell', TABLE, TABLE],
+])('/emoji puts the picked emoji %s', async (_name, before, after) => {
+  const viewRef = createRef<EditorView>()
+  render(
+    <MarkdownEditor
+      doc={before.replace('^', '')}
+      viewRef={viewRef}
+      extensions={emojiMenu}
+    />,
+  )
+  const view = viewRef.current!
+  view.focus()
+  view.dispatch({ selection: { anchor: before.indexOf('^') } })
+  await userEvent.keyboard('/emo')
+  await screen.findByRole('option', { name: 'Emoji' })
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  await userEvent.keyboard('{Enter}')
+  await userEvent.click(
+    await screen.findByRole(
+      'gridcell',
+      { name: 'Grinning face' },
+      { timeout: 5000 },
+    ),
+  )
+  expect(marked(view)).toBe(after.replace('^', '😀^'))
+  await expect.poll(() => view.hasFocus).toBe(true)
 })

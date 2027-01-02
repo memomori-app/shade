@@ -46,7 +46,10 @@ function setup(doc: string, at = doc.length) {
                 label: 'Heading',
                 items: [editorTools.heading1, editorTools.heading2],
               },
-              { label: 'Insert', items: [editorTools.table] },
+              {
+                label: 'Insert',
+                items: [editorTools.table, editorTools.emoji],
+              },
               {
                 label: 'Container',
                 items: [layoutTools.grid, layoutTools.alert],
@@ -109,12 +112,15 @@ test('links still complete beside the menu', async () => {
 })
 
 test.each([
-  ['after words', 'and', undefined],
-  ['in a code block', '```\n\n```', 4],
-  ['in front matter', '---\n\n---\n', 4],
-])('/ %s is only a slash', async (_name, doc, at) => {
+  ['/', 'after words', 'and ', undefined],
+  ['/tab', 'after words', 'and ', undefined],
+  ['/emo', 'in an address', 'a.b', undefined],
+  ['/emo', 'in inline code', '`a `', 3],
+  ['/', 'in a code block', '```\n\n```', 4],
+  ['/', 'in front matter', '---\n\n---\n', 4],
+])('%s %s opens nothing', async (typed, _name, doc, at) => {
   const view = setup(doc, at)
-  await userEvent.keyboard('/')
+  await userEvent.keyboard(typed)
   await new Promise((resolve) => setTimeout(resolve, 300))
   expect(currentCompletions(view.state)).toEqual([])
   expect(text(view)).toContain('/')
