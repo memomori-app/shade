@@ -23,7 +23,7 @@ videos start black.
 
 ## Models in 3D
 
-`ModelPreview` draws a GLB, STL, 3MF or OBJ file. It needs one more package:
+`ModelPreview` draws a GLB, STL, 3MF, OBJ or PLY file. It needs one more package:
 
 ```sh
 npm install three
@@ -42,7 +42,8 @@ lets go of its memory, so a page can hold many.
 
 It tells the format from the bytes, not from the name. STL and 3MF files, which point up
 along Z, are turned to stand upright. A model is gray unless the file holds colors, and
-most OBJ files keep theirs in a second file, which isn't read.
+most OBJ files keep theirs in a second file, which isn't read. A PLY file
+without faces shows as dots.
 
 It reads GLB files packed with Draco or Meshopt, but not KTX2 textures, whose decoder
 needs `unsafe-eval` in the page's security policy.

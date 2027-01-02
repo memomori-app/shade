@@ -8,7 +8,13 @@ export const VIDEO_EXTENSIONS = new Set([
   '.ogv',
 ])
 
-export const MODEL_EXTENSIONS = new Set(['.glb', '.stl', '.3mf', '.obj'])
+export const MODEL_EXTENSIONS = new Set([
+  '.glb',
+  '.stl',
+  '.3mf',
+  '.obj',
+  '.ply',
+])
 
 export const IMAGE_EXTENSIONS = new Set([
   '.png',

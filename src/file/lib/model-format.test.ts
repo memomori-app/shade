@@ -4,6 +4,7 @@ import { modelBytes } from '@memomori-app/shade/file/test-fixtures/model'
 import {
   binaryStl,
   obj,
+  ply,
   textStl,
   threeMf,
 } from '@memomori-app/shade/file/test-fixtures/model-files'
@@ -14,6 +15,7 @@ test.each([
   ['a GLB file', modelBytes(), 'glb'],
   ['a 3MF file', threeMf(), '3mf'],
   ['an OBJ file', obj(), 'obj'],
+  ['a PLY file', ply(), 'ply'],
   ['an STL file in text', textStl(), 'stl'],
   ['a binary STL file', binaryStl(), 'stl'],
   ['a binary STL file that calls itself solid', binaryStl('solid'), 'stl'],

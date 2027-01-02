@@ -56,6 +56,23 @@ export function obj({ color = '' } = {}): ArrayBuffer {
   return encode(lines.join('\n')).buffer
 }
 
+export function ply({ faces = true } = {}): ArrayBuffer {
+  const shown = faces ? TRIANGLES : []
+  const lines = [
+    'ply',
+    'format ascii 1.0',
+    `element vertex ${CORNERS.length}`,
+    ...['x', 'y', 'z'].map((axis) => `property float ${axis}`),
+    ...['red', 'green', 'blue'].map((color) => `property uchar ${color}`),
+    `element face ${shown.length}`,
+    'property list uchar int vertex_indices',
+    'end_header',
+    ...CORNERS.map(([x, y]) => `${x} ${y} 0 255 20 20`),
+    ...shown.map((triangle) => `3 ${triangle.join(' ')}`),
+  ]
+  return encode(lines.join('\n') + '\n').buffer
+}
+
 export function threeMf(): ArrayBuffer {
   const vertices = CORNERS.map(([x, z]) => `<vertex x="${x}" y="0" z="${z}"/>`)
   const triangles = TRIANGLES.map(

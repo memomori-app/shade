@@ -10,6 +10,7 @@ import {
 import {
   binaryStl,
   obj,
+  ply,
   textStl,
   threeMf,
 } from '@memomori-app/shade/file/test-fixtures/model-files'
@@ -60,6 +61,7 @@ test.each([
   ['binary STL', binaryStl()],
   ['3MF', threeMf()],
   ['OBJ', obj()],
+  ['PLY', ply()],
 ])('a tall board in a %s file stands up, lit', async (_format, bytes) => {
   const at = await pictured(bytes)
 
@@ -71,10 +73,21 @@ test.each([
 test.each([
   ['3MF', threeMf()],
   ['OBJ', obj({ color: '1 0.1 0.1' })],
+  ['PLY', ply()],
 ])('a %s file keeps its colors', async (_format, bytes) => {
   const [red, green] = (await pictured(bytes))(50, 50)
 
   expect(red).toBeGreaterThan(green * 2)
+})
+
+test('a PLY file without faces shows its points', async () => {
+  const at = await pictured(ply({ faces: false }))
+  const pixels = Array.from({ length: 100 }, (_, y) =>
+    Array.from({ length: 100 }, (_, x) => at(x, y)),
+  ).flat()
+
+  expect(at(50, 50)[3]).toBe(0)
+  expect(pixels.some(([red, green]) => red > green * 2)).toBe(true)
 })
 
 test('a link that ran out is signed again', async () => {

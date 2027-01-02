@@ -11,6 +11,7 @@ import {
   type MeshStandardMaterialParameters,
   type Object3D,
   Points,
+  PointsMaterial,
 } from 'three'
 import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { glbExtensions } from '@memomori-app/shade/file/lib/glb'
@@ -25,7 +26,7 @@ export type ModelFile = { scene: Object3D; animations: AnimationClip[] }
 const UNPAINTED = 0xa8adb4
 
 const READERS: Record<ModelFormat, (bytes: ArrayBuffer) => Promise<ModelFile>> =
-  { glb: readGlb, stl: readStl, '3mf': read3mf, obj: readObj }
+  { glb: readGlb, stl: readStl, '3mf': read3mf, obj: readObj, ply: readPly }
 
 export async function readModel(bytes: ArrayBuffer): Promise<ModelFile> {
   const format = modelFormat(bytes)
@@ -116,6 +117,25 @@ async function readObj(bytes: ArrayBuffer): Promise<ModelFile> {
         if (!material.vertexColors) material.color.set(UNPAINTED)
   })
   return { scene, animations: [] }
+}
+
+async function readPly(bytes: ArrayBuffer): Promise<ModelFile> {
+  const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js')
+  const geometry = new PLYLoader().parse(bytes)
+  const vertexColors = geometry.hasAttribute('color')
+  const color = vertexColors ? 0xffffff : UNPAINTED
+  if (!geometry.index) {
+    const dots = { size: 2, sizeAttenuation: false, color, vertexColors }
+    return {
+      scene: new Points(geometry, new PointsMaterial(dots)),
+      animations: [],
+    }
+  }
+  if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals()
+  return {
+    scene: new Mesh(geometry, paint({ color, vertexColors })),
+    animations: [],
+  }
 }
 
 function paint(look: MeshStandardMaterialParameters) {
