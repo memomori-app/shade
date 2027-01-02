@@ -53,6 +53,8 @@ import {
 
 export type Draft = { value: string; base: string; row: Span; shown: string }
 
+type Drag = { from: CellPlace; caret: number | null; stop: () => void }
+
 type ShownRows = {
   count: number
   columns: number
@@ -126,8 +128,7 @@ export function useCellEditing({
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const own = useRef(text)
   const quiet = useRef(false)
-  const dragFrom = useRef<CellPlace | null>(null)
-  const textDragFrom = useRef<number | null>(null)
+  const drag = useRef<Drag | null>(null)
   const [stored, setSelection] = useState<CellSelection | null>(null)
   const selection =
     stored && editor ? clampSelection(stored, rows.count, rows.columns) : null
@@ -571,7 +572,7 @@ export function useCellEditing({
   }
 
   const dragTo = (target: EventTarget | null) => {
-    const from = dragFrom.current
+    const from = drag.current?.from
     const place = target && placeOf(target)
     if (!from || !place) return
     const { head } = selection ?? {}
@@ -582,7 +583,7 @@ export function useCellEditing({
 
   const dragText = (event: MouseEvent) => {
     const input = inputRef.current
-    const from = textDragFrom.current
+    const from = drag.current?.caret ?? null
     if (!input || from === null || event.target !== input) return false
     const to = offsetAt(event, (node) => node === input)
     if (to === undefined) return true
@@ -595,8 +596,7 @@ export function useCellEditing({
   }
 
   const dragToLatest = useLatest(dragTo)
-  const stopDrag = useRef<(() => void) | undefined>(undefined)
-  useEffect(() => () => stopDrag.current?.(), [])
+  useEffect(() => () => drag.current?.stop(), [])
 
   const pressedAway = useRef(false)
   const editable = editor !== undefined
@@ -618,21 +618,23 @@ export function useCellEditing({
     }
   }, [editable])
 
-  const startDrag = (from: CellPlace, table: HTMLTableElement) => {
-    stopDrag.current?.()
-    dragFrom.current = from
+  const startDrag = (
+    from: CellPlace,
+    table: HTMLTableElement,
+    caret: number | null = null,
+  ) => {
+    drag.current?.stop()
     const scroller = nearestScroller(table)
-    if (!scroller) return
-    const stopScrolling = scrollPastEdges(scroller, table, (target) =>
-      dragToLatest.current(target),
-    )
+    const stopScrolling =
+      scroller &&
+      scrollPastEdges(scroller, table, (target) => dragToLatest.current(target))
     const stop = () => {
-      stopScrolling()
+      stopScrolling?.()
       window.removeEventListener('mouseup', stop)
-      dragFrom.current = null
+      drag.current = null
     }
     window.addEventListener('mouseup', stop)
-    stopDrag.current = stop
+    drag.current = { from, caret, stop }
   }
 
   const tableEvents = {
@@ -657,16 +659,15 @@ export function useCellEditing({
         startDrag(from, event.currentTarget)
         return
       }
-      textDragFrom.current = null
-      startDrag(place, event.currentTarget)
-      if (event.target === inputRef.current) return
+      if (event.target === inputRef.current)
+        return startDrag(place, event.currentTarget)
       event.preventDefault()
       const caret = offsetAt(event, (node) => node.nodeType === Node.TEXT_NODE)
-      textDragFrom.current = caret ?? rows.cell(place).length
+      startDrag(place, event.currentTarget, caret ?? rows.cell(place).length)
       goTo(place, caret)
     },
     onMouseMove(event: MouseEvent) {
-      if (event.buttons !== 1) stopDrag.current?.()
+      if (event.buttons !== 1) drag.current?.stop()
       else if (!dragText(event)) dragTo(event.target)
     },
     onContextMenu(event: MouseEvent) {

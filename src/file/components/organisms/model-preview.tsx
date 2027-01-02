@@ -4,6 +4,7 @@ import { Pause, Play, ZoomIn, ZoomOut } from 'lucide-react'
 import { surfaceClass } from '@memomori-app/shade/core/components/atoms/surface'
 import { ViewButton } from '@memomori-app/shade/file/components/atoms/view-button'
 import { useLatest } from '@memomori-app/shade/core/hooks/use-latest'
+import { useNear } from '@memomori-app/shade/core/hooks/use-near'
 import { RotateIcon } from '@memomori-app/shade/file/components/atoms/rotate-icon'
 import { ModelSkeleton } from '@memomori-app/shade/file/components/atoms/model-skeleton'
 import {
@@ -72,7 +73,7 @@ export function ModelPreview({
   ...props
 }: ModelPreviewProps) {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
-  const near = useNear(frame, embedded)
+  const near = useNear(embedded ? frame : null)
   const [failure, setFailure] = useState<ModelFailure | null>(null)
   const bytes = useRef<ArrayBuffer | null>(null)
 
@@ -95,7 +96,7 @@ export function ModelPreview({
       )}
       style={embedded ? videoFrame(VIDEO_RATIO) : undefined}
     >
-      {near && (
+      {(near || !embedded) && (
         <ModelCanvas
           {...props}
           embedded={embedded}
@@ -235,20 +236,4 @@ function ModelCanvas({
       )}
     </div>
   )
-}
-
-function useNear(el: HTMLElement | null, watched: boolean): boolean {
-  const [near, setNear] = useState(false)
-
-  useEffect(() => {
-    if (!el || !watched) return
-    const observer = new IntersectionObserver(
-      (entries) => setNear(entries.at(-1)!.isIntersecting),
-      { rootMargin: '200px' },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [el, watched])
-
-  return near || !watched
 }

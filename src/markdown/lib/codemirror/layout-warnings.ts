@@ -57,6 +57,7 @@ const warnings = StateField.define<readonly Warning[]>({
               attributes: { title: message },
             }).range(from, to),
           ),
+        true,
       )
     }),
 })

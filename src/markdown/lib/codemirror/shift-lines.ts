@@ -35,6 +35,7 @@ type Row = {
   depth: number
   isItem: boolean
   number: number | null
+  digits: number
 }
 
 function rowOf(line: Line): Row {
@@ -52,6 +53,7 @@ function rowOf(line: Line): Row {
     isBlank: !rest.trim(),
     isItem: marker !== null,
     number: marker?.[1] ? Number(marker[1]) : null,
+    digits: marker?.[1]?.length ?? 0,
   }
 }
 
@@ -102,7 +104,11 @@ export function shiftLines(view: EditorView, deeper: boolean): boolean {
       const at = line.from + quotes
       if (isBlank) continue
       if (deeper) insert(at, '  ')
-      else changes.push({ from: at, to: at + Math.min(space.length, 2) })
+      else
+        changes.push({
+          from: at,
+          to: at + /^(?:\t| {0,2})/.exec(space)![0].length,
+        })
     }
   } else {
     const space = newSpace(state, first, deeper)
@@ -129,7 +135,7 @@ export function shiftLines(view: EditorView, deeper: boolean): boolean {
       if (isMovedItem)
         changes.push({
           from: end,
-          to: end + String(row.number).length,
+          to: end + row.digits,
           insert: String(++number),
         })
     }

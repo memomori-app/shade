@@ -48,7 +48,7 @@ export type Occurrence = {
     end: number
     zone: string
     endZone: string
-    known: boolean
+    unknown: string | null
   } | null
 }
 
@@ -141,9 +141,13 @@ export function parseCalendar(
 
   const changes = new Map<string, Map<string, ReadEvent>>()
   const series: ReadEvent[] = []
+  const newest = new Map<string, number>()
+  for (const { uid, replaces, sequence } of events)
+    if (!replaces)
+      newest.set(uid, Math.max(sequence, newest.get(uid) ?? sequence))
   for (const event of events) {
     if (!event.replaces) {
-      series.push(event)
+      if (event.sequence === newest.get(event.uid)) series.push(event)
       continue
     }
     const ofSeries = changes.get(event.uid) ?? new Map<string, ReadEvent>()
@@ -339,7 +343,10 @@ function startsOf(
   const skipped = (key: string) => removed.has(key) || skip?.has(key)
   const starts = new Map<string, Time>()
   for (const time of [
-    ...found.times.map((wall) => ({ ...start, wall })),
+    ...found.times.map((wall) => ({
+      ...start,
+      wall: start.dateOnly ? dayOf(wall) * DAY_MS : wall,
+    })),
     ...timesOf(properties, 'RDATE', { zoneOf, work }),
   ]) {
     const key = keyOf(time)
@@ -384,9 +391,10 @@ function occurrenceOf(
   }
   const homeEnd = endZone.toWall(instant + duration)
   const named = start.zone.name ?? endZone.name
+  const unknown = [start.zone, endZone].find(({ known }) => !known)
   const away =
     named !== null &&
-    (!start.zone.known || start.wall !== shown.start || homeEnd !== shown.end)
+    (unknown || start.wall !== shown.start || homeEnd !== shown.end)
   return {
     ...shown,
     home: away
@@ -395,7 +403,7 @@ function occurrenceOf(
           end: homeEnd,
           zone: start.zone.name ?? 'UTC',
           endZone: endZone.name ?? 'UTC',
-          known: start.zone.known,
+          unknown: unknown?.name ?? null,
         }
       : null,
   }

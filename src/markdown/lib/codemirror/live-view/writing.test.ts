@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { EditorState } from '@codemirror/state'
+import { EditorSelection, EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { editCommands } from '@memomori-app/shade/markdown/lib/codemirror/edit-commands'
 import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
@@ -463,6 +463,7 @@ describe('joining lines leaves no markers in the text', () => {
     ['‸\n- b', '{Delete}', '‸- b'],
     ['> a\n> ‸b', '{Backspace}', '> a‸b'],
     ['> [!NOTE] T\n> ‸b', '{Backspace}', '> [!NOTE] T\n> ‸b'],
+    ['> > [!NOTE] T\n> > ‸b', '{Backspace}', '> > [!NOTE] T\n> > ‸b'],
   ])('%j, %s', async (before, key, after) => {
     const view = await open(before)
     await userEvent.keyboard(key)
@@ -492,6 +493,7 @@ describe('Tab and Shift+Tab nest list items', () => {
     ['> - a\n> - b‸', '> - a\n>   - b‸'],
     ['- a\n- b‸\n  - c\n\n  text', '- a\n  - b‸\n    - c\n\n    text'],
     ['- a\n\t- b\n\t- c‸', '- a\n\t- b\n\t  - c‸'],
+    ['1. a\n2. b\n3. c‸', '1. a\n2. b\n   1. c‸'],
   ])('%j', async (before, after) => {
     const view = await open(before)
     await userEvent.keyboard('{Tab}')
@@ -505,6 +507,27 @@ describe('Tab and Shift+Tab nest list items', () => {
     await userEvent.keyboard('{Enter}c{Tab}')
     expect(caret(view)).toBe('- a\n\t- b\n      - c‸')
   })
+
+  test('a number written with zeros is replaced whole', async () => {
+    const view = await open('01. a\n02. b‸')
+    await userEvent.keyboard('{Tab}')
+    expect(caret(view)).toBe('01. a\n    1. b‸')
+  })
+
+  test('Shift+Tab in a quote takes one tab at a time', async () => {
+    const view = await open('> x\n> \t\ta‸')
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(caret(view)).toBe('> x\n> \ta‸')
+  })
+
+  test.each(['```js‸\na\n```', '```js\na\n```‸'])(
+    'Tab on a fence leaves it whole: %j',
+    async (marked) => {
+      const view = await open(marked)
+      await userEvent.keyboard('{Tab}')
+      expect(caret(view)).toBe(marked)
+    },
+  )
 
   test('the first item has nothing to nest under', async () => {
     const view = await open('- a‸\n- b')
@@ -564,6 +587,58 @@ test.each(['> ```js\n> on‸e\n> two\n> ```', '    on‸e\n    two'])(
     expect(clipboardData.getData('text/plain')).toBe('one\ntwo')
   },
 )
+
+test('code copied from the start of a later line leaves its marker behind', async () => {
+  const view = await open('> ```js\n> one\n> two\n> ```')
+  const from = text(view).indexOf('> two')
+  view.focus()
+  view.dispatch({ selection: { anchor: from, head: from + 5 } })
+  const clipboardData = new DataTransfer()
+  view.contentDOM.dispatchEvent(
+    new ClipboardEvent('copy', {
+      clipboardData,
+      bubbles: true,
+      cancelable: true,
+    }),
+  )
+  expect(clipboardData.getData('text/plain')).toBe('two')
+})
+
+test.each([
+  ['> > ‸', '> a\n> b', '> > > a\n> > > b‸'],
+  ['> > ‸', 'a\n> > b', '> > a\n> > b‸'],
+  ['> ‸', 'a\nb\n', '> a\n> b\n> ‸'],
+])('pasted into %j, %j stays in the quote', async (before, pasted, after) => {
+  const view = await open(before)
+  paste(view, pasted)
+  expect(caret(view)).toBe(after)
+})
+
+test('lines pasted at two carets keep both', async () => {
+  const view = await open('> a\n\n> b')
+  view.focus()
+  view.dispatch({
+    selection: EditorSelection.create([
+      EditorSelection.cursor(3),
+      EditorSelection.cursor(8),
+    ]),
+  })
+  paste(view, '1\n2\n3')
+  expect(text(view)).toBe('> a1\n> 2\n> 3\n\n> b1\n> 2\n> 3')
+  expect(view.state.selection.ranges.map(({ head }) => head)).toEqual([12, 26])
+})
+
+test('lines dropped into a quote are selected, where they landed', async () => {
+  const view = await open('‸top\n\n> quote')
+  const at = text(view).length
+  const lines = '1\n2'
+  view.dispatch({
+    changes: { from: at, insert: lines },
+    selection: { anchor: at, head: at + lines.length },
+    userEvent: 'input.drop',
+  })
+  expect(selected(view)).toBe('1\n> 2')
+})
 
 test('code in a quote shows no quote marks until the caret is in it', async () => {
   const view = await open('‸Before\n\n> ```js\n> one\n> ```')

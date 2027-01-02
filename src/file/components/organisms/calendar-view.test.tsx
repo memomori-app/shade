@@ -75,6 +75,69 @@ test('a bad event is counted while the others show', () => {
   expect(screen.getByText('Good')).toBeTruthy()
 })
 
+const headings = () =>
+  screen.getAllByRole('heading').map(({ textContent }) => textContent)
+
+test('events of today that are over share one heading with the rest of the day', () => {
+  render(
+    <CalendarView
+      content={ics(
+        vevent('UID:a', 'SUMMARY:Breakfast', 'DTSTART:20270103T220000Z'),
+        vevent('UID:b', 'SUMMARY:Dinner', 'DTSTART:20270104T100000Z'),
+        day('Yesterday', '20270103'),
+      )}
+      now={Date.UTC(2027, 0, 4, 3)}
+      timeZone="Asia/Tokyo"
+    />,
+  )
+  fireEvent.click(button('Show earlier events'))
+  expect(headings()).toHaveLength(2)
+})
+
+test('the dates of one repeating event stay in order once earlier ones show', () => {
+  show(
+    ics(
+      day('Class', '20261228', 'RRULE:FREQ=WEEKLY;COUNT=3', 'DESCRIPTION:Gym'),
+    ),
+  )
+  fireEvent.click(button('Show earlier events'))
+  const rows = screen.getAllByText('Class').map((title) => title.localName)
+  expect(rows).toEqual(['span', 'h2', 'span'])
+})
+
+test('an event stays open when earlier ones of its day appear above it', () => {
+  show(
+    ics(
+      ...[1, 2, 3].map((hour) =>
+        vevent(
+          `UID:${hour}`,
+          `SUMMARY:At ${hour}`,
+          `DTSTART:20270101T0${hour}0000`,
+          `DESCRIPTION:Notes ${hour}`,
+        ),
+      ),
+    ),
+    1,
+  )
+  fireEvent.click(button('At 3'))
+  fireEvent.click(button('Show more earlier events'))
+  expect(screen.getByText('Notes 3')).toBeTruthy()
+  expect(screen.queryByText('Notes 2')).toBeNull()
+})
+
+test('a calendar whose last coming event is edited into the past still shows it', () => {
+  const view = (date: string) => (
+    <CalendarView
+      content={ics(day('Trip', date), day('Old', '20200101'))}
+      now={Date.UTC(2027, 0, 4)}
+      timeZone="Asia/Tokyo"
+    />
+  )
+  const { rerender } = render(view('20270110'))
+  rerender(view('20260110'))
+  expect(screen.getByText('Trip')).toBeTruthy()
+})
+
 test('on paper, where nothing can be opened, details show and hidden events are counted', () => {
   show(
     ics(

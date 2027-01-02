@@ -33,8 +33,9 @@ function Picture({
   const [actualSize, setActualSize] = useState(false)
   const [shrunk, setShrunk] = useState(false)
   const [measured, setMeasured] = useState<ImageSize>()
-  const [settled, setSettled] = useState(!url)
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState<'loading' | 'shown' | 'failed'>(
+    url ? 'loading' : 'shown',
+  )
 
   const observeFit = useCallback((image: HTMLImageElement | null) => {
     if (!image) return
@@ -53,7 +54,7 @@ function Picture({
     if (zoomable) setActualSize(!actualSize)
   }
 
-  if (failed) {
+  if (status === 'failed') {
     return (
       <MediaFailure
         title="This image can’t be shown."
@@ -70,7 +71,7 @@ function Picture({
         !actualSize && 'min-h-0',
       )}
     >
-      {!settled && !actualSize && (
+      {status === 'loading' && !actualSize && (
         <div className="absolute inset-0 flex">
           <ImageSkeleton size={measured ?? size} />
         </div>
@@ -89,8 +90,8 @@ function Picture({
           role={zoomable ? 'button' : undefined}
           tabIndex={zoomable ? 0 : undefined}
           aria-pressed={zoomable ? actualSize : undefined}
-          onLoad={() => setSettled(true)}
-          onError={() => setFailed(true)}
+          onLoad={() => setStatus('shown')}
+          onError={() => setStatus('failed')}
           onClick={toggleSize}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return
@@ -106,7 +107,7 @@ function Picture({
           )}
         />
       </div>
-      {label && settled && measured && !actualSize && (
+      {label && status === 'shown' && measured && !actualSize && (
         <div
           className={clsx(
             'pointer-events-none absolute inset-0 flex',

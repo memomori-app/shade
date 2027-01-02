@@ -2,6 +2,10 @@ import { DAY_MS } from '@memomori-app/shade/core/utils/format'
 
 export type WrittenTime = { wall: number; dateOnly: boolean; utc: boolean }
 
+/** `Date.UTC` takes the years 0 to 99 for 1900 to 1999, and this does not. */
+export const utcDate = (year: number, month: number, day: number) =>
+  new Date(0).setUTCFullYear(year, month, day)
+
 const TIME_RE = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/i
 
 export function readTime(value: string): WrittenTime | null {
@@ -17,11 +21,17 @@ export function readTime(value: string): WrittenTime | null {
     number,
     number,
   ]
-  const date = new Date(0)
-  date.setUTCFullYear(year, month - 1, day)
-  if (date.getUTCMonth() !== month - 1 || hour > 24 || minute > 59) return null
+  const date = utcDate(year, month - 1, day)
+  const ofDay = (hour * 60 + minute) * 60 + second
+  if (
+    new Date(date).getUTCMonth() !== month - 1 ||
+    minute > 59 ||
+    second > 60 ||
+    ofDay > DAY_MS / 1000
+  )
+    return null
   return {
-    wall: date.getTime() + ((hour * 60 + minute) * 60 + second) * 1000,
+    wall: date + ofDay * 1000,
     dateOnly: match[4] === undefined,
     utc: match[7] !== undefined,
   }

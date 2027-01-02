@@ -117,7 +117,7 @@ async function read3mf(bytes: ArrayBuffer): Promise<ModelFile> {
   const painted = new Map<Material, Material>()
   scene.traverse((part) => {
     if (!(part instanceof Mesh)) return
-    const from = part.material as MeshPhongMaterial
+    const from = part.material as MeshPhongMaterial | MeshStandardMaterial
     if (!painted.has(from)) {
       const { name, map, vertexColors, flatShading, transparent, opacity } =
         from
@@ -125,7 +125,18 @@ async function read3mf(bytes: ArrayBuffer): Promise<ModelFile> {
         name === Loader.DEFAULT_MATERIAL_NAME ? UNPAINTED : from.color
       painted.set(
         from,
-        paint({ color, map, vertexColors, flatShading, transparent, opacity }),
+        paint({
+          color,
+          map,
+          vertexColors,
+          flatShading,
+          transparent,
+          opacity,
+          ...(from instanceof MeshStandardMaterial && {
+            metalness: from.metalness,
+            roughness: from.roughness,
+          }),
+        }),
       )
     }
     part.material = painted.get(from)!

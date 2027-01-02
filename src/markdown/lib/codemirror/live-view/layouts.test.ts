@@ -7,6 +7,7 @@ import type { Containers } from '@memomori-app/charon/containers'
 import { escapeHtml } from '@memomori-app/charon/html'
 import { createRenderer } from '@memomori-app/charon/parser'
 import '../../../../../test-styles.css'
+import { framesDrawn } from '@memomori-app/shade/core/test-fixtures/frames'
 import { formatEditorDocument } from '@memomori-app/shade/code/lib/codemirror/format'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { blockInsertion } from '@memomori-app/shade/markdown/lib/codemirror/file-drop-line'
@@ -327,6 +328,16 @@ test('an unknown option is named above its block, and a click shows it in the te
   )
 })
 
+test('an unknown option is underlined after one without its value', async () => {
+  const view = await setup(
+    'top\n\n::: steps\n::: step title bad="1"\na\n:::\n:::',
+  )
+  view.dom.querySelector<HTMLElement>('.cm-live-layout-warning')!.click()
+  await vi.waitFor(() =>
+    expect(view.dom.querySelector('.cm-layout-unknown')).not.toBeNull(),
+  )
+})
+
 test('a title typed without title="" is kept when one is added', async () => {
   const view = await setup('top\n\n::: steps\n::: step Best title\na\n:::\n:::')
   expect(view.dom.querySelector('.layout-title')).toBeNull()
@@ -518,9 +529,11 @@ test('a layout longer than the screen keeps its place and its shape', async () =
     `top\n\n::: grid\n::: col\n${column('left')}\n:::\n::: col\n${column('right')}\n:::\n:::\n\n${column('after')}`,
   )
   view.dom.style.height = '500px'
+  await framesDrawn()
   const scroll = async (top: number) => {
     view.scrollDOM.scrollTop = top
     await new Promise((done) => setTimeout(done, 150))
+    await framesDrawn()
   }
   const topOf = (words: string) => {
     const el = [...view.dom.querySelectorAll('p, .cm-line')].find((el) =>

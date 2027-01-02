@@ -6,7 +6,7 @@ import {
   workLimit,
   type Work,
 } from '@memomori-app/shade/file/lib/calendar/recurrence'
-import { readTime } from '@memomori-app/shade/file/lib/calendar/time'
+import { readTime, utcDate } from '@memomori-app/shade/file/lib/calendar/time'
 
 export type Zone = {
   name: string | null
@@ -51,13 +51,9 @@ function readWall(instant: number, id: string): number {
   const at: Record<string, number> = {}
   for (const { type, value } of wallFormat(id)!.formatToParts(instant))
     at[type] = Number(value)
-  return Date.UTC(
-    at.year!,
-    at.month! - 1,
-    at.day,
-    at.hour,
-    at.minute,
-    at.second,
+  return (
+    utcDate(at.year!, at.month! - 1, at.day!) +
+    ((at.hour! * 60 + at.minute!) * 60 + at.second!) * 1000
   )
 }
 
@@ -131,7 +127,7 @@ function writtenZone(
           .filter(({ name }) => name === 'RDATE')
           .flatMap(({ value }) => value.split(','))
           .flatMap((date) => readTime(date)?.wall ?? [])
-          .slice(0, MAX_DATES),
+          .slice(-MAX_DATES),
       }
     })
   if (!observances.length) return null
@@ -145,7 +141,7 @@ function writtenZone(
     if (known) return known
     work.left -= observances.length * OBSERVANCE_WORK
     if (work.left <= 0) return starts
-    const now = Date.UTC(year + 1, 0, 1)
+    const now = utcDate(year + 1, 0, 1)
     const changes = observances
       .flatMap(({ start, offset, rule, until, dates }) => {
         const times = rule
@@ -187,10 +183,13 @@ export function zoneFinder(calendars: Component[], readerZone: string) {
   const work = workLimit()
 
   function find(id: string): Zone {
-    const place = /[a-z_]+\/[a-z_]+(?:\/[a-z_]+)?$/i.exec(id)?.[0]
+    const parts = id.split('/')
+    const place = (size: number) =>
+      parts.length >= size ? namedZone(parts.slice(-size).join('/')) : null
     const component = written.get(id)
     return (
-      (place && namedZone(place)) ||
+      place(3) ||
+      place(2) ||
       (component && writtenZone(id, component, work)) ||
       namedZone(id) || { ...reader, name: id, known: false }
     )

@@ -80,6 +80,9 @@ function clipboard(type: 'copy' | 'cut' | 'paste', data = new DataTransfer()) {
   return data
 }
 
+// The 3D tests draw without a graphics card and leave other pages few frames.
+const SLOW_FRAMES = { timeout: 10_000 }
+
 describe('editing a CSV table', () => {
   const addOku = (text: string) => text.replace('Fuji', 'Oku,3190\nFuji')
 
@@ -299,11 +302,15 @@ describe('editing a CSV table', () => {
     const box = scroller.getBoundingClientRect()
     mouse('mouseDown', cell(1, 0), box.left + 60, box.top + 40)
     mouse('mouseMove', document.body, box.left + 60, box.bottom + 60)
-    await expect.poll(() => scroller.scrollTop).toBeGreaterThan(300)
+    await expect
+      .poll(() => scroller.scrollTop, SLOW_FRAMES)
+      .toBeGreaterThan(300)
     expect(picked().length).toBeGreaterThan(15)
     expect(new Set(picked().map((text) => text!.split(':')[1])).size).toBe(1)
     mouse('mouseMove', document.body, box.right + 60, box.top + 100)
-    await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(200)
+    await expect
+      .poll(() => scroller.scrollLeft, SLOW_FRAMES)
+      .toBeGreaterThan(200)
     fireEvent.mouseUp(window)
     const lastStepDrawn = new Promise((resolve) => setTimeout(resolve, 100))
     await lastStepDrawn

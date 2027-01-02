@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { selectAll } from '@codemirror/commands'
 import type { EditorView } from '@codemirror/view'
+import { framesDrawn } from '@memomori-app/shade/core/test-fixtures/frames'
 import { MarkdownEditor } from '@memomori-app/shade/markdown/components/organisms/markdown-editor'
 import { usePaneSync } from '@memomori-app/shade/markdown/hooks/use-pane-sync'
 
@@ -80,7 +81,10 @@ function editorLine() {
   return view.state.doc.lineAt(block.from).number
 }
 
-const settled = () => new Promise((resolve) => setTimeout(resolve, 300))
+async function settled() {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await framesDrawn()
+}
 
 test.each(['preview', 'editor'])(
   'the two sides stay level as the %s scrolls past lines whose height was only guessed',

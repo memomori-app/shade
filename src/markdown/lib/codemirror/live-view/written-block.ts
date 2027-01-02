@@ -5,8 +5,8 @@ import { leadingSpace } from '@memomori-app/shade/markdown/lib/codemirror/leadin
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 
 const PARSE_MS = 50
-export const CALLOUT_RE = /^[ \t]*>[ \t]*\[![\w-]+\][+-]?[ \t]*/
-const MATH_FENCE_RE = /^(?:\$\$|\\\[|\\\])$/
+const CALLOUT_RE = /^[ \t]*>[ \t]*\[![\w-]+\][+-]?[ \t]*/
+const MATH_FENCE_RE = /^(?:\$\$|\\\])$/
 const KINDS = {
   FencedCode: 'code',
   CodeBlock: 'indented',
@@ -88,6 +88,12 @@ function fenced(
   }
 }
 
+export function calloutTitle({ text }: Line, { prefix }: { prefix: string }) {
+  const outer = prefix.replace(/>\s*$/, '').length
+  const title = CALLOUT_RE.exec(text.slice(outer))
+  return title ? outer + title[0].length : undefined
+}
+
 function quoted(
   state: EditorState,
   { from, to }: Span,
@@ -95,7 +101,7 @@ function quoted(
 ): WrittenBlock {
   const first = state.doc.lineAt(from)
   const prefix = `${continued(first.text.slice(0, from - first.from))}> `
-  const title = CALLOUT_RE.exec(first.text)?.[0].length
+  const title = calloutTitle(first, { prefix })
   const inTitle = pos <= first.to
   const body =
     title !== undefined && !inTitle

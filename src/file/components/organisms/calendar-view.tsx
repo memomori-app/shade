@@ -67,10 +67,11 @@ function Events({
   printed: boolean
 }) {
   const { past, upcoming, today, oneEvent, unreadable } = calendar
-  const [pastPages, setPastPages] = useState(upcoming.length ? 0 : 1)
+  const [morePast, setMorePast] = useState(0)
   const [pages, setPages] = useState(1)
 
   const main = oneEvent ? (upcoming[0] ?? past.at(-1)) : undefined
+  const pastPages = morePast + (upcoming.length || main ? 0 : 1)
   const earlier = past.filter((occurrence) => occurrence !== main)
   const next = upcoming.filter((occurrence) => occurrence !== main)
   const shownEarlier = pastPages ? earlier.slice(-pastPages * pageSize) : []
@@ -90,7 +91,6 @@ function Events({
           {plural(unreadable, 'event')} can’t be read.
         </Text>
       )}
-      {main && <EventCard occurrence={main} today={today} />}
       {printed && hiddenEarlier > 0 && (
         <Text variant="caption">
           {plural(hiddenEarlier, 'earlier event')} not shown.
@@ -101,7 +101,7 @@ function Events({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setPastPages(pastPages + 1)}
+            onClick={() => setMorePast(morePast + 1)}
           >
             {pastPages ? 'Show more' : 'Show'} earlier events
           </Button>
@@ -110,11 +110,22 @@ function Events({
       {hiddenEarlier === 0 && calendar.cutBefore && pastPages > 0 && (
         <Text variant="caption">Older repeats are left out.</Text>
       )}
-      <Days occurrences={shownEarlier} today={today} printed={printed} />
+      {main ? (
+        <>
+          <Days occurrences={shownEarlier} today={today} printed={printed} />
+          <EventCard occurrence={main} today={today} />
+          <Days occurrences={shownNext} today={today} printed={printed} />
+        </>
+      ) : (
+        <Days
+          occurrences={[...shownEarlier, ...shownNext]}
+          today={today}
+          printed={printed}
+        />
+      )}
       {!upcoming.length && !main && (
         <Text variant="description">No upcoming events.</Text>
       )}
-      <Days occurrences={shownNext} today={today} printed={printed} />
       {printed && hiddenNext > 0 ? (
         <Text variant="caption">
           {plural(hiddenNext, 'later event')} not shown.
@@ -153,6 +164,13 @@ function Days({
     if (days.at(-1)?.day === day) days.at(-1)!.occurrences.push(occurrence)
     else days.push({ day, occurrences: [occurrence] })
   }
+  const twins = new Map<string, number>()
+  const keyOf = ({ start, event }: Occurrence) => {
+    const name = `${start} ${event.title}`
+    const twin = twins.get(name) ?? 0
+    twins.set(name, twin + 1)
+    return `${name} ${twin}`
+  }
   return days.map(({ day, occurrences }) => {
     const { start } = occurrences[0]!
     const near = nearDay(start, today)
@@ -163,9 +181,9 @@ function Days({
           {dayLabel(start, today)}
         </h3>
         <ul>
-          {occurrences.map((occurrence, index) => (
+          {occurrences.map((occurrence) => (
             <EventRow
-              key={`${occurrence.start} ${index}`}
+              key={keyOf(occurrence)}
               occurrence={occurrence}
               expanded={printed}
             />

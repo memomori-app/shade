@@ -131,6 +131,13 @@ test('a broken model says so, without a retry that could not help', async () => 
   expect(screen.queryByRole('button')).toBeNull()
 })
 
+test('a model with a corner that is no number says so, not an empty picture', async () => {
+  const bytes = new TextEncoder().encode('v 0 0 0\nv 1 x 0\nv 1 1 0\nf 1 2 3')
+  await expect(
+    modelPicture(bytes.buffer, { width: 10, height: 10 }),
+  ).rejects.toThrow('unreadable')
+})
+
 test('the wheel scrolls the note around a model, and zooms with Ctrl', async () => {
   show({ embedded: true })
   const { canvas } = await drawn()

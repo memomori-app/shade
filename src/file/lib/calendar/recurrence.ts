@@ -1,5 +1,7 @@
 import { DAY_MS } from '@memomori-app/shade/core/utils/format'
+import { utcDate } from '@memomori-app/shade/file/lib/calendar/time'
 
+const HOUR_MS = 3_600_000
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 const FREQUENCIES = [
   'SECONDLY',
@@ -10,6 +12,11 @@ const FREQUENCIES = [
   'MONTHLY',
   'YEARLY',
 ] as const
+const CLOCK_STEPS: Partial<Record<Frequency, number>> = {
+  SECONDLY: 1000,
+  MINUTELY: 60_000,
+  HOURLY: HOUR_MS,
+}
 const YEAR_DAYS = 366
 const MAX_NTH = 53
 const MAX_INTERVAL = 1_000_000
@@ -56,10 +63,14 @@ export function readRule(value: string): Rule | null {
   const numbers = (name: string, min: number, max: number) => [
     ...new Set(
       list(name)
+        .filter((written) => written.trim())
         .map(Number)
         .filter(
           (number) =>
-            Number.isInteger(number) && number >= min && number <= max,
+            Number.isInteger(number) &&
+            number >= min &&
+            number <= max &&
+            (number !== 0 || min === 0),
         ),
     ),
   ]
@@ -95,7 +106,7 @@ export function readRule(value: string): Rule | null {
 }
 
 const dayOf = (time: number) => Math.floor(time / DAY_MS)
-const dayAt = (year: number, month: number) => dayOf(Date.UTC(year, month, 1))
+const dayAt = (year: number, month: number) => dayOf(utcDate(year, month, 1))
 const mod = (value: number, size: number) => ((value % size) + size) % size
 const weekdayOf = (day: number) => mod(day + 4, 7)
 
@@ -135,8 +146,10 @@ function withDefaults(rule: Rule, start: number): Rule {
     if (frequency === 'YEARLY' && !rule.months.length)
       next.months = [date.getUTCMonth() + 1]
   }
-  if (!rule.hours.length) next.hours = [date.getUTCHours()]
-  if (!rule.minutes.length) next.minutes = [date.getUTCMinutes()]
+  const step = CLOCK_STEPS[frequency]
+  if (!rule.hours.length && !step) next.hours = [date.getUTCHours()]
+  if (!rule.minutes.length && (!step || step === HOUR_MS))
+    next.minutes = [date.getUTCMinutes()]
   return next
 }
 
@@ -208,8 +221,14 @@ function periodOf(rule: Rule, start: number) {
         near: (time: number) =>
           (new Date(time).getUTCFullYear() - year) / interval,
       }
-    default:
-      return null
+    default: {
+      const step = interval * CLOCK_STEPS[frequency]!
+      return {
+        span: null,
+        at: (index: number) => start + index * step,
+        near: (time: number) => (time - start) / step,
+      }
+    }
   }
 }
 
@@ -229,13 +248,30 @@ export function repeat(
   }: { until: number; now: number; limit: number; work: Work },
 ): Repeats {
   const period = periodOf(written, start)
-  if (!period) return { times: [start], cutBefore: false, cutAfter: false }
   const rule = withDefaults(written, start)
   const horizon = Math.max(now, start) + YEAR_DAYS * DAY_MS
   const last = Math.min(until, horizon)
   const seconds = mod(start, 60_000)
 
+  const timesOnClock = (time: number) => {
+    work.left -= 1 + rule.weekdays.length
+    const date = new Date(time)
+    if (rule.months.length && !rule.months.includes(date.getUTCMonth() + 1))
+      return []
+    if (rule.hours.length && !rule.hours.includes(date.getUTCHours())) return []
+    if (!matches(rule, dayOf(time))) return []
+    work.left -= TIME_WORK
+    if (rule.frequency === 'HOURLY')
+      return rule.minutes.map(
+        (minute) => time + (minute - date.getUTCMinutes()) * 60_000,
+      )
+    return !rule.minutes.length || rule.minutes.includes(date.getUTCMinutes())
+      ? [time]
+      : []
+  }
+
   const timesIn = (index: number) => {
+    if (!period.span) return atPositions(timesOnClock(period.at(index)))
     const [first, length] = period.span(index)
     const times: number[] = []
     for (let day = first; day < first + length && work.left > 0; day++) {
@@ -249,10 +285,12 @@ export function repeat(
       work.left -= TIME_WORK * rule.hours.length * rule.minutes.length
       for (const hour of rule.hours)
         for (const minute of rule.minutes)
-          times.push(
-            day * DAY_MS + hour * 3_600_000 + minute * 60_000 + seconds,
-          )
+          times.push(day * DAY_MS + hour * HOUR_MS + minute * 60_000 + seconds)
     }
+    return atPositions(times)
+  }
+
+  const atPositions = (times: number[]) => {
     times.sort((a, b) => a - b)
     const { positions } = rule
     return positions.length

@@ -20,7 +20,7 @@ import {
 import type { Span } from '@memomori-app/shade/markdown/lib/codemirror/live-view/reveal'
 import { tableAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-model'
 import {
-  CALLOUT_RE,
+  calloutTitle,
   textStart,
   writtenBlocks,
   type WrittenBlock,
@@ -126,24 +126,25 @@ function closedBefore(state: EditorState, pos: number) {
     : undefined
 }
 
-function joinsQuote(state: EditorState, pos: number, line: Line) {
-  if (pos === line.from) return false
+function quoteJoinedAt(state: EditorState, pos: number, line: Line) {
+  if (pos === line.from) return undefined
   const [block] = writtenBlocks(state, pos)
-  return (
-    block?.kind === 'quote' &&
+  return block?.kind === 'quote' &&
     block.from < line.from &&
     pos === textStart(line, block) &&
     !tableAt(state, pos)
-  )
+    ? block
+    : undefined
 }
 
 const eraseBefore: Command = (view) => {
   const at = caretInBlock(view)
   if (!at) return false
   const { state, head, line, block } = at
-  if (joinsQuote(state, head, line)) {
+  const quote = quoteJoinedAt(state, head, line)
+  if (quote) {
     const before = state.doc.line(line.number - 1)
-    const isTitle = CALLOUT_RE.test(before.text)
+    const isTitle = calloutTitle(before, quote) !== undefined
     if (isTitle && head < line.to) return true
     return eraseSpan(view, before.to, head)
   }
@@ -258,8 +259,12 @@ const shiftText =
     if (!block) return shiftLines(view, deeper)
     if (!covers(block, main)) return false
     const unit = state.facet(indentUnit)
+    const isFence = (line: Line) =>
+      block.isFenced &&
+      (line.from <= block.from || line.number === closingLine(state, block))
     if (deeper && main.empty) {
       const line = state.doc.lineAt(main.head)
+      if (isFence(line)) return true
       const start = textStart(line, block)
       if (main.head < start) return place(view, start)
       const insert = unit.slice((main.head - start) % unit.length)
@@ -272,11 +277,8 @@ const shiftText =
     }
     const changes: ChangeSpec[] = []
     for (const line of selectedLines(state)) {
-      const isFence =
-        block.isFenced &&
-        (line.from <= block.from || line.number === closingLine(state, block))
       const from = textStart(line, block)
-      if (isFence || !state.sliceDoc(from, line.to).trim()) continue
+      if (isFence(line) || !state.sliceDoc(from, line.to).trim()) continue
       if (deeper) changes.push({ from, insert: unit })
       else {
         const spaces = /^(?:\t| *)/.exec(state.sliceDoc(from, line.to))![0]

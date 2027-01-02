@@ -55,6 +55,8 @@ async function stage(bytes: ArrayBuffer, signal?: AbortSignal) {
     const bounds = new Box3().setFromObject(model.scene)
     if (bounds.isEmpty()) throw new ModelError('unreadable')
     const sphere = bounds.getBoundingSphere(new Sphere())
+    if (!Number.isFinite(sphere.radius + sphere.center.lengthSq()))
+      throw new ModelError('unreadable')
     const radius = sphere.radius || 1
 
     const scene = new Scene()

@@ -1,10 +1,15 @@
 const MAX_STEP = 24
 const EASE = 4
+const STEP_MS = 1000 / 60
+const MAX_STEPS = 15
 
-const beyond = (at: number, from: number, to: number) => {
+const speedBeyond = (at: number, from: number, to: number) => {
   const past = at < from ? at - from : at > to ? at - to : 0
-  return Math.sign(past) * Math.min(MAX_STEP, Math.ceil(Math.abs(past) / EASE))
+  return Math.sign(past) * Math.min(MAX_STEP, Math.abs(past) / EASE)
 }
+
+const wholePixels = (distance: number) =>
+  Math.sign(distance) * Math.ceil(Math.abs(distance))
 
 const between = (at: number, from: number, to: number) =>
   Math.min(to, Math.max(from, at))
@@ -16,8 +21,12 @@ export function scrollPastEdges(
 ): () => void {
   let pointer: { x: number; y: number } | null = null
   let frame = 0
-  const step = () => {
+  let last: number | null = null
+  const step = (now: number) => {
+    const passed = last === null ? 1 : (now - last) / STEP_MS
+    const steps = Math.min(MAX_STEPS, Math.max(0, passed))
     frame = 0
+    last = null
     if (!pointer) return
     const box = scroller.getBoundingClientRect()
     const left = box.left
@@ -27,10 +36,10 @@ export function scrollPastEdges(
     )
     const top = table.tHead?.getBoundingClientRect().bottom ?? box.top
     const bottom = box.top + scroller.clientHeight
-    const x = beyond(pointer.x, left, right)
-    const y = beyond(pointer.y, box.top, bottom)
+    const x = speedBeyond(pointer.x, left, right)
+    const y = speedBeyond(pointer.y, box.top, bottom)
     if (x === 0 && y === 0) return
-    scroller.scrollBy(x, y)
+    scroller.scrollBy(wholePixels(x * steps), wholePixels(y * steps))
     const isAtTop = scroller.scrollTop === 0 && pointer.y < top
     onScroll(
       document.elementFromPoint(
@@ -38,6 +47,7 @@ export function scrollPastEdges(
         isAtTop ? box.top + 2 : between(pointer.y, top + 1, bottom - 2),
       ),
     )
+    last = now
     frame = requestAnimationFrame(step)
   }
   const onMove = (event: MouseEvent) => {

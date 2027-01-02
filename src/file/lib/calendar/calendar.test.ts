@@ -106,7 +106,62 @@ describe('time zones', () => {
       read(ics(vevent('UID:a', 'DTSTART;TZID=Mars Time:20270104T070000'))),
     )
     expect(clock(event.start)).toBe('2027-01-04T07:00')
-    expect(event.home).toMatchObject({ zone: 'Mars Time', known: false })
+    expect(event.home).toMatchObject({
+      zone: 'Mars Time',
+      unknown: 'Mars Time',
+    })
+  })
+
+  test('a zone nobody knows at the end of an event is named too', () => {
+    const event = only(
+      read(
+        ics(
+          vevent(
+            'UID:a',
+            'DTSTART;TZID=Asia/Tokyo:20270104T070000',
+            'DTEND;TZID=Mars Time:20270104T080000',
+          ),
+        ),
+      ),
+    )
+    expect(event.home).toMatchObject({ zone: 'Tokyo', unknown: 'Mars Time' })
+  })
+
+  test('the city at the end of a longer zone name is found', () => {
+    const at = (zone: string) =>
+      starts(
+        read(
+          ics(vevent('UID:a', `DTSTART;TZID=${zone}:20270104T070000`)),
+          'UTC',
+        ),
+      )
+    expect(at('/example.org/20050126_1/America/Port-au-Prince')).toEqual([
+      '2027-01-04T12:00',
+    ])
+    expect(at('/example.org/20050126_1/Etc/GMT+5')).toEqual([
+      '2027-01-04T12:00',
+    ])
+  })
+
+  test('a zone written with every change since long ago uses the last ones', () => {
+    const changes = Array.from({ length: 128 }, (_, index) => 1900 + index)
+    const text = ics(
+      'BEGIN:VTIMEZONE',
+      'TZID:Written',
+      'BEGIN:STANDARD',
+      'DTSTART:19000101T000000',
+      'TZOFFSETTO:+0100',
+      `RDATE:${changes.map((year) => `${year}1031T030000`).join(',')}`,
+      'END:STANDARD',
+      'BEGIN:DAYLIGHT',
+      'DTSTART:19000101T000000',
+      'TZOFFSETTO:+0200',
+      'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+      'END:DAYLIGHT',
+      'END:VTIMEZONE',
+      vevent('UID:a', 'DTSTART;TZID=Written:20270104T120000'),
+    )
+    expect(starts(read(text, 'UTC'))).toEqual(['2027-01-04T11:00'])
   })
 
   test('a flight ends on the clock of the place it lands', () => {
@@ -269,6 +324,78 @@ describe('repeating events', () => {
     expect(calendar).toMatchObject({ cutBefore: false, cutAfter: false })
   })
 
+  const repeated = (rule: string, start = '20270104T090000', now = NOW) =>
+    starts(
+      read(
+        ics(vevent('UID:a', `DTSTART:${start}`, `RRULE:${rule}`)),
+        'Asia/Tokyo',
+        now,
+      ),
+    )
+
+  test.each([
+    ['BYMONTHDAY=', 'FREQ=MONTHLY;COUNT=2;BYMONTHDAY=', '2027-02-04T09:00'],
+    ['BYHOUR=', 'FREQ=DAILY;COUNT=2;BYHOUR=;BYMINUTE=', '2027-01-05T09:00'],
+    ['BYSETPOS=0', 'FREQ=DAILY;COUNT=2;BYSETPOS=0', '2027-01-05T09:00'],
+  ])('%s without a value changes nothing', (_, rule, second) => {
+    expect(repeated(rule)).toEqual(['2027-01-04T09:00', second])
+  })
+
+  test('an event repeats by the hour and by the minute', () => {
+    expect(repeated('FREQ=HOURLY;INTERVAL=8;COUNT=4')).toEqual([
+      '2027-01-04T09:00',
+      '2027-01-04T17:00',
+      '2027-01-05T01:00',
+      '2027-01-05T09:00',
+    ])
+    expect(repeated('FREQ=HOURLY;BYHOUR=9,10;BYMINUTE=0,30;COUNT=5')).toEqual([
+      '2027-01-04T09:00',
+      '2027-01-04T09:30',
+      '2027-01-04T10:00',
+      '2027-01-04T10:30',
+      '2027-01-05T09:00',
+    ])
+    expect(
+      repeated('FREQ=MINUTELY;INTERVAL=45;BYDAY=MO;UNTIL=20270104T110000'),
+    ).toEqual(['2027-01-04T09:00', '2027-01-04T09:45', '2027-01-04T10:30'])
+  })
+
+  test('an event of whole days stays on whole days, whatever its rule says', () => {
+    const calendar = read(
+      ics(
+        vevent(
+          'UID:a',
+          'DTSTART;VALUE=DATE:20270104',
+          'RRULE:FREQ=HOURLY;COUNT=30',
+        ),
+      ),
+    )
+    expect(starts(calendar)).toEqual(['2027-01-04T00:00', '2027-01-05T00:00'])
+  })
+
+  test('an event of every second opens, and says that dates are left out', () => {
+    const calendar = read(
+      ics(vevent('UID:a', 'DTSTART:20200101T000000', 'RRULE:FREQ=SECONDLY')),
+    )
+    expect(calendar).toMatchObject({ cutBefore: true, cutAfter: true })
+  })
+
+  test('only the newest version of an event shows', () => {
+    const calendar = read(
+      ics(
+        vevent('UID:a', 'SEQUENCE:2', 'DTSTART:20270106T090000'),
+        vevent('UID:a', 'SEQUENCE:1', 'DTSTART:20270105T090000'),
+      ),
+    )
+    expect(starts(calendar)).toEqual(['2027-01-06T09:00'])
+  })
+
+  test('a year before 100 is not taken for 1900', () => {
+    expect(
+      repeated('FREQ=YEARLY;COUNT=2', '00500704T090000', Date.UTC(1950, 0)),
+    ).toEqual(['0050-07-04T09:00', '0051-07-04T09:00'])
+  })
+
   test('a day the month lacks is skipped', () => {
     const text = ics(
       vevent(
@@ -297,6 +424,7 @@ describe('repeating events', () => {
 
   test.each([
     'FREQ=DAILY;INTERVAL=0.5',
+    'FREQ=MINUTELY;COUNT=1e9',
     'FREQ=WEEKLY;INTERVAL=1e17',
     `FREQ=YEARLY;BYHOUR=${'9,'.repeat(3000)}9;BYMINUTE=${'0,'.repeat(3000)}0`,
   ])('%.40s does not freeze the page', (rule) => {

@@ -49,7 +49,8 @@ export function timeLabel({ start, end, allDay }: Occurrence): string {
 
 export function homeLabel({ start, home }: Occurrence): string | null {
   if (!home) return null
-  if (!home.known) return `As written for “${home.zone}”, an unknown time zone`
+  if (home.unknown)
+    return `As written for “${home.unknown}”, an unknown time zone`
   const on = (wall: number, shown: number) =>
     dayOf(wall) === dayOf(shown) ? '' : `${day.format(wall)}, `
   if (home.zone !== home.endZone)
