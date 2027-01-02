@@ -7,6 +7,10 @@ import {
   modelBytes,
   modelUrl,
 } from '@memomori-app/shade/file/test-fixtures/model'
+import {
+  binaryStl,
+  textStl,
+} from '@memomori-app/shade/file/test-fixtures/model-files'
 import '../../../../test-styles.css'
 
 function show(props: Partial<Parameters<typeof ModelPreview>[0]> = {}) {
@@ -30,18 +34,34 @@ async function drawn() {
   return { model, canvas: model.querySelector('canvas')! }
 }
 
-test('a picture of a model shows it in its own color, in the middle', async () => {
+async function pictured(bytes: ArrayBuffer) {
   const image = new Image()
-  image.src = await modelPicture(modelBytes(), { width: 100, height: 100 })
+  image.src = await modelPicture(bytes, { width: 100, height: 100 })
   await image.decode()
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')!
   context.drawImage(image, 0, 0)
+  return (x: number, y: number) => context.getImageData(x, y, 1, 1).data
+}
 
-  const [red, green, , alpha] = context.getImageData(50, 50, 1, 1).data
+test('a picture of a model shows it in its own color, in the middle', async () => {
+  const at = await pictured(modelBytes())
+
+  const [red, green, , alpha] = at(50, 50)
   expect(alpha).toBe(255)
   expect(red).toBeGreaterThan(green * 2)
-  expect(context.getImageData(1, 1, 1, 1).data[3]).toBe(0)
+  expect(at(1, 1)[3]).toBe(0)
+})
+
+test.each([
+  ['text', textStl()],
+  ['binary', binaryStl()],
+])('a tall board in a %s STL file stands up, lit', async (_format, bytes) => {
+  const at = await pictured(bytes)
+
+  for (const y of [25, 50, 75]) expect(at(50, y)[3]).toBe(255)
+  for (const x of [25, 75]) expect(at(x, 50)[3]).toBe(0)
+  expect(at(50, 50)[0]).toBeGreaterThan(60)
 })
 
 test('a link that ran out is signed again', async () => {

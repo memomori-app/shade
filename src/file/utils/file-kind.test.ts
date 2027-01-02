@@ -12,6 +12,7 @@ test.each([
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],
   ['chair.GLB', 'model'],
+  ['bracket.stl', 'model'],
   ['paper.pdf', 'pdf'],
   ['novel.epub', 'ebook'],
   ['main.go', undefined],

@@ -23,7 +23,7 @@ videos start black.
 
 ## Models in 3D
 
-`ModelPreview` draws a GLB file. It needs one more package:
+`ModelPreview` draws a GLB or STL file. It needs one more package:
 
 ```sh
 npm install three
@@ -40,8 +40,11 @@ With `embedded`, the wheel scrolls the page and zooms with Ctrl or ⌘ held, and
 buttons show once the pointer or a tap reaches the model. A model far from the screen
 lets go of its memory, so a page can hold many.
 
-It reads models packed with Draco or Meshopt, but not KTX2 textures, whose decoder needs
-`unsafe-eval` in the page's security policy.
+It tells the format from the bytes, not from the name. STL files, which point up along
+Z, are turned to stand upright, and are gray unless they hold colors.
+
+It reads GLB files packed with Draco or Meshopt, but not KTX2 textures, whose decoder
+needs `unsafe-eval` in the page's security policy.
 
 ## Props
 
@@ -92,7 +95,7 @@ It reads models packed with Draco or Meshopt, but not KTX2 textures, whose decod
   of="ModelPreview"
   from="file/components/organisms/model-preview"
   about={{
-    url: 'The address of the GLB file.',
+    url: 'The address of the model.',
     fileName: 'The name of the file, for screen readers.',
     failures:
       "What to say when the model can't be read, stops loading or the browser has no WebGL.",

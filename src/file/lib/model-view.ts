@@ -12,10 +12,8 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import type { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { glbExtensions } from '@memomori-app/shade/file/lib/glb'
 import { ModelError } from '@memomori-app/shade/file/lib/model-error'
+import { readModel } from '@memomori-app/shade/file/lib/model-file'
 
 export type ModelView = {
   animated: boolean
@@ -38,34 +36,6 @@ function createRenderer() {
     return renderer
   } catch (error) {
     throw new ModelError('no-webgl', error)
-  }
-}
-
-async function readModel(bytes: ArrayBuffer) {
-  const extensions = glbExtensions(bytes)
-  if (!extensions) throw new ModelError('unreadable')
-  const loader = new GLTFLoader()
-  let draco: DRACOLoader | undefined
-  try {
-    if (extensions.has('KHR_draco_mesh_compression')) {
-      const { DRACOLoader } =
-        await import('three/addons/loaders/DRACOLoader.js')
-      draco = new DRACOLoader()
-      loader.setDRACOLoader(draco)
-    }
-    if (
-      extensions.has('EXT_meshopt_compression') ||
-      extensions.has('KHR_meshopt_compression')
-    ) {
-      const { MeshoptDecoder } =
-        await import('three/addons/libs/meshopt_decoder.module.js')
-      loader.setMeshoptDecoder(MeshoptDecoder)
-    }
-    return await loader.parseAsync(bytes, '')
-  } catch (error) {
-    throw new ModelError('unreadable', error)
-  } finally {
-    draco?.dispose()
   }
 }
 
