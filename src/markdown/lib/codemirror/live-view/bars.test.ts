@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { linkCompletion } from '@memomori-app/shade/markdown/lib/codemirror/link-completion'
 import { createMarkdownSetup } from '@memomori-app/shade/markdown/lib/codemirror/markdown-setup'
 import { drawHtml } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn'
 import { liveView } from '@memomori-app/shade/markdown/lib/codemirror/live-view/live-view'
@@ -37,6 +38,10 @@ function setup(doc: string, selected: string, length = 0) {
               embedSource: 'editable',
             }),
             selectionBar([editorTools.bold, editorTools.italic]),
+            linkCompletion(async () => {
+              await new Promise((resolve) => setTimeout(resolve, 30))
+              return [{ label: 'Hut', apply: 'hut]]' }]
+            }),
           ],
         },
       ),
@@ -170,4 +175,31 @@ test('selected code has no selection bar', async () => {
   const { view } = setup('```\nwater\n```', 'water', 5)
   await new Promise(requestAnimationFrame)
   expect(bars(view)).toEqual([])
+})
+
+test('no bar comes back while open suggestions are looked up again', async () => {
+  const { view } = setup('| Dinner | Day |\n| --- | --- |\n| x | Mon |', 'x')
+  await shownBar(view, 'Table')
+  await userEvent.keyboard('![[')
+  const list = () => view.dom.querySelector('.cm-tooltip-autocomplete')
+  await vi.waitFor(() => {
+    expect(list()).not.toBeNull()
+    expect(bars(view)).toEqual([])
+  })
+  let seen = 0
+  const watcher = new MutationObserver(() => (seen += bars(view).length))
+  watcher.observe(view.dom, {
+    attributes: true,
+    attributeFilter: ['style'],
+    subtree: true,
+  })
+  for (const letter of 'hut') {
+    await userEvent.keyboard(letter)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  watcher.disconnect()
+  expect(list()).not.toBeNull()
+  expect(seen).toBe(0)
+  await userEvent.keyboard('{Escape}')
+  await shownBar(view, 'Table')
 })

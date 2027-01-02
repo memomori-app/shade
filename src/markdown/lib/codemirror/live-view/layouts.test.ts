@@ -287,6 +287,15 @@ test('a title is edited in place', async () => {
   expect(view.dom.querySelector('.layout-title')!.textContent).toBe('Pack "it"')
 })
 
+test('selecting all in a title stays in the title', async () => {
+  const view = await setup(
+    '::: steps\n::: step {title="Step 1"}\nbag\n:::\n:::\n',
+  )
+  clickOn(view, 'Step 1', 3)
+  await press('{Control>}a{/Control}Pack{Enter}')
+  expect(text(view)).toContain('::: step {title="Pack"}\nbag')
+})
+
 test('an unknown option is named above its block, and a click shows it in the text', async () => {
   const view = await setup('top\n\n::: grid\n::: col {spam=2}\na\n:::\n:::')
   const warning = view.dom.querySelector<HTMLElement>(
