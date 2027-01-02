@@ -42,7 +42,6 @@ import {
 import {
   editLayoutTitle,
   shownOption,
-  titleOption,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-view'
 import { type LayoutNode } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
 import type {
@@ -96,7 +95,7 @@ export const layoutTool = (
 })
 
 const alertTool = (label: string, Icon: LucideIcon, type: string) =>
-  layoutTool(label, Icon, 'alert', `::: alert {type=${type}}\n\n:::`)
+  layoutTool(label, Icon, 'alert', `::: alert {type="${type}"}\n\n:::`)
 
 const alertTools = [
   alertTool('Info', Info, 'info'),
@@ -191,14 +190,12 @@ function blockOptions(block: LayoutNode): LayoutItem[] {
   switch (block.name) {
     case 'grid':
       return [
-        layoutChoice(block, 'Columns', Columns3, 'columns', [
-          ['One for each', null],
+        layoutChoice(block, 'Columns', Columns3, 'col', [
+          ['Auto', null],
           ['1', '1'],
           ['2', '2'],
           ['3', '3'],
           ['4', '4'],
-          ['Wide left', '2:1'],
-          ['Wide right', '1:2'],
         ]),
         gap,
         layoutChoice(block, 'Align', Rows3, 'align', ALIGNS, 'stretch'),
@@ -242,7 +239,9 @@ function blockOptions(block: LayoutNode): LayoutItem[] {
       return [
         layoutChoice(block, 'Slides in view', Columns3, 'show', [
           ['1', null],
+          ['1.5', '1.5'],
           ['2', '2'],
+          ['2.5', '2.5'],
           ['3', '3'],
         ]),
         layoutChoice(block, 'Height', MoveVertical, 'height', [
@@ -255,12 +254,7 @@ function blockOptions(block: LayoutNode): LayoutItem[] {
       ]
     case 'spoiler':
       return [
-        layoutToggle(
-          block,
-          'Start open',
-          'open',
-          isOn(block.options.open) || block.options.state === 'open',
-        ),
+        layoutToggle(block, 'Start open', 'open', isOn(block.options.open)),
       ]
     case 'alert':
       return [
@@ -312,13 +306,11 @@ const nameOf = ({ name, block }: LayoutNode) =>
   block === 'grid' && name === 'col' ? 'column' : name
 
 const canTitle = (node: LayoutNode) =>
-  node.block === 'steps' ||
-  node.block === 'slider' ||
-  shownOption(node) !== undefined
+  node.block === 'steps' || shownOption(node) !== undefined
 
 function titleAction(node: LayoutNode): LayoutAction[] {
   if (!canTitle(node)) return []
-  const option = titleOption(node)
+  const option = shownOption(node) ?? 'title'
   return [
     {
       label: `${node.options[option] ? 'Edit' : 'Add'} ${option}`,

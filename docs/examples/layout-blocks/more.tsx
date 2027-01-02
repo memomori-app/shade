@@ -13,19 +13,19 @@ On the lower path.
 :::
 :::
 
-::: slider {show=2}
-::: slide {caption="Dusk"}
-The river
+::: slider {show="2"}
+::: slide
+![A boat at dusk](/boat-dusk.svg)
 :::
-::: slide {caption="Night"}
-The boat
+::: slide
+![A boat at night](/boat-night.svg)
 :::
-::: slide {caption="Dawn"}
-The bank
+::: slide
+![A boat at dawn](/boat-dawn.svg)
 :::
 :::
 
-::: stack {direction=horizontal justify=between}
+::: stack {direction="horizontal" justify="between"}
 ::: item
 First
 :::
@@ -37,11 +37,11 @@ Third
 :::
 :::
 
-::: alert {type=warning}
+::: alert {type="warning"}
 Take the later ferry.
 :::
 
-:::spoiler Who stole the pie?
+::: spoiler {title="Who stole the pie?"}
 The dog.
 :::
 `
