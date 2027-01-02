@@ -28,6 +28,11 @@ const TITLES: Readonly<Record<string, string | undefined>> = {
   accordion: 'Panel',
   tabs: 'Tab',
 }
+const NUMBERED: Readonly<Record<string, string | undefined>> = {
+  grid: 'Column',
+  stack: 'Item',
+  slider: 'Slide',
+}
 
 const written = (name: string, value: string | true) =>
   value === true ? name : `${name}="${value.replace(/["\\]/g, '\\$&')}"`
@@ -83,22 +88,29 @@ export function setOption(
 function partText(block: string, part: string, number: number) {
   const title = TITLES[block]
   const options = title ? ` {title="${title} ${number}"}` : ''
-  return `::: ${part}${options}\n`
+  const named = NUMBERED[block]
+  return `::: ${part}${options}\n${named ? `${named} ${number}` : 'Text'}`
 }
 
 export function layoutText(block: string, containers?: Containers) {
   const part = containerNamed(block, containers)?.part?.name
   if (part === undefined) {
     const title = block === 'spoiler' ? ' {title="Spoiler"}' : ''
-    return `::: ${block}${title}\n\n:::`
+    return `::: ${block}${title}\nText\n:::`
   }
   const options = block === 'stack' ? ' {direction="horizontal"}' : ''
-  const parts = [1, 2].map((number) => `${partText(block, part, number)}\n:::`)
+  const parts = [1, 2, 3].map(
+    (number) => `${partText(block, part, number)}\n:::`,
+  )
   return `::: ${block}${options}\n${parts.join('\n')}\n:::`
 }
 
-export const caretIn = (text: string) =>
-  text.includes('\n\n') ? text.indexOf('\n\n') + 1 : text.length
+export function firstLineIn(text: string, at: number) {
+  const body = /\n(?!:::)(.*)/.exec(text)
+  if (!body) return { anchor: at + text.length }
+  const anchor = at + body.index + 1
+  return { anchor, head: anchor + body[1]!.length }
+}
 
 export function insertLayout(view: EditorView, block: string, given?: string) {
   const { state } = view
@@ -120,7 +132,7 @@ export function insertLayout(view: EditorView, block: string, given?: string) {
   const from = empty ? line.from : line.to
   editLayout(view, {
     changes: { from, to: line.to, insert: before + text + after },
-    selection: { anchor: from + before.length + caretIn(text) },
+    selection: firstLineIn(text, from + before.length),
   })
   view.focus()
 }
@@ -153,7 +165,7 @@ export function addPart(view: EditorView, after = true) {
   const insert = after ? `\n${text}\n:::` : `${text}\n:::\n`
   editLayout(view, {
     changes: { from, insert },
-    selection: { anchor: from + (after ? 1 : 0) + text.length },
+    selection: firstLineIn(text, from + (after ? 1 : 0)),
   })
 }
 
