@@ -159,8 +159,14 @@ test('the container bar adds and deletes the part at the caret', async () => {
     '::: grid\n::: col\none\n:::\n:::',
   )
   expect(await press(view, 'Container', 'Add')).toBe(
-    '::: grid\n::: col\none\n:::\n::: col\n\n:::\n:::',
+    '::: grid\n::: col\none\n:::\n::: col\nColumn 2\n:::\n:::',
   )
+  expect(await press(view, 'Container', 'Add')).toContain('\nColumn 3\n')
+  const { from, to } = view.state.selection.main
+  expect(view.state.sliceDoc(from, to)).toBe('Column 3')
+  view.dispatch({ selection: { anchor: from, head: to } })
+  await shownBar(view, 'Selection')
+  view.dispatch({ selection: { anchor: from } })
   expect(await press(view, 'Container', 'Delete container')).toBe('')
 })
 

@@ -3,9 +3,9 @@ import { EditorView, keymap, type Command } from '@codemirror/view'
 import { containerLine, containerNamed } from '@memomori-app/charon/containers'
 import {
   addPart,
-  caretIn,
   deletePart,
   editLayout,
+  firstLineIn,
   layoutText,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-edits'
 import {
@@ -219,7 +219,7 @@ export const expandLayout: Command = (view) => {
   const text = whole.slice(whole.indexOf('\n'))
   editLayout(view, {
     changes: { from: line.to, insert: text },
-    selection: { anchor: line.to + caretIn(text) },
+    selection: firstLineIn(text, line.to),
   })
   return true
 }

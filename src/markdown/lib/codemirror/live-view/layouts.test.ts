@@ -228,7 +228,7 @@ test('typing a block name and Enter makes the block', async () => {
   const view = await setup('a\n\n|', {})
   await press('::: tabs{Enter}')
   expect(marked(view)).toBe(
-    'a\n\n::: tabs\n::: tab {title="Tab 1"}\n|\n:::\n::: tab {title="Tab 2"}\n\n:::\n:::',
+    'a\n\n::: tabs\n::: tab {title="Tab 1"}\nText|\n:::\n::: tab {title="Tab 2"}\nText\n:::\n::: tab {title="Tab 3"}\nText\n:::\n:::',
   )
   await press('hello')
   expect(view.dom.querySelector('[role=tablist]')).not.toBeNull()
@@ -423,8 +423,32 @@ test('inserting a layout keeps blank lines around it', async () => {
   const view = await setup('one|\ntwo')
   insertLayout(view, 'grid')
   expect(marked(view)).toBe(
-    'one\n\n::: grid\n::: col\n|\n:::\n::: col\n\n:::\n:::\n\ntwo',
+    'one\n\n::: grid\n::: col\nColumn 1|\n:::\n::: col\nColumn 2\n:::\n::: col\nColumn 3\n:::\n:::\n\ntwo',
   )
+})
+
+test.each([
+  ['stack', 'Item 1'],
+  ['slider', 'Slide 1'],
+  ['steps', 'Text'],
+  ['accordion', 'Text'],
+  ['spoiler', 'Text'],
+  ['alert', 'Text'],
+])('typing in a new %s replaces its first text', async (block, first) => {
+  const view = await setup('|')
+  insertLayout(view, block)
+  const before = text(view)
+  expect(before).toContain(`\n${first}\n`)
+  await press('Milk')
+  expect(text(view)).toBe(before.replace(`\n${first}\n`, '\nMilk\n'))
+})
+
+test('typing in an added part replaces its first text', async () => {
+  const view = await setup(GRID, { caret: 'right' })
+  addPart(view)
+  expect(text(view)).toContain('::: col\nColumn 3\n:::')
+  await press('Milk')
+  expect(text(view)).toContain('::: col\nMilk\n:::')
 })
 
 test('an option is added, replaced and removed in the full form', () => {
