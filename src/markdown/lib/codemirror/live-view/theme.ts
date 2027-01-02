@@ -1,6 +1,12 @@
 import { EditorView } from '@codemirror/view'
 
 export const liveTheme = EditorView.theme({
+  '&': {
+    '--live-selection':
+      'color-mix(in srgb, var(--theme-selected-surface) 95%, var(--theme-tint))',
+  },
+  '.cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, & .cm-content ::selection':
+    { backgroundColor: 'var(--live-selection)' },
   '.cm-gutters': { display: 'none' },
   '.cm-scroller:has(> .cm-gutters)': {
     paddingLeft: 'var(--editor-padding-x)',
@@ -60,6 +66,12 @@ export const liveTheme = EditorView.theme({
   '.cm-live-inline-code, .cm-live-inline-code *': {
     color: 'var(--charon-code)',
   },
+  '.cm-live-inline-code .cm-live-picked, .cm-live-property-item .cm-live-picked':
+    { backgroundColor: 'var(--live-selection)' },
+  '.cm-live-mark .cm-live-picked': {
+    backgroundColor:
+      'color-mix(in srgb, var(--charon-mark-background, Mark) 75%, black)',
+  },
   '.cm-live-unbroken': { whiteSpace: 'nowrap' },
   '.cm-live-link': { cursor: 'pointer', fontWeight: '500' },
   '.cm-live-link, .cm-live-link *': {
@@ -94,9 +106,15 @@ export const liveTheme = EditorView.theme({
     paddingLeft: '1.25em',
     paddingRight: '1.25em',
     fontSize: '0.875em',
+    position: 'relative',
+  },
+  '.cm-line.cm-live-code::before': {
+    content: '""',
+    position: 'absolute',
+    inset: '0',
+    zIndex: '-3',
     backgroundColor: 'var(--charon-code-background)',
   },
-  '.cm-line.cm-live-code:has(> .cm-live-copy)': { position: 'relative' },
   '.cm-live-copy': {
     position: 'absolute',
     top: '4px',

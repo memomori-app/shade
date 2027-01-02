@@ -3,12 +3,17 @@ import {
   type CompletionContext,
   type CompletionResult,
 } from '@codemirror/autocomplete'
+import { syntaxTree } from '@codemirror/language'
 import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { isInsideNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
+import { literalAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import {
   noteCompletion,
   type CompletionRow,
 } from '@memomori-app/shade/markdown/lib/codemirror/note-completion'
+
+const INLINE_CODE = new Set(['InlineCode'])
 
 export type LinkOption = CompletionRow
 
@@ -42,13 +47,17 @@ function detectTrigger(
   return null
 }
 
+const isInCode = ({ state, pos }: CompletionContext) =>
+  isInsideNodes(syntaxTree(state), pos, INLINE_CODE) ||
+  literalAt(state, pos) !== undefined
+
 function linkCompletionSource(options: LinkOptions) {
   return async (
     context: CompletionContext,
   ): Promise<CompletionResult | null> => {
     const line = context.state.doc.lineAt(context.pos)
     const trigger = detectTrigger(line.text, context.pos - line.from)
-    if (!trigger) return null
+    if (!trigger || isInCode(context)) return null
 
     const { from, ...typed } = trigger
     const closing = typed.kind === 'image' ? ']' : ']]'

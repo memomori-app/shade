@@ -1,7 +1,13 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
-import { type ChangeSpec, type EditorState, type Line } from '@codemirror/state'
+import { type ChangeSpec, type EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 
+import {
+  BLOCK_RE,
+  selectedLines,
+  shiftLines,
+} from '@memomori-app/shade/markdown/lib/codemirror/shift-lines'
+import { literalAt } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import { startBelowTable } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-edits'
 import { enclosingNodes } from '@memomori-app/shade/markdown/lib/codemirror/inside-nodes'
 import {
@@ -25,8 +31,6 @@ const INLINE_MARKS = {
 
 export type InlineStyle = keyof typeof INLINE_MARKS
 
-const BLOCK_RE =
-  /^((?:\s*>)*\s*)(#{1,6}\s+|(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)?/
 const QUOTE_RE = /^\s*>\s?/
 const HIGHLIGHT_RE = /==(?=\S)(.+?)(?<=\S)==/g
 
@@ -58,22 +62,13 @@ function edit(
   view.focus()
 }
 
-function selectedLines(state: EditorState): Line[] {
-  const { from, to } = state.selection.main
-  const first = state.doc.lineAt(from).number
-  const end = state.doc.lineAt(to)
-  const last = to > from && to === end.from ? end.number - 1 : end.number
-  return Array.from({ length: last - first + 1 }, (_, index) =>
-    state.doc.line(first + index),
-  )
-}
-
 function selectedText(state: EditorState): Span[] {
   const { from, to, empty } = state.selection.main
   if (empty) return [{ from, to }]
   const cells = cellSpans(state, { from, to })
   if (cells) return cells
   return selectedLines(state).flatMap((line) => {
+    if (literalAt(state, line.from)) return []
     const start = Math.max(
       from,
       line.from + BLOCK_RE.exec(line.text)![0].length,
@@ -213,18 +208,13 @@ export function cycleHeading(view: EditorView) {
 }
 
 export function indentLines(view: EditorView) {
+  const inTable = touchesTable(view.state, view.state.selection.main)
+  if (!inTable && shiftLines(view, true)) return view.focus()
   editLines(
     view,
     selectedLines(view.state)
       .filter((line) => line.text.trim())
-      .map(({ from, text }) => {
-        const [, before, marker = ''] = BLOCK_RE.exec(text)!
-        const number = /^\d+[.)]\s/.exec(marker)?.[0]
-        return {
-          from: from + before!.length,
-          insert: ' '.repeat(number?.length ?? 2),
-        }
-      }),
+      .map(({ from }) => ({ from, insert: '  ' })),
   )
 }
 

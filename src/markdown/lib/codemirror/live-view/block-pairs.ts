@@ -2,9 +2,11 @@ import { syntaxTree } from '@codemirror/language'
 import type { EditorState } from '@codemirror/state'
 import { EditorView, keymap, type Command } from '@codemirror/view'
 import { isOpaque } from '@memomori-app/shade/markdown/lib/codemirror/live-view/inline'
+import { continued } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import type { BlockField } from '@memomori-app/shade/markdown/lib/codemirror/live-view/blocks'
 
-const MARKER_RE = /^(\s*)(```|\$\$)$/
+const MARKER_RE =
+  /^((?:\s*>)*\s*(?:(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)?)(`{3,}|~{3}|\$\$)$/
 
 function closesOpenBlock(
   state: EditorState,
@@ -31,7 +33,7 @@ function pairedLineEnd(state: EditorState, pos: number, marker: string) {
   const line = doc.lineAt(pos)
   if (line.number === doc.lines) return null
   const next = doc.line(line.number + 1)
-  return next.text.trim() === marker ? next.to : null
+  return next.text.replace(/^[\s>]+/, '').trim() === marker ? next.to : null
 }
 
 function closeBlocks(field: BlockField) {
@@ -44,14 +46,28 @@ function closeBlocks(field: BlockField) {
     const typed = MARKER_RE.exec(line.text + text)
     if (!typed || text !== typed[2]!.at(-1)) return false
     const [, indent, marker] = typed
-    const closing = closesOpenBlock(state, field, marker!, line.from)
+    const shorter = marker!.slice(1)
+    if (shorter.length > 2) {
+      const end = pairedLineEnd(state, from, shorter)
+      if (end === null) return false
+      view.dispatch({
+        changes: [
+          { from, insert: text },
+          { from: end, insert: text },
+        ],
+        selection: { anchor: from + 1 },
+        userEvent: 'input.type',
+      })
+      return true
+    }
+    const closing = closesOpenBlock(state, field, marker!, from)
     const paired = closing ? pairedLineEnd(state, from, marker!) : null
     if (closing && paired === null) return false
     view.dispatch({
       changes: {
         from,
         to: paired ?? from,
-        insert: closing ? text : `${text}\n${indent}${marker}`,
+        insert: closing ? text : `${text}\n${continued(indent!)}${marker}`,
       },
       selection: { anchor: from + text.length },
       scrollIntoView: true,

@@ -11,8 +11,13 @@ import {
   type Extension,
   type StateEffect,
 } from '@codemirror/state'
-import { EditorView, ViewPlugin } from '@codemirror/view'
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
+import { EditorView, keymap, ViewPlugin } from '@codemirror/view'
+import {
+  deleteMarkupBackward,
+  insertNewlineContinueMarkupCommand,
+  markdown,
+  markdownLanguage,
+} from '@codemirror/lang-markdown'
 import { yamlFrontmatter } from '@codemirror/lang-yaml'
 import {
   createEditorSetup,
@@ -32,6 +37,16 @@ const FENCE_ALIASES: Record<string, string> = {
   plot: 'javascript',
 }
 
+const MARKUP_KEYS = Prec.high(
+  keymap.of([
+    {
+      key: 'Enter',
+      run: insertNewlineContinueMarkupCommand({ nonTightLists: false }),
+    },
+    { key: 'Backspace', run: deleteMarkupBackward },
+  ]),
+)
+
 const DEFAULTS: Containers = {}
 const languages = new WeakMap<Containers, Extension>()
 
@@ -41,12 +56,14 @@ export function noteLanguageWith(containers = DEFAULTS): Extension {
   const language = yamlFrontmatter({
     content: markdown({
       base: markdownLanguage,
+      addKeymap: false,
       extensions: layoutSyntax(containers),
       codeLanguages: (info) => matchCodeLanguage(FENCE_ALIASES[info] || info),
     }),
   })
-  languages.set(containers, language)
-  return language
+  const extension = [MARKUP_KEYS, language]
+  languages.set(containers, extension)
+  return extension
 }
 
 export const noteLanguage = noteLanguageWith()

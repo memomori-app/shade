@@ -29,6 +29,8 @@ import { codeBar } from '@memomori-app/shade/markdown/lib/codemirror/live-view/c
 import { tableControls } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-controls'
 import { cellSelection } from '@memomori-app/shade/markdown/lib/codemirror/live-view/cell-selection'
 import { tableGrid } from '@memomori-app/shade/markdown/lib/codemirror/live-view/table-grid'
+import { writtenClipboard } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-clipboard'
+import { writtenKeys } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-keys'
 import { layoutGuard } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-guard'
 import { layoutKeys } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-keys'
 import {
@@ -133,7 +135,9 @@ export function liveView({
     layoutBar(openLayoutMenu),
     parseWhenIdle(blocks),
     footnoteOpener((state) => state.field(blocks).references),
+    Prec.highest(writtenKeys(blocks)),
     Prec.high([layoutKeys, blockKeys(blocks), blockPairs(blocks)]),
+    writtenClipboard,
     layoutGuard,
     Prec.highest(inlineDecorations(blocks, draw, formatDate)),
     Prec.highest([liveTheme, layoutTheme]),

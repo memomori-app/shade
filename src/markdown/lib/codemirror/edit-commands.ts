@@ -10,6 +10,7 @@ import {
 } from '@memomori-app/shade/markdown/lib/codemirror/format-markdown'
 import { insertInline } from '@memomori-app/shade/markdown/lib/codemirror/insert-markdown'
 import { askForLink } from '@memomori-app/shade/markdown/lib/codemirror/insert-link'
+import { isLiteral } from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import {
   cmBinding,
   type ComponentShortcutId,
@@ -34,7 +35,7 @@ const around =
 
 export type EditCommand = Exclude<ComponentShortcutId, 'format'>
 
-export const editCommands: Record<EditCommand, Edit> = {
+const commands: Record<EditCommand, Edit> = {
   bold: inline('bold'),
   italic: inline('italic'),
   strikethrough: inline('strikethrough'),
@@ -53,6 +54,15 @@ export const editCommands: Record<EditCommand, Edit> = {
   image: around('![', '](url)'),
   wikilink: around('[[', ']]'),
 }
+
+const outsideCode =
+  (edit: Edit): Edit =>
+  (view) =>
+    isLiteral(view.state) ? view.focus() : edit(view)
+
+export const editCommands = Object.fromEntries(
+  Object.entries(commands).map(([id, edit]) => [id, outsideCode(edit)]),
+) as Record<EditCommand, Edit>
 
 export const editKeys: KeyBinding[] = (
   Object.keys(editCommands) as EditCommand[]

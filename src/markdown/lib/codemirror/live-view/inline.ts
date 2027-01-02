@@ -1,5 +1,10 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
-import { findClusterBreak, type Range, type Text } from '@codemirror/state'
+import {
+  findClusterBreak,
+  type EditorState,
+  type Range,
+  type Text,
+} from '@codemirror/state'
 import {
   Decoration,
   EditorView,
@@ -246,7 +251,11 @@ function joinTouching(spans: Span[]): Span[] {
   return joined
 }
 
-function keepPunctuation(doc: Text, hiddenRanges: Span[]): DecorationSet {
+function keepPunctuation(
+  doc: Text,
+  hiddenRanges: Span[],
+  codes: readonly Span[],
+): DecorationSet {
   const kept: Span[] = []
   for (const run of joinTouching(hiddenRanges)) {
     const line = doc.lineAt(run.from)
@@ -256,14 +265,34 @@ function keepPunctuation(doc: Text, hiddenRanges: Span[]): DecorationSet {
     const closing = CLOSING_RE.exec(after)?.[0].length
     const opening = OPENING_RE.exec(before)?.[0].length
     if (!closing && !opening) continue
-    const from = opening
-      ? before.length - opening
-      : findClusterBreak(before, before.length, false)
+    const code = codes.find(({ to }) => to === run.to)
+    if (code && code.to - code.from > MAX_UNBROKEN_CODE) continue
+    const from = code
+      ? code.from - line.from
+      : opening
+        ? before.length - opening
+        : findClusterBreak(before, before.length, false)
     const to = run.to + (closing ?? findClusterBreak(after, 0))
     kept.push({ from: line.from + from, to })
   }
   return Decoration.set(
     joinTouching(kept).map(({ from, to }) => unbroken.range(from, to)),
+  )
+}
+
+const MAX_UNBROKEN_CODE = 30
+const PICKED = Decoration.mark({ class: 'cm-live-picked' })
+
+function pickedIn(filled: readonly Span[], { selection }: EditorState) {
+  return Decoration.set(
+    filled.flatMap(({ from, to }) =>
+      selection.ranges.flatMap((range) => {
+        const start = Math.max(from, range.from)
+        const end = Math.min(to, range.to)
+        return start < end ? [PICKED.range(start, end)] : []
+      }),
+    ),
+    true,
   )
 }
 
@@ -276,6 +305,7 @@ const COPY_CODE = Decoration.widget({ widget: new CopyCodeWidget(), side: 1 })
 type Built = {
   decorations: DecorationSet
   unbroken: DecorationSet
+  filled: readonly Span[]
   checked: CheckedReveal[]
 }
 
@@ -294,6 +324,8 @@ function decorate(
   const { viewport } = view
   const found: Range<Decoration>[] = []
   const hiddenRanges: Span[] = []
+  const codes: Span[] = []
+  const filled: Span[] = []
   const tables = state.facet(gridTables)
   const checked: CheckedReveal[] = []
   const revealed = (from: number, to: number) => {
@@ -407,6 +439,7 @@ function decorate(
     if (line.text.includes('==') || line.text.includes('++')) {
       for (const { match, from, to } of matchesOf(MARKED_RE)) {
         mark(match[1] === '==' ? MARK_DECO : INS_DECO, from, to)
+        if (match[1] === '==') filled.push({ from, to })
         if (revealed(from, to)) continue
         hide(from, from + 2)
         hide(to - 2, to)
@@ -457,6 +490,11 @@ function decorate(
   function styled(node: SyntaxNode) {
     if (inMath(node.from)) return
     mark(STYLED_DECOS[node.name]!, node.from, node.to)
+    if (node.name === 'InlineCode') {
+      const span = { from: node.from, to: node.to }
+      codes.push(span)
+      filled.push(span)
+    }
     if (revealed(node.from, node.to)) return
     const { firstChild, lastChild } = node
     if (!firstChild || !lastChild || firstChild.from === lastChild.from) return
@@ -538,6 +576,8 @@ function decorate(
     if (revealed(node.from, node.to)) return
     for (const name of ['CodeMark', 'CodeInfo'])
       for (const { from, to } of node.getChildren(name)) hide(from, to)
+    for (const { from, to } of node.getChildren('QuoteMark'))
+      hide(from, pastSpace(to))
   }
 
   function frontmatter(node: SyntaxNode) {
@@ -570,6 +610,7 @@ function decorate(
           break
         case 'item':
           mark(propertyItem(part.path, part.text), from, to)
+          filled.push({ from, to })
           break
         case 'value':
           propertyValue(part.path, part.value, from, to)
@@ -654,6 +695,9 @@ function decorate(
           if (!revealed(line.from, line.to)) hide(node.from, pastSpace(node.to))
           return false
         }
+        case 'CodeBlock':
+          styleLines(node, CODE_LINE)
+          return false
         case 'FencedCode':
           fencedCode(node)
           return false
@@ -688,7 +732,8 @@ function decorate(
 
   return {
     decorations: Decoration.set(found, true),
-    unbroken: keepPunctuation(doc, hiddenRanges),
+    unbroken: keepPunctuation(doc, hiddenRanges, codes),
+    filled,
     checked,
   }
 }
@@ -710,10 +755,12 @@ export function inlineDecorations(
   const build = (view: EditorView, tree: Tree) =>
     decorate(view, tree, view.state.field(blocksField), draw, formatDate)
 
-  return ViewPlugin.fromClass(
+  const plugin = ViewPlugin.fromClass(
     class {
       decorations: DecorationSet
       unbroken: DecorationSet
+      filled: readonly Span[]
+      picked: DecorationSet
       checked: CheckedReveal[]
 
       constructor(view: EditorView) {
@@ -725,12 +772,15 @@ export function inlineDecorations(
         )
         this.decorations = built.decorations
         this.unbroken = built.unbroken
+        this.filled = built.filled
+        this.picked = pickedIn(this.filled, state)
         this.checked = built.checked
       }
 
       update({
         changes,
         docChanged,
+        selectionSet,
         viewportChanged,
         startState,
         state,
@@ -748,11 +798,13 @@ export function inlineDecorations(
           syntaxTree(startState) !== syntaxTree(state)
 
         if (!mustRebuild) {
-          if (
+          const isSame =
             !revealChanged(startState, state) ||
             !anyRevealFlipped(this.checked, state)
-          )
+          if (isSame) {
+            if (selectionSet) this.picked = pickedIn(this.filled, state)
             return
+          }
         }
 
         const tree =
@@ -762,16 +814,22 @@ export function inlineDecorations(
           const built = build(view, tree)
           this.decorations = built.decorations
           this.unbroken = built.unbroken
+          this.filled = built.filled
           this.checked = built.checked
         } else {
           this.decorations = this.decorations.map(changes)
           this.unbroken = this.unbroken.map(changes)
+          this.filled = this.filled.map(({ from, to }) => ({
+            from: changes.mapPos(from),
+            to: changes.mapPos(to),
+          }))
           this.checked = this.checked.map(({ from, to, open }) => ({
             from: changes.mapPos(from),
             to: changes.mapPos(to),
             open,
           }))
         }
+        this.picked = pickedIn(this.filled, state)
       }
     },
     {
@@ -782,4 +840,11 @@ export function inlineDecorations(
         ),
     },
   )
+
+  return [
+    EditorView.decorations.of(
+      (view) => view.plugin(plugin)?.picked ?? Decoration.none,
+    ),
+    plugin,
+  ]
 }

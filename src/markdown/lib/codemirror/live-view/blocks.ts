@@ -57,6 +57,11 @@ import {
   type Layout,
   type Layouts,
 } from '@memomori-app/shade/markdown/lib/codemirror/live-view/layout-model'
+import { sourceOffset } from '@memomori-app/shade/markdown/lib/codemirror/live-view/drawn-position'
+import {
+  quotePrefix,
+  writtenMath,
+} from '@memomori-app/shade/markdown/lib/codemirror/live-view/written-block'
 import type { Containers } from '@memomori-app/charon/containers'
 import { sharedSyntax } from '@memomori-app/shade/markdown/lib/codemirror/live-view/syntax'
 
@@ -128,18 +133,6 @@ function blockKind(
     default:
       return null
   }
-}
-
-function quotePrefix(line: string, quotes: number): number {
-  let i = 0
-  for (let q = 0; q < quotes; q++) {
-    let j = i
-    while (j < line.length && (line[j] === ' ' || line[j] === '\t')) j++
-    if (line[j] !== '>') break
-    i = j + 1
-    if (line[i] === ' ') i++
-  }
-  return i
 }
 
 function leadingIndent(line: string): number {
@@ -595,6 +588,9 @@ export function drawnBlockField(
       EditorView.decorations.from(field, ({ decorations }) => decorations),
       gridTables.from(field, ({ tables }) => tables),
       liveLayouts.from(field, ({ layouts }) => layouts),
+      writtenMath.compute([field], (state) =>
+        state.field(field).parsed.filter(({ kind }) => kind === 'math'),
+      ),
     ],
   })
 }
@@ -764,40 +760,98 @@ function editableBlockAt(
   return blockAtElement(view, field, el)
 }
 
-function selectionFor(
-  state: EditorState,
+const calloutTitle = (state: EditorState, { from }: Block) =>
+  CALLOUT_RE.exec(state.doc.lineAt(from).text)?.[0].length ?? 0
+
+function contentStart({ doc }: EditorState, { kind, from, to, quotes }: Block) {
+  const first = doc.lineAt(from)
+  if (kind === 'callout') return first.to
+  if (!['fence', 'math', 'html'].includes(kind) || first.to >= to) return from
+  const line = doc.line(first.number + 1)
+  return line.from + quotePrefix(line.text, quotes)
+}
+
+function caretFor(
+  { state }: EditorView,
   block: Block,
-  target: Element,
-): { anchor: number; head?: number } {
+  el: HTMLElement,
+  { clientX: x, clientY: y, target }: MouseEvent,
+): number {
   const { doc } = state
-  if (block.kind === 'image')
-    return isPicked(state, block) ? { anchor: block.to } : wholeBlock(block)
-  const cell = target.closest('td, th')
+  const start = block.kind === 'callout' ? calloutTitle(state, block) : 0
+  const offset = sourceOffset(
+    el,
+    state.sliceDoc(block.from + start, block.to),
+    { x, y },
+  )
+  if (offset !== null) return block.from + start + offset
+  const cell = (target as Element).closest('td, th')
   const row = cell?.closest('tr')
-  if (block.kind !== 'table' || !cell || !row) return { anchor: block.from }
+  if (block.kind !== 'table' || !cell || !row) return contentStart(state, block)
   const { rowIndex } = row as HTMLTableRowElement
   const first = doc.lineAt(block.from).number
   const line = doc.line(first + (rowIndex === 0 ? 0 : rowIndex + 1))
-  const start = quotePrefix(line.text, block.quotes)
-  return {
-    anchor:
-      line.from +
-      start +
-      cellEnd(line.text.slice(start), (cell as HTMLTableCellElement).cellIndex),
-  }
+  const quoted = quotePrefix(line.text, block.quotes)
+  return (
+    line.from +
+    quoted +
+    cellEnd(line.text.slice(quoted), (cell as HTMLTableCellElement).cellIndex)
+  )
 }
 
 export function blockClicks(field: BlockField) {
-  const selectionAt = (view: EditorView, { button, target }: MouseEvent) => {
-    const block = button === 0 && editableBlockAt(view, field, target)
-    return block ? selectionFor(view.state, block, target as Element) : null
-  }
+  let pressed: { block: Block; anchor: number } | null = null
+  let opened: { x: number; y: number; pos: number } | null = null
+
+  const blockAt = (view: EditorView, { button, target }: MouseEvent) =>
+    button === 0 ? editableBlockAt(view, field, target) : undefined
+  const caretAt = (view: EditorView, block: Block, event: MouseEvent) =>
+    caretFor(
+      view,
+      block,
+      (event.target as Element).closest<HTMLElement>(`.${BLOCK_CLASS}`)!,
+      event,
+    )
 
   return EditorView.domEventHandlers({
-    mousedown: (event, view) => selectionAt(view, event) !== null,
+    mousedown(event, view) {
+      const { detail, clientX: x, clientY: y } = event
+      if (detail > 1 && opened && Math.hypot(x - opened.x, y - opened.y) < 5) {
+        const { state } = view
+        const line = state.doc.lineAt(opened.pos)
+        const { from, to } = (detail === 2 && state.wordAt(opened.pos)) || line
+        view.dispatch({
+          selection: { anchor: from, head: to },
+          userEvent: 'select.pointer',
+        })
+        event.preventDefault()
+        return true
+      }
+      opened = null
+      const block = blockAt(view, event)
+      pressed =
+        block && block.kind !== 'image'
+          ? { block, anchor: caretAt(view, block, event) }
+          : null
+      return block !== undefined
+    },
     click(event, view) {
-      const selection = selectionAt(view, event)
-      if (selection === null) return false
+      const block = blockAt(view, event)
+      if (!block) return false
+      let selection: { anchor: number; head?: number }
+      if (block.kind === 'image')
+        selection = isPicked(view.state, block)
+          ? { anchor: block.to }
+          : wholeBlock(block)
+      else {
+        const head = caretAt(view, block, event)
+        selection = {
+          anchor: pressed?.block === block ? pressed.anchor : head,
+          head,
+        }
+        opened = { x: event.clientX, y: event.clientY, pos: head }
+      }
+      pressed = null
       view.focus()
       view.dispatch({ selection, userEvent: 'select.pointer' })
       return true
