@@ -203,7 +203,10 @@ function Board({
       <div
         className={clsx(
           surfaceClass(),
-          'absolute right-3 bottom-[calc(0.75rem+var(--fab-clearance,0px))] flex gap-1 p-1',
+          'absolute right-3 flex gap-1 p-1',
+          embedded
+            ? 'bottom-3'
+            : 'bottom-[calc(0.75rem+var(--fab-clearance,0px))]',
         )}
       >
         <ViewButton

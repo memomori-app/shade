@@ -138,7 +138,7 @@ export function FileBrowser<Entry extends ListEntry, Field extends string>({
       </div>
 
       {pending && entries.length === 0 && !isError && (
-        <div aria-busy className="mt-2">
+        <div aria-busy className="@container mt-2">
           {viewMode === 'list' && header}
           <SkeletonRows rowHeight={ROW_HEIGHT[layout]} />
         </div>
@@ -169,7 +169,7 @@ export function FileBrowser<Entry extends ListEntry, Field extends string>({
             onContextMenuCapture={ready ? undefined : swallow}
             onTouchStartCapture={ready ? undefined : stop}
             className={clsx(
-              'flex flex-col relative mt-2',
+              '@container flex flex-col relative mt-2',
               isPlaceholder && 'opacity-50',
             )}
           >
