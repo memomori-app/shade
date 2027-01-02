@@ -99,3 +99,23 @@ test('a damaged image says so instead of showing a broken picture', async () => 
   )
   expect(screen.queryByRole('img')).toBeNull()
 })
+
+test('a label sits inside the picture, and goes away while the picture is zoomed in', async () => {
+  render(
+    <div style={{ display: 'flex', flexDirection: 'column', height: 256 }}>
+      <ImagePreview
+        url={imageOf(1000, 4000)}
+        fileName="photo.heic"
+        label={<span>JPEG</span>}
+      />
+    </div>,
+  )
+  const label = await screen.findByText('JPEG')
+  const image = screen.getByRole('button', { name: 'photo.heic' })
+  const photo = image.getBoundingClientRect()
+  expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(photo.right)
+  expect(label.getBoundingClientRect().top).toBeGreaterThanOrEqual(photo.top)
+
+  fireEvent.click(image)
+  expect(screen.queryByText('JPEG')).toBeNull()
+})

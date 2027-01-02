@@ -132,6 +132,11 @@ export const sections: { title: string; pages: Page[] }[] = [
         'A button with an icon and no words.',
       ),
       page(
+        'core/info-label',
+        'Info label',
+        'A small label with a note behind it, on a pointer, a tap or Enter.',
+      ),
+      page(
         'core/inline-edit',
         'Inline edit',
         'Turns a name into a field, to change it in place.',

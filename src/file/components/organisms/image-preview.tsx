@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
 import { Message } from '@memomori-app/shade/core/components/atoms/message'
 import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 import {
+  fittedSize,
   ImageSkeleton,
   type ImageSize,
 } from '@memomori-app/shade/file/components/atoms/image-skeleton'
@@ -11,13 +12,14 @@ type ImagePreviewProps = {
   url?: string
   fileName: string
   size?: ImageSize
+  label?: ReactNode
 }
 
 export function ImagePreview(props: ImagePreviewProps) {
   return <Picture key={props.url} {...props} />
 }
 
-function Picture({ url, fileName, size }: ImagePreviewProps) {
+function Picture({ url, fileName, size, label }: ImagePreviewProps) {
   const [actualSize, setActualSize] = useState(false)
   const [shrunk, setShrunk] = useState(false)
   const [measured, setMeasured] = useState<ImageSize>()
@@ -95,6 +97,23 @@ function Picture({ url, fileName, size }: ImagePreviewProps) {
           )}
         />
       </div>
+      {label && settled && measured && !actualSize && (
+        <div
+          className={clsx(
+            'pointer-events-none absolute inset-0 flex',
+            PREVIEW_SPACE,
+          )}
+        >
+          <div className="@container-size flex flex-1">
+            <div
+              className="m-auto flex items-start justify-end p-2"
+              style={fittedSize(measured)}
+            >
+              <div className="pointer-events-auto">{label}</div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -3,10 +3,17 @@ import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 
 export type ImageSize = { width: number; height: number }
 
+export function fittedSize({ width, height }: ImageSize) {
+  const ratio = width / height
+  return {
+    aspectRatio: ratio,
+    width: `min(${width}px, 100cqw, 100cqh * ${ratio})`,
+  }
+}
+
 const UNKNOWN_SIZE: ImageSize = { width: 640, height: 480 }
 
 export function ImageSkeleton({ size = UNKNOWN_SIZE }: { size?: ImageSize }) {
-  const ratio = size.width / size.height
   return (
     <div
       {...skeletonStatus}
@@ -15,10 +22,7 @@ export function ImageSkeleton({ size = UNKNOWN_SIZE }: { size?: ImageSize }) {
       <div className="@container-size flex flex-1">
         <div
           className="skeleton-bar skeleton-sweep m-auto rounded-md"
-          style={{
-            aspectRatio: ratio,
-            width: `min(${size.width}px, 100cqw, 100cqh * ${ratio})`,
-          }}
+          style={fittedSize(size)}
         />
       </div>
     </div>
