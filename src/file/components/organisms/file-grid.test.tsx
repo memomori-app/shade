@@ -346,6 +346,10 @@ describe('FileGrid preview', () => {
       'body>div{position:relative;overflow-y:auto;height:500px;width:300px}[data-file-grid]{display:grid;grid-template-columns:repeat(3,1fr)!important}[data-index]{position:absolute;top:0}'
     document.head.append(style)
     onTestFinished(() => style.remove())
+    const folders = Array.from({ length: 4 }, (_, i) =>
+      directoryEntryFixture(`folder-${i}`),
+    )
+    const folderRows = 2
     const entries = Array.from({ length: 600 }, (_, i) =>
       fileEntry(`note-${i}.md`),
     )
@@ -359,7 +363,7 @@ describe('FileGrid preview', () => {
           getActions: () => [],
         }}
       >
-        <FileGrid entries={entries} />
+        <FileGrid entries={[...folders, ...entries]} />
       </FileListProvider>
     )
     const { container, rerender } = render(grid(entries[0].id))
@@ -369,7 +373,7 @@ describe('FileGrid preview', () => {
     )
     const inView = (index: number) => {
       const row = container.querySelector(
-        `[data-index="${Math.floor(index / 3)}"]`,
+        `[data-index="${folderRows + Math.floor(index / 3)}"]`,
       )
       if (!row) return false
       const pane = container.getBoundingClientRect()
