@@ -29,48 +29,27 @@ const TITLES: Readonly<Record<string, string | undefined>> = {
   tabs: 'Tab',
 }
 
-function written(name: string, value: string | true) {
-  if (value === true) return name
-  const isWords = name === 'title' || name === 'caption'
-  return !isWords && /^[^\s"'{}=\\]+$/.test(value)
-    ? `${name}=${value}`
-    : `${name}="${value.replace(/["\\]/g, '\\$&')}"`
-}
+const written = (name: string, value: string | true) =>
+  value === true ? name : `${name}="${value.replace(/["\\]/g, '\\$&')}"`
 
-const OPENING_RE = /^(\s*:{3,}[ \t]*([a-z][\w-]*))(.*)$/i
-const REST_RE = /^(.*?)(?:\{((?:"(?:\\.|[^"\\])*"|[^"{}])*)\})?([^{}]*)$/
+const OPENING_RE = /^(\s*:{3,}[ \t]*[a-z][\w-]*)[ \t]*(?:\{(.*)\})?\s*$/i
 
 export function withOption(
   line: string,
   name: string,
   value: string | true | null,
-  containers?: Containers,
 ): string {
-  const [, head, block, rest = ''] = OPENING_RE.exec(line) ?? []
-  if (head === undefined || block === undefined) return line
-  const [, before = '', options = '', after = ''] = REST_RE.exec(rest) ?? []
-  let words = containerNamed(block.toLowerCase(), containers)?.titleLine
-    ? `${before} ${after}`.trim()
-    : ''
-  let next = value
-  if (name === 'title' && words) {
-    const plain = typeof value === 'string' && !/[{}]/.test(value)
-    words = plain ? value : ''
-    if (plain) next = null
-  }
+  const [, head, options = ''] = OPENING_RE.exec(line) ?? []
+  if (head === undefined) return line
   let found = false
   const kept = [...options.matchAll(OPTION_RE)].flatMap(([text, key]) => {
-    const option = key!.toLowerCase()
-    if (name === 'open' && option === 'state') return []
-    if (option !== name) return [text]
-    if (found || next === null) return []
+    if (key!.toLowerCase() !== name) return [text]
+    if (found || value === null) return []
     found = true
-    return [written(name, next)]
+    return [written(name, value)]
   })
-  if (!found && next !== null) kept.push(written(name, next))
-  return [head, kept.length && `{${kept.join(' ')}}`, words]
-    .filter(Boolean)
-    .join(' ')
+  if (!found && value !== null) kept.push(written(name, value))
+  return kept.length ? `${head} {${kept.join(' ')}}` : head
 }
 
 export function editLayout(view: EditorView, spec: TransactionSpec) {
@@ -93,12 +72,7 @@ export function setOption(
   value: string | true | null,
 ) {
   const line = view.state.sliceDoc(from, openTo)
-  const insert = withOption(
-    line,
-    name,
-    value,
-    view.state.facet(layoutContainers),
-  )
+  const insert = withOption(line, name, value)
   if (insert === line) return
   editLayout(view, {
     changes: { from, to: openTo, insert },
@@ -118,7 +92,7 @@ export function layoutText(block: string, containers?: Containers) {
     const title = block === 'spoiler' ? ' {title="Spoiler"}' : ''
     return `::: ${block}${title}\n\n:::`
   }
-  const options = block === 'stack' ? ' {direction=horizontal}' : ''
+  const options = block === 'stack' ? ' {direction="horizontal"}' : ''
   const parts = [1, 2].map((number) => `${partText(block, part, number)}\n:::`)
   return `::: ${block}${options}\n${parts.join('\n')}\n:::`
 }

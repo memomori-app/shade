@@ -27,9 +27,9 @@ test('a layout line ends the list, table or quote above it', () => {
 })
 
 test('the name and the options of a layout line are told apart', () => {
-  const doc = '::: grid {columns=3}\n:::spoiler Who?\n:::\n:::'
+  const doc = '::: grid {col=3}\n::: spoiler {open}\n:::\n:::'
   expect(nodes(doc, 'LayoutName')).toEqual(['grid', 'spoiler'])
-  expect(nodes(doc, 'LayoutOptions')).toEqual(['{columns=3}', 'Who?'])
+  expect(nodes(doc, 'LayoutOptions')).toEqual(['{col=3}', '{open}'])
   expect(nodes(doc, 'LayoutMark')).toHaveLength(4)
 })
 

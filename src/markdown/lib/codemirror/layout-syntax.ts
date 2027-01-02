@@ -19,7 +19,7 @@ function layoutStart(containers: Containers | undefined) {
   )
   return (line: Line) => {
     if (line.next !== COLON) return false
-    const written = containerLine(line.text.slice(line.pos), containers)
+    const written = containerLine(line.text.slice(line.pos))
     return (
       written !== null && (written.kind === 'close' || known.has(written.name))
     )

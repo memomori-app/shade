@@ -419,7 +419,7 @@ test('inserting a layout keeps blank lines around it', async () => {
 })
 
 test('an option is added, replaced and removed in the full form', () => {
-  expect(withOption('::: grid', 'columns', '3')).toBe('::: grid {columns=3}')
+  expect(withOption('::: grid', 'col', '3')).toBe('::: grid {col="3"}')
   expect(withOption('::: step {title="a b" done}', 'done', null)).toBe(
     '::: step {title="a b"}',
   )
@@ -429,8 +429,9 @@ test('an option is added, replaced and removed in the full form', () => {
   expect(withOption('::: grid {gap=small}', 'gap', null)).toBe('::: grid')
 })
 
-test('alerts and HackMD spoilers are edited as they were written', async () => {
-  const doc = 'top\n\n::: alert\nnote\n:::\n\n:::spoiler Who?\nme\n:::'
+test('alerts and spoilers are edited in place', async () => {
+  const doc =
+    'top\n\n::: alert\nnote\n:::\n\n::: spoiler {title="Who?"}\nme\n:::'
   const view = await setup(doc)
   expect(view.dom.querySelector('blockquote.callout-info')).not.toBeNull()
   clickOn(view, 'note', 2)
@@ -441,16 +442,7 @@ test('alerts and HackMD spoilers are edited as they were written', async () => {
   spoiler.querySelector<HTMLElement>('summary')!.click()
   await vi.waitFor(() => clickOn(view, 'me', 1))
   await press('X')
-  expect(text(view)).toContain(':::spoiler Who?\nmXe\n:::')
-})
-
-test('a title after the name stays there', () => {
-  expect(withOption(':::spoiler Who?', 'title', 'What?')).toBe(
-    ':::spoiler What?',
-  )
-  expect(withOption(':::spoiler Who?', 'open', true)).toBe(
-    ':::spoiler {open} Who?',
-  )
+  expect(text(view)).toContain('::: spoiler {title="Who?"}\nmXe\n:::')
 })
 
 test('a layout longer than the screen keeps its place and its shape', async () => {
