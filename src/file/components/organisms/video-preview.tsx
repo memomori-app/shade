@@ -1,5 +1,5 @@
 import '@videojs/react/video/skin.css'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPlayer } from '@videojs/react'
 import { Video, VideoSkin, videoFeatures } from '@videojs/react/video'
 import {
@@ -26,9 +26,8 @@ const { Player } = createPlayer({
   displayName: 'VideoPlayer',
 })
 
-const CORNERS = {
-  '--media-border-radius': 'var(--radius-md)',
-} as CSSProperties
+const CORNERS =
+  '[--media-border-radius:var(--radius-xs)] sm:[--media-border-radius:var(--radius-md)]'
 
 const STILL = { maxWidth: 1280, waitMs: 10_000 }
 
@@ -89,10 +88,7 @@ export function VideoPreview({
 
   const content = (
     <Player>
-      <VideoSkin
-        className="m-auto"
-        style={{ ...videoFrame(ratio), ...CORNERS }}
-      >
+      <VideoSkin className={`m-auto ${CORNERS}`} style={videoFrame(ratio)}>
         <Video
           {...events}
           src={source.src}
