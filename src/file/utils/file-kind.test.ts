@@ -9,6 +9,8 @@ test.each([
   ['walk.GPX', 'map'],
   ['invite.ics', 'calendar'],
   ['plan.canvas', 'canvas'],
+  ['quiz.html', 'html'],
+  ['quiz.HTM', 'html'],
   ['IMG_1.JPG', 'image'],
   ['clip.mp4', 'video'],
   ['talk.mp3', 'audio'],

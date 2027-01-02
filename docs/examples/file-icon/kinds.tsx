@@ -4,7 +4,7 @@ import { Grid } from '@memomori-app/shade/core/components/atoms/grid'
 import { Text } from '@memomori-app/shade/core/components/atoms/text'
 
 const extensions =
-  '.md .png .pdf .epub .ts .json .csv .ics .canvas .ipynb .mp3 .mp4 .zip'.split(
+  '.md .png .pdf .epub .ts .json .csv .ics .canvas .html .ipynb .mp3 .mp4 .zip'.split(
     ' ',
   )
 

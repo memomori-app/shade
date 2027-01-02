@@ -12,6 +12,7 @@ export const EXTENSIONS = {
   map: ['.geojson', '.gpx'],
   calendar: ['.ics'],
   canvas: ['.canvas'],
+  html: ['.html', '.htm'],
   image: [...IMAGE_EXTENSIONS],
   video: [...VIDEO_EXTENSIONS],
   audio: ['.mp3', '.wav', '.flac', '.ogg', '.oga', '.m4a', '.aac', '.opus'],

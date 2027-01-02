@@ -14,6 +14,7 @@ const KINDS: FileSkeletonKind[] = [
   'map',
   'calendar',
   'canvas',
+  'html',
   'image',
   'video',
   'audio',

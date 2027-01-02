@@ -1,4 +1,5 @@
 import {
+  AppWindow,
   Book,
   Box,
   CalendarDays,
@@ -56,7 +57,6 @@ const ICON_GROUPS: [LucideIcon, string[]][] = [
       '.cs',
       '.php',
       '.lua',
-      '.html',
       '.css',
       '.scss',
       '.vue',
@@ -64,6 +64,7 @@ const ICON_GROUPS: [LucideIcon, string[]][] = [
       '.sql',
     ],
   ],
+  [AppWindow, EXTENSIONS.html],
   [FileBraces, ['.json', '.jsonc', '.xml']],
   [FileCog, ['.yaml', '.yml', '.toml', '.ini', '.conf', '.cfg']],
   [FileTerminal, ['.sh', '.bash', '.zsh', '.fish', '.ps1', '.bat']],
