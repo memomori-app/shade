@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { TableSizePicker } from '@memomori-app/shade/core/components/molecules/table-size-picker'
@@ -81,7 +81,8 @@ describe('TableSizePicker', () => {
   })
 
   test('the arrow keys pick a size past the cells first shown', async () => {
-    const { onSelect } = setup()
+    const { cell, onSelect } = setup()
+    await waitFor(() => expect(document.activeElement).toBe(cell(0, 0)))
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowRight}')
 
     expect(document.activeElement).toBe(

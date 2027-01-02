@@ -91,6 +91,11 @@ reads names, types and defaults from the component.
 `pnpm docs:build` writes every page as a file to `docs/dist/client`. Vercel runs it with
 the settings in `vercel.json`.
 
+## Contribute
+
+This repository is a copy: the source lives in MemoMori's own repository. Open issues and
+pull requests here, and we apply them there.
+
 ## License
 
 [MIT](LICENSE)

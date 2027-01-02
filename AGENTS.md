@@ -27,6 +27,9 @@
   with `divider` and set type with `text`. A header over a group is its
   `overline`. A new popup takes its border and shadow from `surfaceClass`.
 - Import as `@memomori-app/shade/…`, never with `../..`. No barrel files.
+- In `package.json`, `exports` points at the source and `publishConfig.exports` at what npm
+  gets. Close a module to npm users with `null` in the second. A `.ts` file in
+  `components/`, or a `.tsx` file outside it, needs a line of its own in the first.
 - File names are kebab case. Write no code comments; pin surprises with a test.
 - Tests sit beside the component.
 - `docs/` is the docs site, and the place to try a component. A new public
