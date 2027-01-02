@@ -29,7 +29,7 @@ test('the open directory ends the path as text, and its parents are links', () =
   expect(screen.getByRole('link', { name: 'Files' })).toBeTruthy()
   expect(screen.queryByRole('link', { name: 'Work' })).toBeNull()
   expect(screen.getByText('Work').getAttribute('aria-current')).toBe('page')
-  expect(screen.getByRole('button', { name: 'Directory actions' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Folder actions' })).toBeTruthy()
 })
 
 test('beside a file every directory of the path is a link', () => {
@@ -146,7 +146,7 @@ test('on a phone a page names only the way back, and its menu stays', async () =
 
   expect(screen.getByRole('link', { name: 'Back to Files' })).toBeTruthy()
   expect(screen.queryByText('Work')).toBeNull()
-  expect(screen.getByRole('button', { name: 'Directory actions' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Folder actions' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
 })
 

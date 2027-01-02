@@ -40,7 +40,7 @@ export function EventRow({ occurrence }: { occurrence: Occurrence }) {
   )
 
   return (
-    <li className="grid gap-x-4 gap-y-0.5 border-t border-line py-2.5 first:border-t-0 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
+    <li className="grid gap-x-4 gap-y-0.5 border-t border-line py-2.5 first:border-t-0 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
       <Text variant="description" numeric>
         {timeLabel(occurrence)}
       </Text>

@@ -61,6 +61,8 @@ needs `unsafe-eval` in the page's security policy.
     size: 'The size of the picture, if you know it. It keeps the page from jumping.',
     label:
       'Something small to show in the top right corner of the picture, such as an [info label](/core/info-label). It hides while the picture is zoomed in.',
+    failureAction:
+      "A button for when the picture can't be shown, such as Download.",
   }}
 />
 
@@ -71,7 +73,8 @@ needs `unsafe-eval` in the page's security policy.
   from="file/components/organisms/audio-preview"
   about={{
     url: 'The address of the sound.',
-    failures: "What to say when the file can't play or stops loading.",
+    failures:
+      "What to say when the file can't play or stops loading. Each can have an `action`, a button such as Download.",
     refreshUrl: 'Gets a new address when the old one runs out.',
     embedded: 'Makes the player small, to sit inside a note.',
   }}

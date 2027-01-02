@@ -179,7 +179,7 @@ function CompactPageBar({ path = [], controls, menu = [], end }: PathBarProps) {
         <CompactMenu
           actions={menu}
           title={page?.label}
-          label="Directory actions"
+          label="Folder actions"
         />
         {!parent && end}
       </div>
@@ -235,7 +235,7 @@ export function PathBar(bar: PathBarProps) {
             {title}
             {page && <BreadcrumbPage>{page.label}</BreadcrumbPage>}
             {page && menu.length > 0 && (
-              <CrumbActionsMenu actions={menu} label="Directory actions" />
+              <CrumbActionsMenu actions={menu} label="Folder actions" />
             )}
           </Breadcrumbs>
         )}

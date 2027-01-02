@@ -64,7 +64,9 @@ export type Calendar = {
   unreadable: number
 }
 
-export type ParsedCalendar = Calendar | { ok: false; error: string }
+export type ParsedCalendar =
+  | Calendar
+  | { ok: false; error: string; empty: boolean }
 
 const MAX_REPEATS = 400
 const MIN_REPEATS = 10
@@ -105,9 +107,10 @@ export function parseCalendar(
     timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
   }: { now?: number; timeZone?: string } = {},
 ): ParsedCalendar {
-  if (!text.trim()) return { ok: false, error: 'This calendar is empty.' }
+  if (!text.trim())
+    return { ok: false, error: 'This calendar is empty.', empty: true }
   if (!/^\s*BEGIN:V(CALENDAR|EVENT)\s*$/im.test(text))
-    return { ok: false, error: 'This file isn’t a calendar.' }
+    return { ok: false, error: 'This file isn’t a calendar.', empty: false }
 
   const root = readComponents(text)
   const calendars = root.children.filter(({ name }) => name === 'VCALENDAR')
@@ -133,6 +136,7 @@ export function parseCalendar(
       error: unreadable
         ? 'The events in this calendar can’t be read.'
         : 'This calendar has no events.',
+      empty: !unreadable,
     }
 
   const changes = new Map<string, Map<string, ReadEvent>>()

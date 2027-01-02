@@ -53,6 +53,12 @@ export function ImageThumbnail({
           className="absolute inset-0 w-full h-full"
         />
       )}
+      {!placeholder && outcome === null && (
+        <div
+          aria-hidden
+          className="absolute inset-0 animate-pulse bg-surface-hover motion-reduce:animate-none"
+        />
+      )}
       {thumbnailUrl &&
         (outcome === 'failed' ? (
           <div className="absolute inset-0">

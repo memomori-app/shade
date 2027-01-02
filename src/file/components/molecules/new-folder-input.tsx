@@ -23,7 +23,7 @@ export function NewFolderInput({
         <Folder size={16} />
       </span>
       <InlineEdit
-        placeholder="New directory"
+        placeholder="New folder"
         disabled={pending}
         onCommit={(value) => {
           const trimmed = value.trim()

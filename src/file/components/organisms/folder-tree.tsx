@@ -38,10 +38,10 @@ type TreeSource = {
   renderIcon?: (directory: TreeDirectory, expanded: boolean) => ReactNode
 }
 
-const LOAD_FAILED = "Couldn't load directories."
+const LOAD_FAILED = "Couldn't load folders."
 
 export function FolderTree({
-  emptyLabel = 'No directories',
+  emptyLabel = 'No folders',
   ...source
 }: TreeSource & { emptyLabel?: string }) {
   const { tree, useDirectories } = source
@@ -155,7 +155,7 @@ const TreeNode = memo(function TreeNode({
             <TreeEmptyRow depth={depth + 1}>{LOAD_FAILED}</TreeEmptyRow>
           )}
           {data?.length === 0 && !isCreatingHere && (
-            <TreeEmptyRow depth={depth + 1}>no directories</TreeEmptyRow>
+            <TreeEmptyRow depth={depth + 1}>no folders</TreeEmptyRow>
           )}
           {data?.map((child) => (
             <TreeNode

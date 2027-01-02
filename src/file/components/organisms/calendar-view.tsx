@@ -41,7 +41,17 @@ export function CalendarView({
     () => parseCalendar(content, { now: now ?? opened, timeZone }),
     [content, now, opened, timeZone],
   )
-  if (!calendar.ok) return <Message fill role="alert" title={calendar.error} />
+  if (!calendar.ok)
+    return calendar.empty ? (
+      <Message fill title={calendar.error} />
+    ) : (
+      <Message
+        fill
+        role="alert"
+        title="This calendar can’t be shown."
+        description={calendar.error}
+      />
+    )
   return <Events calendar={calendar} pageSize={pageSize} />
 }
 

@@ -425,15 +425,16 @@ describe('what a file holds', () => {
 
 describe('broken files', () => {
   test.each([
-    ['', 'This calendar is empty.'],
-    ['<html></html>', 'This file isn’t a calendar.'],
-    [ics(), 'This calendar has no events.'],
+    ['', 'This calendar is empty.', true],
+    ['<html></html>', 'This file isn’t a calendar.', false],
+    [ics(), 'This calendar has no events.', true],
     [
       ics(vevent('SUMMARY:No date')),
       'The events in this calendar can’t be read.',
+      false,
     ],
-  ])('%j says what is wrong', (text, error) => {
-    expect(parseCalendar(text)).toEqual({ ok: false, error })
+  ])('%j says what is wrong', (text, error, empty) => {
+    expect(parseCalendar(text)).toEqual({ ok: false, error, empty })
   })
 
   test('one bad event leaves the others, and is counted', () => {

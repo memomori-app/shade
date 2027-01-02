@@ -6,14 +6,14 @@ test('a right click on the content opens the actions', () => {
   const onClick = vi.fn()
   render(
     <ContextMenu
-      actions={[{ key: 'new', label: 'New directory', icon: null, onClick }]}
+      actions={[{ key: 'new', label: 'New folder', icon: null, onClick }]}
     >
       <p>Garden</p>
     </ContextMenu>,
   )
 
   fireEvent.contextMenu(screen.getByText('Garden'))
-  fireEvent.click(screen.getByRole('menuitem', { name: 'New directory' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'New folder' }))
 
   expect(onClick).toHaveBeenCalledOnce()
 })

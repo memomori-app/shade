@@ -197,8 +197,8 @@ function ModelCanvas({
       {view && (
         <div
           className={clsx(
-            surfaceClass(),
-            'absolute right-3 bottom-3 flex gap-1 p-1',
+            surfaceClass({ pill: true }),
+            'absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 px-1.5 py-1',
             embedded &&
               !used &&
               'pointer-events-none opacity-0 focus-within:opacity-100',

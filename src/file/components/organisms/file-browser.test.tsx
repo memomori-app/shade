@@ -24,7 +24,7 @@ function renderListing({
   render(
     <FileBrowser
       labels={{
-        loading: 'Loading directory',
+        loading: 'Loading folder',
         error: { title: 'Couldn’t load this directory.' },
         count: (count: number) => (count === 1 ? '1 item' : `${count} items`),
       }}
@@ -53,7 +53,7 @@ describe('FileBrowser states', () => {
 
   test('a loading listing announces itself instead of claiming to be empty', () => {
     renderListing({ entries: [], isLoading: true, ready: false })
-    expect(screen.getByRole('status').textContent).toBe('Loading directory')
+    expect(screen.getByRole('status').textContent).toBe('Loading folder')
     expect(screen.queryByText('Nothing here')).toBeNull()
   })
 

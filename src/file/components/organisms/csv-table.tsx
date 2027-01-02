@@ -188,7 +188,7 @@ export function CsvTable({
     },
   })
 
-  if (columnCount === 0) return <Message fill title="This file is empty." />
+  if (columnCount === 0) return <Message fill title="This table is empty." />
 
   const items = virtualizer.getVirtualItems()
   const after = virtualizer.getTotalSize() - (items[items.length - 1]?.end ?? 0)

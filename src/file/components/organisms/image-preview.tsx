@@ -1,6 +1,9 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { Message } from '@memomori-app/shade/core/components/atoms/message'
+import {
+  MediaFailure,
+  type FailureAction,
+} from '@memomori-app/shade/file/components/molecules/media-failure'
 import { PREVIEW_SPACE } from '@memomori-app/shade/file/utils/player-frame'
 import {
   fittedSize,
@@ -13,13 +16,20 @@ type ImagePreviewProps = {
   fileName: string
   size?: ImageSize
   label?: ReactNode
+  failureAction?: FailureAction
 }
 
 export function ImagePreview(props: ImagePreviewProps) {
   return <Picture key={props.url} {...props} />
 }
 
-function Picture({ url, fileName, size, label }: ImagePreviewProps) {
+function Picture({
+  url,
+  fileName,
+  size,
+  label,
+  failureAction,
+}: ImagePreviewProps) {
   const [actualSize, setActualSize] = useState(false)
   const [shrunk, setShrunk] = useState(false)
   const [measured, setMeasured] = useState<ImageSize>()
@@ -45,11 +55,10 @@ function Picture({ url, fileName, size, label }: ImagePreviewProps) {
 
   if (failed) {
     return (
-      <Message
-        fill
-        role="alert"
+      <MediaFailure
         title="This image can’t be shown."
         description="The file may be damaged. Download it to check."
+        action={failureAction}
       />
     )
   }
