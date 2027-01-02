@@ -182,8 +182,12 @@ function ModelCanvas({
         className="absolute inset-0 cursor-grab active:cursor-grabbing"
         onKeyDown={(event) => {
           if (event.metaKey || event.ctrlKey || event.altKey) return
-          const act = KEYS[event.key]
-          if (!act || !view) return
+          if (!view) return
+          const act =
+            event.key === ' ' && view.animated
+              ? () => setPlaying(!playing)
+              : KEYS[event.key]
+          if (!act) return
           event.preventDefault()
           event.stopPropagation()
           act(view)
@@ -201,7 +205,7 @@ function ModelCanvas({
             'absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 px-1.5 py-1',
             embedded &&
               !used &&
-              'pointer-events-none opacity-0 focus-within:opacity-100',
+              'pointer-events-none opacity-0 focus-within:pointer-events-auto focus-within:opacity-100',
           )}
         >
           {view.animated && (

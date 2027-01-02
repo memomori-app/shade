@@ -30,11 +30,13 @@ export function CalendarView({
   pageSize = 50,
   now,
   timeZone,
+  printed = false,
 }: {
   content: string
   pageSize?: number
   now?: number
   timeZone?: string
+  printed?: boolean
 }) {
   const [opened] = useState(() => Date.now())
   const calendar = useMemo(
@@ -52,15 +54,17 @@ export function CalendarView({
         description={calendar.error}
       />
     )
-  return <Events calendar={calendar} pageSize={pageSize} />
+  return <Events calendar={calendar} pageSize={pageSize} printed={printed} />
 }
 
 function Events({
   calendar,
   pageSize,
+  printed,
 }: {
   calendar: Calendar
   pageSize: number
+  printed: boolean
 }) {
   const { past, upcoming, today, oneEvent, unreadable } = calendar
   const [pastPages, setPastPages] = useState(upcoming.length ? 0 : 1)
@@ -87,7 +91,12 @@ function Events({
         </Text>
       )}
       {main && <EventCard occurrence={main} today={today} />}
-      {hiddenEarlier > 0 && (
+      {printed && hiddenEarlier > 0 && (
+        <Text variant="caption">
+          {plural(hiddenEarlier, 'earlier event')} not shown.
+        </Text>
+      )}
+      {!printed && hiddenEarlier > 0 && (
         <div className="print:hidden">
           <Button
             variant="outline"
@@ -101,12 +110,16 @@ function Events({
       {hiddenEarlier === 0 && calendar.cutBefore && pastPages > 0 && (
         <Text variant="caption">Older repeats are left out.</Text>
       )}
-      <Days occurrences={shownEarlier} today={today} />
+      <Days occurrences={shownEarlier} today={today} printed={printed} />
       {!upcoming.length && !main && (
         <Text variant="description">No upcoming events.</Text>
       )}
-      <Days occurrences={shownNext} today={today} />
-      {hiddenNext > 0 ? (
+      <Days occurrences={shownNext} today={today} printed={printed} />
+      {printed && hiddenNext > 0 ? (
+        <Text variant="caption">
+          {plural(hiddenNext, 'later event')} not shown.
+        </Text>
+      ) : hiddenNext > 0 ? (
         <div className="print:hidden">
           <Button
             variant="outline"
@@ -128,9 +141,11 @@ function Events({
 function Days({
   occurrences,
   today,
+  printed,
 }: {
   occurrences: Occurrence[]
   today: number
+  printed: boolean
 }) {
   const days: { day: number; occurrences: Occurrence[] }[] = []
   for (const occurrence of occurrences) {
@@ -152,6 +167,7 @@ function Days({
             <EventRow
               key={`${occurrence.start} ${index}`}
               occurrence={occurrence}
+              expanded={printed}
             />
           ))}
         </ul>

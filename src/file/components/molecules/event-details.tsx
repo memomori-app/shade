@@ -53,7 +53,12 @@ export function EventFact({
 }) {
   return (
     <div className="flex gap-2 text-sm text-muted">
-      <Icon size={14} aria-label={label} className="mt-[3px] shrink-0" />
+      <Icon
+        size={14}
+        role="img"
+        aria-label={label}
+        className="mt-[3px] shrink-0"
+      />
       <div className="min-w-0 wrap-anywhere">{children}</div>
     </div>
   )
@@ -101,7 +106,9 @@ export function EventDetails({ occurrence }: { occurrence: Occurrence }) {
       )}
       {links.map((link) => (
         <EventFact key={link} icon={Link} label="Link">
-          <LinkedText text={link} />
+          <TextLink href={link} inline newTab>
+            {link}
+          </TextLink>
         </EventFact>
       ))}
       {(organizer || others.length > 0) && (

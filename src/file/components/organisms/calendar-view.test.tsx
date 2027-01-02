@@ -3,11 +3,12 @@ import { expect, test } from 'vitest'
 import { CalendarView } from '@memomori-app/shade/file/components/organisms/calendar-view'
 import { ics, vevent } from '@memomori-app/shade/file/test-fixtures/calendar'
 
-function show(content: string, pageSize?: number) {
+function show(content: string, pageSize?: number, printed?: boolean) {
   return render(
     <CalendarView
       content={content}
       pageSize={pageSize}
+      printed={printed}
       now={Date.UTC(2027, 0, 4)}
       timeZone="Asia/Tokyo"
     />,
@@ -72,4 +73,22 @@ test('a bad event is counted while the others show', () => {
   show(ics(day('Good', '20270105'), day('Bad', '20271345')))
   expect(screen.getByRole('alert').textContent).toBe('1 event can’t be read.')
   expect(screen.getByText('Good')).toBeTruthy()
+})
+
+test('on paper, where nothing can be opened, details show and hidden events are counted', () => {
+  show(
+    ics(
+      day('Old', '20260301'),
+      day('Plan', '20270105', 'DESCRIPTION:Bring two', 'ORGANIZER;CN=Mia:x'),
+      day('Later', '20270106'),
+    ),
+    1,
+    true,
+  )
+
+  expect(screen.getByText('Bring two')).toBeTruthy()
+  expect(screen.getByText('Mia (organizer)')).toBeTruthy()
+  expect(screen.getByText('1 earlier event not shown.')).toBeTruthy()
+  expect(screen.getByText('1 later event not shown.')).toBeTruthy()
+  expect(screen.queryByRole('button')).toBeNull()
 })

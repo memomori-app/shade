@@ -37,6 +37,21 @@ async function drawn() {
   return { model, canvas: model.querySelector('canvas')! }
 }
 
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+function shapeIn(canvas: HTMLCanvasElement) {
+  const size = 24
+  const copy = document.createElement('canvas')
+  copy.width = copy.height = size
+  const context = copy.getContext('2d')!
+  context.drawImage(canvas, 0, 0, size, size)
+  const { data } = context.getImageData(0, 0, size, size)
+  return [...data]
+    .filter((_, index) => index % 4 === 3)
+    .map((alpha) => (alpha > 127 ? '#' : '.'))
+    .join('')
+}
+
 async function pictured(bytes: ArrayBuffer) {
   const image = new Image()
   image.src = await modelPicture(bytes, { width: 100, height: 100 })
@@ -132,4 +147,33 @@ test('only a model that moves can be paused', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Pause' }))
   expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+})
+
+test('a model keeps turning past its top, and comes back around', async () => {
+  show({ url: URL.createObjectURL(new Blob([ply()])) })
+  const { canvas } = await drawn()
+  const turned = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate up' }))
+    let shape = ''
+    for (let frame = 0; frame < 20; frame++) {
+      await nextFrame()
+      const drawn = shapeIn(canvas)
+      if (drawn.includes('#')) shape = drawn
+    }
+    return shape
+  }
+  const views = []
+  for (let turn = 0; turn < 5; turn++) views.push(await turned())
+
+  for (let turn = 1; turn < 5; turn++)
+    expect(views[turn]).not.toBe(views[turn - 1])
+  expect(views[4]).toBe(views[0])
+})
+
+test('Space pauses a model that moves', async () => {
+  show({ url: modelUrl({ animated: true }) })
+  const { model } = await drawn()
+
+  fireEvent.keyDown(model, { key: ' ' })
+  expect(await screen.findByRole('button', { name: 'Play' })).toBeTruthy()
 })

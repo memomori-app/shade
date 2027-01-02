@@ -1,9 +1,11 @@
 import {
   AnimationMixer,
   Box3,
+  Group,
   NeutralToneMapping,
   PerspectiveCamera,
   PMREMGenerator,
+  Quaternion,
   Scene,
   Sphere,
   Timer,
@@ -28,6 +30,7 @@ const FROM = new Vector3(0.6, 0.45, 1).normalize()
 const MARGIN = 1.1
 const MAX_PIXEL_RATIO = 2
 const TURN_MS = 120
+const UP = new Vector3(0, 1, 0)
 
 function createRenderer() {
   try {
@@ -58,7 +61,11 @@ async function stage(bytes: ArrayBuffer, signal?: AbortSignal) {
     const light = new PMREMGenerator(renderer)
     scene.environment = light.fromScene(new RoomEnvironment(), 0.04).texture
     light.dispose()
-    scene.add(model.scene)
+    const pivot = new Group()
+    pivot.position.copy(sphere.center)
+    const centered = new Group()
+    centered.position.copy(sphere.center).negate()
+    scene.add(pivot.add(centered.add(model.scene)))
 
     const camera = new PerspectiveCamera(FIELD_OF_VIEW)
     const fit = (width: number, height: number) => {
@@ -73,7 +80,17 @@ async function stage(bytes: ArrayBuffer, signal?: AbortSignal) {
       camera.updateProjectionMatrix()
       return distance
     }
-    return { renderer, scene, camera, model, sphere, radius, fit, release }
+    return {
+      renderer,
+      scene,
+      camera,
+      model,
+      pivot,
+      sphere,
+      radius,
+      fit,
+      release,
+    }
   } catch (error) {
     release()
     throw error
@@ -109,8 +126,17 @@ export async function drawModel(
     onLost: () => void
   },
 ): Promise<ModelView> {
-  const { renderer, scene, camera, model, sphere, radius, fit, release } =
-    await stage(bytes, signal)
+  const {
+    renderer,
+    scene,
+    camera,
+    model,
+    pivot,
+    sphere,
+    radius,
+    fit,
+    release,
+  } = await stage(bytes, signal)
 
   const canvas = renderer.domElement
   canvas.style.display = 'block'
@@ -118,6 +144,8 @@ export async function drawModel(
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.minDistance = radius * 0.05
+  controls.cursor.copy(sphere.center)
+  controls.maxTargetRadius = radius
   if (inPage) canvas.style.touchAction = 'pan-y'
 
   const [clip] = model.animations
@@ -129,32 +157,26 @@ export async function drawModel(
   let moved = false
   let frame = 0
 
-  const turning = { left: 0, up: 0, since: 0, until: 0 }
+  const turnMs = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 0
+    : TURN_MS
+  const from = new Quaternion()
+  const to = new Quaternion()
+  let turnedAt: number | null = null
 
-  const turnBy = (left: number, up: number) => {
-    const { dampingFactor } = controls
-    controls.dampingFactor = 1
-    controls.rotateLeft(left)
-    controls.rotateUp(up)
-    controls.dampingFactor = dampingFactor
-  }
-  const turnOn = (now: number) => {
-    const { left, up, since, until } = turning
-    const part = now < until ? Math.max(0, (now - since) / (until - since)) : 1
-    turnBy(left * part, up * part)
-    turning.left -= left * part
-    turning.up -= up * part
-    turning.since = Math.max(since, now)
-    if (part === 1) turning.until = 0
+  const turnOn = (now: number, since: number) => {
+    const part = now < since + turnMs ? Math.max(0, now - since) / turnMs : 1
+    pivot.quaternion.slerpQuaternions(from, to, part)
+    if (part === 1) turnedAt = null
   }
   const draw = (now: number) => {
     frame = 0
-    if (turning.until) turnOn(now)
+    if (turnedAt !== null) turnOn(now, turnedAt)
     timer.update(now)
     if (playing) mixer?.update(timer.getDelta())
     controls.update()
     renderer.render(scene, camera)
-    if (playing || turning.until) request()
+    if (playing || turnedAt !== null) request()
   }
   const request = () => {
     frame ||= requestAnimationFrame(draw)
@@ -200,10 +222,11 @@ export async function drawModel(
     animated: Boolean(mixer),
     turn(left, up) {
       moved = true
-      turning.left += left
-      turning.up += up
-      turning.since = performance.now()
-      turning.until = turning.since + TURN_MS
+      from.copy(to)
+      const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+      to.premultiply(new Quaternion().setFromAxisAngle(UP, left))
+      to.premultiply(new Quaternion().setFromAxisAngle(right, up))
+      turnedAt = performance.now()
       request()
     },
     zoom(scale) {

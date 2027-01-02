@@ -23,11 +23,18 @@ export function EventStatus({ occurrence }: { occurrence: Occurrence }) {
   )
 }
 
-export function EventRow({ occurrence }: { occurrence: Occurrence }) {
-  const [open, setOpen] = useState(false)
+export function EventRow({
+  occurrence,
+  expanded = false,
+}: {
+  occurrence: Occurrence
+  expanded?: boolean
+}) {
+  const [opened, setOpened] = useState(false)
+  const open = opened || expanded
   const details = useId()
   const { title, status } = occurrence.event
-  const expands = hasDetails(occurrence)
+  const expands = hasDetails(occurrence) && !expanded
   const name = (
     <span
       className={clsx(
@@ -51,7 +58,7 @@ export function EventRow({ occurrence }: { occurrence: Occurrence }) {
               type="button"
               aria-expanded={open}
               aria-controls={open ? details : undefined}
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpened(!opened)}
               className="relative flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 text-left hover:underline hover:underline-offset-4 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-top-3 pointer-coarse:after:-bottom-1"
             >
               {name}

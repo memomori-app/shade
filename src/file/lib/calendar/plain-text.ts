@@ -1,11 +1,25 @@
 const HTML_RE = /<\/?(?:a|b|br|div|em|html|i|li|ol|p|span|strong|u|ul)\b[^>]*>/i
-const URL_RE = /https?:\/\/[^\s<>"]+/gi
-const TRAILING_RE = /[.,;:!?)\]'’”]+$/
+const TAG_OR_NEWLINE_RE = /<\/?[a-z][^<>]*>|\n/gi
+const URL_RE = /https?:\/\/[\p{L}\p{N}[][^\s<>"]*/giu
+const TRAILING_RE = /[.,;:!?)\]'’”]$/
+
+function withoutTrailing(url: string): string {
+  let end = url
+  while (TRAILING_RE.test(end)) {
+    const closes =
+      end.endsWith(')') && end.split('(').length >= end.split(')').length
+    if (closes) break
+    end = end.slice(0, -1)
+  }
+  return end
+}
 
 export function plainText(written: string): string {
   if (!HTML_RE.test(written)) return written
   const { body } = new DOMParser().parseFromString(
-    written.replaceAll('\n', '<br>'),
+    written.replace(TAG_OR_NEWLINE_RE, (found) =>
+      found === '\n' ? '<br>' : found,
+    ),
     'text/html',
   )
   for (const hidden of body.querySelectorAll('script, style')) hidden.remove()
@@ -28,7 +42,7 @@ export function linkedParts(text: string): TextPart[] {
   const parts: TextPart[] = []
   let at = 0
   for (const match of text.matchAll(URL_RE)) {
-    const href = match[0].replace(TRAILING_RE, '')
+    const href = withoutTrailing(match[0])
     if (match.index > at) parts.push({ text: text.slice(at, match.index) })
     parts.push({ text: href, href })
     at = match.index + href.length
