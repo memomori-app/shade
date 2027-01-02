@@ -2,7 +2,6 @@
 
 The design system of [MemoMori](https://memomori.app): React components for notes,
 files and editors, styled with Tailwind, in light and dark.
-[Stele](https://github.com/memomori-app/stele) uses it too.
 
 Read the docs and try the components at
 [shade.zerousers.com](https://shade.zerousers.com).
