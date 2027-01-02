@@ -11,6 +11,8 @@ const FREQUENCIES = [
   'YEARLY',
 ] as const
 const YEAR_DAYS = 366
+const MAX_INTERVAL = 1_000_000
+const MAX_WORK = 3_000_000
 
 type Frequency = (typeof FREQUENCIES)[number]
 
@@ -32,6 +34,11 @@ export type Rule = {
   positions: number[]
 }
 
+/** How much one file may still look through, in days and times. */
+export type Work = { left: number }
+
+export const workLimit = (): Work => ({ left: MAX_WORK })
+
 export type Repeats = { times: number[]; cutBefore: boolean; cutAfter: boolean }
 
 export function readRule(value: string): Rule | null {
@@ -44,17 +51,23 @@ export function readRule(value: string): Rule | null {
   const frequency = FREQUENCIES.find((known) => known === parts.get('FREQ'))
   if (!frequency) return null
   const list = (name: string) => parts.get(name)?.split(',') ?? []
-  const numbers = (name: string) =>
-    list(name)
-      .map(Number)
-      .filter((number) => Number.isInteger(number))
+  const numbers = (name: string, min: number, max: number) => [
+    ...new Set(
+      list(name)
+        .map(Number)
+        .filter(
+          (number) =>
+            Number.isInteger(number) && number >= min && number <= max,
+        ),
+    ),
+  ]
   const positive = (name: string) => {
     const number = Number(parts.get(name))
-    return number > 0 ? Math.floor(number) : null
+    return number >= 1 ? Math.floor(number) : null
   }
   return {
     frequency,
-    interval: positive('INTERVAL') ?? 1,
+    interval: Math.min(positive('INTERVAL') ?? 1, MAX_INTERVAL),
     count: positive('COUNT'),
     until: parts.get('UNTIL') ?? null,
     weekStart: Math.max(0, WEEKDAYS.indexOf(parts.get('WKST') ?? 'MO')),
@@ -63,19 +76,20 @@ export function readRule(value: string): Rule | null {
       const nth = Number(written.slice(0, -2))
       return day < 0 || !Number.isInteger(nth) ? [] : [{ day, nth }]
     }),
-    months: numbers('BYMONTH'),
-    monthDays: numbers('BYMONTHDAY'),
-    yearDays: numbers('BYYEARDAY'),
-    weeks: numbers('BYWEEKNO'),
-    hours: numbers('BYHOUR'),
-    minutes: numbers('BYMINUTE'),
-    positions: numbers('BYSETPOS'),
+    months: numbers('BYMONTH', 1, 12),
+    monthDays: numbers('BYMONTHDAY', -31, 31),
+    yearDays: numbers('BYYEARDAY', -YEAR_DAYS, YEAR_DAYS),
+    weeks: numbers('BYWEEKNO', -53, 53),
+    hours: numbers('BYHOUR', 0, 23),
+    minutes: numbers('BYMINUTE', 0, 59),
+    positions: numbers('BYSETPOS', -YEAR_DAYS, YEAR_DAYS),
   }
 }
 
 const dayOf = (time: number) => Math.floor(time / DAY_MS)
 const dayAt = (year: number, month: number) => dayOf(Date.UTC(year, month, 1))
-const weekdayOf = (day: number) => (((day + 4) % 7) + 7) % 7
+const mod = (value: number, size: number) => ((value % size) + size) % size
+const weekdayOf = (day: number) => mod(day + 4, 7)
 
 function monthOf(time: number) {
   const date = new Date(time)
@@ -127,7 +141,6 @@ function matches(rule: Rule, day: number): boolean {
   const yearStart = dayAt(year, 0)
   const yearEnd = dayAt(year + 1, 0)
   const { months, monthDays, yearDays, weeks, weekdays, frequency } = rule
-  if (months.length && !months.includes(month + 1)) return false
   if (
     monthDays.length &&
     !isNth(monthDays, day - monthStart + 1, monthEnd - monthStart)
@@ -194,25 +207,38 @@ function periodOf(rule: Rule, start: number) {
 
 /**
  * The start times of a repeating event: at most `limit` before `now` and `limit`
- * from it on, none more than a year ahead. Times are local to the event.
+ * from it on, none more than a year ahead, and fewer when `work` runs out. Times
+ * are local to the event.
  */
 export function repeat(
   written: Rule,
   start: number,
-  { until, now, limit }: { until: number; now: number; limit: number },
+  {
+    until,
+    now,
+    limit,
+    work,
+  }: { until: number; now: number; limit: number; work: Work },
 ): Repeats {
   const period = periodOf(written, start)
   if (!period) return { times: [start], cutBefore: false, cutAfter: false }
   const rule = withDefaults(written, start)
   const horizon = Math.max(now, start) + YEAR_DAYS * DAY_MS
   const last = Math.min(until, horizon)
-  const seconds = ((start % 60_000) + 60_000) % 60_000
+  const seconds = mod(start, 60_000)
 
   const timesIn = (index: number) => {
     const [first, length] = period.span(index)
     const times: number[] = []
     for (let day = first; day < first + length; day++) {
+      work.left -= 1 + rule.weekdays.length
+      const month = monthOf(day * DAY_MS)
+      if (rule.months.length && !rule.months.includes(mod(month, 12) + 1)) {
+        day = dayAt(1970, month + 1) - 1
+        continue
+      }
       if (!matches(rule, day)) continue
+      work.left -= rule.hours.length * rule.minutes.length
       for (const hour of rule.hours)
         for (const minute of rule.minutes)
           times.push(
@@ -228,7 +254,7 @@ export function repeat(
 
   const end = Math.floor(period.near(last)) + 1
   function* from(index: number) {
-    for (; index <= end; index++)
+    for (; index <= end && work.left > 0; index++)
       for (const time of timesIn(index))
         if (time > start && time <= last) yield time
   }
@@ -242,7 +268,11 @@ export function repeat(
   let before = later.filter((time) => time < now)
   const after = later.filter((time) => time >= now)
   if (rule.count === null)
-    for (let index = current - 1; index >= 0 && before.length <= limit; index--)
+    for (
+      let index = current - 1;
+      index >= 0 && before.length <= limit && work.left > 0;
+      index--
+    )
       before = [
         ...timesIn(index).filter(
           (time) => time > start && time <= last && time < now,
@@ -250,10 +280,13 @@ export function repeat(
         ...before,
       ]
   before.sort((a, b) => a - b)
+  const spent = work.left <= 0
   return {
     times: [...before.slice(-limit), ...after.slice(0, limit)],
-    cutBefore: before.length > limit,
+    cutBefore: spent || before.length > limit,
     cutAfter:
-      after.length > limit || (until > horizon && later.length !== rule.count),
+      spent ||
+      after.length > limit ||
+      (until > horizon && later.length !== rule.count),
   }
 }

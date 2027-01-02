@@ -3,6 +3,8 @@ import type { Component } from '@memomori-app/shade/file/lib/calendar/lines'
 import {
   readRule,
   repeat,
+  workLimit,
+  type Work,
 } from '@memomori-app/shade/file/lib/calendar/recurrence'
 import { readTime } from '@memomori-app/shade/file/lib/calendar/time'
 
@@ -14,6 +16,8 @@ export type Zone = {
 }
 
 const MAX_OFFSETS = 20_000
+const MAX_OBSERVANCES = 100
+const MAX_DATES = 100
 
 const wallFormats = new Map<string, Intl.DateTimeFormat | null>()
 
@@ -101,24 +105,31 @@ function readOffset(value = ''): number {
   return (sign === '-' ? -size : size) * 1000
 }
 
-function writtenZone(id: string, { children }: Component): Zone | null {
-  const observances = children.flatMap(({ properties }) => {
-    const valueOf = (name: string) =>
-      properties.find((property) => property.name === name)?.value
-    const start = readTime(valueOf('DTSTART') ?? '')
-    if (!start) return []
-    const until = readTime(readRule(valueOf('RRULE') ?? '')?.until ?? '')
-    return {
-      start: start.wall,
-      offset: readOffset(valueOf('TZOFFSETTO')),
-      rule: readRule(valueOf('RRULE') ?? ''),
-      until: until ? until.wall + DAY_MS : Infinity,
-      dates: properties
-        .filter(({ name }) => name === 'RDATE')
-        .flatMap(({ value }) => value.split(','))
-        .flatMap((date) => readTime(date)?.wall ?? []),
-    }
-  })
+function writtenZone(
+  id: string,
+  { children }: Component,
+  work: Work,
+): Zone | null {
+  const observances = children
+    .slice(0, MAX_OBSERVANCES)
+    .flatMap(({ properties }) => {
+      const valueOf = (name: string) =>
+        properties.find((property) => property.name === name)?.value
+      const start = readTime(valueOf('DTSTART') ?? '')
+      if (!start) return []
+      const until = readTime(readRule(valueOf('RRULE') ?? '')?.until ?? '')
+      return {
+        start: start.wall,
+        offset: readOffset(valueOf('TZOFFSETTO')),
+        rule: readRule(valueOf('RRULE') ?? ''),
+        until: until ? until.wall + DAY_MS : Infinity,
+        dates: properties
+          .filter(({ name }) => name === 'RDATE')
+          .flatMap(({ value }) => value.split(','))
+          .flatMap((date) => readTime(date)?.wall ?? [])
+          .slice(0, MAX_DATES),
+      }
+    })
   if (!observances.length) return null
 
   const changesByYear = new Map<number, { at: number; offset: number }[]>()
@@ -129,9 +140,13 @@ function writtenZone(id: string, { children }: Component): Zone | null {
     const changes = observances
       .flatMap(({ start, offset, rule, until, dates }) => {
         const times = rule
-          ? repeat(rule, start, { until, now, limit: 3 }).times
+          ? repeat(rule, start, { until, now, limit: 3, work }).times
           : [start]
-        return [...times, ...dates].map((at) => ({ at, offset }))
+        work.left -= dates.length
+        return [...times, ...(work.left > 0 ? dates : [])].map((at) => ({
+          at,
+          offset,
+        }))
       })
       .sort((a, b) => a.at - b.at)
     changesByYear.set(year, changes)
@@ -160,13 +175,14 @@ export function zoneFinder(calendars: Component[], readerZone: string) {
       ]),
   )
   const found = new Map<string, Zone>()
+  const work = workLimit()
 
   function find(id: string): Zone {
     const place = /[a-z_]+\/[a-z_]+(?:\/[a-z_]+)?$/i.exec(id)?.[0]
     const component = written.get(id)
     return (
       (place && namedZone(place)) ||
-      (component && writtenZone(id, component)) ||
+      (component && writtenZone(id, component, work)) ||
       namedZone(id) || { ...reader, name: id, known: false }
     )
   }

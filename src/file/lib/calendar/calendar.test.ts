@@ -14,6 +14,8 @@ function read(text: string, timeZone = 'Asia/Tokyo', now = NOW): Calendar {
   return calendar
 }
 
+const written = (wall: number) =>
+  new Date(wall).toISOString().replace(/[-:]|\.\d+Z/g, '')
 const clock = (wall: number) => new Date(wall).toISOString().slice(0, 16)
 const all = ({ past, upcoming }: Calendar) => [...past, ...upcoming]
 const starts = (calendar: Calendar) =>
@@ -291,6 +293,66 @@ describe('repeating events', () => {
       ),
     )
     expect(starts(read(text))).toEqual(['2027-01-04T09:00'])
+  })
+
+  test.each([
+    'FREQ=DAILY;INTERVAL=0.5',
+    'FREQ=WEEKLY;INTERVAL=1e17',
+    `FREQ=YEARLY;BYHOUR=${'9,'.repeat(3000)}9;BYMINUTE=${'0,'.repeat(3000)}0`,
+  ])('%.40s does not freeze the page', (rule) => {
+    const text = ics(
+      vevent('UID:a', 'DTSTART:20270104T090000', `RRULE:${rule}`),
+    )
+    expect(starts(read(text))[0]).toBe('2027-01-04T09:00')
+  })
+
+  test('a file full of rules that match no day still opens', () => {
+    const calendar = read(
+      ics(
+        ...Array.from({ length: 300 }, (_, index) =>
+          vevent(
+            `UID:${index}`,
+            'DTSTART:00010101T000000',
+            'RRULE:FREQ=DAILY;BYMONTHDAY=-31;BYMONTH=4',
+          ),
+        ),
+      ),
+    )
+    expect(all(calendar)).toHaveLength(300)
+    expect(calendar.cutAfter).toBe(true)
+  })
+
+  test('a thousand birthdays all show this year', () => {
+    const calendar = read(
+      ics(
+        ...Array.from({ length: 1000 }, (_, index) =>
+          vevent(
+            `UID:${index}`,
+            'DTSTART;VALUE=DATE:19600704',
+            'RRULE:FREQ=YEARLY',
+          ),
+        ),
+      ),
+    )
+    expect(calendar.upcoming).toHaveLength(1000)
+  })
+
+  test('changes to one day of many series with the same name stay quick', () => {
+    const calendar = read(
+      ics(
+        ...Array.from({ length: 20_000 }, () =>
+          vevent('UID:a', 'DTSTART:20270104T090000'),
+        ),
+        ...Array.from({ length: 20_000 }, (_, index) =>
+          vevent(
+            'UID:a',
+            'DTSTART:20270105T090000',
+            `RECURRENCE-ID:${written(Date.UTC(2030, 0, 1) + index * 60_000)}`,
+          ),
+        ),
+      ),
+    )
+    expect(all(calendar)).toHaveLength(40_000)
   })
 
   test.each([

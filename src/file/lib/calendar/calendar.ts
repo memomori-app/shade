@@ -8,7 +8,9 @@ import {
 import {
   readRule,
   repeat,
+  workLimit,
   type Rule,
+  type Work,
 } from '@memomori-app/shade/file/lib/calendar/recurrence'
 import { repeatWords } from '@memomori-app/shade/file/lib/calendar/repeat-words'
 import {
@@ -155,22 +157,24 @@ export function parseCalendar(
     Math.max(MIN_REPEATS, Math.floor(MAX_TOTAL_REPEATS / repeating)),
   )
   const occurrences: Occurrence[] = []
+  const repeatsOf = new Map<string, CalendarEvent['repeats']>()
+  const work = workLimit()
   let cutBefore = false
   let cutAfter = false
   for (const event of series) {
-    const replaced = changes.get(event.uid)
-    const found = startsOf(event, { today, limit, skip: replaced, zoneOf })
+    const skip = changes.get(event.uid)
+    const found = startsOf(event, { today, limit, skip, zoneOf, work })
+    if (event.event.repeats) repeatsOf.set(event.uid, event.event.repeats)
     cutBefore ||= found.cutBefore
     cutAfter ||= found.cutAfter
     for (const start of found.starts)
       occurrences.push(occurrenceOf(event, start, timeZone))
-    if (!replaced || !event.event.repeats) continue
-    for (const change of replaced.values())
-      change.event.repeats = event.event.repeats
   }
-  for (const ofSeries of changes.values())
-    for (const event of ofSeries.values())
+  for (const [uid, ofSeries] of changes)
+    for (const event of ofSeries.values()) {
+      event.event.repeats = repeatsOf.get(uid) ?? event.event.repeats
       occurrences.push(occurrenceOf(event, event.start, timeZone))
+    }
 
   occurrences.sort(
     (a, b) => a.start - b.start || Number(b.allDay) - Number(a.allDay),
@@ -303,11 +307,13 @@ function startsOf(
     limit,
     skip,
     zoneOf,
+    work,
   }: {
     today: number
     limit: number
     skip: ReadonlyMap<string, unknown> | undefined
     zoneOf: ZoneOf
+    work: Work
   },
 ): { starts: Time[]; cutBefore: boolean; cutAfter: boolean } {
   const found = rule
@@ -315,19 +321,18 @@ function startsOf(
         until: until ?? Infinity,
         now: today,
         limit,
+        work,
       })
     : { times: [start.wall], cutBefore: false, cutAfter: false }
-  const skipped = new Set([
-    ...timesOf(properties, 'EXDATE', zoneOf).map(keyOf),
-    ...(skip?.keys() ?? []),
-  ])
+  const removed = new Set(timesOf(properties, 'EXDATE', zoneOf).map(keyOf))
+  const skipped = (key: string) => removed.has(key) || skip?.has(key)
   const starts = new Map<string, Time>()
   for (const time of [
     ...found.times.map((wall) => ({ ...start, wall })),
     ...timesOf(properties, 'RDATE', zoneOf),
   ]) {
     const key = keyOf(time)
-    if (!skipped.has(key) && !skipped.has(`day ${dayOf(time.wall)}`))
+    if (!skipped(key) && !skipped(`day ${dayOf(time.wall)}`))
       starts.set(key, time)
   }
   return { ...found, starts: [...starts.values()] }
