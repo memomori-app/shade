@@ -98,6 +98,7 @@ const setShown = (el: HTMLElement, shown: boolean) => {
 const barHost = ViewPlugin.define((view) => {
   const built = new Map<Bar<unknown>, Built>()
   let pressed = false
+  let suggesting = false
   let found: { bar: Bar<unknown>; target: unknown } | null = null
 
   function drawText(read: (target: unknown) => string): Built {
@@ -181,8 +182,9 @@ const barHost = ViewPlugin.define((view) => {
 
   function current() {
     const { state } = view
-    if (state.readOnly || !view.hasFocus) return null
-    if (completionStatus(state) === 'active') return null
+    const status = completionStatus(state)
+    if (status !== 'pending') suggesting = status === 'active'
+    if (state.readOnly || !view.hasFocus || suggesting) return null
     for (const bar of state.facet(editorBars)) {
       const target = bar.find(state)
       if (target) return { bar, target }
