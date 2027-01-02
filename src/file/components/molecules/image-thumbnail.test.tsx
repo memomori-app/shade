@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { ImageThumbnail } from '@memomori-app/shade/file/components/molecules/image-thumbnail'
 
 const sampleBlurhash = 'L9AS}j%2Rj%M~q%MWBay00ofs:WB'
@@ -99,4 +99,33 @@ describe('ImageThumbnail', () => {
     view.rerender(thumbnail('/newer.webp'))
     expect(view.container.querySelector(PLACEHOLDER)).toBeTruthy()
   })
+
+  test.each([
+    ['tall', 50, 100, 'object-contain'],
+    ['square', 100, 100, 'object-contain'],
+    ['very wide', 400, 100, 'object-contain'],
+    ['about the shape of the box', 130, 100, 'object-cover'],
+  ])(
+    'an automatic fit never cuts away more than a third: %s',
+    async (_shape, width, height, fit) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`
+      render(
+        <div style={{ width: 170, height: 100 }}>
+          <ImageThumbnail
+            thumbnailUrl={`data:image/svg+xml,${encodeURIComponent(svg)}`}
+            blurhash={null}
+            fallbackExtension=".png"
+            fit="auto"
+            alt="example"
+          />
+        </div>,
+      )
+      const image = screen.getByAltText('example')
+      image.style.cssText = 'width: 170px; height: 100px'
+
+      await waitFor(() => expect(image.className).toContain('opacity-100'))
+
+      expect(image.className).toContain(fit)
+    },
+  )
 })
