@@ -15,7 +15,7 @@ export function VideoSkeleton({ embedded = false }: { embedded?: boolean }) {
       className="skeleton-enter m-auto"
       style={videoFrame(VIDEO_RATIO)}
     >
-      <div className="skeleton-bar skeleton-sweep size-full rounded-md" />
+      <div className="skeleton-bar skeleton-sweep size-full rounded-xs sm:rounded-md" />
     </div>
   )
   return embedded ? bar : <div className={VIDEO_SPACE}>{bar}</div>
