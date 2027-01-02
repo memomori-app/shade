@@ -57,16 +57,17 @@ function readWall(instant: number, id: string): number {
   )
 }
 
-const offsets = new Map<string, number>()
+const offsetsByZone = new Map<string, Map<number, number>>()
 
 function offsetAtMidnight(day: number, id: string): number {
-  const key = `${id} ${day}`
-  const known = offsets.get(key)
+  let offsets = offsetsByZone.get(id)
+  if (!offsets) offsetsByZone.set(id, (offsets = new Map()))
+  const known = offsets.get(day)
   if (known !== undefined) return known
   const midnight = day * DAY_MS
   const offset = readWall(midnight, id) - midnight
   if (offsets.size >= MAX_OFFSETS) offsets.clear()
-  offsets.set(key, offset)
+  offsets.set(day, offset)
   return offset
 }
 

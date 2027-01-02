@@ -154,6 +154,9 @@ function withDefaults(rule: Rule, start: number): Rule {
 }
 
 function matches(rule: Rule, day: number): boolean {
+  const today = weekdayOf(day)
+  if (rule.weekdays.length && !rule.weekdays.some(({ day }) => day === today))
+    return false
   const date = new Date(day * DAY_MS)
   const year = date.getUTCFullYear()
   const month = date.getUTCMonth()
@@ -179,7 +182,7 @@ function matches(rule: Rule, day: number): boolean {
   const end = inMonth ? monthEnd : yearEnd
   return weekdays.some(
     ({ day: weekday, nth }) =>
-      weekday === weekdayOf(day) &&
+      weekday === today &&
       (nth === 0 ||
         nth === Math.floor((day - first) / 7) + 1 ||
         nth === -Math.floor((end - 1 - day) / 7) - 1),

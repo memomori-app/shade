@@ -156,6 +156,16 @@ test('only a model that moves can be paused', async () => {
   expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
 })
 
+test('a model whose drawing the browser dropped can be shown again', async () => {
+  show()
+  const { canvas } = await drawn()
+  canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext()
+
+  expect(await screen.findByText(modelFailures.lost.title)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  await drawn()
+})
+
 test('a model keeps turning past its top, and comes back around', async () => {
   show({ url: URL.createObjectURL(new Blob([ply()])) })
   const { canvas } = await drawn()

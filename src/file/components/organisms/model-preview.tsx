@@ -21,7 +21,7 @@ import {
   videoFrame,
 } from '@memomori-app/shade/file/utils/player-frame'
 
-export type ModelFailure = ModelProblem | 'unavailable'
+export type ModelFailure = ModelProblem | 'unavailable' | 'lost'
 
 export type ModelPreviewProps = {
   url: string
@@ -60,11 +60,11 @@ async function download(
 ) {
   const first = await fetch(url, { signal }).catch(() => null)
   signal.throwIfAborted()
-  if (first?.ok) return first.arrayBuffer()
+  if (first?.ok) return first.blob()
   const fresh = await refreshUrl?.()
   const second = fresh && (await fetch(fresh, { signal }))
   if (!second || !second.ok) throw new Error('The model did not load')
-  return second.arrayBuffer()
+  return second.blob()
 }
 
 export function ModelPreview({
@@ -75,13 +75,17 @@ export function ModelPreview({
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
   const near = useNear(embedded ? frame : null)
   const [failure, setFailure] = useState<ModelFailure | null>(null)
-  const bytes = useRef<ArrayBuffer | null>(null)
+  const bytes = useRef<Blob | null>(null)
 
   if (failure)
     return (
       <MediaFailure
         {...failures[failure]}
-        onRetry={failure === 'unavailable' ? () => setFailure(null) : undefined}
+        onRetry={
+          failure === 'unavailable' || failure === 'lost'
+            ? () => setFailure(null)
+            : undefined
+        }
       />
     )
 
@@ -117,7 +121,7 @@ function ModelCanvas({
   onFail,
 }: Omit<ModelPreviewProps, 'failures' | 'embedded'> & {
   embedded: boolean
-  bytes: React.RefObject<ArrayBuffer | null>
+  bytes: React.RefObject<Blob | null>
   onFail: (failure: ModelFailure) => void
 }) {
   const container = useRef<HTMLDivElement | null>(null)
@@ -140,12 +144,16 @@ function ModelCanvas({
         bytes.current ?? download(url, refreshUrl, signal),
       ])
       bytes.current = model
-      drawn = await drawModel(container.current!, model, {
+      const buffer = await model.arrayBuffer()
+      signal.throwIfAborted()
+      const next = await drawModel(container.current!, buffer, {
         signal,
         inPage: embedded,
-        onLost: () => source.current.onFail('unavailable'),
+        onLost: () => source.current.onFail('lost'),
       })
-      setView(drawn)
+      if (signal.aborted) return next.remove()
+      drawn = next
+      setView(next)
     }
     show().catch((error: unknown) => {
       if (signal.aborted) return

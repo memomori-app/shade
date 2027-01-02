@@ -30,6 +30,11 @@ import {
   useCellEditing,
   type Draft,
 } from '@memomori-app/shade/file/hooks/use-cell-editing'
+import {
+  useShownColumns,
+  type ColumnSize,
+  type ShownColumns,
+} from '@memomori-app/shade/file/hooks/use-shown-columns'
 import { useCellFind } from '@memomori-app/shade/file/hooks/use-cell-find'
 import { ResizeHandle } from '@memomori-app/shade/core/components/atoms/resize-handle'
 import { titleWhenCut } from '@memomori-app/shade/core/utils/title-when-cut'
@@ -151,6 +156,7 @@ export function CsvTable({
   const activeRow = selection?.anchor.row ?? 0
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const rowNumberRef = useRef<HTMLTableCellElement | null>(null)
 
   const finding = useCellFind({
     open: find !== undefined,
@@ -188,19 +194,30 @@ export function CsvTable({
     },
   })
 
+  const rowNumberCh = Math.max(3, String(bodyCount).length + 1)
+  const sizes = widths.map((ch, column): ColumnSize => {
+    const px = resized[column]
+    return px ? { px } : { ch: ch ?? MIN_COLUMN_CH }
+  })
+  const shown = useShownColumns({
+    sizes,
+    rowNumberCh,
+    scrollRef,
+    rowNumberRef,
+    kept: [
+      ...(selection ? [selection.anchor.column, selection.head.column] : []),
+      ...(match ? [match.column] : []),
+    ],
+  })
+
   if (columnCount === 0) return <Message fill title="This table is empty." />
 
   const items = virtualizer.getVirtualItems()
   const after = virtualizer.getTotalSize() - (items[items.length - 1]?.end ?? 0)
-  const rowNumberCh = Math.max(3, String(bodyCount).length + 1)
 
-  const columns = [
-    `calc(${rowNumberCh}ch + 1rem)`,
-    ...widths.map((width, column) => {
-      const pixels = resized[column]
-      return pixels ? `${pixels}px` : `calc(${width}ch + 1rem)`
-    }),
-  ]
+  const columns = [{ ch: rowNumberCh }, ...sizes].map((size) =>
+    'px' in size ? `${size.px}px` : `calc(${size.ch}ch + 1rem)`,
+  )
 
   const labelOf = (column: number) =>
     rows[0]?.[column] || `column ${column + 1}`
@@ -250,6 +267,7 @@ export function CsvTable({
       )}
       role={editable ? 'grid' : undefined}
       aria-rowcount={bodyCount + 1}
+      aria-colcount={columnCount + 1}
       {...editing.tableEvents}
     >
       <colgroup>
@@ -260,10 +278,12 @@ export function CsvTable({
       <thead className="sticky top-0 z-10 bg-surface">
         <tr aria-rowindex={1}>
           <th
+            ref={rowNumberRef}
+            aria-colindex={1}
             className="cursor-default border-y border-line"
             aria-label="Row"
           />
-          {Array.from({ length: columnCount }, (_, column) => {
+          {acrossColumns(shown, (column) => {
             const label = rows[0]?.[column] ?? ''
             const direction = sort?.column === column ? sort.direction : null
             const toggleSort = () => {
@@ -280,6 +300,7 @@ export function CsvTable({
               <th
                 key={column}
                 role="columnheader"
+                aria-colindex={column + 2}
                 aria-sort={
                   direction === 'asc'
                     ? 'ascending'
@@ -357,7 +378,7 @@ export function CsvTable({
                   cells={cells}
                   number={source}
                   shownAt={item.index + 1}
-                  columnCount={columnCount}
+                  columns={shown}
                   query={query}
                   found={foundIn(item.index + 1)}
                   {...editsIn(item.index + 1)}
@@ -425,6 +446,23 @@ export function CsvTable({
   )
 }
 
+function acrossColumns(
+  { columns, after }: ShownColumns,
+  cell: (column: number) => ReactNode,
+) {
+  return (
+    <>
+      {columns.map(({ index, skipped }) => (
+        <Fragment key={index}>
+          {skipped > 0 && <td aria-hidden colSpan={skipped} />}
+          {cell(index)}
+        </Fragment>
+      ))}
+      {after > 0 && <td aria-hidden colSpan={after} />}
+    </>
+  )
+}
+
 type RowEdits = {
   pickedFrom?: number
   pickedTo?: number
@@ -469,7 +507,7 @@ const Row = memo(function Row({
   cells,
   number,
   shownAt,
-  columnCount,
+  columns,
   query,
   found,
   ...edits
@@ -477,21 +515,25 @@ const Row = memo(function Row({
   cells: string[]
   number: number
   shownAt: number
-  columnCount: number
+  columns: ShownColumns
   query: string
   found?: number
 }) {
   return (
     <tr aria-rowindex={shownAt + 1} style={{ height: ROW_HEIGHT }}>
-      <td className="cursor-default border-b border-line px-2 text-right text-muted tabular-nums">
+      <td
+        aria-colindex={1}
+        className="cursor-default border-b border-line px-2 text-right text-muted tabular-nums"
+      >
         {number}
       </td>
-      {Array.from({ length: columnCount }, (_, column) => {
+      {acrossColumns(columns, (column) => {
         const value = cells[column] ?? ''
         const input = edits.inputColumn === column ? edits.input : undefined
         return (
           <td
             key={column}
+            aria-colindex={column + 2}
             onMouseEnter={titleWhenCut}
             {...cellEdits(edits, column)}
             data-found={found === column || undefined}

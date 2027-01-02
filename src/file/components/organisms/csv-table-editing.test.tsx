@@ -50,6 +50,15 @@ const WIDE = [
   ),
 ].join('\n')
 
+const VERY_WIDE = Array.from({ length: 4 }, (_, row) =>
+  Array.from({ length: 200 }, (_, column) => `${row}:${column}`).join(),
+).join('\n')
+
+const cellAt = (row: number, column: number) =>
+  document.querySelector(
+    `tr[aria-rowindex="${row + 1}"] > [aria-colindex="${column + 2}"]`,
+  )
+
 function mouse(
   type: 'mouseDown' | 'mouseMove',
   target: Element,
@@ -323,16 +332,39 @@ describe('editing a CSV table', () => {
   test('selecting whole rows or the whole table does not scroll it', async () => {
     setup(WIDE)
     const scroller = tableScroller()
+    const shown = () =>
+      document.querySelectorAll('tr[aria-rowindex="4"] > [aria-colindex]')
+        .length - 1
     await click(3, -1)
-    expect(picked()).toHaveLength(20)
+    expect(picked()).toHaveLength(shown())
     expect(scroller.scrollLeft).toBe(0)
     await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}')
-    expect(picked()).toHaveLength(40)
+    expect(picked()).toHaveLength(2 * shown())
     expect(scroller.scrollLeft).toBe(0)
     await click(2, 0)
     await userEvent.keyboard('{Control>}aa{/Control}')
     expect(picked().length).toBeGreaterThan(40)
     expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([0, 0])
+  })
+
+  test('a cell in a column that was out of view can be reached and edited', async () => {
+    const { text } = setup(VERY_WIDE)
+    const row = () => text().split('\n')[1]!.split(',')
+    await click(1, 0)
+    for (let step = 0; step < 30; step++) await userEvent.keyboard('{Tab}')
+    await userEvent.keyboard('new{Enter}')
+    expect(row()[30]).toContain('new')
+    expect(row()).toHaveLength(200)
+
+    const scroller = tableScroller()
+    act(() => {
+      scroller.scrollLeft = scroller.scrollWidth
+    })
+    await expect.poll(() => cellAt(2, 199)).not.toBeNull()
+    await userEvent.click(cellAt(2, 199)!, { position: { x: 12, y: 12 } })
+    await userEvent.keyboard('{Control>}a{/Control}last')
+    expect(text().split('\n')[2]!.split(',')[199]).toBe('last')
+    expect(screen.getAllByRole('columnheader').length).toBeLessThan(60)
   })
 
   test('dragging over row numbers, or Shift and a click, selects those rows', async () => {
@@ -465,6 +497,16 @@ describe('editing a CSV table', () => {
     await click(1, 1)
     pasteText('1,2\n3,4')
     expect(text()).toBe('peak,height\n"Fuji, Shizuoka",3776')
+  })
+
+  test('200,000 pasted rows fill the table', async () => {
+    const { text } = setup('')
+    await click(0, 0)
+    const pasted = Array.from({ length: 200_000 }, (_, at) => `${at},a`)
+    pasteText(pasted.join('\n'))
+    const { length } = pasted.join('\n')
+    expect(text()).toHaveLength(length)
+    expect(clipboard('copy').getData('text/plain')).toHaveLength(length)
   })
 
   test('one copied cell that looks like lines of CSV pastes as one cell', async () => {

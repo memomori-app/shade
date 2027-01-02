@@ -6,6 +6,7 @@ const failures = {
     description: 'Download it to open in a 3D app.',
   },
   unavailable: { title: 'The model stopped loading.' },
+  lost: { title: 'The model stopped showing.' },
   'no-webgl': { title: 'This browser can’t draw 3D models.' },
 }
 

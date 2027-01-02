@@ -2,12 +2,15 @@ import {
   AnimationMixer,
   Box3,
   Group,
+  Mesh,
   NeutralToneMapping,
+  type Object3D,
   PerspectiveCamera,
   PMREMGenerator,
   Quaternion,
   Scene,
   Sphere,
+  Texture,
   Timer,
   Vector3,
   WebGLRenderer,
@@ -32,6 +35,16 @@ const MAX_PIXEL_RATIO = 2
 const TURN_MS = 120
 const UP = new Vector3(0, 1, 0)
 
+function closePictures(scene: Object3D) {
+  scene.traverse((part) => {
+    if (!(part instanceof Mesh)) return
+    for (const material of [part.material].flat())
+      for (const value of Object.values(material))
+        if (value instanceof Texture && value.image instanceof ImageBitmap)
+          value.image.close()
+  })
+}
+
 function createRenderer() {
   try {
     const renderer = new WebGLRenderer({ antialias: true, alpha: true })
@@ -45,12 +58,15 @@ function createRenderer() {
 async function stage(bytes: ArrayBuffer, signal?: AbortSignal) {
   signal?.throwIfAborted()
   const renderer = createRenderer()
+  const scene = new Scene()
   const release = () => {
+    closePictures(scene)
     renderer.dispose()
     renderer.forceContextLoss()
   }
   try {
     const model = await readModel(bytes)
+    scene.add(model.scene)
     signal?.throwIfAborted()
     const bounds = new Box3().setFromObject(model.scene)
     if (bounds.isEmpty()) throw new ModelError('unreadable')
@@ -59,7 +75,6 @@ async function stage(bytes: ArrayBuffer, signal?: AbortSignal) {
       throw new ModelError('unreadable')
     const radius = sphere.radius || 1
 
-    const scene = new Scene()
     const light = new PMREMGenerator(renderer)
     scene.environment = light.fromScene(new RoomEnvironment(), 0.04).texture
     light.dispose()

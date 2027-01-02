@@ -38,12 +38,15 @@ export function useHoverTarget<Target>(enabled: boolean) {
   }
 
   function isHeadingToCard() {
-    const card = cardRef.current?.getBoundingClientRect()
     return Boolean(
-      card &&
+      cardRef.current &&
       leftAt.current &&
       pointer.current &&
-      isOnPathTo(card, leftAt.current, pointer.current),
+      isOnPathTo(
+        cardRef.current.getBoundingClientRect(),
+        leftAt.current,
+        pointer.current,
+      ),
     )
   }
 

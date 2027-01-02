@@ -91,10 +91,10 @@ const cellSelection = (
 
 function placeOf(target: EventTarget): CellPlace | null {
   if (!(target instanceof Element)) return null
-  const cell = target.closest<HTMLTableCellElement>('td, th')
+  const cell = target.closest<HTMLTableCellElement>('[aria-colindex]')
   const row = cell?.closest('tr')?.ariaRowIndex
   return cell && row
-    ? { row: Number(row) - 1, column: cell.cellIndex - 1 }
+    ? { row: Number(row) - 1, column: Number(cell.ariaColIndex) - 2 }
     : null
 }
 
@@ -543,7 +543,10 @@ export function useCellEditing({
     if (cells) {
       event.preventDefault()
       editCells(cells, start)
-      const width = Math.max(...cells.map((row) => row.length))
+      const width = cells.reduce(
+        (widest, row) => Math.max(widest, row.length),
+        1,
+      )
       setSelection({
         anchor: start,
         head: {

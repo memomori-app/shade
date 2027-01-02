@@ -105,7 +105,8 @@ export function parseCalendar(
   {
     now = Date.now(),
     timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
-  }: { now?: number; timeZone?: string } = {},
+    maxRepeats = MAX_REPEATS,
+  }: { now?: number; timeZone?: string; maxRepeats?: number } = {},
 ): ParsedCalendar {
   if (!text.trim())
     return { ok: false, error: 'This calendar is empty.', empty: true }
@@ -161,7 +162,7 @@ export function parseCalendar(
   const today = dayOf(nowWall) * DAY_MS
   const repeating = series.filter(({ event }) => event.repeats).length
   const limit = Math.min(
-    MAX_REPEATS,
+    maxRepeats,
     Math.max(1, Math.floor(MAX_TOTAL_REPEATS / repeating)),
   )
   const occurrences: Occurrence[] = []
@@ -337,18 +338,19 @@ function startsOf(
         work,
       })
     : { times: [start.wall], cutBefore: false, cutAfter: false }
+  const repeated = found.times.map((wall) => ({
+    ...start,
+    wall: start.dateOnly ? dayOf(wall) * DAY_MS : wall,
+  }))
+  const added = timesOf(properties, 'RDATE', { zoneOf, work })
   const removed = new Set(
     timesOf(properties, 'EXDATE', { zoneOf, work }).map(keyOf),
   )
+  if (!start.dateOnly && !added.length && !removed.size && !skip?.size)
+    return { ...found, starts: repeated }
   const skipped = (key: string) => removed.has(key) || skip?.has(key)
   const starts = new Map<string, Time>()
-  for (const time of [
-    ...found.times.map((wall) => ({
-      ...start,
-      wall: start.dateOnly ? dayOf(wall) * DAY_MS : wall,
-    })),
-    ...timesOf(properties, 'RDATE', { zoneOf, work }),
-  ]) {
+  for (const time of [...repeated, ...added]) {
     const key = keyOf(time)
     if (!skipped(key) && !skipped(`day ${dayOf(time.wall)}`))
       starts.set(key, time)
